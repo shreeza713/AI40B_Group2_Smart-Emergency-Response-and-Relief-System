@@ -8,11 +8,9 @@
 
     <title>ResponZa - Emergency Dashboard</title>
 
-    <!-- CSS -->
     <link rel="stylesheet"
           href="{{ url_for('static', filename='css/style.css') }}">
 
-    <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
 </head>
 
@@ -203,6 +201,8 @@
                 when you confirm your safety.
             </p>
 
+            <!-- ADD CONTACT FORM -->
+
             <form action="{{ url_for('add_contact') }}"
                   method="POST"
                   class="contact-form">
@@ -219,7 +219,8 @@
 
                 <input type="text"
                        name="relationship"
-                       placeholder="Relationship">
+                       placeholder="Relationship (e.g. Family)"
+                       required>
 
                 <button type="submit" class="add-button">
                     + Add Contact
@@ -227,7 +228,10 @@
 
             </form>
 
-            <h4>Saved Contacts</h4>
+
+            <!-- SAVED CONTACTS -->
+
+            <h4>My Saved Contacts</h4>
 
             {% if contacts %}
 
@@ -235,8 +239,13 @@
 
                     <div class="contact-item">
 
+                        <div class="contact-avatar">
+                            {{ contact.name[0]|upper }}
+                        </div>
+
                         <div>
                             <strong>{{ contact.name }}</strong>
+
                             <p>{{ contact.phone }}</p>
 
                             <small>
@@ -275,11 +284,16 @@
                 Admin Dashboard →
             </a>
 
+            <a href="{{ url_for('emergency_contacts_page') }}">
+                Emergency Services →
+            </a>
+
         </section>
 
     </main>
 
 </div>
+
 
 <!-- INITIALIZE ICONS -->
 
@@ -289,4 +303,3 @@
 
 </body>
 </html>
-

@@ -33,7 +33,6 @@
             Monitor users who have confirmed their safety.
         </p>
 
-
         <!-- TOTAL SAFE USERS -->
 
         <section class="count-card">
@@ -46,7 +45,6 @@
             </div>
 
         </section>
-
 
         <!-- REGIONAL SAFE COUNTS -->
 
@@ -62,7 +60,6 @@
 
                         <div>
                             <strong>{{ region }}</strong>
-
                             <p>Users currently marked safe</p>
                         </div>
 
@@ -84,7 +81,6 @@
 
         </section>
 
-
         <!-- LATEST SAFE USERS -->
 
         <section class="card">
@@ -99,9 +95,7 @@
 
                         <div>
                             <strong>{{ user.name }}</strong>
-
                             <p>Region: {{ user.region }}</p>
-
                             <small>{{ user.date }}</small>
                         </div>
 
@@ -122,7 +116,6 @@
             {% endif %}
 
         </section>
-
 
         <!-- HELP REQUESTS -->
 
@@ -159,7 +152,6 @@
             {% endif %}
 
         </section>
-
 
         <a href="{{ url_for('dashboard') }}" class="back-link">
             ← Back to Dashboard

@@ -1,0 +1,59 @@
+ 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ResponZa - Emergency Contacts</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<div class="container emergency-container">
+
+    <h1>ResponZa</h1>
+    <h2>Emergency Assistance</h2>
+
+    <p class="emergency-warning">
+        You requested help. Select the appropriate emergency service below.
+    </p>
+
+    <div class="emergency-grid">
+
+        {% for service in services %}
+
+        <div class="emergency-card">
+
+            <h3>{{ service.name }}</h3>
+
+            <p>{{ service.description }}</p>
+
+            <h2>{{ service.number }}</h2>
+
+            <a class="call-button"
+               href="tel:{{ service.number }}">
+                Call {{ service.number }}
+            </a>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+    <p class="emergency-note">
+        If you are in immediate danger, contact the relevant emergency
+        service directly. Calling links may require a phone or calling app.
+    </p>
+
+    <a href="{{ url_for('dashboard') }}" class="back-button">
+        Back to Dashboard
+    </a>
+
+</div>
+
+</body>
+</html>
