@@ -1,0 +1,153 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>ResponZa - Safety Check-in</title>
+
+    <!-- External CSS -->
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <div class="container">
+
+        <!-- WEBSITE HEADING -->
+        <h1>ResponZa</h1>
+
+        <h2>Emergency Safety Check-in</h2>
+
+        <p>Confirm your safety with just one tap.</p>
+
+
+        <!-- FLASH MESSAGES -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+
+            {% for category, message in messages %}
+
+                <div class="{{ category }}-message">
+                    {{ message }}
+                </div>
+
+            {% endfor %}
+
+        {% endwith %}
+
+
+        <!-- I'M SAFE BUTTON -->
+        <form action="{{ url_for('mark_safe') }}" method="POST">
+
+            <button type="submit" class="safe-button">
+                ✓ I'M SAFE
+            </button>
+
+        </form>
+
+
+        <!-- I'M NOT SAFE BUTTON -->
+        <form action="{{ url_for('request_help') }}" method="POST">
+
+            <button type="submit" class="help-button">
+                ⚠ I'M NOT SAFE - I NEED HELP
+            </button>
+
+        </form>
+
+
+        <!-- EMERGENCY CONTACTS SECTION -->
+        <section class="contacts-section">
+
+            <h2>Emergency Contacts</h2>
+
+            <p>People who can be contacted when you need help.</p>
+
+
+            <!-- ADD CONTACT FORM -->
+            <form action="{{ url_for('add_contact') }}"
+                  method="POST"
+                  class="contact-form">
+
+                <input type="text"
+                       name="contact_name"
+                       placeholder="Contact Name"
+                       required>
+
+                <input type="tel"
+                       name="contact_phone"
+                       placeholder="Phone Number"
+                       required>
+
+                <input type="text"
+                       name="relationship"
+                       placeholder="Relationship (e.g. Family)"
+                       required>
+
+                <button type="submit" class="add-contact-btn">
+                    + Add Contact
+                </button>
+
+            </form>
+
+
+            <!-- SAVED CONTACTS -->
+            <div class="contact-list">
+
+                <h3>My Saved Contacts</h3>
+
+                {% if contacts %}
+
+                    {% for contact in contacts %}
+
+                        <div class="contact-card">
+
+                            <div class="contact-avatar">
+                                {{ contact.name[0]|upper }}
+                            </div>
+
+                            <div class="contact-details">
+
+                                <strong>{{ contact.name }}</strong>
+
+                                <span>{{ contact.phone }}</span>
+
+                                <small>{{ contact.relationship }}</small>
+
+                            </div>
+
+                        </div>
+
+                    {% endfor %}
+
+                {% else %}
+
+                    <p>No emergency contacts added yet.</p>
+
+                {% endif %}
+
+            </div>
+
+        </section>
+
+
+        <!-- NAVIGATION LINKS -->
+        <div class="links">
+
+            <a href="{{ url_for('history') }}">
+                Check-in History
+            </a>
+
+            <a href="{{ url_for('admin_dashboard') }}">
+                Admin Dashboard
+            </a>
+
+        </div>
+
+    </div>
+
+</body>
+</html>

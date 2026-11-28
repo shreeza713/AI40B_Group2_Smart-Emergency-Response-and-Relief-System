@@ -1,0 +1,47 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Safety History - ResponZa</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Safety Check-in History</h1>
+
+    {% if checkins %}
+        <table>
+            <tr>
+                <th>Name</th>
+                <th>Status</th>
+                <th>Region</th>
+                <th>Date</th>
+                <th>Time</th>
+            </tr>
+
+            {% for item in checkins %}
+            <tr>
+                <td>{{ item.name }}</td>
+                <td>{{ item.status }}</td>
+                <td>{{ item.region }}</td>
+                <td>{{ item.date }}</td>
+                <td>{{ item.time }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+    {% else %}
+        <p>No safety check-ins recorded yet.</p>
+    {% endif %}
+
+    <a href="{{ url_for('dashboard') }}">Back to Dashboard</a>
+
+</div>
+
+</body>
+</html>

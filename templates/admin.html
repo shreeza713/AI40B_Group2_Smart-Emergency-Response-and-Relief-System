@@ -1,0 +1,44 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Dashboard - ResponZa</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Admin Dashboard</h1>
+
+    <div class="count-card">
+        <h2>Total Safe Check-ins</h2>
+        <h1>{{ total_safe }}</h1>
+    </div>
+
+    <h2>Safe Users by Region</h2>
+
+    <table>
+        <tr>
+            <th>Region</th>
+            <th>Safe Count</th>
+        </tr>
+
+        {% for region, count in regions.items() %}
+        <tr>
+            <td>{{ region }}</td>
+            <td>{{ count }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+
+    <a href="{{ url_for('dashboard') }}">Back to Dashboard</a>
+
+</div>
+
+</body>
+</html>
