@@ -1,0 +1,92 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>{% block title %}Admin panel{% endblock %}</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='styles.css') }}">
+
+    {% block head %}{% endblock %}
+</head>
+
+<body>
+
+<div class="app">
+
+    <nav class="sidebar" aria-label="Main">
+
+        <img class="logo"
+             src="{{ url_for('static', filename='logo.png') }}"
+             alt="Logo">
+
+        <button class="nav-item on">
+            <span>▦</span>Dashboard
+        </button>
+
+        <button class="nav-item">
+            <span>◯</span>Report
+        </button>
+
+        <button class="nav-item">
+            <span>♧</span>Map
+        </button>
+
+        <button class="nav-item">
+            <span>☷</span>Incidents
+        </button>
+
+        <button class="nav-item">
+            <span>♙</span>Alerts
+        </button>
+
+        <button class="nav-item">
+            <span>♙</span>Admin
+        </button>
+
+        <button class="nav-item active">
+            <span>⬟</span>Security
+        </button>
+
+    </nav>
+
+    <div class="main">
+
+        <header class="topbar">
+
+            <div>
+                <h2>{% block page_title %}Admin panel{% endblock %}</h2>
+                <p>{% block page_subtitle %}System configuration{% endblock %}</p>
+            </div>
+
+            <div class="topbar-right">
+
+                <div class="units">247 units on duty</div>
+
+                <div class="user">
+                    <div class="avatar">MR</div>
+                    <div>
+                        <strong>Marco Reyes</strong>
+                        <span>Field Coordinator</span>
+                    </div>
+                </div>
+
+            </div>
+
+        </header>
+
+        <main class="content">
+            {% block content %}{% endblock %}
+        </main>
+
+    </div>
+</div>
+
+{% block scripts %}{% endblock %}
+
+</body>
+</html>
