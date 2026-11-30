@@ -1,0 +1,18 @@
+[
+    {
+        "id": 1,
+        "user_id": "user_001",
+        "name": "Sashank Joshi",
+        "status": "Safe",
+        "region": "Kathmandu",
+        "date": "2026-11-29 09:50:08"
+    },
+    {
+        "id": 2,
+        "user_id": "user_001",
+        "name": "Sashank Joshi",
+        "status": "Safe",
+        "region": "Kathmandu",
+        "date": "2026-11-29 10:24:05"
+    }
+]

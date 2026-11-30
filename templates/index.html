@@ -6,31 +6,113 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>ResponZa - Safety Check-in</title>
+    <title>ResponZa - Emergency Dashboard</title>
 
-    <!-- External CSS -->
+    <!-- CSS -->
     <link rel="stylesheet"
           href="{{ url_for('static', filename='css/style.css') }}">
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
 </head>
 
 <body>
 
-    <div class="container">
+<!-- SIDEBAR -->
 
-        <!-- WEBSITE HEADING -->
-        <h1>ResponZa</h1>
+<aside class="sidebar">
 
-        <h2>Emergency Safety Check-in</h2>
+    <div class="sidebar__logo">
+        <img src="{{ url_for('static', filename='images/logo.png') }}"
+             alt="ResponZa Logo">
+    </div>
 
-        <p>Confirm your safety with just one tap.</p>
+    <ul class="sidebar__nav">
+
+        <li>
+            <a href="{{ url_for('dashboard') }}"
+               class="sidebar__item {% if request.endpoint == 'dashboard' %}is-active{% endif %}">
+                <i data-lucide="layout-dashboard"></i>
+                <span class="sidebar__label">Dashboard</span>
+            </a>
+        </li>
+
+        <li>
+            <a href="#" class="sidebar__item">
+                <i data-lucide="map"></i>
+                <span class="sidebar__label">Map</span>
+            </a>
+        </li>
+
+        <li>
+            <a href="#" class="sidebar__item">
+                <i data-lucide="alert-triangle"></i>
+                <span class="sidebar__label">Alerts</span>
+            </a>
+        </li>
+
+        <li>
+            <a href="{{ url_for('history') }}"
+               class="sidebar__item {% if request.endpoint == 'history' %}is-active{% endif %}">
+                <i data-lucide="history"></i>
+                <span class="sidebar__label">History</span>
+            </a>
+        </li>
+
+        <li>
+            <a href="{{ url_for('admin') }}"
+               class="sidebar__item {% if request.endpoint == 'admin' %}is-active{% endif %}">
+                <i data-lucide="shield-check"></i>
+                <span class="sidebar__label">Admin</span>
+            </a>
+        </li>
+
+        <li>
+            <a href="#" class="sidebar__item">
+                <i data-lucide="settings"></i>
+                <span class="sidebar__label">Settings</span>
+            </a>
+        </li>
+
+    </ul>
+
+</aside>
+
+
+<!-- MAIN CONTAINER -->
+
+<div class="container">
+
+    <!-- HEADER -->
+
+    <header class="header">
+
+        <div>
+            <h1>ResponZa</h1>
+            <p>Emergency Response System</p>
+        </div>
+
+        <span class="user-name">Sashank Joshi</span>
+
+    </header>
+
+
+    <main class="dashboard">
+
+        <h2>Emergency Dashboard</h2>
+
+        <p class="subtitle">
+            Manage your safety and emergency alerts.
+        </p>
 
 
         <!-- FLASH MESSAGES -->
+
         {% with messages = get_flashed_messages(with_categories=true) %}
 
             {% for category, message in messages %}
 
-                <div class="{{ category }}-message">
+                <div class="flash-message {{ category }}">
                     {{ message }}
                 </div>
 
@@ -39,115 +121,172 @@
         {% endwith %}
 
 
-        <!-- I'M SAFE BUTTON -->
-        <form action="{{ url_for('mark_safe') }}" method="POST">
+        <!-- MARK MYSELF AS SAFE -->
 
-            <button type="submit" class="safe-button">
-                ✓ I'M SAFE
-            </button>
+        <section class="safe-card">
 
-        </form>
+            <div class="safe-content">
+
+                <div class="safe-icon">✓</div>
+
+                <div>
+                    <h3>Mark Yourself as Safe</h3>
+
+                    <p>
+                        Quickly reassure your family and
+                        emergency contacts that you are safe.
+                    </p>
+                </div>
+
+            </div>
+
+            <form action="{{ url_for('mark_safe') }}" method="POST">
+
+                <select name="region" required>
+                    <option value="Kathmandu">Kathmandu</option>
+                    <option value="Pokhara">Pokhara</option>
+                    <option value="Lalitpur">Lalitpur</option>
+                    <option value="Bhaktapur">Bhaktapur</option>
+                    <option value="Chitwan">Chitwan</option>
+                    <option value="Other">Other</option>
+                </select>
+
+                <button type="submit" class="safe-button">
+                    ✓ I'M SAFE
+                </button>
+
+            </form>
+
+        </section>
 
 
-        <!-- I'M NOT SAFE BUTTON -->
-        <form action="{{ url_for('request_help') }}" method="POST">
+        <!-- EMERGENCY ASSISTANCE -->
 
-            <button type="submit" class="help-button">
-                ⚠ I'M NOT SAFE - I NEED HELP
-            </button>
+        <section class="card">
 
-        </form>
+            <h3>Emergency Assistance</h3>
+
+            <p>
+                Request assistance during an emergency.
+            </p>
+
+            <form action="{{ url_for('request_help') }}" method="POST">
+
+                <select name="emergency_type" required>
+
+                    <option value="Medical Emergency">Medical Emergency</option>
+                    <option value="Fire">Fire</option>
+                    <option value="Flood">Flood</option>
+                    <option value="Earthquake">Earthquake</option>
+                    <option value="Accident">Accident</option>
+                    <option value="Other">Other</option>
+
+                </select>
+
+                <button type="submit" class="help-button">
+                    I'M NOT SAFE - REQUEST HELP
+                </button>
+
+            </form>
+
+        </section>
 
 
-        <!-- EMERGENCY CONTACTS SECTION -->
-        <section class="contacts-section">
+        <!-- EMERGENCY CONTACTS -->
 
-            <h2>Emergency Contacts</h2>
+        <section class="card">
 
-            <p>People who can be contacted when you need help.</p>
+            <h3>Emergency Contacts</h3>
 
+            <p>
+                Add trusted people who can be notified
+                when you confirm your safety.
+            </p>
 
-            <!-- ADD CONTACT FORM -->
             <form action="{{ url_for('add_contact') }}"
                   method="POST"
                   class="contact-form">
 
                 <input type="text"
-                       name="contact_name"
+                       name="name"
                        placeholder="Contact Name"
                        required>
 
                 <input type="tel"
-                       name="contact_phone"
+                       name="phone"
                        placeholder="Phone Number"
                        required>
 
                 <input type="text"
                        name="relationship"
-                       placeholder="Relationship (e.g. Family)"
-                       required>
+                       placeholder="Relationship">
 
-                <button type="submit" class="add-contact-btn">
+                <button type="submit" class="add-button">
                     + Add Contact
                 </button>
 
             </form>
 
+            <h4>Saved Contacts</h4>
 
-            <!-- SAVED CONTACTS -->
-            <div class="contact-list">
+            {% if contacts %}
 
-                <h3>My Saved Contacts</h3>
+                {% for contact in contacts %}
 
-                {% if contacts %}
+                    <div class="contact-item">
 
-                    {% for contact in contacts %}
+                        <div>
+                            <strong>{{ contact.name }}</strong>
+                            <p>{{ contact.phone }}</p>
 
-                        <div class="contact-card">
-
-                            <div class="contact-avatar">
-                                {{ contact.name[0]|upper }}
-                            </div>
-
-                            <div class="contact-details">
-
-                                <strong>{{ contact.name }}</strong>
-
-                                <span>{{ contact.phone }}</span>
-
-                                <small>{{ contact.relationship }}</small>
-
-                            </div>
-
+                            <small>
+                                {{ contact.relationship }}
+                            </small>
                         </div>
 
-                    {% endfor %}
+                        <span class="contact-status">
+                            Saved
+                        </span>
 
-                {% else %}
+                    </div>
 
-                    <p>No emergency contacts added yet.</p>
+                {% endfor %}
 
-                {% endif %}
+            {% else %}
 
-            </div>
+                <p class="empty-message">
+                    No emergency contacts added yet.
+                </p>
+
+            {% endif %}
 
         </section>
 
 
-        <!-- NAVIGATION LINKS -->
-        <div class="links">
+        <!-- NAVIGATION -->
+
+        <section class="navigation">
 
             <a href="{{ url_for('history') }}">
-                Check-in History
+                Check-in History →
             </a>
 
-            <a href="{{ url_for('admin_dashboard') }}">
-                Admin Dashboard
+            <a href="{{ url_for('admin') }}">
+                Admin Dashboard →
             </a>
 
-        </div>
+        </section>
 
-    </div>
+    </main>
+
+</div>
+
+<!-- INITIALIZE ICONS -->
+
+<script>
+    lucide.createIcons();
+</script>
 
 </body>
 </html>
+

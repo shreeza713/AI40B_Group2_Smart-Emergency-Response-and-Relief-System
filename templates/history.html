@@ -1,9 +1,12 @@
 
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
-    <title>Safety History - ResponZa</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>ResponZa - Safety History</title>
 
     <link rel="stylesheet"
           href="{{ url_for('static', filename='css/style.css') }}">
@@ -13,33 +16,84 @@
 
 <div class="container">
 
-    <h1>Safety Check-in History</h1>
+    <header class="header">
+        <div>
+            <h1>ResponZa</h1>
+            <p>Safety Check-in History</p>
+        </div>
+    </header>
 
-    {% if checkins %}
-        <table>
-            <tr>
-                <th>Name</th>
-                <th>Status</th>
-                <th>Region</th>
-                <th>Date</th>
-                <th>Time</th>
-            </tr>
+    <main class="dashboard">
 
-            {% for item in checkins %}
-            <tr>
-                <td>{{ item.name }}</td>
-                <td>{{ item.status }}</td>
-                <td>{{ item.region }}</td>
-                <td>{{ item.date }}</td>
-                <td>{{ item.time }}</td>
-            </tr>
-            {% endfor %}
-        </table>
-    {% else %}
-        <p>No safety check-ins recorded yet.</p>
-    {% endif %}
+        <h2>My Safety History</h2>
 
-    <a href="{{ url_for('dashboard') }}">Back to Dashboard</a>
+        <p class="subtitle">
+            Your previously recorded safety confirmations.
+        </p>
+
+        <section class="card">
+
+            <h3>Check-in Records</h3>
+
+            {% if checkins %}
+
+                <div class="table-container">
+
+                    <table>
+
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>Status</th>
+                                <th>Region</th>
+                                <th>Date & Time</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            {% for item in checkins %}
+
+                                <tr>
+                                    <td>{{ item.id }}</td>
+
+                                    <td>{{ item.name }}</td>
+
+                                    <td>
+                                        <span class="safe-status">
+                                            {{ item.status }}
+                                        </span>
+                                    </td>
+
+                                    <td>{{ item.region }}</td>
+
+                                    <td>{{ item.date }}</td>
+                                </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            {% else %}
+
+                <p class="empty-message">
+                    No check-in records available.
+                </p>
+
+            {% endif %}
+
+        </section>
+
+        <a href="{{ url_for('dashboard') }}" class="back-link">
+            ← Back to Dashboard
+        </a>
+
+    </main>
 
 </div>
 
