@@ -7,10 +7,23 @@
 
 <main class="login-page">
 
-    <!-- LEFT BRAND PANEL -->
+    <!-- LARGE BACKGROUND LOGO ACROSS BOTH PANELS -->
+    <div class="background-emblem">
+        <img
+            src="{{ url_for('static', filename='image/responza-logo.jpg') }}"
+            alt="RespONZa Background Logo">
+    </div>
+
+
+    <!-- =================================
+         LEFT BRAND PANEL
+    ================================== -->
+
     <section class="brand-panel">
 
+        <!-- SMALL LOGO AND BRAND NAME -->
         <div class="brand-header">
+
             <img
                 src="{{ url_for('static', filename='image/responza-logo.jpg') }}"
                 alt="RespONZa Logo"
@@ -20,19 +33,27 @@
                 <h2>RespONZa</h2>
                 <span>EMERGENCY CONSOLE</span>
             </div>
+
         </div>
 
 
+        <!-- BRAND DESCRIPTION -->
         <div class="brand-description">
-            <h1>Every second gets a<br>squad moving.</h1>
+
+            <h1>
+                Every second gets a<br>
+                squad moving.
+            </h1>
 
             <p>
                 RespONZa connects dispatch, field responders and agencies
                 in one live view of every active incident.
             </p>
+
         </div>
 
 
+        <!-- STATISTICS -->
         <div class="brand-statistics">
 
             <div class="stat">
@@ -50,26 +71,27 @@
     </section>
 
 
-    <!-- RIGHT LOGIN PANEL -->
+    <!-- =================================
+         RIGHT LOGIN PANEL
+    ================================== -->
+
     <section class="login-panel">
-
-        <!-- LARGE FADED LOGO -->
-        <div class="background-emblem">
-            <img
-                src="{{ url_for('static', filename='image/responza-logo.jpg') }}"
-                alt="">
-        </div>
-
 
         <!-- LOGIN CARD -->
         <div class="login-card">
 
             <h2>Welcome</h2>
 
-            <form>
 
+            <!-- LOGIN FORM -->
+            <form method="POST" action="{{ url_for('login') }}">
+
+                <!-- EMAIL OR PHONE -->
                 <div class="form-group">
-                    <label for="identity">EMAIL OR PHONE NUMBER</label>
+
+                    <label for="identity">
+                        EMAIL OR PHONE NUMBER
+                    </label>
 
                     <input
                         type="text"
@@ -77,11 +99,16 @@
                         name="identity"
                         autocomplete="username"
                         required>
+
                 </div>
 
 
+                <!-- PASSWORD -->
                 <div class="form-group">
-                    <label for="password">PASSWORD</label>
+
+                    <label for="password">
+                        PASSWORD
+                    </label>
 
                     <input
                         type="password"
@@ -89,38 +116,55 @@
                         name="password"
                         autocomplete="current-password"
                         required>
+
                 </div>
 
 
+                <!-- REMEMBER ME AND FORGOT PASSWORD -->
                 <div class="login-options">
 
                     <label class="remember-me">
-                        <input type="checkbox" checked>
+
+                        <input
+                            type="checkbox"
+                            name="remember"
+                            checked>
+
                         <span>Keep this device signed in</span>
+
                     </label>
 
-                    <a href="/forgot-password">Forgot password</a>
+                    <a href="/forgot-password">
+                        Forgot password
+                    </a>
 
                 </div>
 
 
-                <button type="button" class="sign-in-button">
+                <!-- SIGN IN BUTTON -->
+                <button type="submit" class="sign-in-button">
                     Sign In
                 </button>
 
             </form>
 
 
+            <!-- REGISTER LINK -->
             <p class="register-text">
+
                 <a href="/register">
                     Need an account? Register here!
                 </a>
+
             </p>
 
 
+            <!-- EMERGENCY MESSAGE -->
             <div class="emergency-message">
+
                 For life-threatening emergencies,
                 always call <strong>100</strong> first.
+
             </div>
 
         </div>

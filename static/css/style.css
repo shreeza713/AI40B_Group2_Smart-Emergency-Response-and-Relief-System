@@ -1,60 +1,65 @@
 
-/* =========================================
-   RESPONZA - LOGIN & REGISTRATION
-   Figma-inspired frontend stylesheet
-========================================= */
-
-
-/* ---------- 1. GLOBAL RESET ---------- */
+/* =====================================
+   RESPONZA LOGIN PAGE
+===================================== */
 
 * {
-    margin: 0;
-    padding: 0;
     box-sizing: border-box;
 }
 
-html,
 body {
-    width: 100%;
-    min-height: 100%;
+    margin: 0;
+    font-family: Arial, sans-serif;
 }
 
-body {
-    font-family: Arial, Helvetica, sans-serif;
-    background: #fafafa;
-    color: #17243a;
-}
-
-a {
-    text-decoration: none;
-}
-
-
-/* ---------- 2. MAIN PAGE LAYOUT ---------- */
+/* =====================================
+   MAIN PAGE
+===================================== */
 
 .login-page {
     display: flex;
     width: 100%;
     min-height: 100vh;
+    position: relative;
+    overflow: hidden;
 }
 
-
-/* ---------- 3. LEFT BRAND PANEL ---------- */
+/* =====================================
+   LEFT BRAND PANEL
+===================================== */
 
 .brand-panel {
     width: 43%;
     min-height: 100vh;
-    padding: 55px 55px 65px;
+    position: relative;
+    z-index: 2;
 
-    background: #0b1729;
-    color: #ffffff;
+    background: #061326;
 
+    padding: 38px 55px 65px;
     display: flex;
     flex-direction: column;
 }
 
+/* LEFT PANEL BACKGROUND */
 
-/* BRAND LOGO AND NAME */
+.brand-panel::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: #0b1729;
+    z-index: 0;
+}
+
+/* LEFT CONTENT ABOVE WATERMARK */
+
+.brand-panel > * {
+    position: relative;
+    z-index: 2;
+    color: #ffffff;
+}
+
+/* SMALL LOGO */
 
 .brand-header {
     display: flex;
@@ -65,49 +70,23 @@ a {
 .brand-logo {
     width: 48px;
     height: 48px;
-    flex-shrink: 0;
-
     object-fit: contain;
-    background: #ffffff;
     border-radius: 50%;
-    border: 2px solid #ffffff;
 }
 
 .brand-name h2 {
-    font-size: 22px;
+    font-size: 19px;
+    margin: 0 0 3px;
     font-weight: 700;
-    letter-spacing: -0.5px;
-    margin-bottom: 3px;
 }
 
 .brand-name span {
-    display: block;
-    font-size: 8px;
-    letter-spacing: 0.8px;
-    color: #aab7c9;
+    font-size: 9px;
+    letter-spacing: 1px;
+    color: #aebbd0;
 }
 
-/* CENTER LOGO */
-
-.logo-container {
-    position: absolute;
-    top: 100%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    z-index: 10;
-}
-
-.logo-container img {
-    width: 110px;
-    height: 110px;
-    object-fit: contain;
-    border-radius: 50%;
-    background: white;
-    border: 4px solid white;
-}
-
-
-/* BRAND HEADING AND DESCRIPTION */
+/* LEFT HEADING */
 
 .brand-description {
     margin-top: auto;
@@ -119,386 +98,238 @@ a {
     font-size: 36px;
     line-height: 1.15;
     font-weight: 700;
-    letter-spacing: -0.8px;
-    margin-bottom: 17px;
+    margin-bottom: 18px;
+    color: #ffffff;
 }
 
 .brand-description p {
-    max-width: 430px;
-    font-size: 12px;
+    font-size: 14px;
     line-height: 1.7;
-    color: #9eacc0;
+    color: #b9c5d6;
+    max-width: 430px;
 }
 
-
-/* BRAND STATISTICS */
+/* STATISTICS */
 
 .brand-statistics {
     display: flex;
-    align-items: flex-start;
-    gap: 35px;
-    margin-bottom: 45px;
+    gap: 45px;
 }
 
 .stat h2 {
     font-size: 25px;
-    font-weight: 700;
-    margin-bottom: 8px;
+    margin: 0 0 10px;
+    color: #ffffff;
 }
 
 .stat span {
-    font-size: 8px;
-    letter-spacing: 0.5px;
-    color: #aab7c9;
+    font-size: 10px;
+    letter-spacing: 0.6px;
+    color: #b9c5d6;
 }
 
-
-/* ---------- 4. RIGHT PANEL ---------- */
+/* =====================================
+   RIGHT LOGIN PANEL
+===================================== */
 
 .login-panel {
     width: 57%;
     min-height: 100vh;
-
     position: relative;
-    overflow: hidden;
-
-    background: #fbfaf9;
 
     display: flex;
-    align-items: center;
     justify-content: center;
+    align-items: center;
+
+    background: transparent;
 }
 
+/* RIGHT PANEL BACKGROUND */
 
-/* ---------- 5. FADED BACKGROUND WATERMARK ---------- */
+.login-panel::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: #fbfaf9;
+    z-index: 0;
+}
+
+/* RIGHT CONTENT ABOVE WATERMARK */
+
+.login-panel > * {
+    position: relative;
+    z-index: 2;
+}
+
+/* =====================================
+   LARGE LOGO ACROSS BOTH PANELS
+===================================== */
 
 .background-emblem {
     position: absolute;
 
-    width: 620px;
-    height: 620px;
+    width: 650px;
+    height: 650px;
 
+    left: 43%;
     top: 50%;
-    left: 50%;
 
     transform: translate(-50%, -50%);
 
-    border-radius: 50%;
-    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
 
-    z-index: 0;
+    z-index: 1;
     pointer-events: none;
 }
 
 .background-emblem img {
     width: 100%;
     height: 100%;
-
     object-fit: contain;
-
-    opacity: 0.20;
+    opacity: 0.16;
 }
 
-
-/* ---------- 6. LOGIN CARD ---------- */
+/* =====================================
+   LOGIN CARD
+===================================== */
 
 .login-card {
     position: relative;
-    z-index: 1;
+    z-index: 2;
 
     width: 500px;
     max-width: calc(100% - 80px);
 
     padding: 45px 50px;
 
-    background: rgba(250, 249, 249, 0.95);
+    background: rgba(255, 255, 255, 0.65);
 
-    border: 1px solid #737d8a;
-    border-radius: 38px;
+    border: 1px solid #87909d;
+    border-radius: 35px;
 }
 
-.login-card > h2 {
-    font-size: 25px;
-    font-weight: 700;
-    color: #17243a;
-    margin-bottom: 27px;
+/* LOGIN HEADING */
+
+.login-card h2 {
+    font-size: 30px;
+    color: #142238;
+    margin: 0 0 25px;
 }
 
-
-/* ---------- 7. FORM FIELDS ---------- */
+/* FORM */
 
 .form-group {
-    margin-bottom: 17px;
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 18px;
 }
 
 .form-group label {
-    display: block;
-    font-size: 9px;
+    font-size: 10px;
     font-weight: 700;
-    color: #526078;
-    margin-bottom: 8px;
+    color: #34445f;
+    margin-bottom: 9px;
 }
 
 .form-group input {
     width: 100%;
-    height: 38px;
+    height: 42px;
+    padding: 10px 12px;
 
-    padding: 0 12px;
-
-    border: 1px solid #dce1e8;
-    border-radius: 6px;
-
-    background: #ffffff;
-
-    font-size: 12px;
-    color: #17243a;
+    border: 1px solid #d3dbe5;
+    border-radius: 7px;
 
     outline: none;
-    transition: 0.2s;
+    font-size: 14px;
+    background: #ffffff;
 }
 
 .form-group input:focus {
-    border-color: #ed5947;
-    box-shadow: 0 0 0 2px rgba(237, 89, 71, 0.1);
+    border-color: #f04438;
 }
 
-.form-group input::placeholder {
-    color: #a1a8b3;
-}
-
-
-/* ---------- 8. LOGIN OPTIONS ---------- */
+/* LOGIN OPTIONS */
 
 .login-options {
     display: flex;
     justify-content: space-between;
     align-items: center;
     gap: 10px;
-
-    margin: 8px 0 17px;
+    margin: 12px 0 18px;
+    font-size: 11px;
 }
 
 .remember-me {
     display: flex;
     align-items: center;
     gap: 6px;
-
-    font-size: 9px;
-    color: #526078;
 }
 
 .remember-me input {
-    width: 13px;
-    height: 13px;
-    accent-color: #ed4936;
+    accent-color: #f04438;
 }
 
 .login-options a {
-    font-size: 9px;
-    color: #244d8c;
+    color: #344d83;
+    text-decoration: none;
 }
 
-
-/* ---------- 9. MAIN BUTTON ---------- */
+/* SIGN IN BUTTON */
 
 .sign-in-button {
     width: 100%;
-    height: 38px;
+    height: 44px;
 
     border: none;
-    border-radius: 6px;
+    border-radius: 7px;
 
-    background: #ed4936;
-    color: #ffffff;
+    background: #f04438;
+    color: white;
 
-    font-size: 11px;
+    font-size: 14px;
     font-weight: 700;
-
     cursor: pointer;
-    transition: 0.2s;
 }
 
 .sign-in-button:hover {
-    background: #d83d2d;
+    background: #d9362b;
 }
 
-
-/* ---------- 10. REGISTER / LOGIN LINK ---------- */
+/* REGISTER LINK */
 
 .register-text {
-    margin-top: 15px;
-    font-size: 10px;
-    color: #526078;
+    font-size: 12px;
+    margin-top: 18px;
 }
 
 .register-text a {
-    color: #d9342d;
-    font-weight: 700;
+    color: #e53e32;
+    text-decoration: none;
+    font-weight: 600;
 }
 
-.register-text a:hover {
-    text-decoration: underline;
-}
-
-
-/* ---------- 11. EMERGENCY MESSAGE ---------- */
+/* EMERGENCY NOTICE */
 
 .emergency-message {
-    margin-top: 15px;
-    padding: 11px 13px;
+    margin-top: 20px;
+    padding: 13px;
 
-    background: #fff3d5;
-    border-left: 2px solid #e8b84e;
-    border-radius: 4px;
-
-    color: #805b16;
-    font-size: 9px;
-    line-height: 1.5;
-}
-
-
-/* =========================================
-   REGISTRATION PAGE STYLES
-========================================= */
-
-
-/* REGISTRATION CARD */
-
-.register-card {
-    width: 510px;
-    max-width: calc(100% - 70px);
-
-    padding: 32px 42px;
-
-    border-radius: 35px;
-}
-
-.register-card > h2 {
-    font-size: 24px;
-    margin-bottom: 7px;
-}
-
-.register-subtitle {
-    font-size: 11px;
-    color: #647084;
-    margin-bottom: 19px;
-}
-
-
-/* REGISTRATION INPUTS */
-
-.register-card .form-group {
-    margin-bottom: 12px;
-}
-
-.register-card .form-group label {
-    font-size: 8px;
-    margin-bottom: 6px;
-}
-
-.register-card .form-group input {
-    height: 34px;
-    font-size: 11px;
-}
-
-
-/* OTP INFORMATION */
-
-.otp-information {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-
-    padding: 9px 10px;
-    margin: 8px 0 13px;
-
-    background: #f0f4fa;
+    background: #fff3d7;
+    border-left: 3px solid #f4a623;
     border-radius: 5px;
 
-    color: #40516b;
-    font-size: 9px;
+    color: #79500d;
+    font-size: 11px;
     line-height: 1.5;
 }
 
-.otp-information span {
-    color: #ed5947;
-    font-weight: 700;
-    font-size: 13px;
-}
+/* =====================================
+   RESPONSIVE DESIGN
+===================================== */
 
-
-/* TERMS AND CONDITIONS */
-
-.terms-option {
-    display: flex;
-    align-items: center;
-    gap: 7px;
-
-    margin-bottom: 15px;
-
-    font-size: 10px;
-    color: #526078;
-}
-
-.terms-option input {
-    width: 13px;
-    height: 13px;
-    accent-color: #ed4936;
-}
-
-
-/* REGISTRATION BUTTON */
-
-.register-card .sign-in-button {
-    height: 38px;
-}
-
-
-/* REGISTRATION FOOTER */
-
-.register-card .register-text {
-    margin-top: 14px;
-}
-
-.register-card .emergency-message {
-    margin-top: 13px;
-}
-
-
-/* =========================================
-   12. RESPONSIVE DESIGN
-========================================= */
-
-@media (max-width: 1100px) {
-
-    .brand-panel {
-        padding: 40px;
-    }
-
-    .brand-description h1 {
-        font-size: 30px;
-    }
-
-    .brand-statistics {
-        gap: 25px;
-    }
-
-    .login-card {
-        padding: 38px;
-    }
-
-    .background-emblem {
-        width: 500px;
-        height: 500px;
-    }
-
-    .register-card {
-        padding: 28px 30px;
-    }
-}
-
-
-@media (max-width: 750px) {
+@media (max-width: 850px) {
 
     .login-page {
         flex-direction: column;
@@ -510,63 +341,53 @@ a {
     }
 
     .brand-panel {
-        min-height: 380px;
-        padding: 30px;
-    }
-
-    .brand-description h1 {
-        font-size: 30px;
-    }
-
-    .brand-statistics {
-        margin-bottom: 0;
+        min-height: 430px;
+        padding: 35px;
     }
 
     .login-panel {
         min-height: 650px;
-        padding: 35px 15px;
+        padding: 40px 0;
     }
 
-    .login-card,
-    .register-card {
-        width: 100%;
-        max-width: 500px;
-        padding: 32px 25px;
-    }
-
-    .background-emblem {
-        width: 420px;
-        height: 420px;
-    }
-}
-
-
-@media (max-width: 420px) {
-
-    .brand-panel {
-        padding: 25px;
+    .brand-description {
+        margin-top: 70px;
+        margin-bottom: 60px;
     }
 
     .brand-description h1 {
-        font-size: 26px;
+        font-size: 32px;
+    }
+
+    .background-emblem {
+        width: 550px;
+        height: 550px;
+        left: 50%;
+        top: 50%;
+    }
+}
+
+@media (max-width: 480px) {
+
+    .brand-panel {
+        padding: 28px 24px;
+    }
+
+    .brand-description h1 {
+        font-size: 29px;
     }
 
     .brand-statistics {
         gap: 25px;
     }
 
-    .stat h2 {
-        font-size: 22px;
+    .login-card {
+        max-width: calc(100% - 35px);
+        padding: 32px 25px;
     }
 
-    .login-card,
-    .register-card {
-        padding: 27px 20px;
-        border-radius: 25px;
+    .background-emblem {
+        width: 450px;
+        height: 450px;
     }
-
-    .login-options {
-        flex-wrap: wrap;
-    }
-
 }
