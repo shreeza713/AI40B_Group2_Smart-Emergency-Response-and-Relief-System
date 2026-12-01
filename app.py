@@ -20,7 +20,8 @@ def load_data(filename):
 
     try:
         with open(filename, "r") as file:
-            return json.load(file)
+            data = json.load(file)
+            return data if isinstance(data, list) else []
     except (json.JSONDecodeError, OSError):
         return []
 
@@ -30,7 +31,6 @@ def save_data(filename, data):
         json.dump(data, file, indent=4)
 
 
-# Load existing records
 checkins = load_data("checkins.json")
 emergency_contacts = load_data("contacts.json")
 notifications = load_data("notifications.json")
@@ -48,46 +48,22 @@ current_user = {
 
 
 # ==========================================
-# NEPAL EMERGENCY SERVICES
+# EMERGENCY SERVICES
 # ==========================================
 
 emergency_services = [
-    {
-        "name": "Nepal Police",
-        "number": "100",
-        "description": "Police emergency assistance",
-        "category": "Police"
-    },
-    {
-        "name": "Ambulance",
-        "number": "102",
-        "description": "Medical emergency and ambulance",
-        "category": "Medical"
-    },
-    {
-        "name": "Fire Brigade",
-        "number": "101",
-        "description": "Fire and rescue assistance",
-        "category": "Fire"
-    },
-    {
-        "name": "Disaster Rescue Hotline",
-        "number": "1234",
-        "description": "Flood rescue and disaster emergency assistance",
-        "category": "Disaster"
-    },
-    {
-        "name": "Weather and Flood Information",
-        "number": "1155",
-        "description": "Weather forecasts and flood information",
-        "category": "Flood"
-    },
-    {
-        "name": "Armed Police Force",
-        "number": "1114",
-        "description": "Armed Police Force emergency support",
-        "category": "Rescue"
-    }
+    {"name": "Nepal Police", "number": "100",
+     "description": "Police emergency assistance"},
+    {"name": "Ambulance", "number": "102",
+     "description": "Medical emergency assistance"},
+    {"name": "Fire Brigade", "number": "101",
+     "description": "Fire and rescue assistance"},
+    {"name": "Disaster Rescue Hotline", "number": "1234",
+     "description": "Disaster emergency assistance"},
+    {"name": "Weather and Flood Information", "number": "1155",
+     "description": "Weather and flood information"},
+    {"name": "Armed Police Force", "number": "1114",
+     "description": "Rescue assistance"}
 ]
 
 
@@ -100,22 +76,75 @@ emergency_services = [
 def dashboard():
     return render_template(
         "index.html",
-        contacts=emergency_contacts
+        user=current_user,
+        active_page="dashboard"
     )
 
 
 # ==========================================
-# 1. MARK MYSELF AS SAFE
+# REPORT
+# ==========================================
+
+@app.route("/report")
+def report():
+    return render_template(
+        "report.html",
+        user=current_user,
+        active_page="report"
+    )
+
+
+# ==========================================
+# ALERTS
+# ==========================================
+
+@app.route("/alerts")
+def alerts():
+
+    user_notifications = [
+        item for item in notifications
+        if item.get("user_id") == current_user["id"]
+    ]
+
+    user_checkins = [
+        item for item in checkins
+        if item.get("user_id") == current_user["id"]
+    ]
+
+    user_notifications.reverse()
+    user_checkins.reverse()
+
+    return render_template(
+        "alerts.html",
+        user=current_user,
+        notifications=user_notifications,
+        contacts=emergency_contacts,
+        checkins=user_checkins,
+        active_page="alerts"
+    )
+
+
+# ==========================================
+# MARK MYSELF AS SAFE
 # ==========================================
 
 @app.route("/mark-safe", methods=["POST"])
 def mark_safe():
 
-    region = request.form.get("region", "Kathmandu")
-    current_time = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    region = request.form.get("region", "Kathmandu").strip()
+
+    if not region:
+        region = "Kathmandu"
+
+    current_time = datetime.now().strftime(
+        "%Y-%m-%d %H:%M:%S"
+    )
 
     checkin = {
-        "id": len(checkins) + 1,
+        "id": max(
+            [item.get("id", 0) for item in checkins],
+            default=0
+        ) + 1,
         "user_id": current_user["id"],
         "name": current_user["name"],
         "status": "Safe",
@@ -123,11 +152,9 @@ def mark_safe():
         "date": current_time
     }
 
-    # Save check-in
     checkins.append(checkin)
     save_data("checkins.json", checkins)
 
-    # Record notifications for emergency contacts
     for contact in emergency_contacts:
 
         notification = {
@@ -136,8 +163,7 @@ def mark_safe():
             "phone": contact["phone"],
             "message": (
                 current_user["name"]
-                + " has marked themselves SAFE. Check-in time: "
-                + current_time
+                + " has marked themselves SAFE."
             ),
             "date": current_time,
             "status": "Notification recorded"
@@ -145,49 +171,38 @@ def mark_safe():
 
         notifications.append(notification)
 
-        print("\n========== RESPONZA SAFE ALERT ==========")
-        print("Contact:", contact["name"])
-        print("Phone:", contact["phone"])
-        print(notification["message"])
-        print("=========================================\n")
+        print("SAFE ALERT:", notification)
 
     save_data("notifications.json", notifications)
 
     flash(
-        "You are safe! Your check-in has been recorded "
-        "and notification records have been created.",
+        "You are safe! Your check-in has been recorded.",
         "success"
     )
 
-    return redirect(url_for("dashboard"))
+    return redirect(url_for("alerts"))
 
 
 # ==========================================
-# 2. ADD EMERGENCY CONTACT
+# ADD EMERGENCY CONTACT
 # ==========================================
 
 @app.route("/add-contact", methods=["POST"])
 def add_contact():
 
-    # Support both versions of the HTML form
-    name = (
-        request.form.get("name")
-        or request.form.get("contact_name", "")
-    ).strip()
-
-    phone = (
-        request.form.get("phone")
-        or request.form.get("contact_phone", "")
-    ).strip()
-
+    name = request.form.get("name", "").strip()
+    phone = request.form.get("phone", "").strip()
     relationship = request.form.get("relationship", "").strip()
 
     if not name or not phone or not relationship:
-        flash("Please fill in all emergency contact details.", "danger")
-        return redirect(url_for("dashboard"))
+        flash("Please complete all contact details.", "danger")
+        return redirect(url_for("alerts"))
 
     contact = {
-        "id": len(emergency_contacts) + 1,
+        "id": max(
+            [item.get("id", 0) for item in emergency_contacts],
+            default=0
+        ) + 1,
         "name": name,
         "phone": phone,
         "relationship": relationship
@@ -198,46 +213,54 @@ def add_contact():
 
     flash("Emergency contact added successfully!", "success")
 
-    return redirect(url_for("dashboard"))
+    return redirect(url_for("alerts"))
 
 
 # ==========================================
-# 3. REQUEST HELP / SOS
+# REQUEST EMERGENCY HELP
 # ==========================================
 
 @app.route("/request-help", methods=["POST"])
 def request_help():
 
-    emergency_type = request.form.get(
-        "emergency_type",
-        "General Emergency"
-    )
+    emergency_type = request.form.get("emergency_type", "")
 
-    current_time = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    allowed_types = [
+        "Medical Emergency",
+        "Fire",
+        "Flood",
+        "Earthquake",
+        "Accident",
+        "Other"
+    ]
+
+    if emergency_type not in allowed_types:
+        flash("Please select a valid emergency type.", "danger")
+        return redirect(url_for("report"))
 
     help_request = {
-        "id": len(help_requests) + 1,
+        "id": max(
+            [item.get("id", 0) for item in help_requests],
+            default=0
+        ) + 1,
         "user_id": current_user["id"],
         "name": current_user["name"],
         "emergency_type": emergency_type,
         "status": "Pending",
         "region": "Kathmandu",
-        "date": current_time
+        "date": datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     }
 
     help_requests.append(help_request)
     save_data("help_requests.json", help_requests)
 
-    flash(
-        "Your help request has been recorded.",
-        "danger"
-    )
+    flash("Your emergency request has been recorded.", "success")
 
-    return redirect(url_for("dashboard"))
+    return redirect(url_for("report"))
 
 
 # ==========================================
-# 4. CHECK-IN HISTORY
+# CHECK-IN HISTORY
 # ==========================================
 
 @app.route("/history")
@@ -252,22 +275,22 @@ def history():
 
     return render_template(
         "history.html",
-        checkins=user_checkins
+        checkins=user_checkins,
+        user=current_user,
+        active_page="alerts"
     )
 
 
 # ==========================================
-# 5. ADMIN DASHBOARD
+# ADMIN
 # ==========================================
 
 @app.route("/admin")
 def admin():
 
-    # Find latest check-in for each user
     latest_checkins = {}
 
     for item in checkins:
-
         user_id = item.get("user_id")
 
         if user_id is None:
@@ -279,15 +302,11 @@ def admin():
         ):
             latest_checkins[user_id] = item
 
-    # Count currently safe users
     safe_users = [
         item for item in latest_checkins.values()
-        if item["status"] == "Safe"
+        if item.get("status") == "Safe"
     ]
 
-    total_safe = len(safe_users)
-
-    # Count safe users by region
     region_counts = defaultdict(int)
 
     for item in safe_users:
@@ -295,30 +314,60 @@ def admin():
 
     return render_template(
         "admin.html",
-        total_safe=total_safe,
+        user=current_user,
+        total_safe=len(safe_users),
         region_counts=dict(region_counts),
-        regions=dict(region_counts),
         safe_users=safe_users,
         help_requests=help_requests,
-        notifications=notifications
+        notifications=notifications,
+        active_page="admin"
     )
 
 
 # ==========================================
-# 6. NEPAL EMERGENCY CONTACTS PAGE
+# EMERGENCY SERVICES
 # ==========================================
 
 @app.route("/emergency-contacts")
 def emergency_contacts_page():
 
     return render_template(
-        "emergency_contacts.html",
+        "report.html",
+        user=current_user,
+        active_page="report",
         services=emergency_services
     )
 
 
 # ==========================================
-# RUN FLASK APPLICATION
+# BLANK SIDEBAR PAGES
+# ==========================================
+
+@app.route("/blank/<section>")
+def blank_page(section):
+
+    allowed_sections = [
+        "dashboard",
+        "report",
+        "map",
+        "incidents",
+        "admin",
+        "security"
+    ]
+
+    if section not in allowed_sections:
+        return redirect(url_for("alerts"))
+
+    return render_template(
+        "blank.html",
+        section=section,
+        user=current_user,
+        active_page=section
+    )
+
+
+# ==========================================
+# RUN APPLICATION
 # ==========================================
 
 if __name__ == "__main__":

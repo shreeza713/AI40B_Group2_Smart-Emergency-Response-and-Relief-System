@@ -1,165 +1,99 @@
 
-<!DOCTYPE html>
-<html lang="en">
+{% extends "base.html" %}
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+{% block title %}Admin{% endblock %}
+{% block header_title %}Admin Dashboard{% endblock %}
 
-    <title>ResponZa - Admin Dashboard</title>
+{% block content %}
 
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='css/style.css') }}">
-</head>
+<div class="page-heading">
+    <h2>Safety Overview</h2>
+    <p>Monitor recorded safety check-ins.</p>
+</div>
 
-<body>
+<div class="stats-grid">
 
-<div class="container">
+    <div class="stat-card">
+        <h3>Total Safe Users</h3>
+        <p>{{ total_safe }}</p>
+    </div>
 
-    <header class="header">
-        <div>
-            <h1>ResponZa</h1>
-            <p>Admin Monitoring Dashboard</p>
-        </div>
+    <div class="stat-card">
+        <h3>Help Requests</h3>
+        <p>{{ help_requests|length }}</p>
+    </div>
 
-        <span class="admin-label">Administrator</span>
-    </header>
-
-    <main class="dashboard">
-
-        <h2>Safety Overview</h2>
-
-        <p class="subtitle">
-            Monitor users who have confirmed their safety.
-        </p>
-
-        <!-- TOTAL SAFE USERS -->
-
-        <section class="count-card">
-
-            <div class="safe-icon">✓</div>
-
-            <div>
-                <h2>{{ total_safe }}</h2>
-                <p>Total Users Marked Safe</p>
-            </div>
-
-        </section>
-
-        <!-- REGIONAL SAFE COUNTS -->
-
-        <section class="card">
-
-            <h3>Safe Users by Region</h3>
-
-            {% if region_counts %}
-
-                {% for region, count in region_counts.items() %}
-
-                    <div class="region-item">
-
-                        <div>
-                            <strong>{{ region }}</strong>
-                            <p>Users currently marked safe</p>
-                        </div>
-
-                        <span class="region-count">
-                            {{ count }}
-                        </span>
-
-                    </div>
-
-                {% endfor %}
-
-            {% else %}
-
-                <p class="empty-message">
-                    No safety data available.
-                </p>
-
-            {% endif %}
-
-        </section>
-
-        <!-- LATEST SAFE USERS -->
-
-        <section class="card">
-
-            <h3>Latest Safety Confirmations</h3>
-
-            {% if safe_users %}
-
-                {% for user in safe_users %}
-
-                    <div class="contact-item">
-
-                        <div>
-                            <strong>{{ user.name }}</strong>
-                            <p>Region: {{ user.region }}</p>
-                            <small>{{ user.date }}</small>
-                        </div>
-
-                        <span class="safe-status">
-                            {{ user.status }}
-                        </span>
-
-                    </div>
-
-                {% endfor %}
-
-            {% else %}
-
-                <p class="empty-message">
-                    No safe users recorded.
-                </p>
-
-            {% endif %}
-
-        </section>
-
-        <!-- HELP REQUESTS -->
-
-        <section class="card">
-
-            <h3>Emergency Help Requests</h3>
-
-            {% if help_requests %}
-
-                {% for item in help_requests %}
-
-                    <div class="region-item">
-
-                        <div>
-                            <strong>{{ item.name }}</strong>
-                            <p>{{ item.emergency_type }}</p>
-                            <small>{{ item.date }}</small>
-                        </div>
-
-                        <span class="contact-status">
-                            {{ item.status }}
-                        </span>
-
-                    </div>
-
-                {% endfor %}
-
-            {% else %}
-
-                <p class="empty-message">
-                    No help requests recorded.
-                </p>
-
-            {% endif %}
-
-        </section>
-
-        <a href="{{ url_for('dashboard') }}" class="back-link">
-            ← Back to Dashboard
-        </a>
-
-    </main>
+    <div class="stat-card">
+        <h3>Notifications</h3>
+        <p>{{ notifications|length }}</p>
+    </div>
 
 </div>
 
-</body>
-</html>
+<section class="notification-section">
+
+    <div class="section-heading">
+        <h3>Safe Users by Region</h3>
+    </div>
+
+    {% if region_counts %}
+
+        {% for region, count in region_counts.items() %}
+
+            <div class="notification-item">
+                <div class="notification-content">
+                    <h4>{{ region }}</h4>
+                    <p>Recorded safe check-ins</p>
+                </div>
+
+                <span class="notification-badge safe-badge">
+                    {{ count }} users
+                </span>
+            </div>
+
+        {% endfor %}
+
+    {% else %}
+
+        <div class="empty-notification">
+            No safe-user records available.
+        </div>
+
+    {% endif %}
+
+</section>
+
+<section class="notification-section">
+
+    <div class="section-heading">
+        <h3>Emergency Help Requests</h3>
+    </div>
+
+    {% if help_requests %}
+
+        {% for item in help_requests %}
+
+            <div class="notification-item">
+                <div class="notification-content">
+                    <h4>{{ item.name }} - {{ item.emergency_type }}</h4>
+                    <p>{{ item.region }} · {{ item.date }}</p>
+                </div>
+
+                <span class="notification-badge action">
+                    {{ item.status }}
+                </span>
+            </div>
+
+        {% endfor %}
+
+    {% else %}
+
+        <div class="empty-notification">
+            No emergency requests available.
+        </div>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}

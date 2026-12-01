@@ -1,0 +1,44 @@
+
+{% extends "base.html" %}
+
+{% block title %}Report{% endblock %}
+{% block header_title %}Emergency Report{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+    <h2>Request Emergency Help</h2>
+    <p>Submit an emergency assistance request.</p>
+</div>
+
+<section class="notification-section report-card">
+
+    <div class="section-heading">
+        <h3>Emergency Details</h3>
+    </div>
+
+    <form action="{{ url_for('request_help') }}"
+          method="POST"
+          class="report-form">
+
+        <label for="emergency_type">Emergency Type</label>
+
+        <select id="emergency_type" name="emergency_type" required>
+            <option value="">Select emergency type</option>
+            <option value="Medical Emergency">Medical Emergency</option>
+            <option value="Fire">Fire</option>
+            <option value="Flood">Flood</option>
+            <option value="Earthquake">Earthquake</option>
+            <option value="Accident">Accident</option>
+            <option value="Other">Other</option>
+        </select>
+
+        <button type="submit" class="safe-button">
+            Submit Emergency Request
+        </button>
+
+    </form>
+
+</section>
+
+{% endblock %}

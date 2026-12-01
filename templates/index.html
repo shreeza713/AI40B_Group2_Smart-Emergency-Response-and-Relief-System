@@ -1,305 +1,32 @@
 
-<!DOCTYPE html>
-<html lang="en">
+{% extends "base.html" %}
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+{% block title %}Dashboard{% endblock %}
+{% block header_title %}Dashboard{% endblock %}
 
-    <title>ResponZa - Emergency Dashboard</title>
+{% block content %}
 
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='css/style.css') }}">
-
-    <script src="https://unpkg.com/lucide@latest"></script>
-</head>
-
-<body>
-
-<!-- SIDEBAR -->
-
-<aside class="sidebar">
-
-    <div class="sidebar__logo">
-        <img src="{{ url_for('static', filename='images/logo.png') }}"
-             alt="ResponZa Logo">
-    </div>
-
-    <ul class="sidebar__nav">
-
-        <li>
-            <a href="{{ url_for('dashboard') }}"
-               class="sidebar__item {% if request.endpoint == 'dashboard' %}is-active{% endif %}">
-                <i data-lucide="layout-dashboard"></i>
-                <span class="sidebar__label">Dashboard</span>
-            </a>
-        </li>
-
-        <li>
-            <a href="#" class="sidebar__item">
-                <i data-lucide="map"></i>
-                <span class="sidebar__label">Map</span>
-            </a>
-        </li>
-
-        <li>
-            <a href="#" class="sidebar__item">
-                <i data-lucide="alert-triangle"></i>
-                <span class="sidebar__label">Alerts</span>
-            </a>
-        </li>
-
-        <li>
-            <a href="{{ url_for('history') }}"
-               class="sidebar__item {% if request.endpoint == 'history' %}is-active{% endif %}">
-                <i data-lucide="history"></i>
-                <span class="sidebar__label">History</span>
-            </a>
-        </li>
-
-        <li>
-            <a href="{{ url_for('admin') }}"
-               class="sidebar__item {% if request.endpoint == 'admin' %}is-active{% endif %}">
-                <i data-lucide="shield-check"></i>
-                <span class="sidebar__label">Admin</span>
-            </a>
-        </li>
-
-        <li>
-            <a href="#" class="sidebar__item">
-                <i data-lucide="settings"></i>
-                <span class="sidebar__label">Settings</span>
-            </a>
-        </li>
-
-    </ul>
-
-</aside>
-
-
-<!-- MAIN CONTAINER -->
-
-<div class="container">
-
-    <!-- HEADER -->
-
-    <header class="header">
-
-        <div>
-            <h1>ResponZa</h1>
-            <p>Emergency Response System</p>
-        </div>
-
-        <span class="user-name">Sashank Joshi</span>
-
-    </header>
-
-
-    <main class="dashboard">
-
-        <h2>Emergency Dashboard</h2>
-
-        <p class="subtitle">
-            Manage your safety and emergency alerts.
-        </p>
-
-
-        <!-- FLASH MESSAGES -->
-
-        {% with messages = get_flashed_messages(with_categories=true) %}
-
-            {% for category, message in messages %}
-
-                <div class="flash-message {{ category }}">
-                    {{ message }}
-                </div>
-
-            {% endfor %}
-
-        {% endwith %}
-
-
-        <!-- MARK MYSELF AS SAFE -->
-
-        <section class="safe-card">
-
-            <div class="safe-content">
-
-                <div class="safe-icon">✓</div>
-
-                <div>
-                    <h3>Mark Yourself as Safe</h3>
-
-                    <p>
-                        Quickly reassure your family and
-                        emergency contacts that you are safe.
-                    </p>
-                </div>
-
-            </div>
-
-            <form action="{{ url_for('mark_safe') }}" method="POST">
-
-                <select name="region" required>
-                    <option value="Kathmandu">Kathmandu</option>
-                    <option value="Pokhara">Pokhara</option>
-                    <option value="Lalitpur">Lalitpur</option>
-                    <option value="Bhaktapur">Bhaktapur</option>
-                    <option value="Chitwan">Chitwan</option>
-                    <option value="Other">Other</option>
-                </select>
-
-                <button type="submit" class="safe-button">
-                    ✓ I'M SAFE
-                </button>
-
-            </form>
-
-        </section>
-
-
-        <!-- EMERGENCY ASSISTANCE -->
-
-        <section class="card">
-
-            <h3>Emergency Assistance</h3>
-
-            <p>
-                Request assistance during an emergency.
-            </p>
-
-            <form action="{{ url_for('request_help') }}" method="POST">
-
-                <select name="emergency_type" required>
-
-                    <option value="Medical Emergency">Medical Emergency</option>
-                    <option value="Fire">Fire</option>
-                    <option value="Flood">Flood</option>
-                    <option value="Earthquake">Earthquake</option>
-                    <option value="Accident">Accident</option>
-                    <option value="Other">Other</option>
-
-                </select>
-
-                <button type="submit" class="help-button">
-                    I'M NOT SAFE - REQUEST HELP
-                </button>
-
-            </form>
-
-        </section>
-
-
-        <!-- EMERGENCY CONTACTS -->
-
-        <section class="card">
-
-            <h3>Emergency Contacts</h3>
-
-            <p>
-                Add trusted people who can be notified
-                when you confirm your safety.
-            </p>
-
-            <!-- ADD CONTACT FORM -->
-
-            <form action="{{ url_for('add_contact') }}"
-                  method="POST"
-                  class="contact-form">
-
-                <input type="text"
-                       name="name"
-                       placeholder="Contact Name"
-                       required>
-
-                <input type="tel"
-                       name="phone"
-                       placeholder="Phone Number"
-                       required>
-
-                <input type="text"
-                       name="relationship"
-                       placeholder="Relationship (e.g. Family)"
-                       required>
-
-                <button type="submit" class="add-button">
-                    + Add Contact
-                </button>
-
-            </form>
-
-
-            <!-- SAVED CONTACTS -->
-
-            <h4>My Saved Contacts</h4>
-
-            {% if contacts %}
-
-                {% for contact in contacts %}
-
-                    <div class="contact-item">
-
-                        <div class="contact-avatar">
-                            {{ contact.name[0]|upper }}
-                        </div>
-
-                        <div>
-                            <strong>{{ contact.name }}</strong>
-
-                            <p>{{ contact.phone }}</p>
-
-                            <small>
-                                {{ contact.relationship }}
-                            </small>
-                        </div>
-
-                        <span class="contact-status">
-                            Saved
-                        </span>
-
-                    </div>
-
-                {% endfor %}
-
-            {% else %}
-
-                <p class="empty-message">
-                    No emergency contacts added yet.
-                </p>
-
-            {% endif %}
-
-        </section>
-
-
-        <!-- NAVIGATION -->
-
-        <section class="navigation">
-
-            <a href="{{ url_for('history') }}">
-                Check-in History →
-            </a>
-
-            <a href="{{ url_for('admin') }}">
-                Admin Dashboard →
-            </a>
-
-            <a href="{{ url_for('emergency_contacts_page') }}">
-                Emergency Services →
-            </a>
-
-        </section>
-
-    </main>
-
+<div class="page-heading">
+    <h2>Welcome to ResponZa</h2>
+    <p>Emergency Response System</p>
 </div>
 
+<div class="notification-section">
+    <div class="section-heading">
+        <h3>Quick Access</h3>
+    </div>
 
-<!-- INITIALIZE ICONS -->
+    <div class="notification-item">
+        <div class="notification-content">
+            <h4>Safety Check-in</h4>
+            <p>Confirm your safety through the Alerts section.</p>
+        </div>
 
-<script>
-    lucide.createIcons();
-</script>
+        <a href="{{ url_for('alerts') }}"
+           class="notification-badge info-badge">
+            Open Alerts
+        </a>
+    </div>
+</div>
 
-</body>
-</html>
+{% endblock %}

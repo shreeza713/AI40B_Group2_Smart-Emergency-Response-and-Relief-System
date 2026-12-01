@@ -1,0 +1,226 @@
+
+{% extends "base.html" %}
+
+{% block title %}Alerts{% endblock %}
+{% block header_title %}Notifications{% endblock %}
+{% block header_subtitle %}Alerts inbox{% endblock %}
+
+{% block content %}
+
+<div class="alerts-container">
+
+    <div class="page-heading">
+        <h2>Notifications</h2>
+        <p>{{ notifications|length }} notification records</p>
+    </div>
+
+
+    <!-- MARK MYSELF AS SAFE -->
+    <section class="safety-card">
+
+        <div class="safety-card-heading">
+            <h3>Safety Check-in</h3>
+            <span class="available-badge">Available</span>
+        </div>
+
+        <div class="safety-card-body">
+
+            <div class="safety-icon">✓</div>
+
+            <div class="safety-description">
+                <h3>Are you safe?</h3>
+                <p>
+                    Let your emergency contacts know that you are safe.
+                    Your check-in will be recorded in your safety history.
+                </p>
+            </div>
+
+        </div>
+
+        <form action="{{ url_for('mark_safe') }}" method="POST">
+
+            <div class="safety-form">
+
+                <div class="region-field">
+                    <label for="region">Your current region</label>
+
+                    <input
+                        type="text"
+                        id="region"
+                        name="region"
+                        value="Kathmandu"
+                        required
+                    >
+                </div>
+
+                <button type="submit" class="safe-button">
+                    ✓ I'M SAFE
+                </button>
+
+            </div>
+
+        </form>
+
+        <div class="safety-footer">
+            Your safety check-in will be recorded in your history.
+        </div>
+
+    </section>
+
+
+    <!-- NEEDS ATTENTION -->
+    <section class="notification-section">
+
+        <div class="section-heading">
+            <h3>Needs your attention</h3>
+        </div>
+
+        {% if notifications %}
+
+            {% for notification in notifications[:3] %}
+
+                <div class="notification-item">
+
+                    <div class="notification-indicator urgent-indicator"></div>
+
+                    <div class="notification-content">
+                        <h4>Safety notification recorded</h4>
+                        <p>{{ notification.message }}</p>
+                        <small>
+                            {{ notification.contact_name }}
+                            · {{ notification.date }}
+                        </small>
+                    </div>
+
+                    <span class="notification-badge action">
+                        Recorded
+                    </span>
+
+                </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <div class="empty-notification">
+                No notifications at the moment.
+            </div>
+
+        {% endif %}
+
+    </section>
+
+
+    <!-- UPDATES -->
+    <section class="notification-section">
+
+        <div class="section-heading">
+            <h3>Updates</h3>
+        </div>
+
+        <div class="notification-item">
+
+            <div class="notification-indicator info-indicator"></div>
+
+            <div class="notification-content">
+                <h4>Safety check-in history</h4>
+                <p>View your previous safety check-ins.</p>
+            </div>
+
+            <a href="{{ url_for('history') }}"
+               class="notification-badge info-badge">
+                History
+            </a>
+
+        </div>
+
+        <div class="notification-item">
+
+            <div class="notification-indicator info-indicator"></div>
+
+            <div class="notification-content">
+                <h4>Emergency contacts</h4>
+                <p>{{ contacts|length }} contacts registered.</p>
+            </div>
+
+            <span class="notification-badge info-badge">
+                Contacts
+            </span>
+
+        </div>
+
+    </section>
+
+
+    <!-- RECENT CHECK-INS -->
+    <section class="notification-section">
+
+        <div class="section-heading">
+            <h3>Recent safety check-ins</h3>
+        </div>
+
+        {% if checkins %}
+
+            {% for item in checkins[:5] %}
+
+                <div class="notification-item">
+
+                    <div class="notification-indicator safe-indicator"></div>
+
+                    <div class="notification-content">
+                        <h4>You marked yourself {{ item.status }}</h4>
+                        <p>
+                            {{ item.region }} · {{ item.date }}
+                        </p>
+                    </div>
+
+                    <span class="notification-badge safe-badge">
+                        {{ item.status }}
+                    </span>
+
+                </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <div class="empty-notification">
+                No safety check-ins recorded yet.
+            </div>
+
+        {% endif %}
+
+    </section>
+
+
+    <!-- ADD EMERGENCY CONTACT -->
+    <section class="notification-section">
+
+        <div class="section-heading">
+            <h3>Add Emergency Contact</h3>
+        </div>
+
+        <form action="{{ url_for('add_contact') }}"
+              method="POST"
+              class="contact-form">
+
+            <input type="text" name="name"
+                   placeholder="Contact name" required>
+
+            <input type="text" name="phone"
+                   placeholder="Phone number" required>
+
+            <input type="text" name="relationship"
+                   placeholder="Relationship" required>
+
+            <button type="submit" class="contact-button">
+                Add Contact
+            </button>
+
+        </form>
+
+    </section>
+
+</div>
+
+{% endblock %}
