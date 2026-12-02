@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}ResponZa — Security{% endblock %}
+{% block title %}{{ app_name }} — Security{% endblock %}
 {% block header_title %}Security{% endblock %}
 {% block header_subtitle %}Privacy &amp; data protection{% endblock %}
 
@@ -9,14 +9,6 @@
     <h2>Security &amp; data privacy</h2>
     <p>Story 1.2 · Encryption, third-party consent &amp; account deletion · {{ region }}</p>
   </div>
-
-  {% if message %}
-    <div class="notice-bar">{{ message }}</div>
-  {% endif %}
-
-  {% if error %}
-    <div class="error-bar">{{ error }}</div>
-  {% endif %}
 
   <!-- 4 Top Stat Cards -->
   <section class="metrics-row" aria-label="Security Overview Metrics">
@@ -48,9 +40,9 @@
       <div class="panel-header">
         <span class="panel-title">Encryption &amp; protection status</span>
         {% if show_policy %}
-          <a href="{{ url_for('home', policy='0') }}" class="panel-link">Hide rules</a>
+          <a href="{{ url_for('security.security_home', policy='0') }}" class="panel-link">Hide rules</a>
         {% else %}
-          <a href="{{ url_for('home', policy='1') }}" class="panel-link">Data rules</a>
+          <a href="{{ url_for('security.security_home', policy='1') }}" class="panel-link">Data rules</a>
         {% endif %}
       </div>
 
@@ -77,7 +69,8 @@
     </div>
 
     <!-- Right Panel: Explicit Third-Party Sharing Consent -->
-    <form class="panel" method="POST" action="{{ url_for('save_consent') }}">
+    <form class="panel" method="POST" action="{{ url_for('security.save_consent') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
       <div class="panel-header">
         <span class="panel-title">Third-party sharing consent</span>
         {% if enabled_consents_count == 0 %}
@@ -136,7 +129,8 @@
       </div>
     </div>
 
-    <form class="delete-form-box" method="POST" action="{{ url_for('request_deletion') }}">
+    <form class="delete-form-box" method="POST" action="{{ url_for('security.request_deletion') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
       <div class="form-row">
         <div class="field">
           <label for="delete_reason">Reason</label>

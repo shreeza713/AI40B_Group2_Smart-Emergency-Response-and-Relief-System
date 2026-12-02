@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block title %}{{ app_name }} — Live Map{% endblock %}
+{% block header_title %}Map{% endblock %}
+{% block header_subtitle %}Geospatial incident &amp; unit tracking · {{ region }}{% endblock %}
+
+{% block content %}
+  <div class="section-heading">
+    <h2>Live Operations Map</h2>
+    <p>Module template ready for geospatial layers · {{ region }}</p>
+  </div>
+
+  <section class="panel">
+    <div class="panel-header">
+      <span class="panel-title">Map Viewport</span>
+      <span class="pill pill-amber">Template Ready</span>
+    </div>
+    <div class="row-item">
+      <div class="row-text">
+        <span class="row-title">Map Integration Slot</span>
+        <span class="row-sub">Include Leaflet/Mapbox scripts via <code>{% raw %}{% block scripts %}{% endraw %}</code> in this template.</span>
+      </div>
+    </div>
+  </section>
+{% endblock %}

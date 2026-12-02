@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+{% block title %}{{ app_name }} — Server Error{% endblock %}
+{% block header_title %}500{% endblock %}
+{% block header_subtitle %}Unexpected server error{% endblock %}
+
+{% block content %}
+  <section class="panel">
+    <div class="panel-header">
+      <span class="panel-title">Internal Server Error (500)</span>
+      <span class="pill pill-amber">Error</span>
+    </div>
+    <div class="row-item">
+      <div class="row-text">
+        <span class="row-title">Something went wrong on the server.</span>
+        <span class="row-sub">Please try again or return to the dashboard.</span>
+      </div>
+      <a href="{{ url_for('main.dashboard') }}" class="btn btn-navy">Back to Dashboard</a>
+    </div>
+  </section>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block title %}{{ app_name }} — Report{% endblock %}
+{% block header_title %}Report{% endblock %}
+{% block header_subtitle %}Submit emergency incident · {{ region }}{% endblock %}
+
+{% block content %}
+  <div class="section-heading">
+    <h2>Report an Incident</h2>
+    <p>Module template ready for incident submission workflows · {{ region }}</p>
+  </div>
+
+  <section class="panel">
+    <div class="panel-header">
+      <span class="panel-title">Incident Intake Module</span>
+      <span class="pill pill-amber">Template Ready</span>
+    </div>
+    <div class="row-item">
+      <div class="row-text">
+        <span class="row-title">Structured Flask + Jinja2 Page</span>
+        <span class="row-sub">Add incident form fields, validation, and database persistence in <code>app/routes/main.py</code>.</span>
+      </div>
+    </div>
+  </section>
+{% endblock %}
