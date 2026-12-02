@@ -1,0 +1,21 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h1>{{ header_title }}</h1>
+    <p>{{ header_subtitle }}</p>
+  </div>
+
+  <div class="topbar-right">
+    <div class="units-badge">
+      <span class="units-dot"></span>
+      <span>{{ units_on_duty }} units on duty</span>
+    </div>
+    <a href="{{ url_for('auth.login') }}" class="btn btn-outline" style="padding: 6px 12px;">Sign in</a>
+    <div class="user-chip">
+      <div class="user-avatar">{{ user_initials }}</div>
+      <div class="user-info">
+        <span class="user-name">{{ user_name }}</span>
+        <span class="user-role">{{ user_role }}</span>
+      </div>
+    </div>
+  </div>
+</header>

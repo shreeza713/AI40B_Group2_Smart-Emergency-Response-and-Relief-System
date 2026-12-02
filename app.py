@@ -1,18 +1,15 @@
+"""
+Run this file to start the ResponZa web server:
+    python app.py
+"""
 
-from flask import Flask, render_template
+import os
 
-app = Flask(__name__)
+from src import create_app
 
-
-@app.route("/")
-def login():
-    return render_template("login.html")
-
-
-@app.route("/register")
-def register():
-    return render_template("register.html")
-
+app = create_app()
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    host = os.environ.get("FLASK_HOST", "127.0.0.1")
+    port = int(os.environ.get("FLASK_PORT", 5000))
+    app.run(host=host, port=port, debug=app.config["DEBUG"])
