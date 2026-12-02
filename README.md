@@ -95,3 +95,33 @@ Open `http://127.0.0.1:5000` in your browser.
 ```bash
 pytest
 ```
+
+---
+
+## Beginner Team Workflow (Pull → Edit → Test → Push)
+
+Because everyone works in their own file (`src/routes/<feature>.py` and `src/templates/<feature>.html`), you will **avoid merge conflicts** if you follow these 4 steps every time:
+
+1. **Pull the latest code before you start:**
+   ```bash
+   git pull origin main
+   ```
+2. **Edit only your assigned page files** (for example `src/routes/map.py` and `src/templates/map.html`).
+3. **Test and run locally before pushing:**
+   ```bash
+   python -m pytest -v
+   python app.py
+   ```
+   Open `http://127.0.0.1:5000` in your browser and check your page.
+4. **Save and push your work:**
+   ```bash
+   git add .
+   git commit -m "Update <your feature name>"
+   git push
+   ```
+
+## Deploying
+
+This project exposes the WSGI `app` object directly in `app.py`, so it is ready to deploy on Render, Railway, or PythonAnywhere:
+- **Start command:** `python app.py` (local) or `gunicorn app:app` (production).
+- **Environment variables:** Set `SECRET_KEY` and `FLASK_DEBUG=false` (plus `DB_*` if using MySQL).
