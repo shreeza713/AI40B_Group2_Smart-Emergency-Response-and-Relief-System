@@ -1,0 +1,21 @@
+<section class="panel">
+  <div class="panel-header">
+    <span class="panel-title">Location pinned</span>
+    <span class="pill pill-green">GPS Ready</span>
+  </div>
+  <div class="location-map-box" role="img" aria-label="Map showing the pinned location">
+    <span class="location-pin"></span>
+  </div>
+  <div class="row-item">
+    <div class="row-text">
+      <span class="row-title">{{ loc.place }}</span>
+      <span class="row-sub">{{ "%.4f"|format(loc.lat) }}&deg; N, {{ "%.4f"|format(loc.lng) }}&deg; E</span>
+    </div>
+  </div>
+  <div class="row-item">
+    <div class="row-text">
+      <span class="row-title">Sent with every alert</span>
+      <span class="row-sub">Location, timestamp and emergency type. Tap, voice and silent all send the same three.</span>
+    </div>
+  </div>
+</section>
