@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block title %}{{ app_name }} — Report{% endblock %}
+{% block header_title %}Report{% endblock %}
+{% block header_subtitle %}Submit emergency incident · {{ region }}{% endblock %}
+
+{% block content %}
+  <div class="section-heading">
+    <h2>Report an Incident</h2>
+    <p>Edit <code>src/routes/report.py</code> and <code>src/templates/report.html</code> · {{ region }}</p>
+  </div>
+
+  <section class="panel">
+    <div class="panel-header">
+      <span class="panel-title">Incident Intake Module</span>
+      <span class="pill pill-amber">Template Ready</span>
+    </div>
+    <div class="row-item">
+      <div class="row-text">
+        <span class="row-title">Ready for your incident form</span>
+        <span class="row-sub">Add form fields here and handle POST requests in <code>src/routes/report.py</code>.</span>
+      </div>
+    </div>
+  </section>
+{% endblock %}

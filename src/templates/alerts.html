@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block title %}{{ app_name }} — Alerts{% endblock %}
+{% block header_title %}Alerts{% endblock %}
+{% block header_subtitle %}Emergency broadcasts &amp; warnings · {{ region }}{% endblock %}
+
+{% block content %}
+  <div class="section-heading">
+    <h2>Emergency Alerts</h2>
+    <p>Edit <code>src/routes/alerts.py</code> and <code>src/templates/alerts.html</code> · {{ region }}</p>
+  </div>
+
+  <section class="panel">
+    <div class="panel-header">
+      <span class="panel-title">Broadcast Feed</span>
+      <span class="pill pill-amber">Template Ready</span>
+    </div>
+    <div class="row-item">
+      <div class="row-text">
+        <span class="row-title">Alert Dispatch</span>
+        <span class="row-sub">Configure regional warnings and responder notifications here.</span>
+      </div>
+    </div>
+  </section>
+{% endblock %}

@@ -10,8 +10,8 @@ def test_main_pages_return_200(client):
 
 
 def test_static_assets_served(client):
-    css_resp = client.get("/static/css/main.css")
-    js_resp = client.get("/static/js/main.js")
+    css_resp = client.get("/static/css/style.css")
+    js_resp = client.get("/static/js/script.js")
     assert css_resp.status_code == 200
     assert js_resp.status_code == 200
 
