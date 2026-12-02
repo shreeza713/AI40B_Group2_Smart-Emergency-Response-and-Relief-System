@@ -515,3 +515,216 @@ body {
     padding-right: 16px;
   }
 }
+
+
+/* =========================================================
+   Integrated Module Styles (SOS, Safety Check-in, Admin)
+   ========================================================= */
+
+.back-link {
+  display: inline-block;
+  margin-bottom: 12px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--coral-accent);
+  text-decoration: none;
+}
+
+.back-link:hover {
+  text-decoration: underline;
+}
+
+/* Feature grid on Report Hub */
+.feature-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.feature-card {
+  background-color: var(--surface-bg);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.feature-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: fit-content;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background-color: var(--red-bg);
+  color: var(--red-accent);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+/* SOS Page */
+.sos-layout {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 18px;
+  align-items: start;
+}
+
+@media (max-width: 860px) {
+  .sos-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.sos-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  margin: 12px 0 8px;
+}
+
+.choices {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.choices input[type="radio"] {
+  display: none;
+}
+
+.choices label {
+  display: block;
+  text-align: center;
+  padding: 10px 8px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 6px;
+  background-color: var(--surface-bg);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.choices input[type="radio"]:checked + label {
+  border-color: var(--coral-accent);
+  background-color: var(--red-bg);
+  color: var(--coral-accent);
+}
+
+.btn-sos {
+  width: 100%;
+  padding: 12px 16px;
+  background-color: var(--red-accent);
+  color: #ffffff;
+  font-size: 14px;
+  border-radius: 6px;
+  margin-bottom: 12px;
+}
+
+.btn-sos:hover {
+  background-color: #b83730;
+}
+
+.sos-modes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+@media (max-width: 640px) {
+  .sos-modes {
+    grid-template-columns: 1fr;
+  }
+}
+
+.sos-mode {
+  background-color: var(--surface-bg);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sos-mode small {
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.location-map-box {
+  height: 140px;
+  background: linear-gradient(135deg, #e9eef3 0%, #dde5ed 100%);
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.location-pin {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background-color: var(--coral-accent);
+  box-shadow: 0 0 0 6px rgba(228, 87, 46, 0.25);
+}
+
+.ref-badge {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: 4px;
+  background-color: var(--blue-bg);
+  color: var(--blue-accent);
+  font-family: monospace;
+  font-weight: 700;
+}
+
+.details-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.details-table th,
+.details-table td {
+  text-align: left;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--row-border);
+  font-size: 13px;
+}
+
+.details-table th {
+  width: 140px;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.summary-box {
+  padding: 12px 14px;
+  background-color: #faf9f6;
+  border: 1px solid var(--border-subtle);
+  border-radius: 6px;
+  font-size: 13px;
+  margin-bottom: 14px;
+}
+
+/* Safety Check-in (Alerts) */
+.safe-button {
+  background-color: var(--green-accent);
+  color: #ffffff;
+  border: none;
+  border-radius: 6px;
+  padding: 10px 18px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.safe-button:hover {
+  background-color: #246c44;
+}
