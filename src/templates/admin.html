@@ -1,25 +1,144 @@
 {% extends "base.html" %}
 
-{% block title %}{{ app_name }} — Admin{% endblock %}
-{% block header_title %}Admin{% endblock %}
-{% block header_subtitle %}Roles, units &amp; system settings · {{ region }}{% endblock %}
+{% block title %}{{ app_name }} — Admin panel{% endblock %}
+{% block header_title %}Admin panel{% endblock %}
+{% block header_subtitle %}System configuration{% endblock %}
 
 {% block content %}
   <div class="section-heading">
-    <h2>Administration</h2>
-    <p>Edit <code>src/routes/admin.py</code> and <code>src/templates/admin.html</code> · {{ region }}</p>
+    <h2>Admin panel</h2>
+    <p>Agency-wide configuration · {{ region }}</p>
   </div>
 
-  <section class="panel">
-    <div class="panel-header">
-      <span class="panel-title">System Administration</span>
-      <span class="pill pill-amber">Template Ready</span>
+  <!-- Utsha: Admin Overview Metrics -->
+  <section class="metrics-row" aria-label="Admin Overview Metrics">
+    <div class="metric-card accent-coral">
+      <div class="metric-value">312</div>
+      <div class="metric-label">Registered responders</div>
     </div>
-    <div class="row-item">
-      <div class="row-text">
-        <span class="row-title">Team &amp; Resource Controls</span>
-        <span class="row-sub">Manage coordinator permissions, unit rosters, and regional configuration.</span>
+    <div class="metric-card accent-green">
+      <div class="metric-value">18</div>
+      <div class="metric-label">Active zones</div>
+    </div>
+    <div class="metric-card accent-amber">
+      <div class="metric-value">7</div>
+      <div class="metric-label">Pending approvals</div>
+    </div>
+    <div class="metric-card accent-blue">
+      <div class="metric-value">{{ total_safe }}</div>
+      <div class="metric-label">Safe check-ins</div>
+    </div>
+  </section>
+
+  <!-- Utsha: Pending Approvals & Zone Configuration -->
+  <section class="panels-row">
+    <div class="panel">
+      <div class="panel-header">
+        <span class="panel-title">Pending responder approvals</span>
+        <a href="#" class="panel-link">Review all</a>
+      </div>
+      <div class="row-item">
+        <div class="row-text">
+          <span class="row-title">Sita Gurung</span>
+          <span class="row-sub">Applied as EMT · Zone 5</span>
+        </div>
+        <span class="pill pill-amber">Pending</span>
+      </div>
+      <div class="row-item">
+        <div class="row-text">
+          <span class="row-title">Bikash Thapa</span>
+          <span class="row-sub">Applied as Fire responder · Zone 2</span>
+        </div>
+        <span class="pill pill-amber">Pending</span>
+      </div>
+      <div class="row-item">
+        <div class="row-text">
+          <span class="row-title">Priya Shrestha</span>
+          <span class="row-sub">Recertification · Zone 3</span>
+        </div>
+        <span class="pill pill-amber">Pending</span>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <span class="panel-title">Zone configuration</span>
+        <a href="#" class="panel-link">Manage zones</a>
+      </div>
+      <div class="row-item">
+        <div class="row-text">
+          <span class="row-title">Zone 3 — Central Kathmandu</span>
+          <span class="row-sub">42 responders · 3 stations</span>
+        </div>
+        <span class="pill pill-green">Healthy</span>
+      </div>
+      <div class="row-item">
+        <div class="row-text">
+          <span class="row-title">Zone 5 — Bhaktapur</span>
+          <span class="row-sub">18 responders · 1 station</span>
+        </div>
+        <span class="pill pill-amber">Understaffed</span>
+      </div>
+      <div class="row-item">
+        <div class="row-text">
+          <span class="row-title">Zone 2 — Lalitpur</span>
+          <span class="row-sub">36 responders · 2 stations</span>
+        </div>
+        <span class="pill pill-green">Healthy</span>
       </div>
     </div>
   </section>
+
+  <!-- Sashank: Live Safe Users & Emergency Help Requests -->
+  <section class="panels-row">
+    <div class="panel">
+      <div class="panel-header">
+        <span class="panel-title">Safe Users ({{ total_safe }})</span>
+        <span class="pill pill-green">Live</span>
+      </div>
+      {% if safe_users %}
+        {% for u in safe_users %}
+          <div class="row-item">
+            <div class="row-text">
+              <span class="row-title">{{ u.name }}</span>
+              <span class="row-sub">{{ u.region }} · {{ u.date }}</span>
+            </div>
+            <span class="pill pill-green">{{ u.status }}</span>
+          </div>
+        {% endfor %}
+      {% else %}
+        <div class="row-item">
+          <div class="row-text"><span class="row-sub">No safe check-ins recorded yet.</span></div>
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <span class="panel-title">Emergency Help Requests ({{ help_requests|length }})</span>
+        <span class="pill pill-amber">Queue</span>
+      </div>
+      {% if help_requests %}
+        {% for req in help_requests %}
+          <div class="row-item">
+            <div class="row-text">
+              <span class="row-title">{{ req.emergency_type }} — {{ req.name }}</span>
+              <span class="row-sub">{{ req.region }} · {{ req.date }}</span>
+            </div>
+            <span class="pill pill-amber">{{ req.status }}</span>
+          </div>
+        {% endfor %}
+      {% else %}
+        <div class="row-item">
+          <div class="row-text"><span class="row-sub">No pending help requests.</span></div>
+        </div>
+      {% endif %}
+    </div>
+  </section>
+
+  <div class="action-bar">
+    <a href="{{ url_for('alerts.index') }}" class="btn btn-coral">Broadcast alert</a>
+    <button type="button" class="btn btn-navy">Add responder</button>
+    <button type="button" class="btn btn-outline">Export activity log</button>
+  </div>
 {% endblock %}

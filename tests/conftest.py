@@ -1,7 +1,7 @@
 import pytest
 
 from src import create_app
-from src.utils import security_data
+from src.utils import safety_data, security_data, sos_data
 
 
 @pytest.fixture()
@@ -17,4 +17,9 @@ def client(app):
     security_data.DELETION_REQUEST.update(
         {"requested": False, "reason": None, "updated_at": None}
     )
+    sos_data.ALERTS.clear()
+    safety_data.checkins.clear()
+    safety_data.emergency_contacts.clear()
+    safety_data.notifications.clear()
+    safety_data.help_requests.clear()
     return app.test_client()

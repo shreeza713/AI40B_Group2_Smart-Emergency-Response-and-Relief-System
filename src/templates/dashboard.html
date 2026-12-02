@@ -31,22 +31,36 @@
 
   <section class="panel">
     <div class="panel-header">
-      <span class="panel-title">Workspace Modules</span>
-      <a href="{{ url_for('security.index') }}" class="panel-link">Open Security (Story 1.2)</a>
+      <span class="panel-title">Integrated Team Modules</span>
+      <a href="{{ url_for('auth.login') }}" class="panel-link">Login / Register</a>
+    </div>
+    <div class="row-item">
+      <div class="row-text">
+        <span class="row-title">SOS &amp; Emergency Help (Feature 1.1)</span>
+        <span class="row-sub">Send SOS by tap, voice, or silent mode · <code>src/routes/report.py</code></span>
+      </div>
+      <a href="{{ url_for('report.sos') }}" class="btn btn-coral">Open SOS</a>
+    </div>
+    <div class="row-item">
+      <div class="row-text">
+        <span class="row-title">Safety Check-in &amp; Emergency Contacts</span>
+        <span class="row-sub">Mark yourself safe &amp; notify contacts · <code>src/routes/alerts.py</code></span>
+      </div>
+      <a href="{{ url_for('alerts.index') }}" class="btn btn-navy">Open Alerts</a>
+    </div>
+    <div class="row-item">
+      <div class="row-text">
+        <span class="row-title">Admin Panel &amp; Zone Configuration</span>
+        <span class="row-sub">Responder approvals, zones &amp; live safe users · <code>src/routes/admin.py</code></span>
+      </div>
+      <a href="{{ url_for('admin.index') }}" class="btn btn-outline">Open Admin</a>
     </div>
     <div class="row-item">
       <div class="row-text">
         <span class="row-title">Security &amp; Data Privacy (Story 1.2)</span>
-        <span class="row-sub">Edit in <code>src/routes/security.py</code> and <code>src/templates/security.html</code>.</span>
+        <span class="row-sub">Encryption, third-party consent &amp; account deletion · <code>src/routes/security.py</code></span>
       </div>
-      <a href="{{ url_for('security.index') }}" class="btn btn-coral">Manage</a>
-    </div>
-    <div class="row-item">
-      <div class="row-text">
-        <span class="row-title">Incident Reporting &amp; Dispatch</span>
-        <span class="row-sub">Edit in <code>src/routes/report.py</code> and <code>src/templates/report.html</code>.</span>
-      </div>
-      <a href="{{ url_for('report.index') }}" class="btn btn-navy">Open Report</a>
+      <a href="{{ url_for('security.index') }}" class="btn btn-outline">Open Security</a>
     </div>
   </section>
 {% endblock %}

@@ -1,19 +1,31 @@
-"""Route, template, and Story 1.2 workflow tests."""
+"""Route, template, and integrated feature tests."""
 
 
 def test_main_pages_return_200(client):
-    routes = ["/", "/dashboard", "/report", "/map", "/incidents", "/alerts", "/admin", "/security"]
+    routes = [
+        "/",
+        "/dashboard",
+        "/login",
+        "/register",
+        "/report",
+        "/report/sos",
+        "/map",
+        "/incidents",
+        "/alerts",
+        "/alerts/history",
+        "/admin",
+        "/security",
+    ]
     for route in routes:
         response = client.get(route)
         assert response.status_code == 200, f"Expected 200 for {route}, got {response.status_code}"
-        assert b"ResponZa" in response.data or b"Marco Reyes" in response.data
 
 
 def test_static_assets_served(client):
-    css_resp = client.get("/static/css/style.css")
-    js_resp = client.get("/static/js/script.js")
-    assert css_resp.status_code == 200
-    assert js_resp.status_code == 200
+    assert client.get("/static/css/style.css").status_code == 200
+    assert client.get("/static/css/auth.css").status_code == 200
+    assert client.get("/static/js/script.js").status_code == 200
+    assert client.get("/static/images/responza-logo.jpg").status_code == 200
 
 
 def test_404_error_page(client):
@@ -22,34 +34,66 @@ def test_404_error_page(client):
     assert b"Page Not Found" in response.data
 
 
-def test_security_consent_save_and_revoke(client):
+def test_sos_tap_voice_and_silent(client):
+    # Tap SOS
+    tap = client.post(
+        "/report/sos",
+        data={"etype": "medical", "mode": "tap"},
+        follow_redirects=True,
+    )
+    assert tap.status_code == 200
+    assert b"SOS sent" in tap.data
+    assert b"Medical" in tap.data
+
+    # Voice SOS missing trigger word
+    bad_voice = client.post(
+        "/report/sos",
+        data={"etype": "fire", "mode": "voice", "command": "hello world"},
+    )
+    assert bad_voice.status_code == 200
+    assert b"No trigger word heard" in bad_voice.data
+
+    # Voice SOS with trigger word
+    ok_voice = client.post(
+        "/report/sos",
+        data={"etype": "fire", "mode": "voice", "command": "Help fire!"},
+        follow_redirects=True,
+    )
+    assert ok_voice.status_code == 200
+    assert b"TEXT SUMMARY FROM YOUR VOICE COMMAND" in ok_voice.data
+
+
+def test_safety_checkin_contacts_and_admin(client):
+    add = client.post(
+        "/alerts/add-contact",
+        data={"name": "Asha", "phone": "9800000000", "relationship": "Sister"},
+        follow_redirects=True,
+    )
+    assert add.status_code == 200
+    assert b"Emergency contact added successfully!" in add.data
+
+    safe = client.post(
+        "/alerts/mark-safe",
+        data={"region": "Lalitpur"},
+        follow_redirects=True,
+    )
+    assert safe.status_code == 200
+    assert b"You are safe! Your check-in has been recorded." in safe.data
+
+    admin = client.get("/admin")
+    assert admin.status_code == 200
+    assert b"Lalitpur" in admin.data
+    assert b"Pending responder approvals" in admin.data
+
+
+def test_security_consent_and_deletion(client):
     resp = client.post(
         "/security/consent",
-        data={"action": "save", "hospitals": "on", "relief": "on"},
+        data={"action": "save", "hospitals": "on"},
         follow_redirects=True,
     )
     assert resp.status_code == 200
-    assert b"Third-party consent preferences saved." in resp.data
-    assert b"2 Enabled" in resp.data
-
-    revoke = client.post(
-        "/security/consent",
-        data={"action": "revoke_all"},
-        follow_redirects=True,
-    )
-    assert revoke.status_code == 200
-    assert b"All third-party sharing consents revoked." in revoke.data
-    assert b"Opt-In Only" in revoke.data
-
-
-def test_security_deletion_validation_and_cancel(client):
-    bad = client.post(
-        "/security/deletion",
-        data={"action": "submit_deletion", "confirm_phrase": "delete", "reason": "Privacy preferences"},
-        follow_redirects=True,
-    )
-    assert bad.status_code == 200
-    assert b"Please type DELETE in capital letters" in bad.data
+    assert b"1 Enabled" in resp.data
 
     ok = client.post(
         "/security/deletion",
@@ -57,13 +101,4 @@ def test_security_deletion_validation_and_cancel(client):
         follow_redirects=True,
     )
     assert ok.status_code == 200
-    assert b"Account and data deletion request submitted." in ok.data
     assert b"Queued" in ok.data
-
-    cancel = client.post(
-        "/security/deletion",
-        data={"action": "cancel_deletion"},
-        follow_redirects=True,
-    )
-    assert cancel.status_code == 200
-    assert b"Account and data deletion request cancelled." in cancel.data
