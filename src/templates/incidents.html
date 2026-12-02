@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block title %}{{ app_name }} — Incidents{% endblock %}
+{% block header_title %}Incidents{% endblock %}
+{% block header_subtitle %}Active cases &amp; triage queue · {{ region }}{% endblock %}
+
+{% block content %}
+  <div class="section-heading">
+    <h2>Active Incidents</h2>
+    <p>Edit <code>src/routes/incidents.py</code> and <code>src/templates/incidents.html</code> · {{ region }}</p>
+  </div>
+
+  <section class="panel">
+    <div class="panel-header">
+      <span class="panel-title">Incident Queue</span>
+      <span class="pill pill-amber">Template Ready</span>
+    </div>
+    <div class="row-item">
+      <div class="row-text">
+        <span class="row-title">Incident List &amp; Filters</span>
+        <span class="row-sub">Use <code>get_db_connection()</code> from <code>src/utils/db.py</code> to load live incidents.</span>
+      </div>
+    </div>
+  </section>
+{% endblock %}

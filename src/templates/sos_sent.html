@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block title %}{{ app_name }} — SOS Sent{% endblock %}
+{% block header_title %}Report incident{% endblock %}
+{% block header_subtitle %}SOS confirmation · {{ region }}{% endblock %}
+
+{% block content %}
+  {% if not alert %}
+    <div class="section-heading">
+      <h2>Alert not found</h2>
+      <p>This reference does not exist. If you need help now, call 100 (Police), 101 (Fire) or 102 (Ambulance).</p>
+    </div>
+    <a class="btn btn-coral" href="{{ url_for('report.sos') }}">Back to SOS</a>
+  {% else %}
+    <div class="section-heading">
+      <h2>SOS sent</h2>
+      <p>Stay where it is safe and keep your phone with you.</p>
+    </div>
+
+    <div class="sos-layout">
+      <div>
+        {% if alert.mode == 'silent' %}
+          <div class="notice-bar">
+            <strong>Silent vibration confirmation:</strong> Two short pulses on the phone.
+          </div>
+        {% endif %}
+
+        <section class="panel" style="margin-bottom: 14px;">
+          <table class="details-table">
+            <tr><th>Reference</th><td><span class="ref-badge">{{ alert.ref }}</span></td></tr>
+            <tr><th>Emergency type</th><td>{{ alert.type_label }}</td></tr>
+            <tr><th>Sent by</th><td>{{ alert.mode|capitalize }}</td></tr>
+            <tr><th>Location</th><td>{{ alert.place }} ({{ "%.4f"|format(alert.lat) }}, {{ "%.4f"|format(alert.lng) }})</td></tr>
+            <tr><th>Timestamp</th><td>{{ alert.time }}</td></tr>
+          </table>
+        </section>
+
+        {% if alert.summary %}
+          <div class="sos-label">TEXT SUMMARY FROM YOUR VOICE COMMAND</div>
+          <div class="summary-box">{{ alert.summary }}</div>
+        {% endif %}
+
+        <div class="action-bar">
+          <a class="btn btn-coral" href="{{ url_for('report.sos') }}">New SOS</a>
+          <a class="btn btn-outline" href="{{ url_for('report.index') }}">Back to Report</a>
+        </div>
+      </div>
+
+      <div>
+        {% include "components/location_card.html" %}
+      </div>
+    </div>
+  {% endif %}
+{% endblock %}
