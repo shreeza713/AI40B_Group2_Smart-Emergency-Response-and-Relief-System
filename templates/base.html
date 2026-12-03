@@ -1,0 +1,62 @@
+
+<nav class="sidebar" aria-label="Main">
+
+    <img class="logo"
+         src="{{ url_for('static', filename='logo.png') }}"
+         alt="Logo">
+
+    <button class="nav-item on">
+        <svg viewBox="0 0 24 24">
+            <rect x="3" y="3" width="7" height="7"/>
+            <rect x="14" y="3" width="7" height="7"/>
+            <rect x="3" y="14" width="7" height="7"/>
+            <rect x="14" y="14" width="7" height="7"/>
+        </svg>
+        Dashboard
+    </button>
+
+    <button class="nav-item">
+        <svg viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="8"/>
+        </svg>
+        Report
+    </button>
+
+    <button class="nav-item">
+        <svg viewBox="0 0 24 24">
+            <path d="M12 21s7-6.5 7-12a7 7 0 0 0-14 0c0 5.5 7 12 7 12z"/>
+            <circle cx="12" cy="9" r="2.5"/>
+        </svg>
+        Map
+    </button>
+
+    <button class="nav-item">
+        <svg viewBox="0 0 24 24">
+            <path d="M4 7h16M4 12h16M4 17h16"/>
+        </svg>
+        Incidents
+    </button>
+
+    <button class="nav-item">
+        <svg viewBox="0 0 24 24">
+            <path d="M5 18h14M8 18v-5a4 4 0 0 1 8 0v5"/>
+        </svg>
+        Alerts
+    </button>
+
+    <button class="nav-item">
+        <svg viewBox="0 0 24 24">
+            <circle cx="12" cy="8" r="4"/>
+            <path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>
+        </svg>
+        Admin
+    </button>
+
+    <button class="nav-item active">
+        <svg viewBox="0 0 24 24">
+            <path d="M12 3l7 3v6c0 4.5-3 8-7 9-4-1-7-4.5-7-9V6z"/>
+        </svg>
+        Security
+    </button>
+
+</nav>

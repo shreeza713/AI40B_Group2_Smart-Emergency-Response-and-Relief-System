@@ -7,19 +7,29 @@
 {% block content %}
   <div class="section-heading">
     <h2>Active Incidents</h2>
-    <p>Edit <code>src/routes/incidents.py</code> and <code>src/templates/incidents.html</code> · {{ region }}</p>
+    <p>Live triage queue · {{ region }}</p>
   </div>
 
   <section class="panel">
     <div class="panel-header">
       <span class="panel-title">Incident Queue</span>
-      <span class="pill pill-amber">Template Ready</span>
+      <span class="pill pill-red">{{ incidents|length }} live</span>
     </div>
-    <div class="row-item">
-      <div class="row-text">
-        <span class="row-title">Incident List &amp; Filters</span>
-        <span class="row-sub">Use <code>get_db_connection()</code> from <code>src/utils/db.py</code> to load live incidents.</span>
+    {% for incident in incidents %}
+      <div class="row-item">
+        <div class="row-text">
+          <span class="row-title">#{{ incident.id }} · {{ incident.title }}</span>
+          <span class="row-sub">{{ incident.category }} · {{ incident.location }}</span>
+        </div>
+        <a class="btn btn-coral" href="{{ url_for('incidents.detail', incident_id=incident.id) }}">Open incident</a>
       </div>
-    </div>
+    {% else %}
+      <div class="row-item">
+        <div class="row-text">
+          <span class="row-title">No active incidents</span>
+          <span class="row-sub">New reports will appear here automatically.</span>
+        </div>
+      </div>
+    {% endfor %}
   </section>
 {% endblock %}
