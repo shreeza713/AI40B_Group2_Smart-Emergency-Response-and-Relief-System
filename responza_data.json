@@ -1,0 +1,12 @@
+{
+  "contacts": [
+    {
+      "id": 1,
+      "name": "aayush shrestha",
+      "phone": "+9779742221155",
+      "priority": 1
+    }
+  ],
+  "notifications_enabled": true,
+  "logs": []
+}
