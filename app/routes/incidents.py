@@ -2,7 +2,7 @@
 
 from flask import Blueprint, abort, render_template
 
-from src.utils.incidents_data import (
+from app.utils.incidents_data import (
     format_elapsed,
     get_elapsed_seconds,
     get_incident,

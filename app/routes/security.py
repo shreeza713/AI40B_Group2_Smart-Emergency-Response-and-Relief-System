@@ -2,7 +2,7 @@
 
 from flask import Blueprint, flash, redirect, render_template, request, url_for
 
-from src.utils.security_data import (
+from app.utils.security_data import (
     get_security_context,
     process_deletion_request,
     update_consents,
