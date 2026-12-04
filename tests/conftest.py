@@ -1,7 +1,7 @@
 import pytest
 
-from src import create_app
-from src.utils import safety_data, security_data, sos_data
+from app import create_app
+from app.utils import safety_data, security_data, sos_data
 
 
 @pytest.fixture()
