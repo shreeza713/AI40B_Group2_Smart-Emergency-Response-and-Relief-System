@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block title %}{{ app_name }} — Incidents{% endblock %}
+{% block header_title %}Incidents{% endblock %}
+{% block header_subtitle %}Active cases &amp; triage queue · {{ region }}{% endblock %}
+
+{% block content %}
+  <div class="section-heading">
+    <h2>Active Incidents</h2>
+    <p>Edit <code>src/routes/incidents.py</code> and <code>src/templates/incidents.html</code> · {{ region }}</p>
+  </div>
+
+  <section class="panel">
+    <div class="panel-header">
+      <span class="panel-title">Incident Queue</span>
+      <span class="pill pill-amber">Template Ready</span>
+    </div>
+    <div class="row-item">
+      <div class="row-text">
+        <span class="row-title">Incident List &amp; Filters</span>
+        <span class="row-sub">Use <code>get_db_connection()</code> from <code>src/utils/db.py</code> to load live incidents.</span>
+      </div>
+    </div>
+  </section>
+{% endblock %}
+
+<!-- COMMUNITY HAZARD REPORTS -->
+
+<section class="panel">
+
+    <div class="panel-header">
+        <span class="panel-title">
+            Community Hazard Reports
+        </span>
+
+        <span class="pill pill-amber">
+            {{ pending_hazards|length }} Pending
+        </span>
+    </div>
+
+    {% for hazard in hazard_reports %}
+
+        <div class="row-item">
+
+            <div class="row-text">
+
+                <span class="row-title">
+                    {{ hazard.title }}
+                </span>
+
+                <span class="row-sub">
+                    Category: {{ hazard.category }}
+                </span>
+
+                <span class="row-sub">
+                    Location: {{ hazard.location }}
+                </span>
+
+                <span class="row-sub">
+                    {{ hazard.description }}
+                </span>
+
+                <span class="row-sub">
+                    Submitted: {{ hazard.created_at }}
+                </span>
+
+                <strong>
+                    Status: {{ hazard.status }}
+                </strong>
+
+                {% for attachment in hazard.attachments %}
+                    <a href="{{ url_for('static', filename='uploads/' + attachment) }}"
+                       target="_blank" rel="noopener">
+                        View attachment
+                    </a>
+                {% endfor %}
+
+            </div>
+
+        </div>
+
+    {% else %}
+
+        <p>No community hazard reports submitted yet.</p>
+
+    {% endfor %}
+
+</section>

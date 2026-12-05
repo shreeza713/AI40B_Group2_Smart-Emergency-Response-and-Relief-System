@@ -728,3 +728,229 @@ body {
 .safe-button:hover {
   background-color: #246c44;
 }
+
+/* =================================
+   REPORT FEATURE SECTION
+================================= */
+
+.report-section {
+    margin-top: 32px;
+}
+
+.report-section-heading {
+    margin-bottom: 18px;
+}
+
+.report-section-heading h2 {
+    color: #172b4d;
+    font-size: 23px;
+    margin: 10px 0;
+}
+
+.report-section-heading p {
+    color: #64748b;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.report-tag {
+    display: inline-block;
+    background: #e8f0ff;
+    color: #2455a4;
+    padding: 6px 11px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.report-feature-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 25px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04);
+}
+
+.report-feature-card h3 {
+    color: #172b4d;
+    font-size: 19px;
+    margin-bottom: 20px;
+}
+
+.report-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.report-form-grid .field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.report-form-grid .full-width {
+    grid-column: 1 / -1;
+}
+
+.report-feature-card label {
+    font-size: 14px;
+    font-weight: 600;
+    color: #334155;
+}
+
+.report-feature-card input,
+.report-feature-card select,
+.report-feature-card textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #172b4d;
+    font-family: inherit;
+    font-size: 14px;
+    box-sizing: border-box;
+}
+
+.report-feature-card textarea {
+    resize: vertical;
+    min-height: 110px;
+}
+
+.report-feature-card input:focus,
+.report-feature-card select:focus,
+.report-feature-card textarea:focus {
+    outline: none;
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.10);
+}
+
+.report-feature-card small {
+    color: #64748b;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.report-submit-btn {
+    margin-top: 22px;
+    padding: 13px 22px;
+    border: none;
+    border-radius: 8px;
+    background: #dc3545;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.report-submit-btn:hover {
+    background: #b91c1c;
+}
+
+.hazard-card {
+    border-top: 4px solid #f59e0b;
+}
+
+.hazard-btn {
+    background: #b7791f;
+}
+
+.hazard-btn:hover {
+    background: #975a16;
+}
+
+/* MODERATOR NOTICE */
+
+.moderation-notice {
+    margin-top: 20px;
+    padding: 15px;
+    background: #fff7ed;
+    border-left: 4px solid #f59e0b;
+    border-radius: 7px;
+}
+
+.moderation-notice strong {
+    color: #92400e;
+}
+
+.moderation-notice p {
+    color: #78350f;
+    font-size: 13px;
+    line-height: 1.6;
+    margin-top: 7px;
+}
+
+/* OFFLINE REPORTING */
+
+.offline-report-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 20px;
+    padding: 25px;
+    border: 1px solid #fed7aa;
+    border-radius: 14px;
+    background: #fffaf3;
+}
+
+.offline-icon {
+    font-size: 35px;
+}
+
+.offline-content h3 {
+    color: #92400e;
+    margin-bottom: 10px;
+}
+
+.offline-content p {
+    color: #64748b;
+    font-size: 14px;
+    line-height: 1.7;
+    margin-bottom: 16px;
+}
+
+.sms-report-btn {
+    display: inline-block;
+    padding: 12px 20px;
+    border-radius: 8px;
+    background: #15803d;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.sms-report-btn:hover {
+    background: #166534;
+}
+
+.offline-content small {
+    display: block;
+    margin-top: 12px;
+    color: #64748b;
+}
+
+/* MOBILE RESPONSIVENESS */
+
+@media (max-width: 768px) {
+
+    .report-form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .report-form-grid .full-width {
+        grid-column: auto;
+    }
+
+    .report-feature-card {
+        padding: 18px;
+    }
+
+    .offline-report-card {
+        flex-direction: column;
+    }
+
+    .report-submit-btn {
+        width: 100%;
+    }
+}

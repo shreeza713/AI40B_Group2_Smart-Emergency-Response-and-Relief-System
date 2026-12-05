@@ -1,0 +1,448 @@
+
+{% extends "base.html" %}
+
+{% block title %}{{ app_name }} — Report{% endblock %}
+{% block header_title %}Emergency Center{% endblock %}
+{% block header_subtitle %}
+Report incidents, mark yourself safe, and request help
+{% endblock %}
+
+{% block content %}
+
+<div class="section-heading">
+    <h2>Emergency Response Center</h2>
+    <p>
+        Your safety matters. Report emergencies, upload evidence,
+        report hazards or request assistance.
+    </p>
+</div>
+
+
+<!-- EXISTING FEATURES -->
+
+<div class="feature-grid">
+
+    <!-- MARK YOURSELF SAFE -->
+    <div class="feature-card">
+        <span class="pill pill-green">Safety Check-in</span>
+
+        <h3>Mark Yourself as Safe</h3>
+
+        <p>
+            Let your emergency contacts know that you are safe.
+            Your check-in will be recorded in your safety history.
+        </p>
+
+        <form action="{{ url_for('alerts.mark_safe') }}" method="POST">
+            <input type="hidden" name="csrf_token"
+                   value="{{ csrf_token() }}">
+
+            <div class="field">
+                <label for="region">Select Your Region</label>
+
+                <select id="region" name="region" required>
+                    <option value="">Choose your region</option>
+                    <option value="Kathmandu">Kathmandu</option>
+                    <option value="Pokhara">Pokhara</option>
+                    <option value="Lalitpur">Lalitpur</option>
+                    <option value="Bhaktapur">Bhaktapur</option>
+                    <option value="Chitwan">Chitwan</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+
+            <button type="submit" class="btn btn-navy">
+                ✓ I'm Safe
+            </button>
+        </form>
+    </div>
+
+
+    <!-- SOS -->
+    <div class="feature-card">
+        <span class="pill pill-amber">Emergency SOS</span>
+
+        <h3>Send an SOS</h3>
+
+        <p>
+            Send an emergency alert using one tap, voice command,
+            or silent mode.
+        </p>
+
+        <a class="btn btn-coral"
+           href="{{ url_for('report.sos') }}">
+            Send SOS
+        </a>
+    </div>
+
+
+    <!-- REQUEST HELP -->
+    <form class="feature-card"
+          action="{{ url_for('report.request_help') }}"
+          method="POST">
+
+        <input type="hidden" name="csrf_token"
+               value="{{ csrf_token() }}">
+
+        <span class="pill pill-amber">Help Request</span>
+
+        <h3>Request Emergency Help</h3>
+
+        <p>
+            Select the type of emergency and submit your request.
+        </p>
+
+        <div class="field">
+            <label for="emergency_type">Emergency Type</label>
+
+            <select id="emergency_type"
+                    name="emergency_type" required>
+
+                <option value="">Select emergency type</option>
+
+                {% for htype in help_types %}
+                    <option value="{{ htype }}">{{ htype }}</option>
+                {% endfor %}
+
+            </select>
+        </div>
+
+        <button type="submit" class="btn btn-navy">
+            Request Help
+        </button>
+    </form>
+
+</div>
+
+
+<!-- NEW FEATURE 2.1 AND 2.2 -->
+
+<section class="report-section">
+
+    <div class="report-section-heading">
+        <span class="report-tag">FEATURE 2.1 & 2.2</span>
+        <h2>Report an Emergency</h2>
+        <p>
+            Submit a structured emergency report with photos
+            or videos as supporting evidence.
+        </p>
+    </div>
+
+    <div class="report-feature-card">
+
+        <h3>Emergency Report Form</h3>
+
+        <form action="{{ url_for('report.submit_report') }}"
+              method="POST"
+              enctype="multipart/form-data">
+
+            <input type="hidden" name="csrf_token"
+                   value="{{ csrf_token() }}">
+
+            <input type="hidden" name="report_type"
+                   value="emergency">
+
+            <div class="report-form-grid">
+
+                <div class="field">
+                    <label for="emergency_title">
+                        Emergency Title
+                    </label>
+
+                    <input type="text"
+                           id="emergency_title"
+                           name="title"
+                           placeholder="Enter emergency title"
+                           maxlength="120"
+                           required>
+                </div>
+
+                <div class="field">
+                    <label for="emergency_category">
+                        Emergency Type
+                    </label>
+
+                    <select id="emergency_category"
+                            name="category" required>
+
+                        <option value="">Select emergency type</option>
+
+                        {% for category in emergency_categories %}
+                            <option value="{{ category }}">
+                                {{ category }}
+                            </option>
+                        {% endfor %}
+
+                    </select>
+                </div>
+
+                <div class="field full-width">
+                    <label for="emergency_location">
+                        Emergency Location
+                    </label>
+
+                    <input type="text"
+                           id="emergency_location"
+                           name="location"
+                           placeholder="Enter the emergency location"
+                           maxlength="200"
+                           required>
+                </div>
+
+                <div class="field full-width">
+                    <label for="emergency_description">
+                        Description
+                    </label>
+
+                    <textarea id="emergency_description"
+                              name="description"
+                              rows="4"
+                              maxlength="3000"
+                              placeholder="Explain what happened..."
+                              required></textarea>
+                </div>
+
+                <div class="field full-width">
+                    <label for="emergency_attachments">
+                        Attach Photos or Videos
+                    </label>
+
+                    <input type="file"
+                           id="emergency_attachments"
+                           name="attachments"
+                           accept=".jpg,.jpeg,.png,.gif,.mp4,.mov,.webm"
+                           multiple>
+
+                    <small>
+                        Maximum 5 files. Each file must be 10 MB or smaller.
+                    </small>
+                </div>
+
+            </div>
+
+            <button type="submit" class="report-submit-btn">
+                Submit Emergency Report
+            </button>
+
+        </form>
+    </div>
+
+</section>
+
+
+<!-- NEW FEATURE 2.3 -->
+
+<section class="report-section">
+
+    <div class="report-section-heading">
+        <span class="report-tag">FEATURE 2.3</span>
+        <h2>Report a Hazard</h2>
+
+        <p>
+            Help protect your community by reporting blocked roads,
+            fires, structural damage and other dangerous conditions.
+        </p>
+    </div>
+
+    <div class="report-feature-card hazard-card">
+
+        <h3>Community Hazard Report</h3>
+
+        <form action="{{ url_for('report.submit_report') }}"
+              method="POST"
+              enctype="multipart/form-data">
+
+            <input type="hidden" name="csrf_token"
+                   value="{{ csrf_token() }}">
+
+            <input type="hidden" name="report_type"
+                   value="hazard">
+
+            <div class="report-form-grid">
+
+                <div class="field">
+                    <label for="hazard_title">
+                        Hazard Title
+                    </label>
+
+                    <input type="text"
+                           id="hazard_title"
+                           name="title"
+                           placeholder="Example: Road blocked"
+                           maxlength="120"
+                           required>
+                </div>
+
+                <div class="field">
+                    <label for="hazard_category">
+                        Hazard Category
+                    </label>
+
+                    <select id="hazard_category"
+                            name="category" required>
+
+                        <option value="">Select hazard category</option>
+
+                        {% for category in hazard_categories %}
+                            <option value="{{ category }}">
+                                {{ category }}
+                            </option>
+                        {% endfor %}
+
+                    </select>
+                </div>
+
+                <div class="field full-width">
+                    <label for="hazard_location">
+                        Hazard Location
+                    </label>
+
+                    <input type="text"
+                           id="hazard_location"
+                           name="location"
+                           placeholder="Enter hazard location"
+                           maxlength="200"
+                           required>
+                </div>
+
+                <div class="field full-width">
+                    <label for="hazard_description">
+                        Hazard Description
+                    </label>
+
+                    <textarea id="hazard_description"
+                              name="description"
+                              rows="4"
+                              maxlength="3000"
+                              placeholder="Describe the hazard..."
+                              required></textarea>
+                </div>
+
+                <div class="field full-width">
+                    <label for="hazard_attachments">
+                        Upload Photos or Videos
+                    </label>
+
+                    <input type="file"
+                           id="hazard_attachments"
+                           name="attachments"
+                           accept=".jpg,.jpeg,.png,.gif,.mp4,.mov,.webm"
+                           multiple>
+
+                    <small>
+                        Upload evidence to help moderators verify the hazard.
+                    </small>
+                </div>
+
+            </div>
+
+            <div class="moderation-notice">
+                <strong>Moderator Verification</strong>
+
+                <p>
+                    Your report will be marked as Pending Verification.
+                    A moderator must review it in the Incidents section
+                    before it is treated as a verified hazard.
+                </p>
+            </div>
+
+            <button type="submit" class="report-submit-btn hazard-btn">
+                Submit Hazard Report
+            </button>
+
+        </form>
+
+    </div>
+
+</section>
+
+
+<!-- NEW FEATURE 2.4 -->
+
+<section class="report-section">
+
+    <div class="report-section-heading">
+        <span class="report-tag">FEATURE 2.4</span>
+        <h2>Report Without Internet</h2>
+
+        <p>
+            If internet access is unavailable, use SMS to prepare
+            an emergency report.
+        </p>
+    </div>
+
+    <div class="offline-report-card">
+
+        <div class="offline-icon">📡</div>
+
+        <div class="offline-content">
+
+            <h3>Offline Reporting Assistance</h3>
+
+            <p>
+                You cannot submit an online report without an internet
+                connection. You can use your mobile messaging application
+                to prepare an SMS report instead.
+            </p>
+
+            <a href="{{ sms_link }}" class="sms-report-btn">
+                Send Report by SMS
+            </a>
+
+            <small>
+                Your mobile network must support SMS.
+                Check the recipient number before sending.
+            </small>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- EMERGENCY SERVICES DIRECTORY -->
+
+<section class="panel">
+
+    <div class="panel-header">
+        <span class="panel-title">
+            Emergency Services Directory
+        </span>
+
+        <span class="pill pill-green">
+            24/7 Hotlines
+        </span>
+    </div>
+
+    <p>
+        Important emergency contact numbers in Nepal.
+        Contact the appropriate service when immediate assistance is needed.
+    </p>
+
+    {% for svc in services %}
+
+        <div class="row-item">
+
+            <div class="row-text">
+                <span class="row-title">
+                    {{ svc.name }}
+                </span>
+
+                <span class="row-sub">
+                    {{ svc.description }}
+                </span>
+            </div>
+
+            <span class="pill pill-amber">
+                {{ svc.number }}
+            </span>
+
+        </div>
+
+    {% endfor %}
+
+</section>
+
+{% endblock %}
+
