@@ -1,9 +1,12 @@
 """
 Run this file to start the ResponZa web server:
-    python app.py
+    python run.py
 """
 
 import os
+from dotenv import load_dotenv
+
+load_dotenv()
 
 from app import create_app
 

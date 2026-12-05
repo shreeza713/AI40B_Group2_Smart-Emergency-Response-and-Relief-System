@@ -1,0 +1,197 @@
+{% extends "base.html" %}
+
+{% block title %}Risk Map &amp; Official Warnings — ResponZa{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/heatmap.css') }}" />
+{% endblock %}
+
+{% block content %}
+<div class="alerts-page">
+  <header class="alerts-topbar">
+    <div>
+      <h1 class="alerts-page-title">Risk map &amp; official warnings</h1>
+      <p class="alerts-page-subtitle">Kathmandu Valley &middot; Real-time disaster heatmap &amp; verified bulletins</p>
+    </div>
+    <div class="alerts-topbar-right">
+      <span class="live-status-pill">
+        <span class="live-dot"></span>
+        DHM &amp; NDRRMA Feed Active
+      </span>
+    </div>
+  </header>
+
+  <!-- 1. Disaster Type Filter Bar -->
+  <div class="filter-bar" role="group" aria-label="Filter by disaster type">
+    <span class="filter-label">Hazard filter:</span>
+    {% for key, label in disaster_types %}
+    <a
+      href="{{ url_for('alerts.index', type=key, frame=frame, near=near_zone.id) }}"
+      class="filter-chip {% if active_type == key %}active{% endif %}"
+    >
+      {{ label }}
+    </a>
+    {% endfor %}
+  </div>
+
+  <!-- 2. Three Summary KPI Cards -->
+  <div class="kpi-grid">
+    <div class="kpi-card accent-red">
+      <div class="kpi-value">{{ stats.critical_zones }}</div>
+      <div class="kpi-label">Critical zones</div>
+    </div>
+    <div class="kpi-card accent-amber">
+      <div class="kpi-value">{{ stats.zones_at_risk }}</div>
+      <div class="kpi-label">Zones at risk</div>
+    </div>
+    <div class="kpi-card accent-navy">
+      <div class="kpi-value">{{ stats.official_warnings }}</div>
+      <div class="kpi-label">Official warnings</div>
+    </div>
+  </div>
+
+  <!-- 3 & 4. Main Workspace: Left Heatmap + Right Official Warnings & Near You -->
+  <div class="alerts-workspace">
+    <div class="panel-card">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title">Disaster risk heatmap</h2>
+          <p class="panel-subtitle">Click any glowing zone to inspect its local risk in Near you</p>
+        </div>
+        <span class="badge-neutral">Frame: {{ frame_label }}</span>
+      </div>
+
+      <div class="heatmap-stage" aria-label="Kathmandu Valley disaster heatmap">
+        <div class="map-grid-overlay"></div>
+        <span class="map-region-label">Kathmandu Valley Basin</span>
+
+        {% for zone in zones %}
+        <a
+          href="{{ url_for('alerts.index', type=active_type, frame=frame, near=zone.id) }}"
+          class="zone-node zone-{{ zone.id }} sev-{{ zone.active_severity }} {% if near_zone.id == zone.id %}selected{% endif %}"
+          title="{{ zone.name }} — {{ zone.active_severity|capitalize }}"
+        >
+          <span class="zone-glow-ring"></span>
+          <span class="zone-core"></span>
+          <span class="zone-label">{{ zone.name }}</span>
+        </a>
+        {% endfor %}
+
+        {% if not zones %}
+        <div class="map-empty-state">No zones match the selected hazard filter.</div>
+        {% endif %}
+      </div>
+
+      <div class="map-legend">
+        <span class="legend-title">Severity:</span>
+        <span class="legend-item"><i class="swatch swatch-safe"></i> Safe</span>
+        <span class="legend-item"><i class="swatch swatch-advisory"></i> Advisory</span>
+        <span class="legend-item"><i class="swatch swatch-warning"></i> Warning</span>
+        <span class="legend-item"><i class="swatch swatch-critical"></i> Critical</span>
+      </div>
+
+      <form method="get" action="{{ url_for('alerts.index') }}" class="timelapse-bar">
+        <input type="hidden" name="type" value="{{ active_type }}" />
+        <input type="hidden" name="near" value="{{ near_zone.id }}" />
+
+        <a
+          href="{{ url_for('alerts.index', type=active_type, frame=next_frame, near=near_zone.id) }}"
+          class="btn-play"
+        >
+          &#9654; Step
+        </a>
+
+        <div class="timelapse-steps">
+          {% for idx, label in timelapse_frames %}
+          <button
+            type="submit"
+            name="frame"
+            value="{{ idx }}"
+            class="step-pill {% if frame == idx %}active{% endif %}"
+          >
+            {{ label }}
+          </button>
+          {% endfor %}
+        </div>
+
+        <span class="timelapse-label">{{ frame_label }}</span>
+      </form>
+    </div>
+
+    <div class="right-stack">
+      <div class="panel-card">
+        <div class="panel-header">
+          <h2 class="panel-title">Official warnings</h2>
+          <span class="verified-header-tag">&#10003; Verified</span>
+        </div>
+
+        <div class="warnings-list">
+          {% for w in warnings %}
+          <article class="warning-item sev-{{ w.severity }}">
+            <div class="warning-top">
+              <h3 class="warning-title">{{ w.title }}</h3>
+              <span class="sev-pill {{ w.severity }}">{{ w.severity }}</span>
+            </div>
+            <div class="warning-meta">
+              <span><strong>Source:</strong> {{ w.source }}</span>
+              {% if w.verified %}
+              <span class="verified-badge">&#10003; Verified</span>
+              {% endif %}
+              <span>&middot; {{ w.area }}</span>
+              <span>&middot; {{ w.issued_at }}</span>
+            </div>
+            <p class="warning-desc">{{ w.description }}</p>
+          </article>
+          {% else %}
+          <p class="panel-subtitle">No official warnings for this hazard filter.</p>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">Near you</h2>
+            <p class="panel-subtitle">Location-based notifications &amp; local risk</p>
+          </div>
+        </div>
+
+        <form method="get" action="{{ url_for('alerts.index') }}" class="near-you-form">
+          <input type="hidden" name="type" value="{{ active_type }}" />
+          <input type="hidden" name="frame" value="{{ frame }}" />
+
+          <label for="near-select" class="sr-only">Choose area</label>
+          <select id="near-select" name="near" class="area-select">
+            {% for z in all_zones %}
+            <option value="{{ z.id }}" {% if z.id == near_zone.id %}selected{% endif %}>
+              {{ z.name }} ({{ z.district }})
+            </option>
+            {% endfor %}
+          </select>
+          <button type="submit" class="btn-secondary-sm">Show area</button>
+        </form>
+
+        <div class="near-you-summary">
+          <div class="near-you-header">
+            <span class="near-you-zone-name">{{ near_zone.name }}, {{ near_zone.district }}</span>
+            <span class="sev-pill {{ near_zone_active_sev }}">{{ near_zone_active_sev }}</span>
+          </div>
+          <p class="near-you-text">{{ near_zone.summary }}</p>
+          <p class="near-you-note">{{ near_zone.advisory_note }}</p>
+
+          {% if near_warnings %}
+          <div class="near-you-alerts-mini">
+            {% for nw in near_warnings %}
+            <div class="mini-alert-row">
+              <span>{{ nw.title }} ({{ nw.source }})</span>
+              <span class="sev-pill {{ nw.severity }}">{{ nw.severity }}</span>
+            </div>
+            {% endfor %}
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
