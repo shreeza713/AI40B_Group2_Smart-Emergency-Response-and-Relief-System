@@ -1,7 +1,7 @@
 """
 MySQL database connection helper using PyMySQL.
 Example usage inside a route:
-    from src.utils.db import get_db_connection
+    from app.utils.db import get_db_connection
     conn = get_db_connection()
 """
 

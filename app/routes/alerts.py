@@ -1,5 +1,7 @@
-from flask import Blueprint, render_template, request
+from flask import Blueprint, flash, redirect, render_template, request, url_for
+
 from app.utils.heatmap import build_alerts_view
+from app.utils.safety_data import record_safe_checkin
 
 alerts_bp = Blueprint("alerts", __name__)
 
@@ -18,3 +20,11 @@ def index():
     context["active_nav"] = "alerts"
     context["active_page"] = "alerts"
     return render_template("heatmap.html", **context)
+
+
+@alerts_bp.route("/alerts/mark-safe", methods=["POST"])
+def mark_safe():
+    region = request.form.get("region", "Kathmandu")
+    record_safe_checkin(region)
+    flash("You are safe! Your check-in has been recorded.", "success")
+    return redirect(url_for("report.index"))

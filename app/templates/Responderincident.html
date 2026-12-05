@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Incident Management Dashboard</title>
+
+    <link rel="stylesheet" href="incident.css">
+</head>
+
+<body>
+
+<div class="dashboard-layout">
+
+    <!-- Reusable Left Navigation -->
+    <div id="sidepanel-container"></div>
+
+    <main class="main-area">
+
+        <!-- Reusable Top Navigation -->
+        <div id="sidebar-container"></div>
+
+        <div class="content">
+
+            <!-- Incident Heading -->
+            <section class="incident-heading">
+
+                <div>
+                    <h1>Building collapse — Thamel</h1>
+
+                    <p>
+                        Incident #RZ-20260928-014
+                        · Reported 2 min ago by field report
+                    </p>
+                </div>
+
+                <span class="critical-badge">
+                    Critical - Live
+                </span>
+
+            </section>
+
+
+            <!-- Statistics Cards -->
+            <section class="stats-grid">
+
+                <div class="stat-card red">
+                    <h2>6:42</h2>
+                    <p>Time since report</p>
+                </div>
+
+                <div class="stat-card green">
+                    <h2>4</h2>
+                    <p>Units dispatched</p>
+                </div>
+
+                <div class="stat-card yellow">
+                    <h2>4–6</h2>
+                    <p>People believed trapped</p>
+                </div>
+
+            </section>
+
+
+            <!-- Timeline and Assigned Units -->
+            <section class="details-grid">
+
+                <!-- Timeline -->
+                <div class="panel">
+
+                    <div class="panel-heading">
+                        <h3>Timeline</h3>
+                    </div>
+
+                    <div class="timeline-item">
+                        <strong>14:02 · Report received</strong>
+                        <p>Submitted via mobile report, photo attached</p>
+                    </div>
+
+                    <div class="timeline-item">
+                        <strong>14:03 · Dispatch confirmed</strong>
+                        <p>
+                            Rescue R-02, Fire F-04,
+                            Ambulance A-12, A-03
+                        </p>
+                    </div>
+
+                    <div class="timeline-item">
+                        <strong>14:06 · First unit on site</strong>
+                        <p>Rescue R-02 · perimeter set</p>
+                    </div>
+
+                    <div class="timeline-item">
+                        <strong>14:08 · Search underway</strong>
+                        <p>
+                            Ground floor access confirmed passable
+                        </p>
+                    </div>
+
+                </div>
+
+
+                <!-- Assigned Units -->
+                <div class="panel">
+
+                    <div class="panel-heading">
+                        <h3>Assigned units</h3>
+                    </div>
+
+                    <div class="unit-item">
+                        <div>
+                            <strong>Rescue team R-02</strong>
+                            <p>On site · search & extraction</p>
+                        </div>
+
+                        <span class="unit-status onsite">
+                            On site
+                        </span>
+                    </div>
+
+                    <div class="unit-item">
+                        <div>
+                            <strong>Fire unit F-04</strong>
+                            <p>On site · structural support</p>
+                        </div>
+
+                        <span class="unit-status onsite">
+                            On site
+                        </span>
+                    </div>
+
+                    <div class="unit-item">
+                        <div>
+                            <strong>Ambulance A-12</strong>
+                            <p>90 sec out</p>
+                        </div>
+
+                        <span class="unit-status enroute">
+                            En route
+                        </span>
+                    </div>
+
+                    <div class="unit-item">
+                        <div>
+                            <strong>Ambulance A-03</strong>
+                            <p>Staging at Thamel Chowk</p>
+                        </div>
+
+                        <span class="unit-status staged">
+                            Staged
+                        </span>
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- Action Buttons -->
+            <section class="action-buttons">
+
+                <button class="btn btn-danger"
+                    onclick="escalateIncident()">
+                    Escalate to Level 2
+                </button>
+
+                <button class="btn btn-dark"
+                    onclick="messageUnits()">
+                    Message all units
+                </button>
+
+                <button class="btn btn-light"
+                    onclick="closeIncident()">
+                    Close incident
+                </button>
+
+            </section>
+
+        </div>
+
+    </main>
+
+</div>
+
+<script src="incident.js"></script>
+
+</body>
+</html>
