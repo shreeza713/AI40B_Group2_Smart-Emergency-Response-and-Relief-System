@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block title %}{{ app_name }}: Incident reports{% endblock %}
+{% block header_title %}Incident reports{% endblock %}
+{% block header_subtitle %}Responder view · {{ region }}{% endblock %}
+
+{% block content %}
+  <div class="section-heading">
+    <h2>Incident reports</h2>
+    <p>Reports sent with photos or video. Open one to view the media before you arrive.</p>
+  </div>
+
+  <section class="panel">
+    <div class="panel-header">
+      <span class="panel-title">Received reports</span>
+      <span class="pill pill-green">{{ reports|length }} total</span>
+    </div>
+    {% if not reports %}
+      <div class="row-item">
+        <div class="row-text">
+          <span class="row-title">No reports yet</span>
+          <span class="row-sub">Reports with attached media will appear here.</span>
+        </div>
+        <a href="{{ url_for('report.media') }}" class="btn btn-outline">Attach media</a>
+      </div>
+    {% endif %}
+    {% for r in reports %}
+      <div class="row-item">
+        <div class="row-text">
+          <span class="row-title"><span class="ref-badge">{{ r.ref }}</span> &nbsp;{{ r.type_label }}</span>
+          <span class="row-sub">{{ r.description or "No description" }} · {{ r.place }} · {{ r.time }}</span>
+        </div>
+        <div class="row-side">
+          <span class="pill pill-amber">{{ r.media|length }} file{{ "" if r.media|length == 1 else "s" }}</span>
+          <a href="{{ url_for('incidents.view', ref=r.ref) }}" class="btn btn-outline">View report</a>
+        </div>
+      </div>
+    {% endfor %}
+  </section>
+{% endblock %}

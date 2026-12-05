@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block title %}{{ app_name }}: Report {{ report.ref if report else "not found" }}{% endblock %}
+{% block header_title %}Incident report{% endblock %}
+{% block header_subtitle %}Responder view · {{ region }}{% endblock %}
+
+{% block content %}
+  {% if not report %}
+    <div class="section-heading">
+      <h2>Report not found</h2>
+      <p>This reference does not exist or the server was restarted.</p>
+    </div>
+    <a class="btn btn-coral" href="{{ url_for('incidents.index') }}">Back to Incident reports</a>
+  {% else %}
+    <a class="back-link" href="{{ url_for('incidents.index') }}">&larr; Back to Incident reports</a>
+    <div class="section-heading">
+      <h2>Report <span class="ref-badge">{{ report.ref }}</span></h2>
+      <p>{{ report.type_label }} · {{ report.time }}</p>
+    </div>
+
+    <div class="sos-layout">
+      <div>
+        <section class="panel" style="margin-bottom: 14px;">
+          <div class="panel-header">
+            <span class="panel-title">Attached media</span>
+            <span class="pill pill-green">Visible to responders</span>
+          </div>
+          <div class="media-panel-body">
+            {% for item in report.media %}
+              <figure class="media-figure">
+                {% if item.kind == "photo" %}
+                  <a href="{{ url_for('static', filename='uploads/' + item.filename) }}" target="_blank" rel="noopener">
+                    <img class="media-thumb media-thumb-large" src="{{ url_for('static', filename='uploads/' + item.filename) }}" alt="Incident photo {{ loop.index }}" />
+                  </a>
+                {% else %}
+                  <video class="media-thumb media-thumb-large" controls preload="metadata" src="{{ url_for('static', filename='uploads/' + item.filename) }}"></video>
+                {% endif %}
+                <figcaption>{{ item.size }}{% if item.compressed %} · compressed for slow connection{% endif %}</figcaption>
+              </figure>
+            {% endfor %}
+          </div>
+        </section>
+
+        <section class="panel">
+          <table class="details-table">
+            <tr><th>Reference</th><td><span class="ref-badge">{{ report.ref }}</span></td></tr>
+            <tr><th>Emergency type</th><td>{{ report.type_label }}</td></tr>
+            <tr><th>Description</th><td>{{ report.description or "None given" }}</td></tr>
+            <tr><th>Location</th><td>{{ report.place }} ({{ "%.4f"|format(report.lat) }}, {{ "%.4f"|format(report.lng) }})</td></tr>
+            <tr><th>Timestamp</th><td>{{ report.time }}</td></tr>
+          </table>
+        </section>
+      </div>
+
+      <div>
+        {% include "components/location_card.html" %}
+      </div>
+    </div>
+  {% endif %}
+{% endblock %}

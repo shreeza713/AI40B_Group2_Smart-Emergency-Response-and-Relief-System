@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+{% block title %}{{ app_name }}: {{ page_label }}{% endblock %}
+{% block header_title %}{{ page_label }}{% endblock %}
+{% block header_subtitle %}{{ region }}{% endblock %}
+
+{% block content %}
+  <section class="panel">
+    <div class="panel-header">
+      <span class="panel-title">{{ page_label }}</span>
+      <span class="pill pill-amber">Not built yet</span>
+    </div>
+    <div class="row-item">
+      <div class="row-text">
+        <span class="row-title">This page is not built yet.</span>
+        <span class="row-sub">It belongs to another part of the team's work.</span>
+      </div>
+      <a href="{{ url_for('report.index') }}" class="btn btn-outline">Back to Report</a>
+    </div>
+  </section>
+{% endblock %}

@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block title %}{{ app_name }}: Send an SOS{% endblock %}
+{% block header_title %}Report incident{% endblock %}
+{% block header_subtitle %}SOS alert · {{ region }}{% endblock %}
+
+{% block content %}
+  <a class="back-link" href="{{ url_for('report.index') }}">&larr; Back to Report</a>
+  <div class="section-heading">
+    <h2>Send an SOS</h2>
+    <p>Choose the emergency type, then send by tap, voice or silently.</p>
+  </div>
+
+  <form method="POST" action="{{ url_for('report.sos') }}" class="sos-layout">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+    <div>
+      {% if error %}
+        <div class="error-bar" role="alert">{{ error }}</div>
+      {% endif %}
+
+      <div class="sos-label" id="type-label">EMERGENCY TYPE</div>
+      <div class="choices" role="radiogroup" aria-labelledby="type-label">
+        {% for value, label in types %}
+          <input type="radio" id="type-{{ value }}" name="etype" value="{{ value }}" {% if value == selected %}checked{% endif %}>
+          <label for="type-{{ value }}">{{ label }}</label>
+        {% endfor %}
+      </div>
+
+      <button class="btn btn-sos" type="submit" name="mode" value="tap">Send SOS now</button>
+
+      <div class="sos-label">OTHER WAYS TO SEND</div>
+      <div class="sos-modes">
+        <div class="sos-mode">
+          <label class="sos-label" for="command" style="margin: 0;">VOICE COMMAND</label>
+          <div class="field">
+            <input type="text" id="command" name="command" value="{{ command }}" placeholder='e.g. "Help, fire at my house"'>
+          </div>
+          <button class="btn btn-outline" type="submit" name="mode" value="voice">Send by voice command</button>
+          <small>Needs a trigger word (help, SOS or emergency). A text summary is created.</small>
+        </div>
+
+        <div class="sos-mode">
+          <div class="sos-label" style="margin: 0;">SILENT MODE</div>
+          <button class="btn btn-outline" type="submit" name="mode" value="silent">Send silently</button>
+          <small>No sound or message on screen. Confirmed by a short vibration pattern.</small>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      {% include "components/location_card.html" %}
+    </div>
+  </form>
+{% endblock %}

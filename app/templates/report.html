@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block title %}{{ app_name }}: Report{% endblock %}
+{% block header_title %}Report incident{% endblock %}
+{% block header_subtitle %}SOS &amp; Emergency help · {{ region }}{% endblock %}
+
+{% block content %}
+  <div class="section-heading">
+    <h2>Report</h2>
+    <p>Choose how you want to report an emergency or request assistance · {{ region }}</p>
+  </div>
+
+  <div class="feature-grid">
+    <div class="feature-card">
+      <span class="feature-icon">SOS</span>
+      <h3>Send an SOS</h3>
+      <p>One tap, a voice command or silent mode. Your location, time and emergency type are sent with it.</p>
+      <a class="btn btn-coral" href="{{ url_for('report.sos') }}">Open SOS</a>
+    </div>
+
+    <div class="feature-card">
+      <span class="feature-icon feature-icon-blue">MEDIA</span>
+      <h3>Attach photos or video</h3>
+      <p>Add up to 3 photos or 1 short video to your incident report so responders know what they are walking into.</p>
+      <a class="btn btn-navy" href="{{ url_for('report.media') }}">Attach media</a>
+    </div>
+  </div>
+{% endblock %}
