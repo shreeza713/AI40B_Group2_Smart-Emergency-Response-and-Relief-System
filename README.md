@@ -16,7 +16,26 @@ AI40B_Group2_Smart-Emergency-Response-and-Relief-System/
 ├── app/
 │   ├── __init__.py            # Creates the Flask app & connects routes/templates/static
 │   │
-│   ├── routes/                # Python backend routes (1 file per page)
+│   ├── controllers/           # Class-based controllers (page logic)
+│   │   ├── __init__.py        # Exports every controller class
+│   │   ├── authcontroller.py  # LoginView, RegisterView
+│   │   ├── dashboardcontroller.py
+│   │   ├── reportcontroller.py
+│   │   ├── mapcontroller.py
+│   │   ├── incidentscontroller.py
+│   │   ├── alertscontroller.py
+│   │   ├── admincontroller.py
+│   │   ├── securitycontroller.py
+│   │   └── trackingcontroller.py
+│   │
+│   ├── models/                # Data classes (raw SQL / files, no ORM)
+│   │   ├── __init__.py
+│   │   ├── database.py        # Database class: PyMySQL raw SQL helper
+│   │   ├── usermodel.py       # UserModel: raw SQL user queries
+│   │   ├── reportmodel.py     # ReportModel: JSON report storage
+│   │   └── trackingmodel.py   # TrackingModel: emergency request store
+│   │
+│   ├── routes/                # Route paths only (no logic)
 │   │   ├── __init__.py        # Lists all route files in ALL_BLUEPRINTS
 │   │   ├── dashboard.py       # / and /dashboard
 │   │   ├── report.py          # /report
@@ -47,10 +66,12 @@ AI40B_Group2_Smart-Emergency-Response-and-Relief-System/
 │   │   ├── js/script.js
 │   │   └── images/
 │   │
-│   └── utils/                 # Helper Python files
-│       ├── db.py              # MySQL connection helper (PyMySQL)
-│       ├── heatmap.py         # Data & logic for Alerts / Risk Map page
-│       └── security_data.py   # Data & logic for Security page
+│   └── utils/                 # Helper classes
+│       ├── heatmap.py         # Heatmap class for the Alerts / Risk Map page
+│       ├── incidents_data.py  # IncidentsData class for the incident pages
+│       ├── safety_data.py     # SafetyData class for check-ins and contacts
+│       ├── security_data.py   # SecurityData class for the Security page
+│       └── sos_data.py        # SosData class for SOS alerts
 │
 └── tests/                     # Automated tests (`pytest`)
    ├── conftest.py
