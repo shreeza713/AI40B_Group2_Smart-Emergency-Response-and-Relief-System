@@ -86,19 +86,27 @@
                    placeholder="Enter your phone number">
           </div>
 
-          <div class="form-group">
-            <label for="password">PASSWORD</label>
-            <input type="password" id="password" name="password"
-                   placeholder="Create a password" required>
+          <div class="password-wrapper">
+          <input type="password" id="password" name="password"
+             placeholder="Create a password" required>
+          <button type="button"
+        class="toggle-password"
+        data-target="password">
+         👁
+          </button>
+          
           </div>
+          <div class="password-wrapper">
+          <input type="password" id="confirm-password"
+            name="confirm_password"
+            placeholder="Confirm your password" required>
 
-          <div class="form-group">
-            <label for="confirm-password">CONFIRM PASSWORD</label>
-            <input type="password" id="confirm-password"
-                   name="confirm_password"
-                   placeholder="Confirm your password" required>
-          </div>
-
+         <button type="button"
+        class="toggle-password"
+        data-target="confirm-password">
+        👁
+        </button>
+</div>
           <!-- OTP Information -->
           <div class="otp-information">
             <span class="otp-check">✓</span>
@@ -132,5 +140,15 @@
       </div>
     </section>
   </main>
+  <script>
+document.querySelectorAll(".toggle-password").forEach(button => {
+    button.addEventListener("click", function () {
+        const input = document.getElementById(this.dataset.target);
+
+        input.type = input.type === "password" ? "text" : "password";
+        this.textContent = input.type === "password" ? "👁" : "🙈";
+    });
+});
+</script>
 </body>
 </html>
