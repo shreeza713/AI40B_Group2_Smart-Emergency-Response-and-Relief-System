@@ -2,7 +2,7 @@
 
 from flask import Blueprint, flash, redirect, render_template, request, url_for
 
-from src.utils.safety_data import (
+from app.utils.safety_data import (
     add_emergency_contact,
     get_user_alerts_context,
     record_safe_checkin,

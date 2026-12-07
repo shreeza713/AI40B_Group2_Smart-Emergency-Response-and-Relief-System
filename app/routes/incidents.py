@@ -3,7 +3,7 @@
 
 from flask import Blueprint, render_template
 
-from src.routes.report import get_hazard_reports
+from app.routes.report import get_hazard_reports
 
 incidents_bp = Blueprint(
     "incidents",

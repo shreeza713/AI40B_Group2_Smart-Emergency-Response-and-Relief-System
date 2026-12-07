@@ -19,13 +19,13 @@ from flask import (
 
 from werkzeug.utils import secure_filename
 
-from src.utils.safety_data import (
+from app.utils.safety_data import (
     ALLOWED_HELP_TYPES,
     EMERGENCY_SERVICES,
     record_help_request,
 )
 
-from src.utils.sos_data import (
+from app.utils.sos_data import (
     ALERTS,
     DEFAULT_LOCATION,
     EMERGENCY_TYPES,

@@ -5,14 +5,14 @@ To add a new page:
   2. Import and add `my_page_bp` to ALL_BLUEPRINTS below.
 """
 
-from src.routes.admin import admin_bp
-from src.routes.alerts import alerts_bp
-from src.routes.auth import auth_bp
-from src.routes.dashboard import dashboard_bp
-from src.routes.incidents import incidents_bp
-from src.routes.map import map_bp
-from src.routes.report import report_bp
-from src.routes.security import security_bp
+from app.routes.admin import admin_bp
+from app.routes.alerts import alerts_bp
+from app.routes.auth import auth_bp
+from app.routes.dashboard import dashboard_bp
+from app.routes.incidents import incidents_bp
+from app.routes.map import map_bp
+from app.routes.report import report_bp
+from app.routes.security import security_bp
 
 ALL_BLUEPRINTS = [
     auth_bp,
