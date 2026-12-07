@@ -2,7 +2,7 @@
 
 from flask import Blueprint, render_template
 
-from src.utils.safety_data import get_admin_safety_summary
+from app.utils.safety_data import get_admin_safety_summary
 
 admin_bp = Blueprint("admin", __name__, url_prefix="/admin")
 
