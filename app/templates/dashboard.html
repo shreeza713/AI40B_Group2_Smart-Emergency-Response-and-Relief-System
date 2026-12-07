@@ -37,30 +37,37 @@
     <div class="row-item">
       <div class="row-text">
         <span class="row-title">SOS &amp; Emergency Help (Feature 1.1)</span>
-        <span class="row-sub">Send SOS by tap, voice, or silent mode · <code>src/routes/report.py</code></span>
+        <span class="row-sub">Send SOS by tap, voice, or silent mode · <code>app/routes/report.py</code></span>
       </div>
       <a href="{{ url_for('report.sos') }}" class="btn btn-coral">Open SOS</a>
     </div>
     <div class="row-item">
       <div class="row-text">
         <span class="row-title">Safety Check-in &amp; Emergency Contacts</span>
-        <span class="row-sub">Mark yourself safe &amp; notify contacts · <code>src/routes/alerts.py</code></span>
+        <span class="row-sub">Mark yourself safe &amp; notify contacts · <code>app/routes/alerts.py</code></span>
       </div>
       <a href="{{ url_for('alerts.index') }}" class="btn btn-navy">Open Alerts</a>
     </div>
     <div class="row-item">
       <div class="row-text">
         <span class="row-title">Admin Panel &amp; Zone Configuration</span>
-        <span class="row-sub">Responder approvals, zones &amp; live safe users · <code>src/routes/admin.py</code></span>
+        <span class="row-sub">Responder approvals, zones &amp; live safe users · <code>app/routes/admin.py</code></span>
       </div>
       <a href="{{ url_for('admin.index') }}" class="btn btn-outline">Open Admin</a>
     </div>
     <div class="row-item">
       <div class="row-text">
         <span class="row-title">Security &amp; Data Privacy (Story 1.2)</span>
-        <span class="row-sub">Encryption, third-party consent &amp; account deletion · <code>src/routes/security.py</code></span>
+        <span class="row-sub">Encryption, third-party consent &amp; account deletion · <code>app/routes/security.py</code></span>
       </div>
       <a href="{{ url_for('security.index') }}" class="btn btn-outline">Open Security</a>
+    </div>
+    <div class="row-item">
+      <div class="row-text">
+        <span class="row-title">Live Emergency Request Tracking</span>
+        <span class="row-sub">Status, ETA &amp; responder updates for an active request · <code>app/routes/tracking.py</code></span>
+      </div>
+      <a href="{{ url_for('tracking.track_emergency', request_id='RZ1001') }}" class="btn btn-outline">Track RZ1001</a>
     </div>
   </section>
 {% endblock %}

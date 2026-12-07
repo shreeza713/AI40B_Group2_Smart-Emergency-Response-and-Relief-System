@@ -1,10 +1,15 @@
-"""Live Map page routes (/map)."""
+"""Route paths for the live map (/map)."""
 
-from flask import Blueprint, render_template
+from app.controllers.mapcontroller import MapView
+from app.routes.base import RouteGroup
 
-map_bp = Blueprint("map", __name__, url_prefix="/map")
+
+class MapRoutes(RouteGroup):
+    name = "map"
+    url_prefix = "/map"
+    routes = (
+        ("/", MapView, "index", {"strict_slashes": False}),
+    )
 
 
-@map_bp.route("/", strict_slashes=False)
-def index():
-    return render_template("map.html", active_nav="map")
+map_bp = MapRoutes(__name__).blueprint

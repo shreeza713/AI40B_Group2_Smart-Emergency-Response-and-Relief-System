@@ -1,4 +1,5 @@
 
+
 from flask import Blueprint, render_template, request, redirect, url_for, flash
 from datetime import datetime
 
@@ -89,4 +90,24 @@ def update_emergency(request_id):
 
     return redirect(url_for("tracking.track_emergency",
                             request_id=request_id))
+
+
+"""Route paths for emergency tracking (/track-emergency, /update-emergency)."""
+
+from app.controllers.trackingcontroller import (
+    TrackEmergencyView,
+    UpdateEmergencyView,
+)
+from app.routes.base import RouteGroup
+
+
+class TrackingRoutes(RouteGroup):
+    name = "tracking"
+    routes = (
+        ("/track-emergency/<request_id>", TrackEmergencyView, "track_emergency"),
+        ("/update-emergency/<request_id>", UpdateEmergencyView, "update_emergency"),
+    )
+
+
+tracking_bp = TrackingRoutes(__name__).blueprint
 

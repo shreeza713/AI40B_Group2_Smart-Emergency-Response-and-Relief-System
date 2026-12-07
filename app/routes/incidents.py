@@ -1,36 +1,22 @@
 
-"""Incidents page routes (/incidents)."""
+"""Route paths for incidents (/incidents)."""
 
-from flask import Blueprint, render_template
-
-from app.routes.report import get_hazard_reports
-
-incidents_bp = Blueprint(
-    "incidents",
-    __name__,
-    url_prefix="/incidents"
+from app.controllers.incidentscontroller import (
+    IncidentDetailView,
+    IncidentsView
 )
 
+from app.routes.base import RouteGroup
 
-@incidents_bp.route("/", strict_slashes=False)
-def index():
 
-    hazards = get_hazard_reports()
+class IncidentsRoutes(RouteGroup):
+    name = "incidents"
+    url_prefix = "/incidents"
 
-    pending_hazards = [
-        hazard for hazard in hazards
-        if hazard.get("status") == "Pending Verification"
-    ]
-
-    verified_hazards = [
-        hazard for hazard in hazards
-        if hazard.get("status") == "Verified"
-    ]
-
-    return render_template(
-        "incidents.html",
-        active_nav="incidents",
-        hazard_reports=hazards,
-        pending_hazards=pending_hazards,
-        verified_hazards=verified_hazards,
+    routes = (
+        ("/", IncidentsView, "index", {"strict_slashes": False}),
+        ("/<incident_id>", IncidentDetailView, "detail"),
     )
+
+
+incidents_bp = IncidentsRoutes(__name__).blueprint

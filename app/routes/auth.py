@@ -1,9 +1,19 @@
+
 """Authentication routes (/login and /register) from Unisha's module."""
+"""Route paths for authentication (/login and /register)."""
 
 from flask import Blueprint, flash, redirect, render_template, request, url_for
+from app.controllers.authcontroller import LoginView, RegisterView
+from app.routes.base import RouteGroup
 
 auth_bp = Blueprint("auth", __name__)
 
+class AuthRoutes(RouteGroup):
+    name = "auth"
+    routes = (
+        ("/login", LoginView, "login"),
+        ("/register", RegisterView, "register"),
+    )
 
 @auth_bp.route("/login", methods=["GET", "POST"])
 def login():
@@ -29,3 +39,4 @@ def register():
         flash("Account created! Please sign in.", "success")
         return redirect(url_for("auth.login"))
     return render_template("register.html")
+auth_bp = AuthRoutes(__name__).blueprint
