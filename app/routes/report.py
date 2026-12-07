@@ -2,8 +2,8 @@
 
 from flask import Blueprint, flash, redirect, render_template, request, url_for
 
-from src.utils.safety_data import ALLOWED_HELP_TYPES, EMERGENCY_SERVICES, record_help_request
-from src.utils.sos_data import (
+from app.utils.safety_data import ALLOWED_HELP_TYPES, EMERGENCY_SERVICES, record_help_request
+from app.utils.sos_data import (
     ALERTS,
     DEFAULT_LOCATION,
     EMERGENCY_TYPES,

@@ -7,7 +7,7 @@ from flask import Flask, render_template
 from flask_wtf.csrf import CSRFProtect
 
 from config import Config
-from src.routes import ALL_BLUEPRINTS
+from app.routes import ALL_BLUEPRINTS
 
 csrf = CSRFProtect()
 
