@@ -1,25 +1,32 @@
-"""Authentication routes (/login and /register) from Unisha's module."""
+<<<<<<< HEAD
+"""Authentication controllers (/login and /register)."""
 
-from flask import Blueprint, flash, redirect, render_template, request, url_for
+from flask import flash, redirect, render_template, request, url_for
+from flask.views import MethodView
 
-auth_bp = Blueprint("auth", __name__)
 
+class LoginView(MethodView):
+    """Render the login page and handle sign-in attempts."""
 
-@auth_bp.route("/login", methods=["GET", "POST"])
-def login():
-    if request.method == "POST":
+    def get(self):
+        return render_template("login.html")
+
+    def post(self):
         identity = request.form.get("identity", "").strip()
         if not identity:
             flash("Please enter your email or phone number.", "error")
             return render_template("login.html")
         flash(f"Signed in as {identity}.", "success")
         return redirect(url_for("dashboard.index"))
-    return render_template("login.html")
 
 
-@auth_bp.route("/register", methods=["GET", "POST"])
-def register():
-    if request.method == "POST":
+class RegisterView(MethodView):
+    """Render the register page and handle account creation."""
+
+    def get(self):
+        return render_template("register.html")
+
+    def post(self):
         fullname = request.form.get("fullname", "").strip()
         password = request.form.get("password", "")
         confirm = request.form.get("confirm_password", "")
@@ -28,4 +35,20 @@ def register():
             return render_template("register.html")
         flash("Account created! Please sign in.", "success")
         return redirect(url_for("auth.login"))
-    return render_template("register.html")
+=======
+"""Route paths for authentication (/login and /register)."""
+
+from app.controllers.authcontroller import LoginView, RegisterView
+from app.routes.base import RouteGroup
+
+
+class AuthRoutes(RouteGroup):
+    name = "auth"
+    routes = (
+        ("/login", LoginView, "login"),
+        ("/register", RegisterView, "register"),
+    )
+
+
+auth_bp = AuthRoutes(__name__).blueprint
+>>>>>>> origin/main
