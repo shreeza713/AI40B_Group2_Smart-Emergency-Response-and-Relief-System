@@ -120,6 +120,7 @@ body {
 .workspace {
   flex: 1;
   min-width: 0;
+  margin-left: var(--sidebar-width, 88px);
   display: flex;
   flex-direction: column;
 }

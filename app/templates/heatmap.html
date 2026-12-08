@@ -1,6 +1,8 @@
 {% extends "base.html" %}
 
 {% block title %}Risk Map &amp; Official Warnings — ResponZa{% endblock %}
+{% block header_title %}Risk map{% endblock %}
+{% block header_subtitle %}Disaster heatmap &amp; official warnings · {{ region }}{% endblock %}
 
 {% block styles %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/heatmap.css') }}" />
