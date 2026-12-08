@@ -56,3 +56,4 @@ class AssignmentModel:
                 "Pending", "Accepted", "En Route"
             ]
         )
+
