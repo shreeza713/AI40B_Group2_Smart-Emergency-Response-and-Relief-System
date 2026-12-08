@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}{{ app_name }} — Incident #{{ incident.id }}{% endblock %}
+{% block header_title %}Incident #{{ incident.id }}{% endblock %}
+{% block header_subtitle %}{{ incident.category }}{% endblock %}
+
+{% block content %}
+  <a class="back-link" href="{{ url_for('incidents.index') }}">← Back to incidents</a>
+
+  <div class="detail-head">
+    <div>
+      <h2>{{ incident.title }}</h2>
+      <p class="detail-meta">Incident #{{ incident.reference }} · Reported {{ reported_ago }} min ago by field report</p>
+    </div>
+    <span class="pill pill-red badge-live">{{ incident.severity }}</span>
+  </div>
+
+  <section class="metrics-row" aria-label="Incident summary">
+    {% for stat in incident.stats %}
+      <div class="metric-card accent-{{ stat.accent }}">
+        <div class="metric-value"{% if stat.live %} id="clock" data-elapsed="{{ elapsed }}"{% endif %}>{{ elapsed_label if stat.live else stat.value }}</div>
+        <div class="metric-label">{{ stat.label }}</div>
+      </div>
+    {% endfor %}
+  </section>
+
+  <section class="panels-row">
+    <div class="panel">
+      <div class="panel-header">
+        <span class="panel-title">Timeline</span>
+      </div>
+      {% for item in incident.timeline %}
+        <div class="row-item">
+          <div class="row-text">
+            <span class="row-title">{{ item.time }} · {{ item.title }}</span>
+            <span class="row-sub">{{ item.detail }}</span>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <span class="panel-title">Assigned units</span>
+      </div>
+      {% for unit in incident.units %}
+        <div class="row-item">
+          <div class="row-text">
+            <span class="row-title">{{ unit.name }}</span>
+            <span class="row-sub">{{ unit.detail }}</span>
+          </div>
+          <span class="status status-{{ unit.tone }}">{{ unit.status }}</span>
+        </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <div class="action-bar">
+    {% for action in incident.actions %}
+      <button class="btn btn-{{ action.style }}" type="button" data-toast="{{ action.toast }}">{{ action.label }}</button>
+    {% endfor %}
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+{% endblock %}

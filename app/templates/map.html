@@ -1,25 +1,62 @@
 {% extends "base.html" %}
 
-{% block title %}{{ app_name }} — Live Map{% endblock %}
-{% block header_title %}Map{% endblock %}
-{% block header_subtitle %}Geospatial incident &amp; unit tracking · {{ region }}{% endblock %}
+{% block title %}{{ app_name }} — Incidents{% endblock %}
+{% block header_title %}Incidents{% endblock %}
+{% block header_subtitle %}Active cases &amp; triage queue · {{ region }}{% endblock %}
 
 {% block content %}
   <div class="section-heading">
-    <h2>Live Operations Map</h2>
-    <p>Edit <code>src/routes/map.py</code> and <code>src/templates/map.html</code> · {{ region }}</p>
+    <h2>Active Incidents</h2>
+    <p>Live triage queue · {{ region }}</p>
   </div>
 
   <section class="panel">
     <div class="panel-header">
-      <span class="panel-title">Map Viewport</span>
-      <span class="pill pill-amber">Template Ready</span>
+      <span class="panel-title">Incident Queue</span>
+      <span class="pill pill-red">{{ incidents|length }} live</span>
     </div>
-    <div class="row-item">
-      <div class="row-text">
-        <span class="row-title">Map Integration Slot</span>
-        <span class="row-sub">Add Leaflet/Mapbox scripts using <code>{% raw %}{% block scripts %}{% endraw %}</code>.</span>
+    {% for incident in incidents %}
+      <div class="row-item">
+        <div class="row-text">
+          <span class="row-title">#{{ incident.id }} · {{ incident.title }}</span>
+          <span class="row-sub">{{ incident.category }} · {{ incident.location }}</span>
+        </div>
+        <a class="btn btn-coral" href="{{ url_for('incidents.detail', incident_id=incident.id) }}">Open incident</a>
       </div>
+    {% else %}
+      <div class="row-item">
+        <div class="row-text">
+          <span class="row-title">No active incidents</span>
+          <span class="row-sub">New reports will appear here automatically.</span>
+        </div>
+      </div>
+    {% endfor %}
+  </section>
+
+  <!-- COMMUNITY HAZARD REPORTS -->
+  <section class="panel">
+    <div class="panel-header">
+      <span class="panel-title">Community Hazard Reports</span>
+      <span class="pill pill-amber">{{ pending_hazards|length }} Pending</span>
     </div>
+
+    {% for hazard in hazard_reports %}
+      <div class="row-item">
+        <div class="row-text">
+          <span class="row-title">{{ hazard.title }}</span>
+          <span class="row-sub">Category: {{ hazard.category }}</span>
+          <span class="row-sub">Location: {{ hazard.location }}</span>
+          <span class="row-sub">{{ hazard.description }}</span>
+          <span class="row-sub">Submitted: {{ hazard.created_at }}</span>
+          <strong>Status: {{ hazard.status }}</strong>
+          {% for attachment in hazard.attachments %}
+            <a href="{{ url_for('static', filename='uploads/' + attachment) }}"
+               target="_blank" rel="noopener">View attachment</a>
+          {% endfor %}
+        </div>
+      </div>
+    {% else %}
+      <p>No community hazard reports submitted yet.</p>
+    {% endfor %}
   </section>
 {% endblock %}

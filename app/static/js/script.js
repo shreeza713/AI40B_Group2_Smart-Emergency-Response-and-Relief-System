@@ -10,4 +10,30 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     });
   });
+
+  // Live "time since report" timer on the incident detail page
+  const clock = document.getElementById("clock");
+  if (clock) {
+    const startedAt = Date.now() - Number(clock.dataset.elapsed || 0) * 1000;
+    const renderClock = () => {
+      const total = Math.floor((Date.now() - startedAt) / 1000);
+      clock.textContent = `${Math.floor(total / 60)}:${String(total % 60).padStart(2, "0")}`;
+    };
+    renderClock();
+    setInterval(renderClock, 1000);
+  }
+
+  // Toast feedback for incident actions
+  const toast = document.getElementById("toast");
+  if (toast) {
+    let toastTimer;
+    document.querySelectorAll("[data-toast]").forEach((button) => {
+      button.addEventListener("click", () => {
+        toast.textContent = button.dataset.toast;
+        toast.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove("show"), 2600);
+      });
+    });
+  }
 });

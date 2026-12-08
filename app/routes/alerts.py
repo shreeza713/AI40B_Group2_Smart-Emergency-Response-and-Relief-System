@@ -1,6 +1,15 @@
-from flask import Blueprint, flash, redirect, render_template, request, url_for
+"""Routes for alerts and safety check-ins."""
 
-from app.utils.heatmap import build_alerts_view
+from flask import (
+    Blueprint,
+    current_app,
+    flash,
+    redirect,
+    render_template,
+    request,
+    url_for,
+)
+
 from app.utils.safety_data import (
     add_emergency_contact,
     get_user_alerts_context,
@@ -10,46 +19,70 @@ from app.utils.safety_data import (
 alerts_bp = Blueprint("alerts", __name__)
 
 
-@alerts_bp.route("/alerts")
+# Alerts page
+@alerts_bp.route("/alerts", methods=["GET"])
 def index():
-    disaster_type = request.args.get("type", "all")
-    frame = request.args.get("frame", "5")
-    near_zone_id = request.args.get("near", "thamel")
 
-    context = build_alerts_view(
-        disaster_type=disaster_type,
-        frame=frame,
-        near_zone_id=near_zone_id,
-    )
+    context = get_user_alerts_context()
+
+    # Ensure the template receives all required variables
+    context.setdefault("app_name", current_app.config.get("APP_NAME", "ResponZa"))
+    context.setdefault("region", "Kathmandu")
+    context.setdefault("notifications", [])
+    context.setdefault("contacts", [])
+
     context["active_nav"] = "alerts"
     context["active_page"] = "alerts"
-    return render_template("heatmap.html", **context)
+
+    return render_template("alerts.html", **context)
 
 
+# Mark yourself as safe
 @alerts_bp.route("/alerts/mark-safe", methods=["POST"])
 def mark_safe():
+
     region = request.form.get("region", "Kathmandu")
+
     record_safe_checkin(region)
-    flash("You are safe! Your check-in has been recorded.", "success")
-    return redirect(url_for("report.index"))
 
-
-@alerts_bp.route("/alerts/add-contact", methods=["POST"])
-def add_contact():
-    ok, message = add_emergency_contact(
-        request.form.get("name", ""),
-        request.form.get("phone", ""),
-        request.form.get("relationship", ""),
+    flash(
+        "You are safe! Your check-in has been recorded.",
+        "success"
     )
-    flash(message, "success" if ok else "error")
+
     return redirect(url_for("alerts.index"))
 
 
-@alerts_bp.route("/alerts/history")
+# Add emergency contact
+@alerts_bp.route("/alerts/add-contact", methods=["POST"])
+def add_contact():
+
+    name = request.form.get("name", "").strip()
+    phone = request.form.get("phone", "").strip()
+    relationship = request.form.get("relationship", "").strip()
+
+    ok, message = add_emergency_contact(
+        name,
+        phone,
+        relationship
+    )
+
+    flash(
+        message,
+        "success" if ok else "error"
+    )
+
+    return redirect(url_for("alerts.index"))
+
+
+# Safety history
+@alerts_bp.route("/alerts/history", methods=["GET"])
 def history():
+
     context = get_user_alerts_context()
+
     return render_template(
         "history.html",
         active_nav="alerts",
-        checkins=context["checkins"],
+        checkins=context.get("checkins", [])
     )
