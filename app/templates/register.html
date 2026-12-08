@@ -1,220 +1,372 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>{{ app_name }} | Register</title>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{{ app_name }} | Register</title>
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}" />
+
+    <style>
+        .password-criteria {
+            margin-top: 9px;
+            padding: 10px 12px;
+            background: #f5f7fa;
+            border-radius: 7px;
+            font-size: 12px;
+        }
+
+        .password-criteria p {
+            margin: 0 0 6px;
+            color: #344054;
+            font-weight: 600;
+        }
+
+        .password-criteria ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .password-criteria li {
+            margin: 5px 0;
+            color: #dc3545;
+        }
+
+        .password-criteria li.valid {
+            color: #198754;
+        }
+
+        .password-criteria li span {
+            display: inline-block;
+            width: 17px;
+            font-weight: bold;
+        }
+
+        .password-match {
+            font-size: 12px;
+            margin-top: 6px;
+        }
+
+        .password-match.match {
+            color: #198754;
+        }
+
+        .password-match.no-match {
+            color: #dc3545;
+        }
+    </style>
 </head>
 
 <body>
-  <main class="login-page">
+
+<main class="login-page">
 
     <section class="brand-panel">
-      <div class="brand-header">
-        <img src="{{ url_for('static', filename='images/responza-logo.jpg') }}"
-             alt="ResponZa Logo" class="brand-logo">
 
+        <div class="brand-header">
+            <img
+                src="{{ url_for('static', filename='images/logo.jpeg') }}"
+                alt="RespONZa Logo"
+                class="brand-logo"
+            >
 
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}" />
-</head>
-<body>
-  <main class="login-page">
-    <section class="brand-panel">
-      <div class="brand-header">
-        <img src="{{ url_for('static', filename='images/responza-logo.jpg') }}" alt="ResponZa Logo" class="brand-logo">
-
-        <div class="brand-name">
-          <h2>RespONZa</h2>
-          <span>EMERGENCY CONSOLE</span>
-        </div>
-      </div>
-
-      <div class="brand-description">
-        <h1>Be ready. Be connected. Save lives.</h1>
-
-        <p>
-          Join RespONZa and become part of a connected emergency response
-          network. Together, we can make every second count.
-        </p>
-
-        <p>Join RespONZa and become part of a connected emergency response network. Together, we can make every second count.</p>
-
-      </div>
-
-      <div class="brand-statistics">
-        <div class="stat">
-          <h2>3.2 min</h2>
-          <span>AVG. RESPONSE</span>
+            <div class="brand-name">
+                <h2>RespONZa</h2>
+                <span>EMERGENCY CONSOLE</span>
+            </div>
         </div>
 
-        <div class="stat">
-          <h2>18</h2>
-          <span>REGIONS COVERED</span>
+        <div class="brand-description">
+            <h1>Be ready. Be connected. Save lives.</h1>
+
+            <p>
+                Join RespONZa and become part of a connected emergency response
+                network. Together, we can make every second count.
+            </p>
         </div>
-      </div>
+
+        <div class="brand-statistics">
+            <div class="stat">
+                <h2>3.2 min</h2>
+                <span>AVG. RESPONSE</span>
+            </div>
+
+            <div class="stat">
+                <h2>18</h2>
+                <span>REGIONS COVERED</span>
+            </div>
+        </div>
+
     </section>
 
     <section class="login-panel">
 
-      <div class="background-emblem">
-        <img src="{{ url_for('static', filename='images/responza-logo.jpg') }}"
-             alt="">
-      </div>
-
-      <div class="login-card register-card">
-
-        <h2>Create Account</h2>
-        <p class="register-subtitle">
-          Register to get started with RespONZa
-        </p>
-
-      <div class="background-emblem">
-        <img src="{{ url_for('static', filename='images/responza-logo.jpg') }}" alt="">
-      </div>
-
-      <div class="login-card register-card">
-        <h2>Create Account</h2>
-        <p class="register-subtitle">Register to get started with RespONZa</p>
-
-
-        {% include "components/flash_messages.html" %}
-
-        <form method="POST" action="{{ url_for('auth.register') }}">
-
-          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
-
-          <div class="form-group">
-            <label for="fullname">FULL NAME</label>
-            <input type="text" id="fullname" name="fullname"
-                   placeholder="Enter your full name" required>
-
-          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
-          <div class="form-group">
-            <label for="fullname">FULL NAME</label>
-            <input type="text" id="fullname" name="fullname" placeholder="Enter your full name" required>
-
-          </div>
-
-          <div class="form-group">
-            <label for="email">EMAIL ADDRESS</label>
-
-            <input type="email" id="email" name="email"
-                   placeholder="Enter your email address">
-
-            <input type="email" id="email" name="email" placeholder="Enter your email address">
-
-          </div>
-
-          <div class="form-group">
-            <label for="phone">PHONE NUMBER</label>
-
-            <input type="tel" id="phone" name="phone"
-                   placeholder="Enter your phone number">
-          </div>
-
-          <div class="password-wrapper">
-          <input type="password" id="password" name="password"
-             placeholder="Create a password" required>
-          <button type="button"
-        class="toggle-password"
-        data-target="password">
-         👁
-          </button>
-          
-          </div>
-          <div class="password-wrapper">
-          <input type="password" id="confirm-password"
-            name="confirm_password"
-            placeholder="Confirm your password" required>
-
-         <button type="button"
-        class="toggle-password"
-        data-target="confirm-password">
-        👁
-        </button>
-</div>
-          <!-- OTP Information -->
-          <div class="otp-information">
-            <span class="otp-check">✓</span>
-            <span>Your account must be verified with an OTP before activation.</span>
-          </div>
-
-          <!-- Terms and Conditions -->
-          <div class="terms-option">
-            <input type="checkbox" id="terms" required>
-            <label for="terms">
-              I agree to the Terms and Conditions
-            </label>
-          </div>
-
-          <button type="submit" class="sign-in-button">
-            Create Account
-          </button>
-
-
-            <input type="tel" id="phone" name="phone" placeholder="Enter your phone number">
-          </div>
-
-          <div class="form-group">
-            <label for="password">PASSWORD</label>
-            <input type="password" id="password" name="password" placeholder="Create a password" required>
-          </div>
-
-          <div class="form-group">
-            <label for="confirm-password">CONFIRM PASSWORD</label>
-            <input type="password" id="confirm-password" name="confirm_password" placeholder="Confirm your password" required>
-          </div>
-
-          <div class="otp-information">
-            <span>✓</span>
-            Your account must be verified with an OTP before activation.
-          </div>
-
-          <div class="terms-option">
-            <input type="checkbox" id="terms" required>
-            <label for="terms">I agree to the Terms and Conditions</label>
-          </div>
-
-          <button type="submit" class="sign-in-button">Create Account</button>
-
-        </form>
-
-        <p class="register-text">
-          Already have an account?
-          <a href="{{ url_for('auth.login') }}">Sign in here!</a>
-        </p>
-
-        <div class="emergency-message">
-
-          For life-threatening emergencies, always call
-          <strong>100</strong> first.
+        <div class="background-emblem">
+            <img
+                src="{{ url_for('static', filename='images/logo.jpeg') }}"
+                alt=""
+            >
         </div>
 
-      </div>
-    </section>
-  </main>
-  <script>
-document.querySelectorAll(".toggle-password").forEach(button => {
-    button.addEventListener("click", function () {
-        const input = document.getElementById(this.dataset.target);
+        <div class="login-card register-card">
 
-        input.type = input.type === "password" ? "text" : "password";
-        this.textContent = input.type === "password" ? "👁" : "🙈";
+            <h2>Create Account</h2>
+
+            <p class="register-subtitle">
+                Register to get started with RespONZa
+            </p>
+
+            {% include "components/flash_messages.html" %}
+
+            <form
+                method="POST"
+                action="{{ url_for('auth.register') }}"
+                id="register-form"
+            >
+
+                <input
+                    type="hidden"
+                    name="csrf_token"
+                    value="{{ csrf_token() }}"
+                >
+
+                <!-- FULL NAME -->
+                <div class="form-group">
+                    <label for="fullname">FULL NAME</label>
+                    <input
+                        type="text"
+                        id="fullname"
+                        name="fullname"
+                        placeholder="Enter your full name"
+                        required
+                    >
+                </div>
+
+                <!-- EMAIL -->
+                <div class="form-group">
+                    <label for="email">EMAIL ADDRESS</label>
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        placeholder="Enter your email address"
+                    >
+                </div>
+
+                <!-- PHONE -->
+                <div class="form-group">
+                    <label for="phone">PHONE NUMBER</label>
+                    <input
+                        type="tel"
+                        id="phone"
+                        name="phone"
+                        placeholder="Enter your phone number"
+                    >
+                </div>
+
+                <!-- PASSWORD -->
+                <div class="form-group">
+                    <label for="password">PASSWORD</label>
+
+                    <div class="password-wrapper">
+                        <input
+                            type="password"
+                            id="password"
+                            name="password"
+                            placeholder="Create a password"
+                            required
+                        >
+
+                        <button
+                            type="button"
+                            class="toggle-password"
+                            data-target="password"
+                            aria-label="Show password"
+                        >👁</button>
+                    </div>
+
+                    <!-- PASSWORD CRITERIA -->
+                    <div class="password-criteria">
+                        <p>Password must contain:</p>
+
+                        <ul>
+                            <li id="length-check">
+                                <span>✗</span> At least 7 characters
+                            </li>
+
+                            <li id="uppercase-check">
+                                <span>✗</span> At least one uppercase letter (A-Z)
+                            </li>
+
+                            <li id="special-check">
+                                <span>✗</span> At least one special character (@, #, !)
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- CONFIRM PASSWORD -->
+                <div class="form-group">
+                    <label for="confirm-password">CONFIRM PASSWORD</label>
+
+                    <div class="password-wrapper">
+                        <input
+                            type="password"
+                            id="confirm-password"
+                            name="confirm_password"
+                            placeholder="Confirm your password"
+                            required
+                        >
+
+                        <button
+                            type="button"
+                            class="toggle-password"
+                            data-target="confirm-password"
+                            aria-label="Show password"
+                        >👁</button>
+                    </div>
+
+                    <div id="password-match" class="password-match"></div>
+                </div>
+
+                <!-- OTP INFORMATION -->
+                <div class="otp-information">
+                    <span class="otp-check">✓</span>
+                    <span>
+                        Your account must be verified with an OTP before activation.
+                    </span>
+                </div>
+
+                <!-- TERMS AND CONDITIONS -->
+                <div class="terms-option">
+                    <input
+                        type="checkbox"
+                        id="terms"
+                        required
+                    >
+
+                    <label for="terms">
+                        I agree to the Terms and Conditions
+                    </label>
+                </div>
+
+                <!-- CREATE ACCOUNT -->
+                <button type="submit" class="sign-in-button">
+                    Create Account
+                </button>
+
+            </form>
+
+            <p class="register-text">
+                Already have an account?
+                <a href="{{ url_for('auth.login') }}">Sign in here!</a>
+            </p>
+
+            <div class="emergency-message">
+                For life-threatening emergencies, always call
+                <strong>100</strong> first.
+            </div>
+
+        </div>
+
+    </section>
+
+</main>
+
+<script>
+    // PASSWORD VISIBILITY
+    document.querySelectorAll(".toggle-password").forEach(button => {
+        button.addEventListener("click", function () {
+            const input = document.getElementById(this.dataset.target);
+
+            if (input) {
+                input.type = input.type === "password" ? "text" : "password";
+
+                this.textContent =
+                    input.type === "password" ? "👁" : "🙈";
+
+                this.setAttribute(
+                    "aria-label",
+                    input.type === "password" ? "Show password" : "Hide password"
+                );
+            }
+        });
     });
-});
+
+    // PASSWORD VALIDATION
+    const password = document.getElementById("password");
+    const confirmPassword = document.getElementById("confirm-password");
+    const matchMessage = document.getElementById("password-match");
+    const registerForm = document.getElementById("register-form");
+
+    function updateCheck(id, isValid) {
+        const item = document.getElementById(id);
+
+        item.classList.toggle("valid", isValid);
+        item.querySelector("span").textContent = isValid ? "✓" : "✗";
+    }
+
+    function validatePassword() {
+        const value = password.value;
+
+        const hasLength = value.length >= 7;
+        const hasUppercase = /[A-Z]/.test(value);
+        const hasSpecial = /[^A-Za-z0-9]/.test(value);
+
+        updateCheck("length-check", hasLength);
+        updateCheck("uppercase-check", hasUppercase);
+        updateCheck("special-check", hasSpecial);
+
+        return hasLength && hasUppercase && hasSpecial;
+    }
+
+    function checkPasswordMatch() {
+        if (!confirmPassword.value) {
+            matchMessage.textContent = "";
+            matchMessage.className = "password-match";
+            return false;
+        }
+
+        if (password.value === confirmPassword.value) {
+            matchMessage.textContent = "✓ Passwords match";
+            matchMessage.className = "password-match match";
+            return true;
+        }
+
+        matchMessage.textContent = "✗ Passwords do not match";
+        matchMessage.className = "password-match no-match";
+        return false;
+    }
+
+    password.addEventListener("input", () => {
+        validatePassword();
+        checkPasswordMatch();
+    });
+
+    confirmPassword.addEventListener("input", checkPasswordMatch);
+
+    // PREVENT INVALID FORM SUBMISSION
+    registerForm.addEventListener("submit", function (event) {
+        const validPassword = validatePassword();
+        const passwordsMatch = checkPasswordMatch();
+
+        if (!validPassword || !passwordsMatch) {
+            event.preventDefault();
+
+            if (!validPassword) {
+                password.focus();
+            } else {
+                confirmPassword.focus();
+            }
+        }
+    });
 </script>
 
-          For life-threatening emergencies, always call <strong>100</strong> first.
-        </div>
-      </div>
-    </section>
-  </main>
- origin/main
 </body>
 </html>

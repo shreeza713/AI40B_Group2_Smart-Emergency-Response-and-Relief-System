@@ -8,6 +8,19 @@ from flask.views import MethodView
 class LoginView(MethodView):
     """Render the login page and handle sign-in attempts."""
 
+    @staticmethod
+    def validate_password(password):
+        if len(password) < 7:
+            return "Password must contain at least 7 characters."
+
+        if not any(char.isupper() for char in password):
+            return "Password must contain at least one uppercase letter."
+
+        if not any(not char.isalnum() for char in password):
+            return "Password must contain at least one special character."
+
+        return None
+
     def get(self):
         return render_template("login.html")
 
