@@ -2,8 +2,7 @@
 
 from abc import ABC, abstractmethod
 
-from app.utils.db import get_db_connection
-
+from app.utils.database import Database
 
 class BaseModel(ABC):
     """Common database operations for all models."""
@@ -16,7 +15,7 @@ class BaseModel(ABC):
 
     def find_by_id(self, record_id):
         """Find a record using its ID."""
-        connection = get_db_connection()
+        connection = Database.connect()
 
         try:
             with connection.cursor() as cursor:
@@ -28,7 +27,7 @@ class BaseModel(ABC):
 
     def find_all(self):
         """Retrieve all records from the table."""
-        connection = get_db_connection()
+        connection = Database.connect()
 
         try:
             with connection.cursor() as cursor:
@@ -40,7 +39,7 @@ class BaseModel(ABC):
 
     def delete_by_id(self, record_id):
         """Delete a record using its ID."""
-        connection = get_db_connection()
+        connection = Database.connect()
 
         try:
             with connection.cursor() as cursor:
