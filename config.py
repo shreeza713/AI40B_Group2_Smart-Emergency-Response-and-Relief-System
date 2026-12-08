@@ -1,8 +1,3 @@
-"""
-Simple configuration file for ResponZa.
-Edit .env (copied from .env.example) to override values locally.
-"""
-
 import os
 from dotenv import load_dotenv
 
@@ -16,6 +11,7 @@ class Config:
     )
     DEBUG = os.environ.get("FLASK_DEBUG", "true").lower() == "true"
     WTF_CSRF_ENABLED = True
+    MAX_CONTENT_LENGTH = 40 * 1024 * 1024
 
     # MySQL database settings (used by app/models/database.py)
     DB_HOST = os.environ.get("DB_HOST", "localhost")

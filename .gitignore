@@ -1,20 +1,19 @@
-# Virtual environments
 venv/
 .venv/
 env/
 
-# Python cache & artifacts
 __pycache__/
 *.py[cod]
 *$py.class
 .pytest_cache/
 
-# Environment & local instance files
 .env
 instance/
 *.log
 
-# IDE / OS
+app/static/uploads/*
+!app/static/uploads/.gitkeep
+
 .vscode/
 .idea/
 .DS_Store

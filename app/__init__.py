@@ -2,6 +2,8 @@
 Main Flask application setup for ResponZa.
 """
 
+import os
+
 from dotenv import load_dotenv
 from flask import Flask, render_template
 from flask_wtf.csrf import CSRFProtect
@@ -21,13 +23,15 @@ def create_app(testing: bool = False) -> Flask:
     """Create and configure the Flask app."""
     load_dotenv()
 
-    # Tell Flask that templates/ and static/ live inside src/
+    # Tell Flask that templates/ and static/ live inside app/
     app = Flask(
         __name__,
         template_folder="templates",
         static_folder="static",
     )
     app.config.from_object(Config)
+    app.config["UPLOAD_FOLDER"] = os.path.join(app.root_path, "static", "uploads")
+    os.makedirs(app.config["UPLOAD_FOLDER"], exist_ok=True)
 
     if testing:
         app.config["TESTING"] = True
@@ -36,7 +40,7 @@ def create_app(testing: bool = False) -> Flask:
     # Enable CSRF protection for all POST forms
     csrf.init_app(app)
 
-    # Register every route file listed in src/routes/__init__.py
+    # Register every route file listed in app/routes/__init__.py
     for blueprint in ALL_BLUEPRINTS:
         app.register_blueprint(blueprint)
 

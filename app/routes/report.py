@@ -1,6 +1,8 @@
-"""Route paths for reporting, SOS and help requests (/report)."""
+"""Route paths for reporting, SOS, media and help requests (/report)."""
 
 from app.controllers.reportcontroller import (
+    MediaSentView,
+    MediaView,
     ReportView,
     RequestHelpView,
     SosSentView,
@@ -18,6 +20,8 @@ class ReportRoutes(RouteGroup):
         ("/submit", SubmitReportView, "submit_report"),
         ("/sos", SosView, "sos"),
         ("/sos/sent/<ref>", SosSentView, "sos_sent"),
+        ("/media", MediaView, "media"),
+        ("/media/sent/<ref>", MediaSentView, "media_sent"),
         ("/request-help", RequestHelpView, "request_help"),
     )
 
