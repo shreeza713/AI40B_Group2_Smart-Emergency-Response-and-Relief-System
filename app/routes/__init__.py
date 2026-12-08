@@ -1,6 +1,7 @@
 """
 Register all route blueprints here.
 To add a new page:
+  1. Create src/routes/my_page.py with `my_page_bp = Blueprint(...)`
   1. Create app/routes/my_page.py with a `RouteGroup` subclass declaring the
      route paths, and expose `my_page_bp = MyPageRoutes(__name__).blueprint`
   2. Import and add `my_page_bp` to ALL_BLUEPRINTS below.
