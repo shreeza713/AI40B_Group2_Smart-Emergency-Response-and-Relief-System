@@ -1,4 +1,4 @@
-<<<<<<< HEAD
+
 """Report & SOS routes (/report, /report/sos, /report/request-help)."""
 
 from flask import Blueprint, flash, redirect, render_template, request, url_for
@@ -74,7 +74,7 @@ def request_help():
     ok, message = record_help_request(emergency_type)
     flash(message, "success" if ok else "error")
     return redirect(url_for("report.index"))
-=======
+
 """Route paths for reports and SOS (/report)."""
 
 from app.controllers.reportcontroller import (
@@ -100,4 +100,4 @@ class ReportRoutes(RouteGroup):
 
 
 report_bp = ReportRoutes(__name__).blueprint
->>>>>>> origin/main
+

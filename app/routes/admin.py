@@ -1,4 +1,4 @@
-<<<<<<< HEAD
+
 """Admin panel routes (/admin) combining Utsha's Admin UI and Sashank's Safety Summary."""
 
 from flask import Blueprint, render_template
@@ -12,7 +12,6 @@ admin_bp = Blueprint("admin", __name__, url_prefix="/admin")
 def index():
     safety_summary = get_admin_safety_summary()
     return render_template("admin.html", active_nav="admin", **safety_summary)
-=======
 """Route paths for the admin panel (/admin)."""
 
 from app.controllers.admincontroller import AdminView
@@ -28,4 +27,4 @@ class AdminRoutes(RouteGroup):
 
 
 admin_bp = AdminRoutes(__name__).blueprint
->>>>>>> origin/main
+

@@ -1,14 +1,9 @@
-<<<<<<< HEAD
-
-=======
->>>>>>> origin/main
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>{{ app_name }} | Register</title>
-<<<<<<< HEAD
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -25,7 +20,7 @@
         <img src="{{ url_for('static', filename='images/responza-logo.jpg') }}"
              alt="ResponZa Logo" class="brand-logo">
 
-=======
+
   <link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}" />
 </head>
 <body>
@@ -33,7 +28,7 @@
     <section class="brand-panel">
       <div class="brand-header">
         <img src="{{ url_for('static', filename='images/responza-logo.jpg') }}" alt="ResponZa Logo" class="brand-logo">
->>>>>>> origin/main
+
         <div class="brand-name">
           <h2>RespONZa</h2>
           <span>EMERGENCY CONSOLE</span>
@@ -42,14 +37,14 @@
 
       <div class="brand-description">
         <h1>Be ready. Be connected. Save lives.</h1>
-<<<<<<< HEAD
+
         <p>
           Join RespONZa and become part of a connected emergency response
           network. Together, we can make every second count.
         </p>
-=======
+
         <p>Join RespONZa and become part of a connected emergency response network. Together, we can make every second count.</p>
->>>>>>> origin/main
+
       </div>
 
       <div class="brand-statistics">
@@ -57,10 +52,7 @@
           <h2>3.2 min</h2>
           <span>AVG. RESPONSE</span>
         </div>
-<<<<<<< HEAD
 
-=======
->>>>>>> origin/main
         <div class="stat">
           <h2>18</h2>
           <span>REGIONS COVERED</span>
@@ -69,7 +61,6 @@
     </section>
 
     <section class="login-panel">
-<<<<<<< HEAD
 
       <div class="background-emblem">
         <img src="{{ url_for('static', filename='images/responza-logo.jpg') }}"
@@ -82,7 +73,7 @@
         <p class="register-subtitle">
           Register to get started with RespONZa
         </p>
-=======
+
       <div class="background-emblem">
         <img src="{{ url_for('static', filename='images/responza-logo.jpg') }}" alt="">
       </div>
@@ -90,12 +81,11 @@
       <div class="login-card register-card">
         <h2>Create Account</h2>
         <p class="register-subtitle">Register to get started with RespONZa</p>
->>>>>>> origin/main
+
 
         {% include "components/flash_messages.html" %}
 
         <form method="POST" action="{{ url_for('auth.register') }}">
-<<<<<<< HEAD
 
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
 
@@ -103,27 +93,27 @@
             <label for="fullname">FULL NAME</label>
             <input type="text" id="fullname" name="fullname"
                    placeholder="Enter your full name" required>
-=======
+
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
           <div class="form-group">
             <label for="fullname">FULL NAME</label>
             <input type="text" id="fullname" name="fullname" placeholder="Enter your full name" required>
->>>>>>> origin/main
+
           </div>
 
           <div class="form-group">
             <label for="email">EMAIL ADDRESS</label>
-<<<<<<< HEAD
+
             <input type="email" id="email" name="email"
                    placeholder="Enter your email address">
-=======
+
             <input type="email" id="email" name="email" placeholder="Enter your email address">
->>>>>>> origin/main
+
           </div>
 
           <div class="form-group">
             <label for="phone">PHONE NUMBER</label>
-<<<<<<< HEAD
+
             <input type="tel" id="phone" name="phone"
                    placeholder="Enter your phone number">
           </div>
@@ -167,7 +157,7 @@
             Create Account
           </button>
 
-=======
+
             <input type="tel" id="phone" name="phone" placeholder="Enter your phone number">
           </div>
 
@@ -192,7 +182,7 @@
           </div>
 
           <button type="submit" class="sign-in-button">Create Account</button>
->>>>>>> origin/main
+
         </form>
 
         <p class="register-text">
@@ -201,7 +191,7 @@
         </p>
 
         <div class="emergency-message">
-<<<<<<< HEAD
+
           For life-threatening emergencies, always call
           <strong>100</strong> first.
         </div>
@@ -219,12 +209,12 @@ document.querySelectorAll(".toggle-password").forEach(button => {
     });
 });
 </script>
-=======
+
           For life-threatening emergencies, always call <strong>100</strong> first.
         </div>
       </div>
     </section>
   </main>
->>>>>>> origin/main
+ origin/main
 </body>
 </html>

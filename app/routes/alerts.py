@@ -1,4 +1,4 @@
-<<<<<<< HEAD
+
 """Alerts, Safety Check-in, Emergency Contacts, and History routes (/alerts)."""
 
 from flask import Blueprint, flash, redirect, render_template, request, url_for
@@ -45,7 +45,6 @@ def history():
         active_nav="alerts",
         checkins=context["checkins"],
     )
-=======
 """Route paths for alerts and safety check-ins (/alerts)."""
 
 from app.controllers.alertscontroller import (
@@ -70,4 +69,4 @@ class AlertsRoutes(RouteGroup):
 
 
 alerts_bp = AlertsRoutes(__name__).blueprint
->>>>>>> origin/main
+

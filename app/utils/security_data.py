@@ -1,4 +1,4 @@
-<<<<<<< HEAD
+# type: ignore
 """In-memory data and helper functions for the Security page (Story 1.2)."""
 
 from datetime import datetime
@@ -91,7 +91,7 @@ def process_deletion_request(form_data):
     DELETION_REQUEST["reason"] = reason
     DELETION_REQUEST["updated_at"] = datetime.now().strftime("%I:%M %p")
     return True, "Account and data deletion request submitted."
-=======
+
 """In-memory data and helpers for the Security page (Story 1.2)."""
 
 from datetime import datetime
@@ -197,4 +197,4 @@ DELETION_REQUEST = SecurityData.DELETION_REQUEST
 get_security_context = SecurityData.get_context
 update_consents = SecurityData.update_consents
 process_deletion_request = SecurityData.process_deletion_request
->>>>>>> origin/main
+

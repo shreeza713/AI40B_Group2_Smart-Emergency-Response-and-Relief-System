@@ -7,17 +7,16 @@
 {% block content %}
   <div class="section-heading">
     <h2>Active Incidents</h2>
-<<<<<<< HEAD
+
     <p>Edit <code>src/routes/incidents.py</code> and <code>src/templates/incidents.html</code> · {{ region }}</p>
-=======
+
     <p>Live triage queue · {{ region }}</p>
->>>>>>> origin/main
+
   </div>
 
   <section class="panel">
     <div class="panel-header">
       <span class="panel-title">Incident Queue</span>
-<<<<<<< HEAD
       <span class="pill pill-amber">Template Ready</span>
     </div>
     <div class="row-item">
@@ -26,7 +25,7 @@
         <span class="row-sub">Use <code>get_db_connection()</code> from <code>src/utils/db.py</code> to load live incidents.</span>
       </div>
     </div>
-=======
+
       <span class="pill pill-red">{{ incidents|length }} live</span>
     </div>
     {% for incident in incidents %}
@@ -72,6 +71,5 @@
     {% else %}
       <p>No community hazard reports submitted yet.</p>
     {% endfor %}
->>>>>>> origin/main
   </section>
 {% endblock %}

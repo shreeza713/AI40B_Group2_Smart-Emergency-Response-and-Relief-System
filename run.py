@@ -6,13 +6,10 @@ Run this file to start the ResponZa web server:
 import os
 from dotenv import load_dotenv
 
-<<<<<<< HEAD
 from app import create_app
-=======
-load_dotenv()
->>>>>>> origin/main
 
-from app import create_app
+load_dotenv()
+
 app = create_app()
 
 if __name__ == "__main__":

@@ -1,4 +1,4 @@
-<<<<<<< HEAD
+
 """Security & data privacy routes (/security) — Story 1.2."""
 
 from flask import Blueprint, flash, redirect, render_template, request, url_for
@@ -31,7 +31,7 @@ def request_deletion():
     ok, message = process_deletion_request(request.form)
     flash(message, "success" if ok else "error")
     return redirect(url_for("security.index"))
-=======
+
 """Route paths for security & data privacy (/security)."""
 
 from app.controllers.securitycontroller import (
@@ -53,4 +53,4 @@ class SecurityRoutes(RouteGroup):
 
 
 security_bp = SecurityRoutes(__name__).blueprint
->>>>>>> origin/main
+

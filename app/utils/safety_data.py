@@ -1,13 +1,12 @@
-<<<<<<< HEAD
+
 """Data and helpers for Safety Check-in, Emergency Contacts, Alerts, and Help Requests."""
-=======
+
 """Safety Check-in, Emergency Contacts, Alerts, and Help Requests data."""
->>>>>>> origin/main
 
 from collections import defaultdict
 from datetime import datetime
 
-<<<<<<< HEAD
+
 CURRENT_USER = {
     "id": "user_001",
     "name": "Marco Reyes",
@@ -133,7 +132,7 @@ def get_admin_safety_summary() -> dict:
         "safe_users": safe_users,
         "help_requests": help_requests,
     }
-=======
+
 
 class SafetyData:
     """In-memory store and helpers for safety check-ins and contacts."""
@@ -282,4 +281,4 @@ add_emergency_contact = SafetyData.add_emergency_contact
 record_help_request = SafetyData.record_help_request
 get_user_alerts_context = SafetyData.get_user_alerts_context
 get_admin_safety_summary = SafetyData.get_admin_safety_summary
->>>>>>> origin/main
+

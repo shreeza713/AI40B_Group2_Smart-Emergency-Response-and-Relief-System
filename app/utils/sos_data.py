@@ -3,7 +3,7 @@
 from datetime import datetime
 from uuid import uuid4
 
-<<<<<<< HEAD
+# type: ignore
 ALERTS = {}
 
 EMERGENCY_TYPES = [
@@ -65,7 +65,7 @@ def create_sos_alert(etype: str, mode: str, command: str) -> dict:
 
     ALERTS[ref] = alert
     return alert
-=======
+
 
 class SosData:
     """In-memory SOS alert store and helpers."""
@@ -142,4 +142,4 @@ DEFAULT_LOCATION = SosData.DEFAULT_LOCATION
 heard_trigger = SosData.heard_trigger
 make_summary = SosData.make_summary
 create_sos_alert = SosData.create_alert
->>>>>>> origin/main
+
