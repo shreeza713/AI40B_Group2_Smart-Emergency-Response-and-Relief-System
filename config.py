@@ -1,9 +1,9 @@
-import os
+SECRET_KEY = "change-this-to-a-random-secret-key"
 
-
-class Config:
-    APP_NAME = "ResponZa"
-    SECRET_KEY = os.environ.get("SECRET_KEY", "dev-secret-key-change-in-production")
-    DEBUG = os.environ.get("FLASK_DEBUG", "true").lower() == "true"
-    WTF_CSRF_ENABLED = True
-    MAX_CONTENT_LENGTH = 40 * 1024 * 1024
+MYSQL_HOST = "localhost"
+MYSQL_USER = "root"
+try:
+    from config_local import MYSQL_PASSWORD
+except ImportError:
+    MYSQL_PASSWORD = "your_mysql_password"
+MYSQL_DATABASE = "student40b"

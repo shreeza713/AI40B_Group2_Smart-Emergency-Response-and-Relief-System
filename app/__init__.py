@@ -1,39 +1,35 @@
 import os
 
-from dotenv import load_dotenv
-from flask import Flask, redirect, render_template, url_for
+from flask import Flask, redirect, render_template, session, url_for
 from flask_wtf.csrf import CSRFProtect
 
-from config import Config
-from app.routes import ALL_BLUEPRINTS
+import config
+from app.models.database import Database
+from app.routes.admin import AdminRoutes
+from app.routes.incidents import IncidentRoutes
+from app.routes.pages import PageRoutes
+from app.routes.report import ReportRoutes
+from app.routes.user import UserRoutes
 
 csrf = CSRFProtect()
 
 
-def _get_initials(full_name: str) -> str:
-    parts = [p[0].upper() for p in full_name.split() if p]
-    return "".join(parts[:2]) or "MR"
-
-
-def create_app(testing: bool = False) -> Flask:
-    load_dotenv()
-
-    app = Flask(
-        __name__,
-        template_folder="templates",
-        static_folder="static",
-    )
-    app.config.from_object(Config)
+def create_app():
+    app = Flask(__name__)
+    app.secret_key = config.SECRET_KEY
+    app.config["MAX_CONTENT_LENGTH"] = 40 * 1024 * 1024
     app.config["UPLOAD_FOLDER"] = os.path.join(app.root_path, "static", "uploads")
     os.makedirs(app.config["UPLOAD_FOLDER"], exist_ok=True)
-
-    if testing:
-        app.config["TESTING"] = True
-        app.config["WTF_CSRF_ENABLED"] = False
-
     csrf.init_app(app)
 
-    for blueprint in ALL_BLUEPRINTS:
+    with app.app_context():
+        Database.create_tables()
+
+    app.register_blueprint(ReportRoutes().register())
+    app.register_blueprint(IncidentRoutes().register())
+    app.register_blueprint(UserRoutes().register())
+    app.register_blueprint(AdminRoutes().register())
+    for blueprint in PageRoutes().register():
         app.register_blueprint(blueprint)
 
     @app.route("/")
@@ -41,15 +37,18 @@ def create_app(testing: bool = False) -> Flask:
         return redirect(url_for("report.index"))
 
     @app.context_processor
-    def inject_shared_data():
-        user_name = "Marco Reyes"
+    def shared_data():
+        name = session.get("user_name", "Yusna")
+        role = session.get("user_role", "Field Coordinator").title()
+        parts = [part[0].upper() for part in name.split() if part]
         return {
-            "app_name": app.config["APP_NAME"],
+            "app_name": "ResponZa",
             "region": "Kathmandu Valley region",
-            "user_name": user_name,
-            "user_role": "Field Coordinator",
-            "user_initials": _get_initials(user_name),
+            "user_name": name,
+            "user_role": role,
+            "user_initials": "".join(parts[:2]) or "Y",
             "units_on_duty": 247,
+            "current_user": name if session.get("user_id") else None,
         }
 
     @app.errorhandler(404)

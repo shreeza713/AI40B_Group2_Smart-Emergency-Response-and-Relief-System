@@ -16,5 +16,10 @@
         <span class="user-role">{{ user_role }}</span>
       </div>
     </div>
+    {% if current_user %}
+      <a class="btn btn-outline" href="{{ url_for('user.logout') }}">Sign out</a>
+    {% else %}
+      <a class="btn btn-outline" href="{{ url_for('user.login') }}">Sign in</a>
+    {% endif %}
   </div>
 </header>
