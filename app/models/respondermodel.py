@@ -1,46 +1,74 @@
 
-import json
-import os
-
-BASE_DIR = os.path.dirname(
-    os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-)
-
-DATA_FILE = os.path.join(BASE_DIR, "responders.json")
-
-
 class ResponderModel:
 
-    @staticmethod
-    def get_all():
-        if not os.path.exists(DATA_FILE):
-            return []
+    # Sample responder information stored in Python
+    responders = [
+        {
+            "id": 1,
+            "name": "Ram Sharma",
+            "location": "Kathmandu",
+            "lat": 27.7172,
+            "lon": 85.3240,
+            "skills": ["medical", "first aid"],
+            "equipment": ["ambulance", "first aid kit"],
+            "available": True
+        },
+        {
+            "id": 2,
+            "name": "Sita Thapa",
+            "location": "Lalitpur",
+            "lat": 27.6644,
+            "lon": 85.3188,
+            "skills": ["fire", "rescue"],
+            "equipment": ["fire extinguisher", "rescue kit"],
+            "available": True
+        },
+        {
+            "id": 3,
+            "name": "Hari Gurung",
+            "location": "Bhaktapur",
+            "lat": 27.6710,
+            "lon": 85.4298,
+            "skills": ["medical", "rescue"],
+            "equipment": ["ambulance", "rescue kit"],
+            "available": True
+        },
+        {
+            "id": 4,
+            "name": "Mina Rai",
+            "location": "Kathmandu",
+            "lat": 27.7100,
+            "lon": 85.3100,
+            "skills": ["fire", "medical"],
+            "equipment": ["fire extinguisher", "first aid kit"],
+            "available": True
+        }
+    ]
 
-        with open(DATA_FILE, "r") as file:
-            return json.load(file)
+    @classmethod
+    def get_all(cls):
+        return cls.responders
 
-    @staticmethod
-    def get_by_id(responder_id):
-        responders = ResponderModel.get_all()
-
-        for responder in responders:
-            if str(responder["id"]) == str(responder_id):
+    @classmethod
+    def get_by_id(cls, responder_id):
+        for responder in cls.responders:
+            if responder["id"] == responder_id:
                 return responder
-
         return None
 
-    @staticmethod
-    def update(responder_id, updates):
-        responders = ResponderModel.get_all()
+    @classmethod
+    def get_available(cls):
+        return [
+            responder for responder in cls.responders
+            if responder["available"]
+        ]
 
-        for responder in responders:
-            if str(responder["id"]) == str(responder_id):
-                responder.update(updates)
+    @classmethod
+    def update(cls, responder_id, updates):
+        responder = cls.get_by_id(responder_id)
 
-                with open(DATA_FILE, "w") as file:
-                    json.dump(responders, file, indent=4)
-
-                return True
+        if responder:
+            responder.update(updates)
+            return True
 
         return False
-

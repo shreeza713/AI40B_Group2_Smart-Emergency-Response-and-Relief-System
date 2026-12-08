@@ -1,3 +1,4 @@
+
 """Alerts, safety check-in, and notification controllers."""
 
 from flask import flash, redirect, render_template, request, url_for
@@ -20,19 +21,27 @@ class AlertsView(MethodView):
             frame=frame,
             near_zone_id=near_zone_id,
         )
+
         context["active_nav"] = "alerts"
         context["active_page"] = "alerts"
+
         return render_template("heatmap.html", **context)
 
 
 class MarkSafeView(MethodView):
-    """Record a 'mark myself as safe' check-in."""
+    """Record a safety check-in."""
 
     def post(self):
         region = request.form.get("region", "Kathmandu")
+
         SafetyData.record_safe_checkin(region)
-        flash("You are safe! Your check-in has been recorded.", "success")
-        return redirect(url_for("report.index"))
+
+        flash(
+            "You are safe! Your check-in has been recorded.",
+            "success"
+        )
+
+        return redirect(url_for("alerts.notifications"))
 
 
 class AddContactView(MethodView):
@@ -40,12 +49,14 @@ class AddContactView(MethodView):
 
     def post(self):
         ok, message = SafetyData.add_emergency_contact(
-            request.form.get("name", ""),
-            request.form.get("phone", ""),
-            request.form.get("relationship", ""),
+            request.form.get("name", "").strip(),
+            request.form.get("phone", "").strip(),
+            request.form.get("relationship", "").strip(),
         )
+
         flash(message, "success" if ok else "error")
-        return redirect(url_for("alerts.index"))
+
+        return redirect(url_for("alerts.notifications"))
 
 
 class NotificationsView(MethodView):
@@ -53,20 +64,26 @@ class NotificationsView(MethodView):
 
     def get(self):
         context = SafetyData.get_user_alerts_context()
-        return render_template(
-            "alerts.html",
-            active_nav="alerts",
-            **context,
-        )
+
+        context.setdefault("app_name", "ResponZa")
+        context.setdefault("region", "Kathmandu")
+        context.setdefault("notifications", [])
+        context.setdefault("contacts", [])
+
+        context["active_nav"] = "alerts"
+        context["active_page"] = "alerts"
+
+        return render_template("alerts.html", **context)
 
 
 class HistoryView(MethodView):
-    """Render the check-in history page."""
+    """Render the safety check-in history."""
 
     def get(self):
         context = SafetyData.get_user_alerts_context()
+
         return render_template(
             "history.html",
             active_nav="alerts",
-            checkins=context["checkins"],
+            checkins=context.get("checkins", []),
         )

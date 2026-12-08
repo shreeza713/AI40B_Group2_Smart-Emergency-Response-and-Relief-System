@@ -1,3 +1,4 @@
+
 {% extends "base.html" %}
 
 {% block title %}{{ app_name }} — Alerts{% endblock %}
@@ -5,102 +6,198 @@
 {% block header_subtitle %}Alerts inbox &amp; safety check-in · {{ region }}{% endblock %}
 
 {% block content %}
-  <div class="section-heading">
-    <h2>Notifications &amp; Safety Check-in</h2>
-    <p>{{ notifications|length }} notification records · <a href="{{ url_for('alerts.history') }}" class="panel-link">View Safety History &rarr;</a></p>
-  </div>
 
-  <!-- Safety Check-in Card (Sashank) -->
-  <section class="panel" style="margin-bottom: 18px;">
+<div class="section-heading">
+    <h2>Notifications &amp; Safety Check-in</h2>
+    <p>
+        {{ notifications|length }} notification records ·
+        <a href="{{ url_for('alerts.history') }}" class="panel-link">
+            View Safety History →
+        </a>
+    </p>
+</div>
+
+<!-- Safety Check-in -->
+<section class="panel" style="margin-bottom: 18px;">
+
     <div class="panel-header">
-      <span class="panel-title">Safety Check-in — Are you safe?</span>
-      <span class="pill pill-green">Available</span>
+        <span class="panel-title">Safety Check-in — Are you safe?</span>
+        <span class="pill pill-green">Available</span>
     </div>
 
     <div class="row-item">
-      <div class="row-text">
-        <span class="row-title">Let your emergency contacts know that you are safe</span>
-        <span class="row-sub">Your check-in will be recorded in your safety history and sent to saved contacts.</span>
-      </div>
+        <div class="row-text">
+            <span class="row-title">
+                Let your emergency contacts know that you are safe
+            </span>
+            <span class="row-sub">
+                Your check-in will be recorded in your safety history
+                and sent to saved contacts.
+            </span>
+        </div>
     </div>
 
-    <form class="delete-form-box" action="{{ url_for('alerts.mark_safe') }}" method="POST">
-      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
-      <div class="form-row">
-        <div class="field">
-          <label for="checkin_region">Your current region</label>
-          <input type="text" id="checkin_region" name="region" value="Kathmandu" required>
-        </div>
-      </div>
-      <div class="form-actions">
-        <button type="submit" class="safe-button">✓ I'M SAFE</button>
-      </div>
-    </form>
-  </section>
+    <form action="{{ url_for('alerts.mark_safe') }}" method="POST">
 
-  <section class="panels-row">
+        {% if csrf_token is defined %}
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        {% endif %}
+
+        <div class="delete-form-box">
+            <div class="form-row">
+                <div class="field">
+                    <label for="checkin_region">Your current region</label>
+
+                    <select id="checkin_region" name="region" required>
+                        {% for r in ['Kathmandu', 'Pokhara', 'Lalitpur', 'Bhaktapur', 'Chitwan', 'Other'] %}
+                            <option value="{{ r }}"
+                                {% if region == r %}selected{% endif %}>
+                                {{ r }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="safe-button">
+                    ✓ I'M SAFE
+                </button>
+            </div>
+        </div>
+
+    </form>
+</section>
+
+<section class="panels-row">
+
     <!-- Recent Notifications -->
     <div class="panel">
-      <div class="panel-header">
-        <span class="panel-title">Recent Notifications</span>
-        <span class="pill pill-amber">{{ notifications|length }} Total</span>
-      </div>
-      {% if notifications %}
-        {% for notification in notifications[:5] %}
-          <div class="row-item">
-            <div class="row-text">
-              <span class="row-title">{{ notification.contact_name }} ({{ notification.phone }})</span>
-              <span class="row-sub">{{ notification.message }} · {{ notification.date }}</span>
-            </div>
-            <span class="pill pill-green">{{ notification.status }}</span>
-          </div>
-        {% endfor %}
-      {% else %}
-        <div class="row-item">
-          <div class="row-text">
-            <span class="row-sub">No notifications recorded yet.</span>
-          </div>
+
+        <div class="panel-header">
+            <span class="panel-title">Recent Notifications</span>
+            <span class="pill pill-amber">
+                {{ notifications|length }} Total
+            </span>
         </div>
-      {% endif %}
+
+        {% if notifications %}
+            {% for notification in notifications[:5] %}
+                <div class="row-item">
+                    <div class="row-text">
+                        <span class="row-title">
+                            {{ notification.contact_name }}
+                            ({{ notification.phone }})
+                        </span>
+
+                        <span class="row-sub">
+                            {{ notification.message }} · {{ notification.date }}
+                        </span>
+                    </div>
+
+                    <span class="pill pill-green">
+                        {{ notification.status }}
+                    </span>
+                </div>
+            {% endfor %}
+        {% else %}
+            <div class="row-item">
+                <div class="row-text">
+                    <span class="row-sub">
+                        No notifications recorded yet.
+                    </span>
+                </div>
+            </div>
+        {% endif %}
+
     </div>
 
     <!-- Emergency Contacts -->
-    <form class="panel" action="{{ url_for('alerts.add_contact') }}" method="POST">
-      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
-      <div class="panel-header">
-        <span class="panel-title">Emergency Contacts ({{ contacts|length }})</span>
-        <a href="{{ url_for('alerts.history') }}" class="panel-link">History</a>
-      </div>
+    <form class="panel"
+          action="{{ url_for('alerts.add_contact') }}"
+          method="POST">
 
-      {% for c in contacts %}
-        <div class="row-item">
-          <div class="row-text">
-            <span class="row-title">{{ c.name }} ({{ c.relationship }})</span>
-            <span class="row-sub">{{ c.phone }}</span>
-          </div>
-          <span class="pill pill-green">Saved</span>
-        </div>
-      {% endfor %}
+        {% if csrf_token is defined %}
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        {% endif %}
 
-      <div class="delete-form-box">
-        <div class="form-row">
-          <div class="field">
-            <label for="contact_name">Name</label>
-            <input type="text" id="contact_name" name="name" placeholder="Contact name" required>
-          </div>
-          <div class="field">
-            <label for="contact_phone">Phone</label>
-            <input type="text" id="contact_phone" name="phone" placeholder="98XXXXXXXX" required>
-          </div>
-          <div class="field">
-            <label for="contact_rel">Relationship</label>
-            <input type="text" id="contact_rel" name="relationship" placeholder="Family / Friend" required>
-          </div>
+        <div class="panel-header">
+            <span class="panel-title">
+                Emergency Contacts ({{ contacts|length }})
+            </span>
+
+            <a href="{{ url_for('alerts.history') }}" class="panel-link">
+                History
+            </a>
         </div>
-        <div class="form-actions">
-          <button type="submit" class="btn btn-coral">Add Emergency Contact</button>
+
+        {% if contacts %}
+            {% for c in contacts %}
+                <div class="row-item">
+                    <div class="row-text">
+                        <span class="row-title">
+                            {{ c.name }} ({{ c.relationship }})
+                        </span>
+
+                        <span class="row-sub">{{ c.phone }}</span>
+                    </div>
+
+                    <span class="pill pill-green">Saved</span>
+                </div>
+            {% endfor %}
+        {% else %}
+            <div class="row-item">
+                <div class="row-text">
+                    <span class="row-sub">
+                        No emergency contacts added yet.
+                    </span>
+                </div>
+            </div>
+        {% endif %}
+
+        <div class="delete-form-box">
+
+            <div class="form-row">
+
+                <div class="field">
+                    <label for="contact_name">Name</label>
+                    <input type="text"
+                           id="contact_name"
+                           name="name"
+                           placeholder="Contact name"
+                           required>
+                </div>
+
+                <div class="field">
+                    <label for="contact_phone">Phone</label>
+                    <input type="tel"
+                           id="contact_phone"
+                           name="phone"
+                           placeholder="98XXXXXXXX"
+                           required>
+                </div>
+
+                <div class="field">
+                    <label for="contact_rel">Relationship</label>
+                    <input type="text"
+                           id="contact_rel"
+                           name="relationship"
+                           placeholder="Family / Friend"
+                           required>
+                </div>
+
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-coral">
+                    Add Emergency Contact
+                </button>
+            </div>
+
         </div>
-      </div>
+
     </form>
-  </section>
+
+</section>
+
 {% endblock %}
