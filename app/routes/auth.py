@@ -1,17 +1,15 @@
-
 """Route paths for authentication."""
 
 from app.controllers.authcontroller import (
+    ForgotPasswordView,
     LoginView,
     RegisterView,
-    ForgotPasswordView
 )
 from app.routes.base import RouteGroup
 
 
 class AuthRoutes(RouteGroup):
     name = "auth"
-
     routes = (
         ("/login", LoginView, "login"),
         ("/register", RegisterView, "register"),
@@ -20,4 +18,3 @@ class AuthRoutes(RouteGroup):
 
 
 auth_bp = AuthRoutes(__name__).blueprint
-

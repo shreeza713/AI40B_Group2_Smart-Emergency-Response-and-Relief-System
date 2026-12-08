@@ -1,8 +1,6 @@
 
 """Data and helpers for Safety Check-in, Emergency Contacts, Alerts, and Help Requests."""
 
-"""Safety Check-in, Emergency Contacts, Alerts, and Help Requests data."""
-
 from collections import defaultdict
 from datetime import datetime
 
