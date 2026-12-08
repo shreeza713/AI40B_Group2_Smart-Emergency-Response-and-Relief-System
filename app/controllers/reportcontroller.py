@@ -8,6 +8,7 @@ from urllib.parse import quote
 from flask import (
     current_app,
     flash,
+    jsonify,
     redirect,
     render_template,
     request,
@@ -17,8 +18,9 @@ from flask.views import MethodView
 from werkzeug.utils import secure_filename
 
 from app.models.reportmodel import ReportModel
+from app.utils.media_data import REPORTS, check_files, create_report, save_media
 from app.utils.safety_data import SafetyData
-from app.utils.sos_data import SosData
+from app.utils.sos_data import DEFAULT_LOCATION, EMERGENCY_TYPES, SosData
 
 
 class AttachmentHandler:
@@ -247,6 +249,75 @@ class SosSentView(MethodView):
                 active_nav="report",
                 alert=alert,
                 loc=SosData.DEFAULT_LOCATION,
+            ),
+            status,
+        )
+
+class MediaView(MethodView):
+    """Render the media page and store photo/video attachments."""
+
+    def get(self):
+        return render_template(
+            "media.html",
+            active_nav="report",
+            types=EMERGENCY_TYPES,
+            selected="not-sure",
+            loc=DEFAULT_LOCATION,
+        )
+
+    def post(self):
+        files = [
+            file for file in request.files.getlist("media") if file and file.filename
+        ]
+        saved, error = check_files(files)
+        wants_json = request.headers.get("X-Requested-With") == "XMLHttpRequest"
+
+        if error:
+            if wants_json:
+                return jsonify({"ok": False, "error": error}), 400
+            return (
+                render_template(
+                    "media.html",
+                    active_nav="report",
+                    types=EMERGENCY_TYPES,
+                    selected=request.form.get("etype", "not-sure"),
+                    loc=DEFAULT_LOCATION,
+                    error=error,
+                ),
+                400,
+            )
+
+        compressed_names = set(request.form.getlist("compressed_names"))
+        media = save_media(saved, current_app.config["UPLOAD_FOLDER"], compressed_names)
+        report = create_report(
+            request.form.get("etype", "not-sure"),
+            request.form.get("description", ""),
+            media,
+        )
+
+        if wants_json:
+            return jsonify(
+                {
+                    "ok": True,
+                    "redirect": url_for("report.media_sent", ref=report["ref"]),
+                }
+            )
+        return redirect(url_for("report.media_sent", ref=report["ref"]))
+
+
+class MediaSentView(MethodView):
+    """Render the confirmation page for a stored media report."""
+
+    def get(self, ref):
+        report = REPORTS.get(ref)
+        status = 200 if report else 404
+
+        return (
+            render_template(
+                "media_sent.html",
+                active_nav="report",
+                report=report,
+                loc=report or DEFAULT_LOCATION,
             ),
             status,
         )

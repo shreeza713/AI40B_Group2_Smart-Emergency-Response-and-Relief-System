@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block title %}{{ app_name }}: Report attached{% endblock %}
+{% block header_title %}Report incident{% endblock %}
+{% block header_subtitle %}Media confirmation · {{ region }}{% endblock %}
+
+{% block content %}
+  {% if not report %}
+    <div class="section-heading">
+      <h2>Report not found</h2>
+      <p>This reference does not exist. If you need help now, call 100 (Police), 101 (Fire) or 102 (Ambulance).</p>
+    </div>
+    <a class="btn btn-coral" href="{{ url_for('report.media') }}">Back to media upload</a>
+  {% else %}
+    <div class="section-heading">
+      <h2>Report sent with media</h2>
+      <p>Responders can open this report and see your photos or video before they arrive.</p>
+    </div>
+
+    <div class="sos-layout">
+      <div>
+        <section class="panel" style="margin-bottom: 14px;">
+          <table class="details-table">
+            <tr><th>Reference</th><td><span class="ref-badge">{{ report.ref }}</span></td></tr>
+            <tr><th>Emergency type</th><td>{{ report.type_label }}</td></tr>
+            <tr><th>Description</th><td>{{ report.description or "None given" }}</td></tr>
+            <tr><th>Location</th><td>{{ report.place }} ({{ "%.4f"|format(report.lat) }}, {{ "%.4f"|format(report.lng) }})</td></tr>
+            <tr><th>Timestamp</th><td>{{ report.time }}</td></tr>
+            <tr><th>Attached</th><td>{{ report.media|length }} file{{ "" if report.media|length == 1 else "s" }}</td></tr>
+          </table>
+        </section>
+
+        <div class="media-grid">
+          {% for item in report.media %}
+            {% if item.kind == "photo" %}
+              <img class="media-thumb" src="{{ url_for('static', filename='uploads/' + item.filename) }}" alt="Attached photo {{ loop.index }}" />
+            {% else %}
+              <video class="media-thumb" controls preload="metadata" src="{{ url_for('static', filename='uploads/' + item.filename) }}"></video>
+            {% endif %}
+          {% endfor %}
+        </div>
+
+        <div class="action-bar" style="margin-top: 14px;">
+          <a class="btn btn-coral" href="{{ url_for('report.media') }}">Attach more media</a>
+          <a class="btn btn-outline" href="{{ url_for('report.index') }}">Back to Report</a>
+        </div>
+      </div>
+
+      <div>
+        {% include "components/location_card.html" %}
+      </div>
+    </div>
+  {% endif %}
+{% endblock %}

@@ -1,6 +1,6 @@
 """User model built on raw SQL queries (no ORM)."""
 
-from app.models.database import Database
+from app.utils.db import Database
 
 
 class UserModel:

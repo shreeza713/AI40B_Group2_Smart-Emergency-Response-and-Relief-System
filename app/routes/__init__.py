@@ -28,3 +28,4 @@ ALL_BLUEPRINTS = [
     security_bp,
     tracking_bp,
 ]
+

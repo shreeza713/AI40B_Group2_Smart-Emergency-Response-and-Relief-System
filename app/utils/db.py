@@ -1,10 +1,23 @@
-"""Raw MySQL access for ResponZa.
+"""MySQL database connection helper using PyMySQL.
 
-This project uses PyMySQL directly and deliberately avoids an ORM.
+Exposes both a plain ``get_db_connection()`` helper (used by the model layer)
+and a thin ``Database`` wrapper with query shortcuts.
 """
 
 import pymysql
 from flask import current_app
+
+
+def get_db_connection():
+    """Create and return a MySQL connection using app config."""
+    return pymysql.connect(
+        host=current_app.config["DB_HOST"],
+        port=current_app.config["DB_PORT"],
+        user=current_app.config["DB_USER"],
+        password=current_app.config["DB_PASSWORD"],
+        database=current_app.config["DB_NAME"],
+        cursorclass=pymysql.cursors.DictCursor,
+    )
 
 
 class Database:
@@ -27,14 +40,7 @@ class Database:
     @staticmethod
     def connect():
         """Create and return a MySQL connection using app config."""
-        return pymysql.connect(
-            host=current_app.config["DB_HOST"],
-            port=current_app.config["DB_PORT"],
-            user=current_app.config["DB_USER"],
-            password=current_app.config["DB_PASSWORD"],
-            database=current_app.config["DB_NAME"],
-            cursorclass=pymysql.cursors.DictCursor,
-        )
+        return get_db_connection()
 
     @classmethod
     def fetch_all(cls, sql: str, params: tuple = ()) -> list:

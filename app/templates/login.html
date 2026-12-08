@@ -1,81 +1,211 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>{{ app_name }} | Login</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}" />
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{{ app_name }} | Login</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}" />
 </head>
+
 <body>
-  <main class="login-page">
+
+<main class="login-page">
+
+    <!-- BACKGROUND LOGO -->
     <div class="background-emblem">
-      <img src="{{ url_for('static', filename='images/responza-logo.jpg') }}" alt="ResponZa Background Logo">
+        <img
+           src="{{ url_for('static', filename='images/logo.jpeg') }}"
+            alt="RespONZa Background Logo"
+        >
     </div>
 
+    <!-- LEFT BRAND PANEL -->
     <section class="brand-panel">
-      <div class="brand-header">
-        <img src="{{ url_for('static', filename='images/responza-logo.jpg') }}" alt="ResponZa Logo" class="brand-logo">
-        <div class="brand-name">
-          <h2>RespONZa</h2>
-          <span>EMERGENCY CONSOLE</span>
-        </div>
-      </div>
 
-      <div class="brand-description">
-        <h1>Every second gets a<br>squad moving.</h1>
-        <p>RespONZa connects dispatch, field responders and agencies in one live view of every active incident.</p>
-      </div>
+        <div class="brand-header">
 
-      <div class="brand-statistics">
-        <div class="stat">
-          <h2>3.2 min</h2>
-          <span>AVG. RESPONSE</span>
+            <img
+    src="{{ url_for('static', filename='images/logo.jpeg') }}"
+    alt="RespONZa Logo"
+    class="brand-logo"
+>
+
+            <div class="brand-name">
+                <h2>RespONZa</h2>
+                <span>EMERGENCY CONSOLE</span>
+            </div>
+
         </div>
-        <div class="stat">
-          <h2>18</h2>
-          <span>REGIONS COVERED</span>
+
+        <div class="brand-description">
+
+            <h1>Every second gets a<br>squad moving.</h1>
+
+            <p>
+                RespONZa connects dispatch, field responders and agencies
+                in one live view of every active incident.
+            </p>
+
         </div>
-      </div>
+
+        <div class="brand-statistics">
+
+            <div class="stat">
+                <h2>3.2 min</h2>
+                <span>AVG. RESPONSE</span>
+            </div>
+
+            <div class="stat">
+                <h2>18</h2>
+                <span>REGIONS COVERED</span>
+            </div>
+
+        </div>
+
     </section>
 
+    <!-- RIGHT LOGIN PANEL -->
     <section class="login-panel">
-      <div class="login-card">
-        <h2>Welcome</h2>
 
-        {% include "components/flash_messages.html" %}
+        <div class="login-card">
 
-        <form method="POST" action="{{ url_for('auth.login') }}">
-          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
-          <div class="form-group">
-            <label for="identity">EMAIL OR PHONE NUMBER</label>
-            <input type="text" id="identity" name="identity" autocomplete="username" required>
-          </div>
+            <h2>Welcome</h2>
 
-          <div class="form-group">
-            <label for="password">PASSWORD</label>
-            <input type="password" id="password" name="password" autocomplete="current-password" required>
-          </div>
+            {% include "components/flash_messages.html" %}
 
-          <div class="login-options">
-            <label class="remember-me">
-              <input type="checkbox" name="remember" checked>
-              <span>Keep this device signed in</span>
-            </label>
-            <a href="{{ url_for('dashboard.index') }}">Back to Console</a>
-          </div>
+            <form method="POST" action="{{ url_for('auth.login') }}">
 
-          <button type="submit" class="sign-in-button">Sign In</button>
-        </form>
+                <input
+                    type="hidden"
+                    name="csrf_token"
+                    value="{{ csrf_token() }}"
+                >
 
-        <p class="register-text">
-          <a href="{{ url_for('auth.register') }}">Need an account? Register here!</a>
-        </p>
+                <!-- EMAIL OR PHONE -->
+                <div class="form-group">
 
-        <div class="emergency-message">
-          For life-threatening emergencies, always call <strong>100</strong> first.
+                    <label for="identity">EMAIL OR PHONE NUMBER</label>
+
+                    <input
+                        type="text"
+                        id="identity"
+                        name="identity"
+                        autocomplete="username"
+                        required
+                    >
+
+                </div>
+
+                <!-- PASSWORD -->
+                <div class="form-group">
+
+                    <label for="password">PASSWORD</label>
+
+                    <div class="password-wrapper">
+
+                        <input
+                            type="password"
+                            id="password"
+                            name="password"
+                            autocomplete="current-password"
+                            required
+                        >
+
+                        <button
+                            type="button"
+                            class="toggle-password"
+                            aria-label="Show password"
+                        >👁</button>
+
+                    </div>
+
+                    <!-- FORGOT PASSWORD -->
+                    <a href="{{ url_for('auth.forgot_password') }}" class="forgot-password">
+                    Forgot Password?
+                    </a>
+
+                </div>
+
+                <!-- LOGIN OPTIONS -->
+                <div class="login-options">
+
+                    <label class="remember-me">
+
+                        <input
+                            type="checkbox"
+                            name="remember"
+                            checked
+                        >
+
+                        <span>Keep this device signed in</span>
+
+                    </label>
+
+                    <a href="{{ url_for('dashboard.index') }}">
+                        Back to Console
+                    </a>
+
+                </div>
+
+                <!-- SIGN IN -->
+                <button type="submit" class="sign-in-button">
+                    Sign In
+                </button>
+
+            </form>
+
+            <!-- REGISTER -->
+            <p class="register-text">
+                <a href="{{ url_for('auth.register') }}">
+                    Need an account? Register here!
+                </a>
+            </p>
+
+            <!-- EMERGENCY NOTICE -->
+            <div class="emergency-message">
+                For life-threatening emergencies, always call
+                <strong>100</strong> first.
+            </div>
+
         </div>
-      </div>
+
     </section>
-  </main>
+
+</main>
+
+<!-- PASSWORD VISIBILITY -->
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const button = document.querySelector(".toggle-password");
+    const password = document.getElementById("password");
+
+    if (button && password) {
+
+        button.addEventListener("click", function () {
+
+            if (password.type === "password") {
+
+                password.type = "text";
+                button.textContent = "🙈";
+                button.setAttribute("aria-label", "Hide password");
+
+            } else {
+
+                password.type = "password";
+                button.textContent = "👁";
+                button.setAttribute("aria-label", "Show password");
+
+            }
+
+        });
+
+    }
+
+});
+</script>
+
 </body>
 </html>

@@ -1,3 +1,4 @@
+
 """Route paths for emergency tracking (/track-emergency, /update-emergency)."""
 
 from app.controllers.trackingcontroller import (
@@ -16,3 +17,4 @@ class TrackingRoutes(RouteGroup):
 
 
 tracking_bp = TrackingRoutes(__name__).blueprint
+

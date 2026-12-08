@@ -1,6 +1,10 @@
-"""Route paths for authentication (/login and /register)."""
+"""Route paths for authentication."""
 
-from app.controllers.authcontroller import LoginView, RegisterView
+from app.controllers.authcontroller import (
+    ForgotPasswordView,
+    LoginView,
+    RegisterView,
+)
 from app.routes.base import RouteGroup
 
 
@@ -9,6 +13,7 @@ class AuthRoutes(RouteGroup):
     routes = (
         ("/login", LoginView, "login"),
         ("/register", RegisterView, "register"),
+        ("/forgot-password", ForgotPasswordView, "forgot_password"),
     )
 
 
