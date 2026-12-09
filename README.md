@@ -47,7 +47,7 @@ AI40B_Group2_Smart-Emergency-Response-and-Relief-System/
 │   │
 │   ├── templates/             # Jinja2 HTML pages (1 file per page)
 │   │   ├── base.html          # Main layout (sidebar + topbar + page content)
-│   │   ├── components/        # Reusable HTML pieces (like React/Next components)
+│   │        # Reusable HTML pieces (like React/Next components)
 │   │   │   ├── sidebar.html
 │   │   │   ├── topbar.html
 │   │   │   └── flash_messages.html
