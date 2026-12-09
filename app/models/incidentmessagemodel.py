@@ -57,19 +57,63 @@ class IncidentMessageModel:
         ]
 
     @classmethod
-    def create(cls, incident_id, unit_name, body):
+    def clear(cls):
+        """Remove every stored message (used between tests)."""
+        cls._save([])
+
+    @classmethod
+    def mark_read(cls, incident_id, unit_name, viewer_role):
+        """Mark messages from the opposite party as read for this viewer."""
+        messages = cls._load()
+        changed = False
+        for message in messages:
+            if (
+                message["incident_id"] == incident_id
+                and message["unit_name"] == unit_name
+                and message.get("sender_type", "coordinator") != viewer_role
+                and not message.get("is_read", False)
+            ):
+                message["is_read"] = True
+                changed = True
+        if changed:
+            cls._save(messages)
+
+    @classmethod
+    def create(
+        cls,
+        incident_id,
+        unit_name,
+        body,
+        sender_type="coordinator",
+        message_type="text",
+        latitude=None,
+        longitude=None,
+    ):
         body = body.strip()
         if not body or len(body) > cls.MAX_MESSAGE_LENGTH:
             raise ValueError("Incident messages must be 1 to 1000 characters.")
 
+        if sender_type == "responder":
+            sender = unit_name
+        elif sender_type == "victim":
+            sender = "Victim / Reporter"
+        else:
+            sender = "Field Coordinator"
+
+        messages = cls._load()
         message = {
+            "id": max((m.get("id", 0) for m in messages), default=0) + 1,
             "incident_id": incident_id,
             "unit_name": unit_name,
-            "sender": "Field Coordinator",
+            "sender_type": sender_type,
+            "sender": sender,
+            "message_type": message_type,
             "body": body,
+            "latitude": latitude,
+            "longitude": longitude,
+            "is_read": False,
             "sent_at": datetime.now().strftime("%Y-%m-%d %H:%M"),
         }
-        messages = cls._load()
         messages.append(message)
         cls._save(messages)
         return message

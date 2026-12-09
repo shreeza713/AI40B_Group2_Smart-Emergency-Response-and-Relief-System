@@ -1,11 +1,31 @@
 """Incident queue and detail controllers (/incidents)."""
 
-from flask import abort, flash, redirect, render_template, request, url_for
+from datetime import datetime, timedelta
+
+from flask import (
+    abort,
+    flash,
+    jsonify,
+    redirect,
+    render_template,
+    request,
+    url_for,
+)
 from flask.views import MethodView
 
 from app.models.incidentmessagemodel import IncidentMessageModel
 from app.models.reportmodel import ReportModel
 from app.utils.incidents_data import IncidentsData
+
+# In-memory typing state: {(incident_id, unit_name, sender_type): expiry}
+_TYPING_STATE = {}
+
+QUICK_REPLIES = [
+    "I need urgent medical help",
+    "I am trapped / unable to move",
+    "Safe now, awaiting extraction",
+    "Can you share your ETA?",
+]
 
 
 class IncidentsView(MethodView):
@@ -138,3 +158,119 @@ class IncidentDetailView(MethodView):
             )
             + "#chat"
         )
+
+
+class ChatController:
+    """JSON endpoints backing the floating responder chat widget."""
+
+    @staticmethod
+    def _ensure_assigned(incident_id, unit_name):
+        incident = IncidentsData.get_incident(incident_id)
+        if incident is None:
+            abort(404)
+
+        unit_names = [unit["name"] for unit in incident["units"]]
+        if not unit_names or (unit_name and unit_name not in unit_names):
+            abort(
+                403,
+                description="Chat is only available after a responder is assigned.",
+            )
+        return incident, unit_names
+
+    @staticmethod
+    def get_thread(incident_id):
+        unit_name = request.args.get("unit", "").strip()
+        viewer_role = request.args.get("viewer", "victim")
+        incident, unit_names = ChatController._ensure_assigned(
+            incident_id, unit_name
+        )
+
+        if not unit_name:
+            unit_name = unit_names[0]
+
+        IncidentMessageModel.mark_read(incident_id, unit_name, viewer_role)
+        messages = IncidentMessageModel.get_for_unit(incident_id, unit_name)
+
+        other_role = "responder" if viewer_role == "victim" else "victim"
+        expiry = _TYPING_STATE.get((incident_id, unit_name, other_role))
+        is_other_typing = bool(expiry and expiry > datetime.utcnow())
+
+        return jsonify(
+            {
+                "incident_id": incident["id"],
+                "incident_title": incident["title"],
+                "unit": unit_name,
+                "units": unit_names,
+                "quick_replies": QUICK_REPLIES,
+                "is_typing": is_other_typing,
+                "messages": messages,
+            }
+        )
+
+    @staticmethod
+    def send_message(incident_id):
+        data = request.get_json(silent=True) or request.form
+        unit_name = (data.get("unit") or "").strip()
+        sender_type = data.get("sender_type", "victim")
+        message_type = data.get("message_type", "text")
+        body = (data.get("message") or "").strip()
+        latitude = data.get("latitude")
+        longitude = data.get("longitude")
+
+        incident, unit_names = ChatController._ensure_assigned(
+            incident_id, unit_name
+        )
+        if not unit_name:
+            unit_name = unit_names[0]
+
+        if message_type == "location":
+            if latitude is None or longitude is None:
+                abort(
+                    400,
+                    description="Latitude and longitude are required for location sharing.",
+                )
+            latitude, longitude = float(latitude), float(longitude)
+            if not body:
+                body = f"Shared live location ({latitude:.5f}, {longitude:.5f})"
+        elif not body:
+            abort(400, description="Message body cannot be empty.")
+        elif len(body) > IncidentMessageModel.MAX_MESSAGE_LENGTH:
+            abort(400, description="Message is too long.")
+
+        try:
+            message = IncidentMessageModel.create(
+                incident["id"],
+                unit_name,
+                body,
+                sender_type=sender_type,
+                message_type=message_type,
+                latitude=latitude,
+                longitude=longitude,
+            )
+        except ValueError as error:
+            abort(400, description=str(error))
+
+        _TYPING_STATE.pop((incident_id, unit_name, sender_type), None)
+
+        return jsonify({"status": "ok", "message": message}), 201
+
+    @staticmethod
+    def set_typing(incident_id):
+        data = request.get_json(silent=True) or {}
+        unit_name = (data.get("unit") or "").strip()
+        sender_type = data.get("sender_type", "victim")
+        is_typing = bool(data.get("is_typing", True))
+
+        incident, unit_names = ChatController._ensure_assigned(
+            incident_id, unit_name
+        )
+        if not unit_name:
+            unit_name = unit_names[0]
+
+        key = (incident["id"], unit_name, sender_type)
+        if is_typing:
+            _TYPING_STATE[key] = datetime.utcnow() + timedelta(seconds=4)
+        else:
+            _TYPING_STATE.pop(key, None)
+
+        return jsonify({"status": "ok"})

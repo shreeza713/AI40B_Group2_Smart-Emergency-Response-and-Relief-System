@@ -118,6 +118,20 @@
         </div>
         <span class="incident-chat__hint">Messages are limited to 1,000 characters.</span>
       </form>
+
+      <form class="incident-chat__composer" method="post"
+            action="{{ url_for('incidents.detail', incident_id=incident.id) }}#chat">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="unit" value="{{ selected_unit }}">
+        <input type="hidden" name="sender_type" value="responder">
+        <input type="hidden" name="return_to" value="detail">
+        <label for="responder-chat-message">Reply as {{ selected_unit }}</label>
+        <div class="incident-chat__compose-row">
+          <textarea id="responder-chat-message" name="message" rows="2" maxlength="1000"
+                    placeholder="Send an update from the assigned responder…" required></textarea>
+          <button class="btn btn-outline" type="submit">Send reply</button>
+        </div>
+      </form>
     {% else %}
       <p class="incident-chat__empty">No responders are assigned to this incident yet.</p>
     {% endif %}
