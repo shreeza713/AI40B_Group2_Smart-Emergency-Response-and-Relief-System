@@ -16,6 +16,6 @@ class Config:
     # MySQL database settings (used by app/models/database.py)
     DB_HOST = os.environ.get("DB_HOST", "localhost")
     DB_PORT = int(os.environ.get("DB_PORT", "3306"))
-    DB_NAME = os.environ.get("DB_NAME", "responza")
+    DB_NAME = os.environ.get("DB_NAME", "responza_db")
     DB_USER = os.environ.get("DB_USER", "root")
     DB_PASSWORD = os.environ.get("DB_PASSWORD", "")
