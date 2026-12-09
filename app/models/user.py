@@ -42,17 +42,35 @@ class User(BaseModel):
 
     @staticmethod
     def find_by_identity(identity):
-        """Find a user using their email address or phone number."""
+        """Find a user using email or phone number."""
         connection = get_db_connection()
 
         try:
             with connection.cursor() as cursor:
-                query = """
-                    SELECT * FROM users
+                cursor.execute(
+                    """
+                    SELECT *
+                    FROM users
                     WHERE email = %s OR phone = %s
                     LIMIT 1
-                """
-                cursor.execute(query, (identity, identity))
+                    """,
+                    (identity, identity),
+                )
+                return cursor.fetchone()
+        finally:
+            connection.close()
+
+    @staticmethod
+    def find_by_id(user_id):
+        """Find a user using their database ID."""
+        connection = get_db_connection()
+
+        try:
+            with connection.cursor() as cursor:
+                cursor.execute(
+                    "SELECT * FROM users WHERE id = %s LIMIT 1",
+                    (user_id,),
+                )
                 return cursor.fetchone()
         finally:
             connection.close()
@@ -64,7 +82,8 @@ class User(BaseModel):
 
         try:
             with connection.cursor() as cursor:
-                query = """
+                cursor.execute(
+                    """
                     INSERT INTO users (
                         full_name,
                         email,
@@ -72,10 +91,7 @@ class User(BaseModel):
                         password_hash
                     )
                     VALUES (%s, %s, %s, %s)
-                """
-
-                cursor.execute(
-                    query,
+                    """,
                     (
                         full_name,
                         email or None,
@@ -118,7 +134,7 @@ class User(BaseModel):
                 if not user:
                     return
 
-                attempts = user["failed_login_attempts"] + 1
+                attempts = (user["failed_login_attempts"] or 0) + 1
 
                 if attempts >= 5:
                     cursor.execute(
@@ -151,7 +167,7 @@ class User(BaseModel):
 
     @staticmethod
     def reset_failed_logins(user_id):
-        """Reset failed login attempts after a successful login."""
+        """Reset failed login attempts after successful login."""
         connection = get_db_connection()
 
         try:

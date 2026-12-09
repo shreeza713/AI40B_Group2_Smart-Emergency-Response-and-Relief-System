@@ -1,0 +1,522 @@
+
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap');
+
+
+/* ==============================
+   COLOUR PALETTE
+================================ */
+
+:root {
+    --navy: #0C1524;
+    --navy-light: #172338;
+
+    --accent: #E94E32;
+    --accent-hover: #D94027;
+
+    --white: #FFFFFF;
+    --page-bg: #FCFAF8;
+    --card-bg: #F7F7F7;
+
+    --text-dark: #172338;
+    --text-muted: #8998AC;
+
+    --input-bg: #FFFFFF;
+    --input-border: #DCE3EB;
+
+    --highlight: #FFF5D0;
+}
+
+
+/* ==============================
+   GLOBAL
+================================ */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--page-bg);
+    min-height: 100vh;
+}
+
+
+/* ==============================
+   MAIN LAYOUT
+================================ */
+
+.admin-auth-page {
+    display: grid;
+    grid-template-columns: 43% 57%;
+    min-height: 100vh;
+    width: 100%;
+}
+
+
+/* ==============================
+   LEFT BRAND PANEL
+================================ */
+
+.admin-brand-panel {
+    background: var(--navy);
+    color: var(--white);
+
+    padding: 38px 55px;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+
+    position: relative;
+    overflow: hidden;
+}
+
+
+/* Decorative circles */
+
+.admin-brand-panel::before {
+    content: "";
+
+    position: absolute;
+
+    width: 380px;
+    height: 380px;
+
+    border: 1px solid rgba(255, 255, 255, 0.045);
+    border-radius: 50%;
+
+    right: -180px;
+    bottom: -130px;
+}
+
+.admin-brand-panel::after {
+    content: "";
+
+    position: absolute;
+
+    width: 260px;
+    height: 260px;
+
+    border: 1px solid rgba(255, 255, 255, 0.035);
+    border-radius: 50%;
+
+    right: -120px;
+    bottom: -70px;
+}
+
+
+/* ==============================
+   BRAND LOGO
+================================ */
+
+.brand-top {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+
+    position: relative;
+    z-index: 1;
+}
+
+.small-logo {
+    width: 48px;
+    height: 48px;
+
+    object-fit: cover;
+
+    border-radius: 50%;
+    background: var(--white);
+
+    border: 2px solid var(--accent);
+}
+
+.brand-name h1 {
+    font-size: 23px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+
+    color: var(--white);
+}
+
+.brand-name span {
+    display: block;
+
+    font-size: 9px;
+    letter-spacing: 2px;
+
+    color: var(--accent);
+    font-weight: 700;
+
+    margin-top: 3px;
+}
+
+
+/* ==============================
+   BRAND CONTENT
+================================ */
+
+.brand-content {
+    position: relative;
+    z-index: 1;
+
+    max-width: 420px;
+    margin-top: 30px;
+}
+
+.welcome-label {
+    color: var(--accent);
+
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+
+    margin-bottom: 22px;
+}
+
+.brand-content h2 {
+    font-size: clamp(32px, 3.5vw, 46px);
+    line-height: 1.18;
+    font-weight: 800;
+
+    max-width: 390px;
+    margin-bottom: 22px;
+
+    color: var(--white);
+}
+
+.brand-description {
+    color: #AAB7C8;
+
+    font-size: 14px;
+    line-height: 1.9;
+
+    max-width: 360px;
+}
+
+
+/* ==============================
+   RESPONSE STATISTICS
+================================ */
+
+.response-stat {
+    margin-top: 55px;
+
+    padding-left: 18px;
+
+    border-left: 3px solid var(--accent);
+}
+
+.stat-number {
+    font-size: 38px;
+    font-weight: 800;
+
+    color: var(--white);
+}
+
+.stat-number span {
+    font-size: 17px;
+    color: var(--accent);
+}
+
+.stat-label {
+    color: #8998AC;
+
+    font-size: 10px;
+    letter-spacing: 2px;
+    font-weight: 700;
+
+    margin-top: 5px;
+}
+
+
+/* ==============================
+   BRAND FOOTER
+================================ */
+
+.brand-footer {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+
+    color: #68788D;
+
+    font-size: 9px;
+    letter-spacing: 1px;
+    font-weight: 600;
+
+    position: relative;
+    z-index: 1;
+}
+
+
+/* ==============================
+   RIGHT FORM PANEL
+================================ */
+
+.admin-form-panel {
+    background: var(--page-bg);
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    padding: 60px 50px;
+}
+
+.form-wrapper {
+    width: 100%;
+    max-width: 430px;
+}
+
+
+/* ==============================
+   FORM HEADING
+================================ */
+
+.form-heading {
+    margin-bottom: 38px;
+}
+
+.admin-tag {
+    display: inline-block;
+
+    color: var(--accent-hover);
+    background: var(--highlight);
+
+    padding: 8px 13px;
+    border-radius: 5px;
+
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+
+    margin-bottom: 22px;
+}
+
+.form-heading h2 {
+    color: var(--text-dark);
+
+    font-size: 34px;
+    font-weight: 800;
+
+    margin-bottom: 12px;
+}
+
+.form-heading p {
+    color: var(--text-muted);
+
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+
+/* ==============================
+   FORM INPUTS
+================================ */
+
+.form-group {
+    margin-bottom: 24px;
+}
+
+.form-group label {
+    display: block;
+
+    color: var(--text-dark);
+
+    font-size: 13px;
+    font-weight: 700;
+
+    margin-bottom: 10px;
+}
+
+.form-group input {
+    width: 100%;
+    height: 54px;
+
+    padding: 0 17px;
+
+    border: 1px solid var(--input-border);
+    border-radius: 7px;
+
+    background: var(--input-bg);
+    color: var(--text-dark);
+
+    font-family: inherit;
+    font-size: 14px;
+
+    outline: none;
+
+    transition: 0.2s ease;
+}
+
+.form-group input::placeholder {
+    color: #A8B2C0;
+}
+
+.form-group input:focus {
+    border-color: var(--accent);
+
+    background: var(--white);
+
+    box-shadow: 0 0 0 3px rgba(233, 78, 50, 0.12);
+}
+
+
+/* ==============================
+   LOGIN BUTTON
+================================ */
+
+.login-button {
+    width: 100%;
+    height: 55px;
+
+    border: none;
+    border-radius: 7px;
+
+    background: var(--accent);
+    color: var(--white);
+
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 800;
+
+    cursor: pointer;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+
+    transition: 0.2s ease;
+
+    margin-top: 10px;
+}
+
+.login-button:hover {
+    background: var(--accent-hover);
+    transform: translateY(-1px);
+}
+
+.button-arrow {
+    font-size: 20px;
+}
+
+
+/* ==============================
+   BACK TO USER LOGIN
+================================ */
+
+.back-link {
+    text-align: center;
+    margin-top: 28px;
+}
+
+.back-link a {
+    text-decoration: none;
+
+    color: #68788D;
+
+    font-size: 13px;
+    font-weight: 600;
+
+    transition: 0.2s ease;
+}
+
+.back-link a:hover {
+    color: var(--accent);
+}
+
+
+/* ==============================
+   SECURITY NOTE
+================================ */
+
+.security-note {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    color: #9AA6B5;
+
+    font-size: 11px;
+
+    margin-top: 55px;
+}
+
+.security-dot {
+    width: 7px;
+    height: 7px;
+
+    border-radius: 50%;
+
+    background: #35A879;
+}
+
+
+/* ==============================
+   RESPONSIVE DESIGN
+================================ */
+
+@media (max-width: 900px) {
+
+    .admin-auth-page {
+        grid-template-columns: 40% 60%;
+    }
+
+    .admin-brand-panel {
+        padding: 35px 30px;
+    }
+
+    .admin-form-panel {
+        padding: 45px 30px;
+    }
+
+    .brand-content h2 {
+        font-size: 34px;
+    }
+}
+
+
+@media (max-width: 650px) {
+
+    .admin-auth-page {
+        grid-template-columns: 1fr;
+    }
+
+    .admin-brand-panel {
+        min-height: 330px;
+        padding: 28px 25px;
+    }
+
+    .brand-content {
+        margin-top: 45px;
+    }
+
+    .brand-content h2 {
+        font-size: 30px;
+    }
+
+    .response-stat {
+        margin-top: 25px;
+    }
+
+    .brand-footer {
+        margin-top: 40px;
+    }
+
+    .admin-form-panel {
+        padding: 55px 25px;
+    }
+
+    .form-heading h2 {
+        font-size: 29px;
+    }
+
+    .security-note {
+        margin-top: 35px;
+    }
+}
