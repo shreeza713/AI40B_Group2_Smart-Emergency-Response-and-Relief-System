@@ -3,6 +3,9 @@
 {% block title %}{{ app_name }} — Incident #{{ incident.id }}{% endblock %}
 {% block header_title %}Incident #{{ incident.id }}{% endblock %}
 {% block header_subtitle %}{{ incident.category }}{% endblock %}
+{% block styles %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/incident_chat.css') }}" />
+{% endblock %}
 
 {% block content %}
   <a class="back-link" href="{{ url_for('incidents.index') }}">← Back to incidents</a>
@@ -60,6 +63,79 @@
       <button class="btn btn-{{ action.style }}" type="button" data-toast="{{ action.toast }}">{{ action.label }}</button>
     {% endfor %}
   </div>
+
+  <section class="panel incident-chat" id="chat" aria-labelledby="chat-title">
+    <div class="panel-header incident-chat__header">
+      <div>
+        <span class="panel-title" id="chat-title">Chat with Assigned Responder</span>
+        <p class="incident-chat__subtitle">Send an update directly to an assigned unit.</p>
+      </div>
+      {% if incident.units %}
+        <form class="incident-chat__recipient" method="get"
+              action="{{ url_for('incidents.detail', incident_id=incident.id) }}">
+          <label for="chat-unit">Assigned responder</label>
+          <select id="chat-unit" name="unit">
+            {% for unit in incident.units %}
+              <option value="{{ unit.name }}"
+                      {% if unit.name == selected_unit %}selected{% endif %}>
+                {{ unit.name }}
+              </option>
+            {% endfor %}
+          </select>
+          <button class="btn btn-outline" type="submit">Open chat</button>
+        </form>
+      {% endif %}
+    </div>
+
+    {% if selected_unit %}
+      <div class="incident-chat__messages" role="log" aria-live="polite"
+           aria-label="Messages with {{ selected_unit }}">
+        {% for message in messages %}
+          <article class="incident-chat__message">
+            <div class="incident-chat__message-meta">
+              <strong>{{ message.sender }}</strong>
+              <time>{{ message.sent_at }}</time>
+            </div>
+            <p>{{ message.body }}</p>
+          </article>
+        {% else %}
+          <p class="incident-chat__empty">
+            No messages with {{ selected_unit }} yet. Send an update to start the conversation.
+          </p>
+        {% endfor %}
+      </div>
+
+      <form class="incident-chat__composer" method="post"
+            action="{{ url_for('incidents.detail', incident_id=incident.id) }}#chat">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="unit" value="{{ selected_unit }}">
+        <input type="hidden" name="return_to" value="detail">
+        <label for="chat-message">Message {{ selected_unit }}</label>
+        <div class="incident-chat__compose-row">
+          <textarea id="chat-message" name="message" rows="2" maxlength="1000"
+                    placeholder="Share an update or ask for a status report…" required></textarea>
+          <button class="btn btn-coral" type="submit">Send message</button>
+        </div>
+        <span class="incident-chat__hint">Messages are limited to 1,000 characters.</span>
+      </form>
+
+      <form class="incident-chat__composer" method="post"
+            action="{{ url_for('incidents.detail', incident_id=incident.id) }}#chat">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="unit" value="{{ selected_unit }}">
+        <input type="hidden" name="sender_type" value="responder">
+        <input type="hidden" name="return_to" value="detail">
+        <label for="responder-chat-message">Reply as {{ selected_unit }}</label>
+        <div class="incident-chat__compose-row">
+          <textarea id="responder-chat-message" name="message" rows="2" maxlength="1000"
+                    placeholder="Send an update from the assigned responder…" required></textarea>
+          <button class="btn btn-outline" type="submit">Send reply</button>
+        </div>
+      </form>
+    {% else %}
+      <p class="incident-chat__empty">No responders are assigned to this incident yet.</p>
+    {% endif %}
+  </section>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 {% endblock %}
