@@ -1,7 +1,7 @@
 
 from flask import Blueprint
 
-from app.controllers.respondercontroller import RespondersController
+from app.controllers.responderscontroller import RespondersController
 
 
 responders_bp = Blueprint(
