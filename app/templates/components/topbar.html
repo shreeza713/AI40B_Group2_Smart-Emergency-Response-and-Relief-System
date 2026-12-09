@@ -10,6 +10,54 @@
       <span class="status-pill__text">{{ units_on_duty }} units on duty</span>
     </div>
 
+    <div class="notification-menu">
+      <button
+        class="notification-toggle"
+        id="notification-toggle"
+        type="button"
+        aria-label="Open {{ notification_count }} incident notifications"
+        aria-expanded="false"
+        aria-controls="notification-panel"
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"></path>
+          <path d="M10 21h4"></path>
+        </svg>
+        {% if notification_count %}
+        <span class="notification-count" aria-hidden="true">{{ notification_count }}</span>
+        {% endif %}
+      </button>
+
+      <section
+        class="notification-panel"
+        id="notification-panel"
+        aria-labelledby="notification-heading"
+        hidden
+      >
+        <header class="notification-panel__header">
+          <h2 id="notification-heading">Critical incident alerts ({{ notification_count }})</h2>
+        </header>
+        <div class="notification-list">
+          {% for notification in notifications %}
+          <details class="notification-card severity-{{ notification.severity }}" {% if loop.first %}open{% endif %}>
+            <summary>
+              <span class="notification-card__severity">{{ notification.severity|capitalize }}</span>
+              <span class="notification-card__title">{{ notification.area }}</span>
+              <span class="notification-card__chevron" aria-hidden="true"></span>
+            </summary>
+            <div class="notification-card__body">
+              <p class="notification-card__message">{{ notification.description }}</p>
+              <p class="notification-card__meta">{{ notification.title }} · {{ notification.issued_at }}</p>
+            </div>
+          </details>
+          {% else %}
+          <p class="notification-empty">No active incident alerts.</p>
+          {% endfor %}
+        </div>
+        <a class="notification-panel__link" href="{{ url_for('alerts.index') }}">View all alerts</a>
+      </section>
+    </div>
+
     <div class="user-profile" aria-label="Current user profile">
       <div class="user-profile__avatar" aria-hidden="true">{{ user_initials }}</div>
       <div class="user-profile__info">

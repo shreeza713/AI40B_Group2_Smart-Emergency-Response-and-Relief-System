@@ -47,7 +47,10 @@ def create_app(testing: bool = False) -> Flask:
     # Variables available automatically in every HTML template
     @app.context_processor
     def inject_shared_data():
+        from app.utils.heatmap import Heatmap
+
         user_name = "Marco Reyes"
+        notifications = Heatmap.OFFICIAL_WARNINGS
         return {
             "app_name": app.config["APP_NAME"],
             "region": "Kathmandu Valley region",
@@ -55,6 +58,8 @@ def create_app(testing: bool = False) -> Flask:
             "user_role": "Field Coordinator",
             "user_initials": _get_initials(user_name),
             "units_on_duty": 247,
+            "notifications": notifications,
+            "notification_count": len(notifications),
         }
 
     # Custom error pages
