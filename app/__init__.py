@@ -36,6 +36,11 @@ def create_app(testing: bool = False) -> Flask:
     if testing:
         app.config["TESTING"] = True
         app.config["WTF_CSRF_ENABLED"] = False
+    else:
+        from app.models.notificationmodel import NotificationModel
+
+        with app.app_context():
+            NotificationModel.ensure_schema()
 
     # Enable CSRF protection for all POST forms
     csrf.init_app(app)
@@ -47,7 +52,38 @@ def create_app(testing: bool = False) -> Flask:
     # Variables available automatically in every HTML template
     @app.context_processor
     def inject_shared_data():
+        from app.utils.heatmap import Heatmap
+        from app.utils.safety_data import SafetyData
+        from app.models.notificationmodel import NotificationModel
+
         user_name = "Marco Reyes"
+        if app.testing:
+            notifications = [
+                {
+                    "id": alert["id"],
+                    "source": "official_alert",
+                    "title": alert["title"],
+                    "area": alert["area"],
+                    "description": alert["description"],
+                    "severity": alert["severity"],
+                    "link": f"/alerts?type={alert['disaster_type']}&near={alert['zone_id']}",
+                    "issued_at": alert["issued_at"],
+                    "is_read": False,
+                }
+                for alert in Heatmap.OFFICIAL_WARNINGS
+            ]
+            notification_count = len(notifications)
+        else:
+            user_id = SafetyData.CURRENT_USER["id"]
+            NotificationModel.sync_official_alerts(
+                Heatmap.OFFICIAL_WARNINGS,
+                user_id,
+            )
+            notifications = NotificationModel.list_for_user(
+                user_id,
+                limit=5,
+            )
+            notification_count = NotificationModel.unread_count(user_id)
         return {
             "app_name": app.config["APP_NAME"],
             "region": "Kathmandu Valley region",
@@ -55,6 +91,8 @@ def create_app(testing: bool = False) -> Flask:
             "user_role": "Field Coordinator",
             "user_initials": _get_initials(user_name),
             "units_on_duty": 247,
+            "notifications": notifications,
+            "notification_count": notification_count,
         }
 
     # Custom error pages

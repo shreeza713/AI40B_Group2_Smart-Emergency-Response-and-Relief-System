@@ -1,6 +1,34 @@
 // Shared client-side JavaScript for ResponZa
 
 document.addEventListener("DOMContentLoaded", () => {
+  const notificationToggle = document.getElementById("notification-toggle");
+  const notificationPanel = document.getElementById("notification-panel");
+  if (notificationToggle && notificationPanel) {
+    const closeNotifications = () => {
+      notificationPanel.hidden = true;
+      notificationToggle.setAttribute("aria-expanded", "false");
+    };
+
+    notificationToggle.addEventListener("click", () => {
+      const isExpanded = notificationToggle.getAttribute("aria-expanded") === "true";
+      notificationToggle.setAttribute("aria-expanded", String(!isExpanded));
+      notificationPanel.hidden = isExpanded;
+    });
+
+    document.addEventListener("click", (event) => {
+      if (!event.target.closest(".notification-menu")) {
+        closeNotifications();
+      }
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && !notificationPanel.hidden) {
+        closeNotifications();
+        notificationToggle.focus();
+      }
+    });
+  }
+
   // Immediately update "Allowed" / "Off" text when toggling consent checkboxes
   document.querySelectorAll('.checkbox-group input[type="checkbox"]').forEach((checkbox) => {
     checkbox.addEventListener("change", () => {

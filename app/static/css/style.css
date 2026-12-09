@@ -349,6 +349,18 @@ body {
   gap: 2px;
 }
 
+.notification-inbox-link {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.notification-inbox-link:hover .row-title {
+  text-decoration: underline;
+}
+
 .row-title {
   font-size: 13px;
   font-weight: 600;
