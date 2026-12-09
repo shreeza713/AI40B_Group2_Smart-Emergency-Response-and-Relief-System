@@ -11,7 +11,10 @@ def app():
 
 
 @pytest.fixture()
-def client(app):
+def client(app, tmp_path):
+    app.config["INCIDENT_MESSAGES_FILE"] = str(
+        tmp_path / "incident_messages.json"
+    )
     for item in security_data.CONSENTS:
         item["enabled"] = False
     security_data.DELETION_REQUEST.update(

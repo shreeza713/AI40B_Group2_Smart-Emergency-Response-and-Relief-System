@@ -15,7 +15,7 @@ class IncidentsRoutes(RouteGroup):
 
     routes = (
         ("/", IncidentsView, "index", {"strict_slashes": False}),
-        ("/<incident_id>", IncidentDetailView, "detail"),
+        ("/<incident_id>", IncidentDetailView, "detail", {"methods": ["GET", "POST"]}),
     )
 
 
