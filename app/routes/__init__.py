@@ -1,8 +1,4 @@
 
-
-
-
-
 """
 Register all route blueprints here.
 To add a new page:
@@ -20,6 +16,7 @@ from app.routes.map import map_bp
 from app.routes.report import report_bp
 from app.routes.security import security_bp
 from app.routes.tracking import tracking_bp
+from app.routes.responders import responders_bp
 
 ALL_BLUEPRINTS = [
     auth_bp,
@@ -31,5 +28,5 @@ ALL_BLUEPRINTS = [
     admin_bp,
     security_bp,
     tracking_bp,
+    responders_bp,
 ]
-
