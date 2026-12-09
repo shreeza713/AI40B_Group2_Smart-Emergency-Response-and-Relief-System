@@ -15,7 +15,7 @@
         class="notification-toggle"
         id="notification-toggle"
         type="button"
-        aria-label="Open {{ notification_count }} incident notifications"
+        aria-label="Open {{ notification_count }} unread notifications"
         aria-expanded="false"
         aria-controls="notification-panel"
       >
@@ -35,26 +35,55 @@
         hidden
       >
         <header class="notification-panel__header">
-          <h2 id="notification-heading">Critical incident alerts ({{ notification_count }})</h2>
+          <h2 id="notification-heading">Notifications ({{ notification_count }} unread)</h2>
+          {% if notification_count %}
+          <form action="{{ url_for('alerts.mark_all_notifications_read') }}" method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+            <button class="notification-mark-read" type="submit">Mark all read</button>
+          </form>
+          {% endif %}
+          {% if notifications %}
+          <form action="{{ url_for('alerts.delete_all_notifications') }}" method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+            <button class="notification-mark-read" type="submit">Delete all</button>
+          </form>
+          {% endif %}
         </header>
         <div class="notification-list">
           {% for notification in notifications %}
-          <details class="notification-card severity-{{ notification.severity }}" {% if loop.first %}open{% endif %}>
-            <summary>
+          <article class="notification-card severity-{{ notification.severity }}">
+            {% if notification.link %}
+            <a class="notification-card__link" href="{{ notification.link }}">
+            {% endif %}
+              <div class="notification-card__summary">
               <span class="notification-card__severity">{{ notification.severity|capitalize }}</span>
               <span class="notification-card__title">{{ notification.area }}</span>
-              <span class="notification-card__chevron" aria-hidden="true"></span>
-            </summary>
-            <div class="notification-card__body">
+              </div>
+              <div class="notification-card__body">
               <p class="notification-card__message">{{ notification.description }}</p>
               <p class="notification-card__meta">{{ notification.title }} · {{ notification.issued_at }}</p>
-            </div>
-          </details>
+              </div>
+            {% if notification.link %}
+            </a>
+            {% endif %}
+            {% if notification.id is number and notification.is_read is defined and not notification.is_read %}
+              <form action="{{ url_for('alerts.mark_notification_read', notification_id=notification.id) }}" method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                <button class="notification-mark-read" type="submit">Mark as read</button>
+              </form>
+            {% endif %}
+            {% if notification.id is number %}
+              <form action="{{ url_for('alerts.delete_notification', notification_id=notification.id) }}" method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                <button class="notification-mark-read" type="submit">Delete</button>
+              </form>
+            {% endif %}
+          </article>
           {% else %}
-          <p class="notification-empty">No active incident alerts.</p>
+          <p class="notification-empty">No notifications yet.</p>
           {% endfor %}
         </div>
-        <a class="notification-panel__link" href="{{ url_for('alerts.index') }}">View all alerts</a>
+        <a class="notification-panel__link" href="{{ url_for('alerts.notifications') }}">View all notifications</a>
       </section>
     </div>
 

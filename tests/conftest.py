@@ -20,6 +20,5 @@ def client(app):
     sos_data.ALERTS.clear()
     safety_data.checkins.clear()
     safety_data.emergency_contacts.clear()
-    safety_data.notifications.clear()
     safety_data.help_requests.clear()
     return app.test_client()
