@@ -8,8 +8,8 @@ A clean, student-friendly **Flask + Jinja2** project template organized with 1-t
 
 The in-app notification inbox stores official alerts, safety check-in records,
 and emergency tracking updates in MySQL. App startup creates the notification
-table from `database/notifications.sql` if it does not exist, so the configured
-database user needs table-creation permission. The current demo uses the
+table if it does not exist, so the configured database user needs
+table-creation permission. The current demo uses the
 application’s configured user ID; connect this to authenticated user IDs when
 authentication is enabled.
 
