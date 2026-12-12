@@ -2,7 +2,7 @@
 
 from functools import wraps
 
-from flask import current_app, flash, redirect, session, url_for
+from flask import current_app, flash, jsonify, redirect, request, session, url_for
 
 from app.models.user import User
 
@@ -83,11 +83,17 @@ def admin_required(view_func):
     @wraps(view_func)
     def wrapped(*args, **kwargs):
         user, role = _load_verified_session_user()
+        is_api = request.path.startswith("/admin/api/")
+
         if not user:
+            if is_api:
+                return jsonify({"error": "Admin authentication required."}), 401
             flash("Please sign in through the Admin Login portal.", "error")
             return redirect(url_for("admin.login"))
 
         if role != "admin":
+            if is_api:
+                return jsonify({"error": "Administrator access required."}), 403
             flash("You are not authorized to access the admin dashboard.", "error")
             return redirect(url_for("dashboard.index"))
 

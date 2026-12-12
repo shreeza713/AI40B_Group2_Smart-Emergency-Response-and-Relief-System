@@ -5,6 +5,7 @@ from datetime import datetime
 from flask import (
     current_app,
     flash,
+    jsonify,
     redirect,
     render_template,
     request,
@@ -13,6 +14,7 @@ from flask import (
 )
 from flask.views import MethodView
 
+from app.models.emergency_report import EmergencyReport
 from app.models.user import User
 from app.utils.auth_guards import admin_required
 from app.utils.safety_data import SafetyData
@@ -109,18 +111,95 @@ class AdminLoginView(MethodView):
             return render_template("admin_login.html")
 
 
+def _build_live_map_context():
+    selected_type = request.args.get("type", "all").strip()
+    selected_status = request.args.get("status", "active").strip()
+    selected_region = request.args.get("region", "").strip()
+
+    map_error = False
+    try:
+        map_data = EmergencyReport.list_for_live_map(
+            emergency_type=selected_type,
+            status=selected_status,
+            region=selected_region,
+        )
+    except Exception:
+        current_app.logger.exception("Failed to load live map incidents from MySQL")
+        map_error = True
+        map_data = {
+            "incidents": [],
+            "unmapped_incidents": [],
+            "mapped_count": 0,
+            "unmapped_count": 0,
+            "total_matching": 0,
+        }
+
+    return {
+        "map_data": map_data,
+        "map_error": map_error,
+        "emergency_types": EmergencyReport.EMERGENCY_TYPES,
+        "status_choices": EmergencyReport.STATUS_CHOICES,
+        "selected_type": selected_type,
+        "selected_status": selected_status,
+        "selected_region": selected_region,
+        "refreshed_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+    }
+
+
 class AdminView(MethodView):
-    """Render the protected Admin Dashboard."""
+    """Render the protected Admin Dashboard with embedded Live Incident Map."""
 
     decorators = [admin_required]
 
     def get(self):
         safety_summary = SafetyData.get_admin_safety_summary()
+        map_context = _build_live_map_context()
         return render_template(
             "admin.html",
             active_nav="admin",
             **safety_summary,
+            **map_context,
         )
+
+
+class AdminLiveMapView(MethodView):
+    """Render the dedicated Admin Live Incident Monitoring Map view."""
+
+    decorators = [admin_required]
+
+    def get(self):
+        map_context = _build_live_map_context()
+        return render_template(
+            "admin_live_map.html",
+            active_nav="admin_map",
+            **map_context,
+        )
+
+
+class AdminIncidentsFeedView(MethodView):
+    """Return real-time MySQL incident markers as JSON for the Admin Live Map."""
+
+    decorators = [admin_required]
+
+    def get(self):
+        selected_type = request.args.get("type", "all").strip()
+        selected_status = request.args.get("status", "active").strip()
+        selected_region = request.args.get("region", "").strip()
+
+        try:
+            data = EmergencyReport.list_for_live_map(
+                emergency_type=selected_type,
+                status=selected_status,
+                region=selected_region,
+            )
+            data["refreshed_at"] = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+            return jsonify(data), 200
+        except Exception:
+            current_app.logger.exception("Live map JSON feed query failed")
+            return (
+                jsonify({"error": "Unable to load live incidents from MySQL."}),
+                503,
+            )
 
 
 class AdminLogoutView(MethodView):

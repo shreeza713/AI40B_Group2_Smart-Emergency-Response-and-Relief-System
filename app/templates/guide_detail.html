@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+
+{% block title %}{{ app_name }} — {{ guide.title }}{% endblock %}
+{% block header_title %}Preparedness Guide{% endblock %}
+{% block header_subtitle %}{{ guide.disaster_type }} · {{ guide.resource_type }} Resource{% endblock %}
+
+{% block content %}
+<div class="guides-header-row">
+  <a href="{{ url_for('guides.index') }}" class="btn btn-outline">&larr; Back to Preparedness Guides</a>
+
+  <div class="guides-detail-top-actions">
+    {% if is_downloadable %}
+    <a
+      href="{{ url_for('guides.download', guide_id=guide.id) }}"
+      class="btn btn-coral js-guide-download"
+      data-guide-title="{{ guide.title }}"
+    >
+      {% if guide.resource_type == 'Text' %}
+        Download PDF for Offline Use
+      {% elif guide.resource_type == 'Infographic' %}
+        Download Infographic Image
+      {% else %}
+        Download Video File
+      {% endif %}
+    </a>
+    {% endif %}
+
+    {% if is_admin %}
+    <a href="{{ url_for('guides.admin_edit', guide_id=guide.id) }}" class="btn btn-navy">
+      Edit Resource
+    </a>
+    {% endif %}
+  </div>
+</div>
+
+<div id="guide-download-feedback" class="notice-bar guides-download-notice" style="display: none;" role="status"></div>
+
+<section class="panel guide-detail-card">
+  <div class="guide-detail-meta">
+    <span class="pill pill-cream">{{ guide.disaster_type }}</span>
+    <span class="guide-format-badge guide-format-badge--{{ guide.resource_type|lower }}">
+      {{ guide.resource_type }}
+    </span>
+    <span class="guide-date">Uploaded: {{ guide.upload_date }}</span>
+    {% if guide.author_name %}
+    <span class="guide-date">· By {{ guide.author_name }}</span>
+    {% endif %}
+  </div>
+
+  <h2 class="guide-detail-title">{{ guide.title }}</h2>
+  <p class="guide-detail-desc">{{ guide.description }}</p>
+
+  <hr class="guide-divider" />
+
+  {% if guide.resource_type == 'Text' %}
+    <div class="guide-text-body">
+      {% if text_sections %}
+        {% for block in text_sections %}
+          {% if block.kind == 'heading' %}
+            <h3 class="guide-text-heading">{{ block.text }}</h3>
+          {% elif block.kind == 'steps' %}
+            <ol class="guide-steps-list">
+              {% for step in block.steps %}
+              <li>{{ step }}</li>
+              {% endfor %}
+            </ol>
+          {% else %}
+            <p class="guide-text-paragraph">{{ block.text }}</p>
+          {% endif %}
+        {% endfor %}
+      {% else %}
+        <p class="guide-text-paragraph">
+          This guide is provided as a downloadable PDF document. Use the Download button above to open or save it for offline use.
+        </p>
+      {% endif %}
+    </div>
+
+  {% elif guide.resource_type == 'Video' %}
+    <div class="guide-media-box">
+      {% if has_file %}
+        <video
+          class="guide-video-player"
+          controls
+          preload="metadata"
+        >
+          <source
+            src="{{ url_for('guides.media', guide_id=guide.id) }}"
+            type="{{ guide.mime_type or 'video/mp4' }}"
+          />
+          Your browser does not support HTML5 video playback. Use the Download button to watch offline.
+        </video>
+      {% elif embed_url %}
+        <div class="guide-video-embed-wrap">
+          <iframe
+            src="{{ embed_url }}"
+            title="{{ guide.title }}"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowfullscreen
+          ></iframe>
+        </div>
+        <p class="guide-media-note">
+          External training video:
+          <a href="{{ guide.content }}" target="_blank" rel="noopener noreferrer">{{ guide.content }}</a>
+        </p>
+      {% elif guide.content %}
+        <div class="guide-video-link-box">
+          <p>Open or play this training video using the supported video link below:</p>
+          <a
+            href="{{ guide.content }}"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn-navy"
+          >
+            Open Training Video
+          </a>
+        </div>
+      {% else %}
+        <p class="guide-media-note">No video file or link is attached to this resource.</p>
+      {% endif %}
+    </div>
+
+  {% elif guide.resource_type == 'Infographic' %}
+    <div class="guide-media-box">
+      {% if has_file %}
+        <div class="guide-infographic-frame">
+          <img
+            src="{{ url_for('guides.media', guide_id=guide.id) }}"
+            alt="{{ guide.title }}"
+            class="guide-infographic-img"
+          />
+        </div>
+        <div class="guide-infographic-actions">
+          <a
+            href="{{ url_for('guides.media', guide_id=guide.id) }}"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn-outline"
+          >
+            Open Full Image
+          </a>
+        </div>
+      {% else %}
+        <p class="guide-media-note">Infographic image file is unavailable.</p>
+      {% endif %}
+    </div>
+  {% endif %}
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/guides.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+
+{% block title %}{{ app_name }} — Admin Preparedness Resources{% endblock %}
+{% block header_title %}Preparedness Resource Management{% endblock %}
+{% block header_subtitle %}Add, edit, and organize disaster preparedness guides · {{ region }}{% endblock %}
+
+{% block content %}
+<div class="guides-header-row">
+  <div class="section-heading" style="margin-bottom: 0;">
+    <h2>Manage Preparedness Guides &amp; Training</h2>
+    <p>Create, update, and categorize text guides, training videos, and infographics.</p>
+  </div>
+  <div class="guides-detail-top-actions">
+    <a href="{{ url_for('guides.index') }}" class="btn btn-outline">View User Guides</a>
+    <a href="{{ url_for('guides.admin_add') }}" class="btn btn-coral">+ Add Resource</a>
+  </div>
+</div>
+
+<!-- Search & Filter -->
+<section class="panel guides-filter-panel">
+  <form method="GET" action="{{ url_for('guides.admin_manage') }}" class="guides-filter-form">
+    <div class="guides-filter-form__search">
+      <label for="admin-guides-search" class="sr-only">Search resources</label>
+      <input
+        type="search"
+        id="admin-guides-search"
+        name="q"
+        value="{{ search_query }}"
+        placeholder="Search resources by title, description, or category..."
+      />
+    </div>
+
+    <div class="guides-filter-form__select">
+      <label for="admin-guides-category" class="sr-only">Disaster category</label>
+      <select id="admin-guides-category" name="category">
+        <option value="all" {% if selected_category == 'all' %}selected{% endif %}>
+          All Categories
+        </option>
+        {% for cat in categories %}
+        <option value="{{ cat }}" {% if selected_category == cat %}selected{% endif %}>
+          {{ cat }}
+        </option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="guides-filter-form__select">
+      <label for="admin-guides-format" class="sr-only">Resource format</label>
+      <select id="admin-guides-format" name="format">
+        <option value="all" {% if selected_format == 'all' %}selected{% endif %}>
+          All Formats
+        </option>
+        {% for fmt in resource_types %}
+        <option value="{{ fmt }}" {% if selected_format == fmt %}selected{% endif %}>
+          {{ fmt }}
+        </option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="guides-filter-form__actions">
+      <button type="submit" class="btn btn-navy">Filter</button>
+      {% if selected_category != 'all' or selected_format != 'all' or search_query %}
+      <a href="{{ url_for('guides.admin_manage') }}" class="btn btn-outline">Reset</a>
+      {% endif %}
+    </div>
+  </form>
+</section>
+
+<!-- Admin Table -->
+<section class="panel">
+  <div class="panel-header">
+    <span class="panel-title">All Preparedness Resources ({{ resources|length }})</span>
+    <a href="{{ url_for('admin.dashboard') }}" class="panel-link">Back to Admin Panel</a>
+  </div>
+
+  {% if resources %}
+  <div class="admin-table-wrap">
+    <table class="admin-guides-table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Title</th>
+          <th>Disaster Category</th>
+          <th>Format</th>
+          <th>Upload Date</th>
+          <th>Attachment / Source</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in resources %}
+        <tr>
+          <td>#{{ item.id }}</td>
+          <td>
+            <strong>{{ item.title }}</strong>
+            <div class="admin-table-sub">{{ item.description[:90] }}{% if item.description|length > 90 %}...{% endif %}</div>
+          </td>
+          <td><span class="pill pill-cream">{{ item.disaster_type }}</span></td>
+          <td>
+            <span class="guide-format-badge guide-format-badge--{{ item.resource_type|lower }}">
+              {{ item.resource_type }}
+            </span>
+          </td>
+          <td>{{ item.upload_date }}</td>
+          <td>
+            {% if item.has_file %}
+              <span class="pill pill-green">{{ item.original_filename or 'Uploaded File' }}</span>
+            {% elif item.resource_type == 'Video' and item.content %}
+              <span class="pill pill-amber">External Video URL</span>
+            {% elif item.resource_type == 'Text' %}
+              <span class="pill pill-cream">Written Guide (Auto PDF)</span>
+            {% else %}
+              <span class="pill pill-red">Missing File</span>
+            {% endif %}
+          </td>
+          <td>
+            <div class="admin-table-actions">
+              <a href="{{ url_for('guides.detail', guide_id=item.id) }}" class="btn btn-outline">View</a>
+              <a href="{{ url_for('guides.admin_edit', guide_id=item.id) }}" class="btn btn-navy">Edit</a>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="row-item">
+    <div class="row-text">
+      <span class="row-title">No resources found</span>
+      <span class="row-sub">Click "+ Add Resource" to publish a preparedness guide, training video, or infographic.</span>
+    </div>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

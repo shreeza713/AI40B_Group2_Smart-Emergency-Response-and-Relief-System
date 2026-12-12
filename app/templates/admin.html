@@ -4,6 +4,14 @@
 {% block header_title %}Admin panel{% endblock %}
 {% block header_subtitle %}System configuration{% endblock %}
 
+{% block styles %}
+<link
+  rel="stylesheet"
+  href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+  crossorigin=""
+/>
+{% endblock %}
+
 {% block content %}
   <div class="section-heading">
     <h2>Admin panel</h2>
@@ -138,7 +146,20 @@
 
   <div class="action-bar">
     <a href="{{ url_for('alerts.index') }}" class="btn btn-coral">Broadcast alert</a>
+    <a href="{{ url_for('admin.live_map') }}" class="btn btn-navy">Open Full Live Map</a>
+    <a href="{{ url_for('guides.admin_manage') }}" class="btn btn-navy">Manage Preparedness Guides</a>
     <button type="button" class="btn btn-navy">Add responder</button>
     <button type="button" class="btn btn-outline">Export activity log</button>
   </div>
+
+  <!-- User Story 9.1: Live Incident Monitoring Map inside Admin Dashboard -->
+  {% include "components/admin_live_map.html" %}
+{% endblock %}
+
+{% block scripts %}
+<script
+  src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+  crossorigin=""
+></script>
+<script src="{{ url_for('static', filename='js/admin_live_map.js') }}"></script>
 {% endblock %}

@@ -1,6 +1,8 @@
 """Route paths for the admin panel (/admin)."""
 
 from app.controllers.admincontroller import (
+    AdminIncidentsFeedView,
+    AdminLiveMapView,
     AdminLoginView,
     AdminLogoutView,
     AdminView,
@@ -15,6 +17,8 @@ class AdminRoutes(RouteGroup):
     routes = (
         ("/login", AdminLoginView, "login"),
         ("/dashboard", AdminView, "dashboard"),
+        ("/live-map", AdminLiveMapView, "live_map"),
+        ("/api/incidents", AdminIncidentsFeedView, "incidents_feed"),
         ("/", AdminView, "index", {"strict_slashes": False}),
         ("/logout", AdminLogoutView, "logout"),
     )

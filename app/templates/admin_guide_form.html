@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+
+{% block title %}
+  {{ app_name }} — {{ 'Edit Preparedness Resource' if mode == 'edit' else 'Add Preparedness Resource' }}
+{% endblock %}
+{% block header_title %}
+  {{ 'Edit Preparedness Resource' if mode == 'edit' else 'Add Preparedness Resource' }}
+{% endblock %}
+{% block header_subtitle %}
+  Administrator resource publishing · {{ region }}
+{% endblock %}
+
+{% block content %}
+<div class="guides-header-row">
+  <div class="section-heading" style="margin-bottom: 0;">
+    <h2>{{ 'Update Resource #' ~ guide.id if mode == 'edit' else 'Publish New Preparedness Resource' }}</h2>
+    <p>Upload text guides, training videos, or infographics categorized by disaster type.</p>
+  </div>
+  <a href="{{ url_for('guides.admin_manage') }}" class="btn btn-outline">&larr; Back to Resource List</a>
+</div>
+
+<section class="report-feature-card structured-report-card">
+  <form
+    method="POST"
+    enctype="multipart/form-data"
+    action="{{ url_for('guides.admin_edit', guide_id=guide.id) if mode == 'edit' else url_for('guides.admin_add') }}"
+    id="admin-guide-form"
+  >
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+
+    <div class="report-form-grid">
+      <div class="field full-width">
+        <label for="guide_title">Resource Title <span aria-hidden="true">*</span></label>
+        <input
+          type="text"
+          id="guide_title"
+          name="title"
+          value="{{ form_data.get('title', '') }}"
+          placeholder="e.g. Earthquake Drop, Cover, and Hold On Guide"
+          minlength="3"
+          maxlength="160"
+          required
+        />
+      </div>
+
+      <div class="field">
+        <label for="guide_disaster_type">Disaster Category <span aria-hidden="true">*</span></label>
+        <select id="guide_disaster_type" name="disaster_type" required>
+          <option value="">Select disaster category</option>
+          {% for cat in categories %}
+          <option
+            value="{{ cat }}"
+            {% if form_data.get('disaster_type') == cat %}selected{% endif %}
+          >
+            {{ cat }}
+          </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="guide_resource_type">Resource Format <span aria-hidden="true">*</span></label>
+        <select id="guide_resource_type" name="resource_type" required>
+          {% for fmt in resource_types %}
+          <option
+            value="{{ fmt }}"
+            {% if form_data.get('resource_type') == fmt %}selected{% endif %}
+          >
+            {{ fmt }}
+          </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="guide_upload_date">Upload Date <span aria-hidden="true">*</span></label>
+        <input
+          type="date"
+          id="guide_upload_date"
+          name="upload_date"
+          value="{{ form_data.get('upload_date', '') }}"
+          required
+        />
+      </div>
+
+      <div class="field">
+        <label for="guide_file" id="guide-file-label">Resource File Upload</label>
+        <input
+          type="file"
+          id="guide_file"
+          name="resource_file"
+          accept=".pdf,.png,.jpg,.jpeg,.webp,.mp4,.webm,.mov"
+        />
+        <small id="guide-file-help">
+          Text: optional PDF (max 15 MB) · Video: MP4/WEBM/MOV (max 40 MB) · Infographic: PNG/JPG/WEBP (max 10 MB).
+        </small>
+        {% if mode == 'edit' and has_existing_file %}
+        <small class="guide-existing-file-note">
+          Current attached file: <strong>{{ guide.original_filename or guide.file_path }}</strong> (upload a new file only if you want to replace it).
+        </small>
+        {% endif %}
+      </div>
+
+      <div class="field full-width">
+        <label for="guide_description">Short Description <span aria-hidden="true">*</span></label>
+        <textarea
+          id="guide_description"
+          name="description"
+          rows="2"
+          minlength="10"
+          maxlength="600"
+          placeholder="Briefly summarize what this preparedness guide or training covers..."
+          required
+        >{{ form_data.get('description', '') }}</textarea>
+      </div>
+
+      <div class="field full-width" id="guide-content-group">
+        <label for="guide_content" id="guide-content-label">
+          Guide Content / Instructions (or Video URL)
+        </label>
+        <textarea
+          id="guide_content"
+          name="content"
+          rows="8"
+          placeholder="For Text guides: write headings (# Heading) and numbered steps (1. Step one). For Video: paste an https:// video URL or upload a video file above."
+        >{{ form_data.get('content', '') }}</textarea>
+        <small id="guide-content-help">
+          For Text guides, lines starting with # or ending with : render as headings, and numbered/bulleted lines render as step-by-step instructions.
+        </small>
+      </div>
+    </div>
+
+    <div class="structured-submit-row">
+      <button type="submit" class="btn btn-coral" style="padding: 12px 22px; font-size: 14px;">
+        {{ 'Save Resource Changes' if mode == 'edit' else 'Publish Preparedness Resource' }}
+      </button>
+      <a href="{{ url_for('guides.admin_manage') }}" class="btn btn-outline">Cancel</a>
+    </div>
+  </form>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/guides.js') }}"></script>
+{% endblock %}

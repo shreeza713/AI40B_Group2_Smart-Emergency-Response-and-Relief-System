@@ -1,0 +1,186 @@
+{% extends "base.html" %}
+
+{% block title %}{{ app_name }} — Preparedness Guides &amp; Training{% endblock %}
+{% block header_title %}Preparedness Guides &amp; Training{% endblock %}
+{% block header_subtitle %}Disaster safety guides, training videos, and offline downloads · {{ region }}{% endblock %}
+
+{% block content %}
+<div class="guides-header-row">
+  <div class="section-heading" style="margin-bottom: 0;">
+    <h2>Preparedness Resources</h2>
+    <p>Browse verified disaster preparedness guides, training videos, and infographics for offline readiness.</p>
+  </div>
+  {% if is_admin %}
+  <a href="{{ url_for('guides.admin_manage') }}" class="btn btn-navy">
+    Manage Guides (Admin)
+  </a>
+  {% endif %}
+</div>
+
+<!-- Search & Filter Controls -->
+<section class="panel guides-filter-panel">
+  <form method="GET" action="{{ url_for('guides.index') }}" class="guides-filter-form">
+    <div class="guides-filter-form__search">
+      <label for="guides-search" class="sr-only">Search preparedness guides</label>
+      <input
+        type="search"
+        id="guides-search"
+        name="q"
+        value="{{ search_query }}"
+        placeholder="Search by title, disaster, or safety topic..."
+      />
+    </div>
+
+    <div class="guides-filter-form__select">
+      <label for="guides-category" class="sr-only">Filter by disaster category</label>
+      <select id="guides-category" name="category">
+        <option value="all" {% if selected_category == 'all' %}selected{% endif %}>
+          All Disaster Categories
+        </option>
+        {% for cat in categories %}
+        <option value="{{ cat }}" {% if selected_category == cat %}selected{% endif %}>
+          {{ cat }}
+        </option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="guides-filter-form__select">
+      <label for="guides-format" class="sr-only">Filter by resource format</label>
+      <select id="guides-format" name="format">
+        <option value="all" {% if selected_format == 'all' %}selected{% endif %}>
+          All Formats
+        </option>
+        {% for fmt in resource_types %}
+        <option value="{{ fmt }}" {% if selected_format == fmt %}selected{% endif %}>
+          {{ fmt }}
+        </option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="guides-filter-form__actions">
+      <button type="submit" class="btn btn-navy">Search &amp; Filter</button>
+      {% if selected_category != 'all' or selected_format != 'all' or search_query %}
+      <a href="{{ url_for('guides.index') }}" class="btn btn-outline">Reset</a>
+      {% endif %}
+    </div>
+  </form>
+
+  <!-- Quick Category Pills -->
+  <div class="guides-category-pills" aria-label="Quick disaster type filter">
+    <a
+      href="{{ url_for('guides.index', format=selected_format, q=search_query) }}"
+      class="guides-cat-pill {% if selected_category == 'all' %}is-active{% endif %}"
+    >
+      All
+    </a>
+    {% for cat in categories %}
+    <a
+      href="{{ url_for('guides.index', category=cat, format=selected_format, q=search_query) }}"
+      class="guides-cat-pill {% if selected_category == cat %}is-active{% endif %}"
+    >
+      {{ cat }}
+    </a>
+    {% endfor %}
+  </div>
+</section>
+
+<div id="guide-download-feedback" class="notice-bar guides-download-notice" style="display: none;" role="status"></div>
+
+<!-- Categorized Resource Cards -->
+{% if total_count == 0 %}
+<section class="panel">
+  <div class="row-item">
+    <div class="row-text">
+      <span class="row-title">No preparedness resources found</span>
+      <span class="row-sub">
+        {% if search_query or selected_category != 'all' or selected_format != 'all' %}
+          No guides matched your current search or filters. Try resetting filters.
+        {% else %}
+          No guides have been published yet.
+          {% if is_admin %}Use "Manage Guides (Admin)" to add preparedness guides, videos, or infographics.{% endif %}
+        {% endif %}
+      </span>
+    </div>
+    {% if is_admin %}
+    <a href="{{ url_for('guides.admin_add') }}" class="btn btn-coral">+ Add Resource</a>
+    {% endif %}
+  </div>
+</section>
+{% else %}
+  {% for category, items in grouped_resources.items() %}
+  <section class="guides-category-section">
+    <div class="guides-category-section__head">
+      <h3>{{ category }}</h3>
+      <span class="pill pill-cream">{{ items|length }} resource{{ '' if items|length == 1 else 's' }}</span>
+    </div>
+
+    {% if items %}
+    <div class="guides-grid">
+      {% for item in items %}
+      <article class="guide-card">
+        <div class="guide-card__top">
+          <span class="guide-format-badge guide-format-badge--{{ item.resource_type|lower }}">
+            {{ item.resource_type }}
+          </span>
+          <span class="guide-date">{{ item.upload_date }}</span>
+        </div>
+
+        <h4 class="guide-card__title">{{ item.title }}</h4>
+        <p class="guide-card__desc">{{ item.description }}</p>
+
+        <div class="guide-card__meta">
+          <span class="pill pill-cream">{{ item.disaster_type }}</span>
+        </div>
+
+        <div class="guide-card__actions">
+          <a
+            href="{{ url_for('guides.detail', guide_id=item.id) }}"
+            class="btn btn-navy"
+          >
+            {% if item.resource_type == 'Video' %}
+              Watch Training
+            {% elif item.resource_type == 'Infographic' %}
+              View Infographic
+            {% else %}
+              Read Guide
+            {% endif %}
+          </a>
+
+          {% if item.is_downloadable %}
+          <a
+            href="{{ url_for('guides.download', guide_id=item.id) }}"
+            class="btn btn-outline js-guide-download"
+            data-guide-title="{{ item.title }}"
+          >
+            {% if item.resource_type == 'Text' %}
+              Download PDF
+            {% elif item.resource_type == 'Infographic' %}
+              Download Image
+            {% else %}
+              Download Video
+            {% endif %}
+          </a>
+          {% endif %}
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="panel">
+      <div class="row-item">
+        <div class="row-text">
+          <span class="row-sub">No resources uploaded under {{ category }} yet.</span>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+  </section>
+  {% endfor %}
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/guides.js') }}"></script>
+{% endblock %}

@@ -87,6 +87,17 @@ class EmergencyReport(BaseModel):
 
     SEVERITY_LEVELS = ("Low", "Medium", "High", "Critical")
 
+    STATUS_CHOICES = (
+        "Submitted",
+        "Pending",
+        "Active",
+        "In Progress",
+        "Resolved",
+        "Closed",
+    )
+
+    ACTIVE_STATUSES = ("Submitted", "Pending", "Active", "In Progress")
+
     MIN_DESCRIPTION_LENGTH = 15
     MAX_DESCRIPTION_LENGTH = 3000
     MAX_LOCATION_LENGTH = 255
@@ -447,3 +458,94 @@ class EmergencyReport(BaseModel):
                 return list(cursor.fetchall())
         finally:
             connection.close()
+
+    @classmethod
+    def list_for_live_map(
+        cls,
+        emergency_type: str = "all",
+        status: str = "active",
+        region: str = "",
+    ) -> dict:
+        """Query MySQL emergency_reports for the Admin Live Map with parameterized filters."""
+        where_clauses = []
+        params = []
+
+        clean_type = (emergency_type or "").strip()
+        if clean_type and clean_type.lower() != "all":
+            where_clauses.append("er.emergency_type = %s")
+            params.append(clean_type)
+
+        clean_status = (status or "active").strip()
+        if clean_status.lower() == "active":
+            where_clauses.append("er.status NOT IN ('Resolved', 'Closed')")
+        elif clean_status.lower() != "all":
+            where_clauses.append("LOWER(TRIM(er.status)) = LOWER(%s)")
+            params.append(clean_status)
+
+        clean_region = (region or "").strip()
+        if clean_region and clean_region.lower() != "all":
+            where_clauses.append("er.location LIKE %s")
+            params.append(f"%{clean_region}%")
+
+        where_sql = f"WHERE {' AND '.join(where_clauses)}" if where_clauses else ""
+
+        sql = f"""
+            SELECT er.id, er.reference_id, er.emergency_type, er.severity,
+                   er.description, er.location, er.latitude, er.longitude,
+                   er.submitted_at, er.status, er.assigned_resources,
+                   er.is_duplicate, er.duplicate_of,
+                   u.full_name AS reporter_name
+            FROM emergency_reports er
+            LEFT JOIN users u ON u.id = er.user_id
+            {where_sql}
+            ORDER BY FIELD(er.severity, 'Critical', 'High', 'Medium', 'Low'),
+                     er.submitted_at DESC, er.id DESC
+            LIMIT 250
+        """
+
+        connection = get_db_connection()
+        try:
+            with connection.cursor() as cursor:
+                cursor.execute(sql, tuple(params))
+                rows = list(cursor.fetchall())
+        finally:
+            connection.close()
+
+        mapped = []
+        unmapped = []
+        for row in rows:
+            lat = row.get("latitude")
+            lng = row.get("longitude")
+            submitted = row.get("submitted_at")
+            record = {
+                "id": row["id"],
+                "reference_id": row["reference_id"],
+                "emergency_type": row["emergency_type"],
+                "severity": row["severity"],
+                "description": row["description"],
+                "location": row["location"],
+                "latitude": float(lat) if lat is not None else None,
+                "longitude": float(lng) if lng is not None else None,
+                "submitted_at": (
+                    submitted.strftime("%Y-%m-%d %H:%M:%S")
+                    if hasattr(submitted, "strftime")
+                    else str(submitted)
+                ),
+                "status": row.get("status") or "Submitted",
+                "assigned_resources": row.get("assigned_resources") or "",
+                "reporter_name": row.get("reporter_name") or "",
+                "is_duplicate": bool(row.get("is_duplicate")),
+                "duplicate_of": row.get("duplicate_of") or "",
+            }
+            if record["latitude"] is not None and record["longitude"] is not None:
+                mapped.append(record)
+            else:
+                unmapped.append(record)
+
+        return {
+            "incidents": mapped,
+            "unmapped_incidents": unmapped,
+            "mapped_count": len(mapped),
+            "unmapped_count": len(unmapped),
+            "total_matching": len(rows),
+        }

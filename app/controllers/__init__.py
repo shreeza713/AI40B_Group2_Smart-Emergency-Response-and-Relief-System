@@ -1,6 +1,8 @@
 """Class-based controllers for ResponZa."""
 
 from app.controllers.admincontroller import (
+    AdminIncidentsFeedView,
+    AdminLiveMapView,
     AdminLoginView,
     AdminLogoutView,
     AdminView,
@@ -21,6 +23,15 @@ from app.controllers.authcontroller import (
     VerifyOtpView,
 )
 from app.controllers.dashboardcontroller import DashboardView
+from app.controllers.guidescontroller import (
+    AdminGuideCreateView,
+    AdminGuideEditView,
+    AdminGuidesView,
+    GuideDetailView,
+    GuideDownloadView,
+    GuideMediaView,
+    GuidesListView,
+)
 from app.controllers.incidentscontroller import IncidentDetailView, IncidentsView
 from app.controllers.mapcontroller import MapView
 from app.controllers.reportcontroller import (
@@ -45,11 +56,23 @@ from app.controllers.trackingcontroller import (
 
 __all__ = [
     "AddContactView",
+    "AdminIncidentsFeedView",
+    "AdminLiveMapView",
+    "AdminLoginView",
+    "AdminLogoutView",
     "AdminView",
+    "AdminGuidesView",
+    "AdminGuideCreateView",
+    "AdminGuideEditView",
     "AlertsView",
     "AttachmentHandler",
     "DashboardView",
     "EmergencyConfirmationView",
+    "ForgotPasswordView",
+    "GuideDetailView",
+    "GuideDownloadView",
+    "GuideMediaView",
+    "GuidesListView",
     "HistoryView",
     "IncidentDetailView",
     "IncidentsView",

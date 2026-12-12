@@ -29,17 +29,30 @@
     </div>
   </section>
 
+  <a href="{{ url_for('guides.index') }}" class="dashboard-feature-card" aria-label="Access Preparedness Guides &amp; Training">
+    <div class="dashboard-feature-card__icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+        <path d="M9.5 7.5h5"></path>
+        <path d="M9.5 11.5h5"></path>
+      </svg>
+    </div>
+    <div class="dashboard-feature-card__body">
+      <span class="dashboard-feature-card__tag">USER STORY 4.4 · PREPAREDNESS &amp; TRAINING</span>
+      <h3 class="dashboard-feature-card__title">Access Preparedness Guides &amp; Training</h3>
+      <p class="dashboard-feature-card__sub">
+        Browse Earthquake, Flood, Fire, Landslide, Storm, Road Accident, and general safety guides,
+        watch training videos, view infographics, and download resources for offline use.
+      </p>
+    </div>
+    <span class="btn btn-navy dashboard-feature-card__cta">Open Guides &rarr;</span>
+  </a>
+
   <section class="panel">
     <div class="panel-header">
       <span class="panel-title">Integrated Team Modules</span>
       <a href="{{ url_for('auth.logout') }}" class="panel-link">Sign Out</a>
-    </div>
-    <div class="row-item">
-      <div class="row-text">
-        <span class="row-title">Submit Structured Emergency Report</span>
-        <span class="row-sub">Report type, severity, GPS coordinates &amp; unique reference ID · <code>app/routes/report.py</code></span>
-      </div>
-      <a href="{{ url_for('report.emergency') }}" class="btn btn-coral">Submit Report</a>
     </div>
     <div class="row-item">
       <div class="row-text">

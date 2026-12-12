@@ -11,6 +11,7 @@ from app.routes.alerts import alerts_bp
 from app.routes.auth import auth_bp
 from app.routes.base import RouteGroup
 from app.routes.dashboard import dashboard_bp
+from app.routes.guides import guides_bp
 from app.routes.incidents import incidents_bp
 from app.routes.map import map_bp
 from app.routes.report import report_bp
@@ -25,6 +26,7 @@ ALL_BLUEPRINTS = [
     incidents_bp,
     alerts_bp,
     admin_bp,
+    guides_bp,
     security_bp,
     tracking_bp,
 ]
