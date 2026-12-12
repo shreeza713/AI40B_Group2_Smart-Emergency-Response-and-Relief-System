@@ -17,6 +17,16 @@
         <span class="user-profile__role">{{ user_role }}</span>
       </div>
     </div>
+
+    {% if is_authenticated %}
+    <form
+      method="POST"
+      action="{{ url_for('admin.logout') if is_admin else url_for('auth.logout') }}"
+      class="topbar__logout-form"
+    >
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+      <button type="submit" class="topbar__logout-btn">Logout</button>
+    </form>
+    {% endif %}
   </div>
 </header>
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            

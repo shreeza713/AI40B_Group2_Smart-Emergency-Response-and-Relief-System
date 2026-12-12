@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block title %}{{ app_name }} — Submit Emergency Report{% endblock %}
+{% block header_title %}Submit Emergency Report{% endblock %}
+{% block header_subtitle %}Structured incident intake · GPS &amp; duplicate protection · {{ region }}{% endblock %}
+
+{% block content %}
+<div class="section-heading">
+  <h2>Submit a Structured Emergency Report</h2>
+  <p>
+    Provide the emergency type, severity level, detailed description, and location.
+    For life-threatening emergencies, also call <strong>100</strong> (Police),
+    <strong>101</strong> (Fire), or <strong>102</strong> (Ambulance).
+  </p>
+</div>
+
+<section class="report-feature-card structured-report-card">
+  <div class="structured-card-head">
+    <div>
+      <span class="report-tag">STRUCTURED INTAKE</span>
+      <h3>Emergency Details</h3>
+    </div>
+    <a href="{{ url_for('report.index') }}" class="btn btn-outline">Back to Emergency Center</a>
+  </div>
+
+  {% include "components/structured_report_form.html" %}
+</section>
+
+<section class="panel" style="margin-top: 22px;">
+  <div class="panel-header">
+    <span class="panel-title">Your Recent Submitted Reports</span>
+    <span class="pill pill-cream">{{ recent_reports|length }} shown</span>
+  </div>
+
+  {% if recent_reports %}
+    {% for item in recent_reports %}
+    <div class="row-item">
+      <div class="row-text">
+        <span class="row-title">
+          <span class="ref-badge">{{ item.reference_id }}</span>
+          · {{ item.emergency_type }}
+        </span>
+        <span class="row-sub">
+          {{ item.location }}
+          {% if item.latitude is not none and item.longitude is not none %}
+            ({{ "%.5f"|format(item.latitude) }}, {{ "%.5f"|format(item.longitude) }})
+          {% endif %}
+          · {{ item.submitted_at }}
+        </span>
+      </div>
+      <div class="recent-report-actions">
+        <span class="severity-pill severity-pill--{{ item.severity|lower }}">{{ item.severity }}</span>
+        {% if item.is_duplicate %}
+          <span class="pill pill-amber">Separate / Duplicate of {{ item.duplicate_of }}</span>
+        {% endif %}
+        <a
+          href="{{ url_for('report.emergency_confirmation', reference_id=item.reference_id) }}"
+          class="btn btn-outline"
+        >
+          View
+        </a>
+      </div>
+    </div>
+    {% endfor %}
+  {% else %}
+    <div class="row-item">
+      <div class="row-text">
+        <span class="row-sub">You have not submitted any structured emergency reports yet.</span>
+      </div>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/emergency_report.js') }}"></script>
+{% endblock %}

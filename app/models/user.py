@@ -1,35 +1,71 @@
-
 """User model for RespONZa authentication."""
 
+import re
 from datetime import datetime, timedelta
 
-from werkzeug.security import generate_password_hash, check_password_hash
+from werkzeug.security import check_password_hash, generate_password_hash
 
 from app.models.base_model import BaseModel
 from app.utils.db import get_db_connection
 
+_EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+_PHONE_RE = re.compile(r"^\+?[0-9]{7,15}$")
+
 
 class User(BaseModel):
-    """Handles user registration and authentication."""
+    """Handles user registration, OTP verification, and authentication."""
 
     @property
     def table(self):
         return "users"
 
     @staticmethod
-    def hash_password(password):
-        """Convert a plain password into a secure hash."""
+    def hash_password(password: str) -> str:
+        """Convert a plain password into a secure Werkzeug hash."""
         return generate_password_hash(password)
 
     @staticmethod
-    def verify_password(password, password_hash):
+    def verify_password(password: str, password_hash: str) -> bool:
         """Check whether the entered password matches the stored hash."""
+        if not password or not password_hash:
+            return False
         return check_password_hash(password_hash, password)
 
     @staticmethod
-    def validate_password(password):
+    def normalize_email(email: str) -> str:
+        """Trim and lowercase an email address."""
+        return (email or "").strip().lower()
+
+    @staticmethod
+    def normalize_phone(phone: str) -> str:
+        """Strip whitespace and hyphens from a phone number."""
+        cleaned = (phone or "").strip()
+        return cleaned.replace(" ", "").replace("-", "")
+
+    @staticmethod
+    def validate_email(email: str):
+        """Validate email format."""
+        cleaned = User.normalize_email(email)
+        if not cleaned:
+            return False, "Please enter your email address."
+        if len(cleaned) > 255 or not _EMAIL_RE.match(cleaned):
+            return False, "Please enter a valid email address."
+        return True, None
+
+    @staticmethod
+    def validate_phone(phone: str):
+        """Validate phone number format (7 to 15 digits, optional leading +)."""
+        cleaned = User.normalize_phone(phone)
+        if not cleaned:
+            return False, "Please enter your phone number."
+        if len(cleaned) > 20 or not _PHONE_RE.match(cleaned):
+            return False, "Please enter a valid phone number (7-15 digits)."
+        return True, None
+
+    @staticmethod
+    def validate_password(password: str):
         """Check the password requirements."""
-        if len(password) < 7:
+        if not password or len(password) < 7:
             return False, "Password must contain at least 7 characters."
 
         if not any(char.isupper() for char in password):
@@ -41,8 +77,14 @@ class User(BaseModel):
         return True, None
 
     @staticmethod
-    def find_by_identity(identity):
+    def find_by_identity(identity: str):
         """Find a user using email or phone number."""
+        cleaned = (identity or "").strip()
+        if not cleaned:
+            return None
+
+        cleaned_email = cleaned.lower()
+        cleaned_phone = User.normalize_phone(cleaned)
         connection = get_db_connection()
 
         try:
@@ -51,10 +93,58 @@ class User(BaseModel):
                     """
                     SELECT *
                     FROM users
-                    WHERE email = %s OR phone = %s
+                    WHERE (email IS NOT NULL AND LOWER(TRIM(email)) = %s)
+                       OR (phone IS NOT NULL AND REPLACE(REPLACE(TRIM(phone), ' ', ''), '-', '') = %s)
                     LIMIT 1
                     """,
-                    (identity, identity),
+                    (cleaned_email, cleaned_phone),
+                )
+                return cursor.fetchone()
+        finally:
+            connection.close()
+
+    @staticmethod
+    def find_by_email(email: str):
+        """Find a user by normalized email address."""
+        cleaned = User.normalize_email(email)
+        if not cleaned:
+            return None
+
+        connection = get_db_connection()
+        try:
+            with connection.cursor() as cursor:
+                cursor.execute(
+                    """
+                    SELECT *
+                    FROM users
+                    WHERE email IS NOT NULL AND LOWER(TRIM(email)) = %s
+                    LIMIT 1
+                    """,
+                    (cleaned,),
+                )
+                return cursor.fetchone()
+        finally:
+            connection.close()
+
+    @staticmethod
+    def find_by_phone(phone: str):
+        """Find a user by normalized phone number."""
+        cleaned = User.normalize_phone(phone)
+        if not cleaned:
+            return None
+
+        connection = get_db_connection()
+        try:
+            with connection.cursor() as cursor:
+                cursor.execute(
+                    """
+                    SELECT *
+                    FROM users
+                    WHERE phone IS NOT NULL
+                      AND REPLACE(REPLACE(TRIM(phone), ' ', ''), '-', '') = %s
+                    LIMIT 1
+                    """,
+                    (cleaned,),
                 )
                 return cursor.fetchone()
         finally:
@@ -63,8 +153,10 @@ class User(BaseModel):
     @staticmethod
     def find_by_id(user_id):
         """Find a user using their database ID."""
-        connection = get_db_connection()
+        if not user_id:
+            return None
 
+        connection = get_db_connection()
         try:
             with connection.cursor() as cursor:
                 cursor.execute(
@@ -76,10 +168,23 @@ class User(BaseModel):
             connection.close()
 
     @staticmethod
-    def create(full_name, email, phone, password):
+    def create(
+        full_name: str,
+        email: str,
+        phone: str,
+        password: str,
+        role: str = "user",
+        is_verified: int = 0,
+    ) -> int:
         """Create a new user with a securely hashed password."""
-        connection = get_db_connection()
+        # Public registration must only ever create regular 'user' accounts.
+        safe_role = "admin" if role == "admin" else "user"
+        clean_name = (full_name or "").strip()
+        clean_email = User.normalize_email(email) or None
+        clean_phone = User.normalize_phone(phone) or None
+        password_hash = User.hash_password(password)
 
+        connection = get_db_connection()
         try:
             with connection.cursor() as cursor:
                 cursor.execute(
@@ -88,35 +193,217 @@ class User(BaseModel):
                         full_name,
                         email,
                         phone,
-                        password_hash
+                        password_hash,
+                        role,
+                        is_verified,
+                        failed_login_attempts,
+                        otp_attempts
                     )
-                    VALUES (%s, %s, %s, %s)
+                    VALUES (%s, %s, %s, %s, %s, %s, 0, 0)
                     """,
                     (
-                        full_name,
-                        email or None,
-                        phone or None,
-                        User.hash_password(password),
+                        clean_name,
+                        clean_email,
+                        clean_phone,
+                        password_hash,
+                        safe_role,
+                        1 if is_verified else 0,
                     ),
                 )
-
                 user_id = cursor.lastrowid
 
             connection.commit()
             return user_id
-
         except Exception:
             connection.rollback()
             raise
-
         finally:
             connection.close()
 
     @staticmethod
-    def record_failed_login(user_id):
+    def set_otp(
+        user_id: int,
+        otp_code: str,
+        purpose: str = "verify",
+        expires_minutes: int = 10,
+    ) -> None:
+        """Store a hashed OTP with expiration and reset attempt counter."""
+        safe_purpose = "reset" if purpose == "reset" else "verify"
+        otp_hash = generate_password_hash(otp_code)
+        expires_at = datetime.now() + timedelta(minutes=expires_minutes)
+
+        connection = get_db_connection()
+        try:
+            with connection.cursor() as cursor:
+                cursor.execute(
+                    """
+                    UPDATE users
+                    SET otp_hash = %s,
+                        otp_purpose = %s,
+                        otp_expires_at = %s,
+                        otp_attempts = 0
+                    WHERE id = %s
+                    """,
+                    (otp_hash, safe_purpose, expires_at, user_id),
+                )
+            connection.commit()
+        except Exception:
+            connection.rollback()
+            raise
+        finally:
+            connection.close()
+
+    @staticmethod
+    def verify_otp(user_id: int, otp_code: str, purpose: str = "verify"):
+        """Validate an OTP against the stored hash and activate if valid."""
+        safe_purpose = "reset" if purpose == "reset" else "verify"
+        cleaned_code = (otp_code or "").strip()
+
+        if not cleaned_code:
+            return False, "Please enter the 6-digit OTP code."
+
+        connection = get_db_connection()
+        try:
+            with connection.cursor() as cursor:
+                cursor.execute(
+                    """
+                    SELECT id, is_verified, otp_hash, otp_purpose, otp_expires_at, otp_attempts
+                    FROM users
+                    WHERE id = %s
+                    FOR UPDATE
+                    """,
+                    (user_id,),
+                )
+                user = cursor.fetchone()
+
+                if not user:
+                    return False, "Account not found."
+
+                if safe_purpose == "verify" and user.get("is_verified"):
+                    return True, "Your account is already verified."
+
+                if not user.get("otp_hash") or user.get("otp_purpose") != safe_purpose:
+                    return False, "No active OTP found. Please request a new OTP."
+
+                expires_at = user.get("otp_expires_at")
+                if not expires_at or expires_at < datetime.now():
+                    return False, "This OTP has expired. Please request a new OTP."
+
+                attempts = user.get("otp_attempts") or 0
+                if attempts >= 5:
+                    return False, "Too many invalid OTP attempts. Please request a new OTP."
+
+                if not check_password_hash(user["otp_hash"], cleaned_code):
+                    next_attempts = attempts + 1
+                    if next_attempts >= 5:
+                        cursor.execute(
+                            """
+                            UPDATE users
+                            SET otp_attempts = %s,
+                                otp_hash = NULL,
+                                otp_purpose = NULL,
+                                otp_expires_at = NULL
+                            WHERE id = %s
+                            """,
+                            (next_attempts, user_id),
+                        )
+                        connection.commit()
+                        return False, "Too many invalid OTP attempts. Please request a new OTP."
+
+                    cursor.execute(
+                        "UPDATE users SET otp_attempts = %s WHERE id = %s",
+                        (next_attempts, user_id),
+                    )
+                    connection.commit()
+                    return False, "Invalid OTP code. Please check and try again."
+
+                # OTP matched: activate account (for verify) and clear OTP fields.
+                if safe_purpose == "verify":
+                    cursor.execute(
+                        """
+                        UPDATE users
+                        SET is_verified = 1,
+                            otp_hash = NULL,
+                            otp_purpose = NULL,
+                            otp_expires_at = NULL,
+                            otp_attempts = 0
+                        WHERE id = %s
+                        """,
+                        (user_id,),
+                    )
+                else:
+                    cursor.execute(
+                        """
+                        UPDATE users
+                        SET otp_hash = NULL,
+                            otp_purpose = NULL,
+                            otp_expires_at = NULL,
+                            otp_attempts = 0
+                        WHERE id = %s
+                        """,
+                        (user_id,),
+                    )
+
+            connection.commit()
+            return True, "Account verified successfully."
+        except Exception:
+            connection.rollback()
+            raise
+        finally:
+            connection.close()
+
+    @staticmethod
+    def ensure_admin_account(
+        email: str,
+        full_name: str = "RespONZa Administrator",
+        password: str = "",
+        password_hash: str = "",
+    ):
+        """Ensure the predefined administrator exists when env credentials are provided."""
+        clean_email = User.normalize_email(email)
+        if not clean_email:
+            return None
+
+        existing = User.find_by_email(clean_email)
+        if existing:
+            return existing
+
+        resolved_hash = password_hash or (
+            User.hash_password(password) if password else ""
+        )
+        if not resolved_hash:
+            return None
+
+        connection = get_db_connection()
+        try:
+            with connection.cursor() as cursor:
+                cursor.execute(
+                    """
+                    INSERT INTO users (
+                        full_name,
+                        email,
+                        password_hash,
+                        role,
+                        is_verified,
+                        failed_login_attempts,
+                        otp_attempts
+                    )
+                    VALUES (%s, %s, %s, 'admin', 1, 0, 0)
+                    """,
+                    (full_name, clean_email, resolved_hash),
+                )
+            connection.commit()
+            return User.find_by_email(clean_email)
+        except Exception:
+            connection.rollback()
+            raise
+        finally:
+            connection.close()
+
+    @staticmethod
+    def record_failed_login(user_id: int) -> None:
         """Increase failed login attempts and lock after five failures."""
         connection = get_db_connection()
-
         try:
             with connection.cursor() as cursor:
                 cursor.execute(
@@ -128,7 +415,6 @@ class User(BaseModel):
                     """,
                     (user_id,),
                 )
-
                 user = cursor.fetchone()
 
                 if not user:
@@ -157,19 +443,16 @@ class User(BaseModel):
                     )
 
             connection.commit()
-
         except Exception:
             connection.rollback()
             raise
-
         finally:
             connection.close()
 
     @staticmethod
-    def reset_failed_logins(user_id):
+    def reset_failed_logins(user_id: int) -> None:
         """Reset failed login attempts after successful login."""
         connection = get_db_connection()
-
         try:
             with connection.cursor() as cursor:
                 cursor.execute(
@@ -181,12 +464,9 @@ class User(BaseModel):
                     """,
                     (user_id,),
                 )
-
             connection.commit()
-
         except Exception:
             connection.rollback()
             raise
-
         finally:
             connection.close()

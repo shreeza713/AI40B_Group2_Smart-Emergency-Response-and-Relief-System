@@ -4,10 +4,13 @@ from flask import flash, redirect, render_template, request, url_for
 from flask.views import MethodView
 
 from app.models.trackingmodel import TrackingModel
+from app.utils.auth_guards import login_required
 
 
 class TrackEmergencyView(MethodView):
     """Render the emergency tracking page for one request."""
+
+    decorators = [login_required]
 
     def get(self, request_id):
         emergency = TrackingModel.get(request_id)
@@ -26,6 +29,8 @@ class TrackEmergencyView(MethodView):
 
 class UpdateEmergencyView(MethodView):
     """Apply a status / ETA update to an emergency request."""
+
+    decorators = [login_required]
 
     def post(self, request_id):
         if not TrackingModel.get(request_id):

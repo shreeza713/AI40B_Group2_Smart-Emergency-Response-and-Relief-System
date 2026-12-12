@@ -1,3 +1,4 @@
+
 """
 Main Flask application setup for ResponZa.
 """
@@ -5,7 +6,7 @@ Main Flask application setup for ResponZa.
 import os
 
 from dotenv import load_dotenv
-from flask import Flask, render_template
+from flask import Flask, redirect, render_template, request, session, url_for
 from flask_wtf.csrf import CSRFProtect
 
 from config import Config
@@ -23,39 +24,85 @@ def create_app(testing: bool = False) -> Flask:
     """Create and configure the Flask app."""
     load_dotenv()
 
-    # Tell Flask that templates/ and static/ live inside app/
     app = Flask(
         __name__,
         template_folder="templates",
         static_folder="static",
     )
+
     app.config.from_object(Config)
-    app.config["UPLOAD_FOLDER"] = os.path.join(app.root_path, "static", "uploads")
+
+    app.config["UPLOAD_FOLDER"] = os.path.join(
+        app.root_path, "static", "uploads"
+    )
     os.makedirs(app.config["UPLOAD_FOLDER"], exist_ok=True)
 
     if testing:
         app.config["TESTING"] = True
         app.config["WTF_CSRF_ENABLED"] = False
 
-    # Enable CSRF protection for all POST forms
+    # Enable CSRF protection
     csrf.init_app(app)
 
-    # Register every route file listed in app/routes/__init__.py
+    # Register all blueprints
     for blueprint in ALL_BLUEPRINTS:
         app.register_blueprint(blueprint)
 
-    # Variables available automatically in every HTML template
+    # Homepage: Redirect to the active portal dashboard or user login
+    @app.route("/")
+    def home():
+        if session.get("user_id") and session.get("auth_portal") == "admin":
+            if session.get("user_role") == "admin":
+                return redirect(url_for("admin.dashboard"))
+        if session.get("user_id") and session.get("auth_portal") == "user":
+            if session.get("user_role") == "user":
+                return redirect(url_for("dashboard.index"))
+        return redirect(url_for("auth.login"))
+
+    # Shared template variables derived from the active authenticated session
     @app.context_processor
     def inject_shared_data():
-        user_name = "Marco Reyes"
+        is_authenticated = bool(
+            session.get("user_id")
+            and session.get("auth_portal") in ("user", "admin")
+        )
+        raw_role = session.get("user_role") if is_authenticated else ""
+        is_admin = (
+            is_authenticated
+            and raw_role == "admin"
+            and session.get("auth_portal") == "admin"
+        )
+        user_name = (
+            session.get("user_name") or "ResponZa User"
+            if is_authenticated
+            else "Guest"
+        )
+        if is_admin:
+            display_role = "Administrator"
+        elif is_authenticated:
+            display_role = "Registered User"
+        else:
+            display_role = "Guest"
+
         return {
             "app_name": app.config["APP_NAME"],
             "region": "Kathmandu Valley region",
             "user_name": user_name,
-            "user_role": "Field Coordinator",
+            "user_role": display_role,
             "user_initials": _get_initials(user_name),
             "units_on_duty": 247,
+            "is_authenticated": is_authenticated,
+            "is_admin": is_admin,
         }
+
+    @app.after_request
+    def disable_protected_cache(response):
+        if request.endpoint and not request.endpoint.startswith("static"):
+            response.headers["Cache-Control"] = (
+                "no-store, no-cache, must-revalidate, max-age=0"
+            )
+            response.headers["Pragma"] = "no-cache"
+        return response
 
     # Custom error pages
     @app.errorhandler(404)

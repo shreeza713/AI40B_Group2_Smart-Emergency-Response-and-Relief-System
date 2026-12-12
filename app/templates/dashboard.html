@@ -32,7 +32,14 @@
   <section class="panel">
     <div class="panel-header">
       <span class="panel-title">Integrated Team Modules</span>
-      <a href="{{ url_for('auth.login') }}" class="panel-link">Login / Register</a>
+      <a href="{{ url_for('auth.logout') }}" class="panel-link">Sign Out</a>
+    </div>
+    <div class="row-item">
+      <div class="row-text">
+        <span class="row-title">Submit Structured Emergency Report</span>
+        <span class="row-sub">Report type, severity, GPS coordinates &amp; unique reference ID · <code>app/routes/report.py</code></span>
+      </div>
+      <a href="{{ url_for('report.emergency') }}" class="btn btn-coral">Submit Report</a>
     </div>
     <div class="row-item">
       <div class="row-text">
@@ -48,13 +55,15 @@
       </div>
       <a href="{{ url_for('alerts.index') }}" class="btn btn-navy">Open Alerts</a>
     </div>
+    {% if is_admin %}
     <div class="row-item">
       <div class="row-text">
         <span class="row-title">Admin Panel &amp; Zone Configuration</span>
         <span class="row-sub">Responder approvals, zones &amp; live safe users · <code>app/routes/admin.py</code></span>
       </div>
-      <a href="{{ url_for('admin.index') }}" class="btn btn-outline">Open Admin</a>
+      <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline">Open Admin</a>
     </div>
+    {% endif %}
     <div class="row-item">
       <div class="row-text">
         <span class="row-title">Security &amp; Data Privacy (Story 1.2)</span>

@@ -1,6 +1,6 @@
 <aside class="sidebar" aria-label="Primary Navigation">
   <div class="sidebar__brand">
-    <a href="{{ url_for('dashboard.index') }}" class="sidebar__logo-box" aria-label="ResponZa Home">
+    <a href="{{ url_for('admin.dashboard') if is_admin else url_for('dashboard.index') }}" class="sidebar__logo-box" aria-label="ResponZa Home">
       <img
         src="{{ url_for('static', filename='images/logo.jpeg') }}"
         alt="ResponZa Emergency Response Logo"
@@ -11,6 +11,7 @@
 
   <nav class="sidebar__nav" aria-label="Main sections">
     <ul class="sidebar__list">
+      {% if not is_admin %}
       <li class="sidebar__item">
         <a href="{{ url_for('dashboard.index') }}" class="sidebar__link{% if active_nav == 'dashboard' %} is-active{% endif %}"{% if active_nav == 'dashboard' %} aria-current="page"{% endif %}>
           <svg class="sidebar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -22,6 +23,7 @@
           <span class="sidebar__label">Dashboard</span>
         </a>
       </li>
+      {% endif %}
 
       <li class="sidebar__item">
         <a href="{{ url_for('report.index') }}" class="sidebar__link{% if active_nav == 'report' %} is-active{% endif %}"{% if active_nav == 'report' %} aria-current="page"{% endif %}>
@@ -68,8 +70,9 @@
         </a>
       </li>
 
+      {% if is_admin %}
       <li class="sidebar__item">
-        <a href="{{ url_for('admin.index') }}" class="sidebar__link{% if active_nav == 'admin' %} is-active{% endif %}"{% if active_nav == 'admin' %} aria-current="page"{% endif %}>
+        <a href="{{ url_for('admin.dashboard') }}" class="sidebar__link{% if active_nav == 'admin' %} is-active{% endif %}"{% if active_nav == 'admin' %} aria-current="page"{% endif %}>
           <svg class="sidebar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="12" cy="12" r="3"></circle>
             <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
@@ -77,6 +80,7 @@
           <span class="sidebar__label">Admin</span>
         </a>
       </li>
+      {% endif %}
 
       <li class="sidebar__item">
         <a href="{{ url_for('security.index') }}" class="sidebar__link{% if active_nav == 'security' %} is-active{% endif %}"{% if active_nav == 'security' %} aria-current="page"{% endif %}>

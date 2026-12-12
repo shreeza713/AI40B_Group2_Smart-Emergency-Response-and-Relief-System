@@ -1,0 +1,96 @@
+"""Session verification and role-based access control decorators."""
+
+from functools import wraps
+
+from flask import current_app, flash, redirect, session, url_for
+
+from app.models.user import User
+
+
+def _load_verified_session_user():
+    """Validate the session against MySQL and return (user, portal) or (None, None)."""
+    user_id = session.get("user_id")
+    session_role = session.get("user_role")
+    auth_portal = session.get("auth_portal")
+
+    if not user_id or not session_role or auth_portal not in ("user", "admin"):
+        return None, None
+
+    user = User.find_by_id(user_id)
+    if not user or not user.get("is_verified"):
+        session.clear()
+        return None, None
+
+    db_role = user.get("role")
+    if db_role != session_role or auth_portal != db_role:
+        session.clear()
+        return None, None
+
+    if db_role == "admin":
+        admin_email = (current_app.config.get("ADMIN_EMAIL") or "").strip().lower()
+        if (user.get("email") or "").strip().lower() != admin_email:
+            session.clear()
+            return None, None
+
+    # Keep session display fields synchronized with the database record.
+    session["user_name"] = user["full_name"]
+    session["user_role"] = db_role
+    session["user_email"] = user.get("email")
+    return user, db_role
+
+
+def login_required(view_func):
+    """Require any verified, authenticated account (user or admin)."""
+
+    @wraps(view_func)
+    def wrapped(*args, **kwargs):
+        user, _ = _load_verified_session_user()
+        if not user:
+            flash("Please sign in to continue.", "error")
+            return redirect(url_for("auth.login"))
+        return view_func(*args, **kwargs)
+
+    return wrapped
+
+
+def user_required(view_func):
+    """Require an authenticated regular user; never treat an admin as a regular user."""
+
+    @wraps(view_func)
+    def wrapped(*args, **kwargs):
+        user, role = _load_verified_session_user()
+        if not user:
+            flash("Please sign in to access your dashboard.", "error")
+            return redirect(url_for("auth.login"))
+
+        if role == "admin":
+            flash("Administrators must use the Admin Dashboard.", "error")
+            return redirect(url_for("admin.dashboard"))
+
+        if role != "user":
+            session.clear()
+            flash("You are not authorized to access this dashboard.", "error")
+            return redirect(url_for("auth.login"))
+
+        return view_func(*args, **kwargs)
+
+    return wrapped
+
+
+def admin_required(view_func):
+    """Require the authenticated predefined administrator account."""
+
+    @wraps(view_func)
+    def wrapped(*args, **kwargs):
+        user, role = _load_verified_session_user()
+        if not user:
+            flash("Please sign in through the Admin Login portal.", "error")
+            return redirect(url_for("admin.login"))
+
+        if role != "admin":
+            flash("You are not authorized to access the admin dashboard.", "error")
+            return redirect(url_for("dashboard.index"))
+
+        return view_func(*args, **kwargs)
+
+    return wrapped

@@ -1,0 +1,449 @@
+"""Structured emergency report model backed by MySQL (responza_db.emergency_reports)."""
+
+from datetime import datetime, timedelta
+from difflib import SequenceMatcher
+import math
+import re
+import secrets
+
+import pymysql
+
+from app.models.base_model import BaseModel
+from app.utils.db import get_db_connection
+
+_REF_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+_WORD_RE = re.compile(r"[a-z0-9]+")
+
+_RELATED_TYPE_GROUPS = (
+    {"Fire", "Building Collapse"},
+    {"Flood", "Landslide", "Earthquake"},
+    {"Medical Emergency", "Road Accident", "Rescue Required"},
+)
+
+
+def _tokenize(text: str) -> set[str]:
+    return set(_WORD_RE.findall((text or "").lower()))
+
+
+def _text_similarity(text_a: str, text_b: str) -> float:
+    norm_a = " ".join(_WORD_RE.findall((text_a or "").lower()))
+    norm_b = " ".join(_WORD_RE.findall((text_b or "").lower()))
+    if not norm_a or not norm_b:
+        return 0.0
+
+    tokens_a = set(norm_a.split())
+    tokens_b = set(norm_b.split())
+    union = tokens_a | tokens_b
+    jaccard = (len(tokens_a & tokens_b) / len(union)) if union else 0.0
+    seq_ratio = SequenceMatcher(None, norm_a, norm_b).ratio()
+    return max(jaccard, seq_ratio)
+
+
+def _location_similarity(loc_a: str, loc_b: str) -> float:
+    norm_a = " ".join(_WORD_RE.findall((loc_a or "").lower()))
+    norm_b = " ".join(_WORD_RE.findall((loc_b or "").lower()))
+    if not norm_a or not norm_b:
+        return 0.0
+    if norm_a == norm_b:
+        return 1.0
+    if len(norm_a) >= 5 and len(norm_b) >= 5 and (norm_a in norm_b or norm_b in norm_a):
+        return 0.85
+    return _text_similarity(norm_a, norm_b)
+
+
+def _haversine_km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
+    """Compute great-circle distance in kilometers between two GPS points."""
+    radius_km = 6371.0
+    phi1, phi2 = math.radians(lat1), math.radians(lat2)
+    d_phi = math.radians(lat2 - lat1)
+    d_lambda = math.radians(lon2 - lon1)
+    a = (
+        math.sin(d_phi / 2) ** 2
+        + math.cos(phi1) * math.cos(phi2) * math.sin(d_lambda / 2) ** 2
+    )
+    return 2 * radius_km * math.atan2(math.sqrt(a), math.sqrt(1 - a))
+
+
+def _are_related_types(type_a: str, type_b: str) -> bool:
+    if type_a == type_b:
+        return True
+    return any(type_a in grp and type_b in grp for grp in _RELATED_TYPE_GROUPS)
+
+
+class EmergencyReport(BaseModel):
+    """Handles validation, duplicate detection, reference IDs, and MySQL persistence."""
+
+    EMERGENCY_TYPES = (
+        "Fire",
+        "Medical Emergency",
+        "Road Accident",
+        "Flood",
+        "Landslide",
+        "Earthquake",
+        "Building Collapse",
+        "Rescue Required",
+        "Other",
+    )
+
+    SEVERITY_LEVELS = ("Low", "Medium", "High", "Critical")
+
+    MIN_DESCRIPTION_LENGTH = 15
+    MAX_DESCRIPTION_LENGTH = 3000
+    MAX_LOCATION_LENGTH = 255
+
+    @property
+    def table(self):
+        return "emergency_reports"
+
+    @classmethod
+    def validate_coordinates(cls, latitude_raw, longitude_raw):
+        """Validate optional GPS latitude and longitude pair."""
+        lat_str = "" if latitude_raw is None else str(latitude_raw).strip()
+        lng_str = "" if longitude_raw is None else str(longitude_raw).strip()
+
+        if not lat_str and not lng_str:
+            return True, None, None, None
+
+        if not lat_str or not lng_str:
+            return (
+                False,
+                None,
+                None,
+                "Please provide both latitude and longitude, or leave both blank.",
+            )
+
+        try:
+            lat = float(lat_str)
+            lng = float(lng_str)
+        except ValueError:
+            return (
+                False,
+                None,
+                None,
+                "GPS coordinates must be valid decimal numbers.",
+            )
+
+        if not (math.isfinite(lat) and math.isfinite(lng)):
+            return (
+                False,
+                None,
+                None,
+                "GPS coordinates must be finite numbers.",
+            )
+
+        if not (-90.0 <= lat <= 90.0):
+            return (
+                False,
+                None,
+                None,
+                "Latitude must be between -90 and 90 degrees.",
+            )
+
+        if not (-180.0 <= lng <= 180.0):
+            return (
+                False,
+                None,
+                None,
+                "Longitude must be between -180 and 180 degrees.",
+            )
+
+        return True, round(lat, 7), round(lng, 7), None
+
+    @classmethod
+    def validate_payload(
+        cls,
+        emergency_type: str,
+        severity: str,
+        description: str,
+        location: str,
+        latitude_raw=None,
+        longitude_raw=None,
+    ):
+        """Validate all structured emergency report fields server-side."""
+        clean_type = (emergency_type or "").strip()
+        clean_severity = (severity or "").strip()
+        clean_desc = (description or "").strip()
+        clean_loc = (location or "").strip()
+
+        if clean_type not in cls.EMERGENCY_TYPES:
+            return False, None, "Please select a valid emergency type."
+
+        if clean_severity not in cls.SEVERITY_LEVELS:
+            return False, None, "Please select a valid severity level (Low, Medium, High, or Critical)."
+
+        if not clean_desc:
+            return False, None, "Please enter a description of the emergency."
+
+        if len(clean_desc) < cls.MIN_DESCRIPTION_LENGTH:
+            return (
+                False,
+                None,
+                f"Description must be at least {cls.MIN_DESCRIPTION_LENGTH} characters long.",
+            )
+
+        if len(clean_desc) > cls.MAX_DESCRIPTION_LENGTH:
+            return (
+                False,
+                None,
+                f"Description cannot exceed {cls.MAX_DESCRIPTION_LENGTH} characters.",
+            )
+
+        if not clean_loc:
+            return (
+                False,
+                None,
+                "Please enter the emergency location or detect your GPS location.",
+            )
+
+        if len(clean_loc) > cls.MAX_LOCATION_LENGTH:
+            return (
+                False,
+                None,
+                f"Location cannot exceed {cls.MAX_LOCATION_LENGTH} characters.",
+            )
+
+        coords_ok, lat, lng, coord_err = cls.validate_coordinates(
+            latitude_raw, longitude_raw
+        )
+        if not coords_ok:
+            return False, None, coord_err
+
+        return (
+            True,
+            {
+                "emergency_type": clean_type,
+                "severity": clean_severity,
+                "description": clean_desc,
+                "location": clean_loc,
+                "latitude": lat,
+                "longitude": lng,
+            },
+            None,
+        )
+
+    @staticmethod
+    def generate_reference_id(submitted_at: datetime | None = None) -> str:
+        """Generate a unique readable reference ID like RSP-2026-A7K9M2Q4."""
+        ts = submitted_at or datetime.now()
+        suffix = "".join(secrets.choice(_REF_ALPHABET) for _ in range(8))
+        return f"RSP-{ts:%Y}-{suffix}"
+
+    @classmethod
+    def find_potential_duplicate(
+        cls,
+        emergency_type: str,
+        description: str,
+        location: str,
+        latitude: float | None = None,
+        longitude: float | None = None,
+        window_minutes: int = 60,
+        distance_km: float = 1.0,
+    ):
+        """Return the closest recent matching emergency report, or None."""
+        cutoff = datetime.now() - timedelta(minutes=max(1, int(window_minutes)))
+        connection = get_db_connection()
+
+        try:
+            with connection.cursor() as cursor:
+                cursor.execute(
+                    """
+                    SELECT id, reference_id, emergency_type, severity,
+                           description, location, latitude, longitude, submitted_at
+                    FROM emergency_reports
+                    WHERE submitted_at >= %s
+                    ORDER BY submitted_at DESC
+                    LIMIT 100
+                    """,
+                    (cutoff,),
+                )
+                candidates = cursor.fetchall()
+        finally:
+            connection.close()
+
+        best_match = None
+        best_score = 0.0
+
+        for row in candidates:
+            row_type = row.get("emergency_type", "")
+            same_type = row_type == emergency_type
+            related_type = _are_related_types(row_type, emergency_type)
+
+            if not related_type:
+                continue
+
+            desc_sim = _text_similarity(description, row.get("description", ""))
+            loc_sim = _location_similarity(location, row.get("location", ""))
+
+            row_lat = row.get("latitude")
+            row_lng = row.get("longitude")
+            dist_km = None
+            if (
+                latitude is not None
+                and longitude is not None
+                and row_lat is not None
+                and row_lng is not None
+            ):
+                dist_km = _haversine_km(
+                    float(latitude),
+                    float(longitude),
+                    float(row_lat),
+                    float(row_lng),
+                )
+
+            gps_nearby = dist_km is not None and dist_km <= distance_km
+            gps_very_close = dist_km is not None and dist_km <= min(0.35, distance_km)
+
+            is_match = False
+            reason = ""
+            score = 0.0
+
+            if same_type and gps_nearby and (desc_sim >= 0.25 or loc_sim >= 0.40 or gps_very_close):
+                is_match = True
+                reason = f"Same emergency type within {dist_km:.2f} km"
+                score = 3.0 - min(dist_km, 2.0) + desc_sim
+            elif same_type and desc_sim >= 0.55 and (loc_sim >= 0.45 or gps_nearby):
+                is_match = True
+                reason = "Same emergency type with similar description and location"
+                score = 2.0 + desc_sim + loc_sim
+            elif same_type and loc_sim >= 0.75:
+                is_match = True
+                reason = "Same emergency type reported at the same location"
+                score = 1.8 + loc_sim
+            elif related_type and gps_very_close and desc_sim >= 0.55:
+                is_match = True
+                reason = f"Similar incident reported within {dist_km:.2f} km"
+                score = 1.5 + desc_sim
+
+            if is_match and score > best_score:
+                best_score = score
+                best_match = {
+                    "id": row["id"],
+                    "reference_id": row["reference_id"],
+                    "emergency_type": row["emergency_type"],
+                    "severity": row["severity"],
+                    "location": row["location"],
+                    "submitted_at": row["submitted_at"],
+                    "distance_km": round(dist_km, 2) if dist_km is not None else None,
+                    "match_reason": reason,
+                }
+
+        return best_match
+
+    @classmethod
+    def create(
+        cls,
+        user_id: int,
+        emergency_type: str,
+        severity: str,
+        description: str,
+        location: str,
+        latitude: float | None = None,
+        longitude: float | None = None,
+        duplicate_of: str | None = None,
+    ) -> dict:
+        """Insert a validated emergency report with a server-generated timestamp and unique reference ID."""
+        submitted_at = datetime.now().replace(microsecond=0)
+        resolved_dup_of = None
+        is_duplicate = 0
+
+        if duplicate_of:
+            existing = cls.find_by_reference_id(duplicate_of)
+            if existing:
+                resolved_dup_of = existing["reference_id"]
+                is_duplicate = 1
+
+        connection = get_db_connection()
+        try:
+            for _ in range(5):
+                reference_id = cls.generate_reference_id(submitted_at)
+                try:
+                    with connection.cursor() as cursor:
+                        cursor.execute(
+                            """
+                            INSERT INTO emergency_reports (
+                                reference_id,
+                                user_id,
+                                emergency_type,
+                                severity,
+                                description,
+                                location,
+                                latitude,
+                                longitude,
+                                submitted_at,
+                                is_duplicate,
+                                duplicate_of,
+                                status
+                            )
+                            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, 'Submitted')
+                            """,
+                            (
+                                reference_id,
+                                user_id,
+                                emergency_type,
+                                severity,
+                                description,
+                                location,
+                                latitude,
+                                longitude,
+                                submitted_at,
+                                is_duplicate,
+                                resolved_dup_of,
+                            ),
+                        )
+                    connection.commit()
+                    return cls.find_by_reference_id(reference_id)
+                except pymysql.err.IntegrityError:
+                    connection.rollback()
+                    continue
+
+            raise RuntimeError("Could not generate a unique reference ID.")
+        except Exception:
+            connection.rollback()
+            raise
+        finally:
+            connection.close()
+
+    @staticmethod
+    def find_by_reference_id(reference_id: str):
+        """Fetch a single emergency report by its unique reference ID."""
+        cleaned = (reference_id or "").strip().upper()
+        if not cleaned:
+            return None
+
+        connection = get_db_connection()
+        try:
+            with connection.cursor() as cursor:
+                cursor.execute(
+                    """
+                    SELECT er.*, u.full_name AS reporter_name
+                    FROM emergency_reports er
+                    LEFT JOIN users u ON u.id = er.user_id
+                    WHERE er.reference_id = %s
+                    LIMIT 1
+                    """,
+                    (cleaned,),
+                )
+                return cursor.fetchone()
+        finally:
+            connection.close()
+
+    @staticmethod
+    def recent_by_user(user_id: int, limit: int = 10) -> list:
+        """Fetch recent structured emergency reports submitted by one user."""
+        connection = get_db_connection()
+        try:
+            with connection.cursor() as cursor:
+                cursor.execute(
+                    """
+                    SELECT id, reference_id, emergency_type, severity, location,
+                           latitude, longitude, submitted_at, is_duplicate, duplicate_of, status
+                    FROM emergency_reports
+                    WHERE user_id = %s
+                    ORDER BY submitted_at DESC, id DESC
+                    LIMIT %s
+                    """,
+                    (user_id, limit),
+                )
+                return list(cursor.fetchall())
+        finally:
+            connection.close()

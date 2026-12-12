@@ -13,12 +13,18 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}" />
 
     <style>
+        /* PASSWORD CRITERIA - HIDDEN BY DEFAULT */
         .password-criteria {
+            display: none;
             margin-top: 9px;
             padding: 10px 12px;
             background: #f5f7fa;
             border-radius: 7px;
             font-size: 12px;
+        }
+
+        .password-criteria.show {
+            display: block;
         }
 
         .password-criteria p {
@@ -143,6 +149,7 @@
                         type="text"
                         id="fullname"
                         name="fullname"
+                        value="{{ form_data.fullname if form_data else '' }}"
                         placeholder="Enter your full name"
                         required
                     >
@@ -155,7 +162,9 @@
                         type="email"
                         id="email"
                         name="email"
+                        value="{{ form_data.email if form_data else '' }}"
                         placeholder="Enter your email address"
+                        required
                     >
                 </div>
 
@@ -166,7 +175,9 @@
                         type="tel"
                         id="phone"
                         name="phone"
+                        value="{{ form_data.phone if form_data else '' }}"
                         placeholder="Enter your phone number"
+                        required
                     >
                 </div>
 
@@ -192,7 +203,7 @@
                     </div>
 
                     <!-- PASSWORD CRITERIA -->
-                    <div class="password-criteria">
+                    <div class="password-criteria" id="password-criteria">
                         <p>Password must contain:</p>
 
                         <ul>
@@ -280,39 +291,56 @@
 </main>
 
 <script>
+
     // PASSWORD VISIBILITY
     document.querySelectorAll(".toggle-password").forEach(button => {
+
         button.addEventListener("click", function () {
+
             const input = document.getElementById(this.dataset.target);
 
             if (input) {
-                input.type = input.type === "password" ? "text" : "password";
+
+                input.type =
+                    input.type === "password" ? "text" : "password";
 
                 this.textContent =
                     input.type === "password" ? "👁" : "🙈";
 
                 this.setAttribute(
                     "aria-label",
-                    input.type === "password" ? "Show password" : "Hide password"
+                    input.type === "password"
+                        ? "Show password"
+                        : "Hide password"
                 );
             }
         });
     });
+
 
     // PASSWORD VALIDATION
     const password = document.getElementById("password");
     const confirmPassword = document.getElementById("confirm-password");
     const matchMessage = document.getElementById("password-match");
     const registerForm = document.getElementById("register-form");
+    const passwordCriteria = document.getElementById("password-criteria");
 
+
+    // CHECK INDIVIDUAL PASSWORD REQUIREMENTS
     function updateCheck(id, isValid) {
+
         const item = document.getElementById(id);
 
         item.classList.toggle("valid", isValid);
-        item.querySelector("span").textContent = isValid ? "✓" : "✗";
+
+        item.querySelector("span").textContent =
+            isValid ? "✓" : "✗";
     }
 
+
+    // VALIDATE PASSWORD
     function validatePassword() {
+
         const value = password.value;
 
         const hasLength = value.length >= 7;
@@ -326,37 +354,63 @@
         return hasLength && hasUppercase && hasSpecial;
     }
 
+
+    // CHECK CONFIRM PASSWORD
     function checkPasswordMatch() {
+
         if (!confirmPassword.value) {
+
             matchMessage.textContent = "";
             matchMessage.className = "password-match";
+
             return false;
         }
 
         if (password.value === confirmPassword.value) {
+
             matchMessage.textContent = "✓ Passwords match";
             matchMessage.className = "password-match match";
+
             return true;
         }
 
         matchMessage.textContent = "✗ Passwords do not match";
         matchMessage.className = "password-match no-match";
+
         return false;
     }
 
+
+    // PASSWORD INPUT
     password.addEventListener("input", () => {
-        validatePassword();
+
+        const isValid = validatePassword();
+
         checkPasswordMatch();
+
+        // Hide criteria once the password becomes valid
+        if (isValid) {
+            passwordCriteria.classList.remove("show");
+        }
+
     });
 
+
+    // CONFIRM PASSWORD INPUT
     confirmPassword.addEventListener("input", checkPasswordMatch);
 
-    // PREVENT INVALID FORM SUBMISSION
+
+    // FORM SUBMISSION
     registerForm.addEventListener("submit", function (event) {
+
         const validPassword = validatePassword();
         const passwordsMatch = checkPasswordMatch();
 
+        // Show criteria ONLY if password is incorrect
+        passwordCriteria.classList.toggle("show", !validPassword);
+
         if (!validPassword || !passwordsMatch) {
+
             event.preventDefault();
 
             if (!validPassword) {
@@ -364,8 +418,15 @@
             } else {
                 confirmPassword.focus();
             }
+
+            return;
         }
+
+        // Valid password and matching confirmation:
+        // Allow normal form submission to Flask.
+
     });
+
 </script>
 
 </body>

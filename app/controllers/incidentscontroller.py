@@ -4,11 +4,14 @@ from flask import abort, render_template
 from flask.views import MethodView
 
 from app.models.reportmodel import ReportModel
+from app.utils.auth_guards import login_required
 from app.utils.incidents_data import IncidentsData
 
 
 class IncidentsView(MethodView):
     """Render the incident queue with hazard reports."""
+
+    decorators = [login_required]
 
     def get(self):
         hazards = ReportModel.hazard_reports()
@@ -35,6 +38,8 @@ class IncidentsView(MethodView):
 
 class IncidentDetailView(MethodView):
     """Render one incident detail page."""
+
+    decorators = [login_required]
 
     def get(self, incident_id):
         incident = IncidentsData.get_incident(incident_id)

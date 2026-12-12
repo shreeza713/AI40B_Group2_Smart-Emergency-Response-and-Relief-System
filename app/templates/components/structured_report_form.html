@@ -1,0 +1,206 @@
+<form
+  action="{{ url_for('report.submit_emergency') }}"
+  method="POST"
+  id="structured-emergency-form"
+  novalidate
+>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+  <input
+    type="hidden"
+    name="confirm_duplicate"
+    id="confirm_duplicate"
+    value="0"
+  />
+  <input
+    type="hidden"
+    name="duplicate_of"
+    id="duplicate_of"
+    value="{{ duplicate_warning.reference_id if duplicate_warning else '' }}"
+  />
+
+  {% if duplicate_warning %}
+  <div class="duplicate-alert" role="alert">
+    <div class="duplicate-alert__header">
+      <span class="pill pill-amber">Potential Duplicate Detected</span>
+      <strong>A similar emergency report already exists near this location.</strong>
+    </div>
+    <div class="duplicate-alert__meta">
+      <div><strong>Existing Reference ID:</strong> <span class="ref-badge">{{ duplicate_warning.reference_id }}</span></div>
+      <div><strong>Emergency Type:</strong> {{ duplicate_warning.emergency_type }} · <strong>Severity:</strong> {{ duplicate_warning.severity }}</div>
+      <div><strong>Reported Location:</strong> {{ duplicate_warning.location }}</div>
+      <div><strong>Submitted At:</strong> {{ duplicate_warning.submitted_at }}</div>
+      {% if duplicate_warning.distance_km is not none %}
+      <div><strong>Proximity:</strong> {{ duplicate_warning.distance_km }} km from your coordinates</div>
+      {% endif %}
+      <div><strong>Match Reason:</strong> {{ duplicate_warning.match_reason }}</div>
+    </div>
+    <p class="duplicate-alert__prompt">
+      If this is a separate or worsening emergency that still requires dispatch attention,
+      you can confirm and submit it below.
+    </p>
+    <div class="duplicate-alert__actions">
+      <button
+        type="submit"
+        class="btn btn-coral"
+        id="confirm-duplicate-btn"
+        onclick="document.getElementById('confirm_duplicate').value='1';"
+      >
+        Confirm &amp; Submit Separate Report
+      </button>
+      <a href="{{ url_for('report.emergency') }}" class="btn btn-outline">
+        Cancel / Start Over
+      </a>
+    </div>
+  </div>
+  {% endif %}
+
+  <div class="report-form-grid">
+    <!-- A. EMERGENCY TYPE -->
+    <div class="field">
+      <label for="structured_emergency_type">Emergency Type <span aria-hidden="true">*</span></label>
+      <select
+        id="structured_emergency_type"
+        name="emergency_type"
+        required
+        aria-describedby="emergency_type_hint"
+      >
+        <option value="">Select emergency type</option>
+        {% for etype in structured_types %}
+        <option
+          value="{{ etype }}"
+          {% if form_data.get('emergency_type') == etype %}selected{% endif %}
+        >
+          {{ etype }}
+        </option>
+        {% endfor %}
+      </select>
+      <small id="emergency_type_hint">Choose the category that best matches the incident.</small>
+    </div>
+
+    <!-- B. SEVERITY -->
+    <div class="field">
+      <span class="field-label-text">Severity Level <span aria-hidden="true">*</span></span>
+      <div class="severity-grid" role="radiogroup" aria-label="Emergency severity level">
+        {% for level in severity_levels %}
+        {% set slug = level|lower %}
+        <label class="severity-option severity-{{ slug }}">
+          <input
+            type="radio"
+            name="severity"
+            value="{{ level }}"
+            {% if form_data.get('severity') == level %}checked{% endif %}
+            required
+          />
+          <span class="severity-option__badge">{{ level }}</span>
+        </label>
+        {% endfor %}
+      </div>
+      <small>Select Low, Medium, High, or Critical urgency.</small>
+    </div>
+
+    <!-- C. DESCRIPTION -->
+    <div class="field full-width">
+      <label for="structured_description">Emergency Description <span aria-hidden="true">*</span></label>
+      <textarea
+        id="structured_description"
+        name="description"
+        rows="4"
+        minlength="{{ min_desc_length or 15 }}"
+        maxlength="{{ max_desc_length or 3000 }}"
+        placeholder="Describe what happened, number of people affected, visible hazards, and immediate needs..."
+        required
+        aria-describedby="description_counter description_error"
+      >{{ form_data.get('description', '') }}</textarea>
+      <div class="field-meta-row">
+        <small id="description_counter">
+          Minimum {{ min_desc_length or 15 }} characters · Maximum {{ max_desc_length or 3000 }} characters
+        </small>
+        <small id="description_error" class="field-error-text" role="alert"></small>
+      </div>
+    </div>
+
+    <!-- D. LOCATION & GPS -->
+    <div class="field full-width">
+      <label for="structured_location">Emergency Location / Address <span aria-hidden="true">*</span></label>
+      <div class="gps-location-row">
+        <input
+          type="text"
+          id="structured_location"
+          name="location"
+          value="{{ form_data.get('location', '') }}"
+          placeholder="Enter street address, landmark, ward, or area"
+          maxlength="255"
+          required
+        />
+        <button
+          type="button"
+          class="btn btn-navy gps-detect-btn"
+          id="detect-gps-btn"
+        >
+          Detect GPS Location
+        </button>
+      </div>
+
+      <div
+        id="gps-status"
+        class="gps-status {% if form_data.get('latitude') and form_data.get('longitude') %}gps-status--success{% else %}gps-status--idle{% endif %}"
+        role="status"
+        aria-live="polite"
+      >
+        {% if form_data.get('latitude') and form_data.get('longitude') %}
+          GPS coordinates attached ({{ form_data.get('latitude') }}, {{ form_data.get('longitude') }}). You may refine the address above.
+        {% else %}
+          Click "Detect GPS Location" to capture coordinates automatically, or enter your location manually.
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="structured_latitude">Latitude (optional GPS)</label>
+      <input
+        type="text"
+        id="structured_latitude"
+        name="latitude"
+        value="{{ form_data.get('latitude', '') }}"
+        placeholder="e.g. 27.717200"
+        inputmode="decimal"
+      />
+    </div>
+
+    <div class="field">
+      <label for="structured_longitude">Longitude (optional GPS)</label>
+      <div class="gps-coord-clear-row">
+        <input
+          type="text"
+          id="structured_longitude"
+          name="longitude"
+          value="{{ form_data.get('longitude', '') }}"
+          placeholder="e.g. 85.324000"
+          inputmode="decimal"
+        />
+        <button
+          type="button"
+          class="btn btn-outline"
+          id="clear-gps-btn"
+          title="Clear GPS coordinates"
+        >
+          Clear GPS
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="structured-submit-row">
+    <button
+      type="submit"
+      class="report-submit-btn"
+      id="submit-structured-btn"
+      onclick="document.getElementById('confirm_duplicate').value='0';"
+    >
+      Submit Emergency Report
+    </button>
+    <small class="form-note">
+      Server timestamp and a unique reference ID (<code>RSP-YYYY-XXXXXXXX</code>) are generated automatically upon submission.
+    </small>
+  </div>
+</form>
