@@ -36,6 +36,15 @@ class Database:
         cursor.close()
         return last_id
 
+    def ensure_column(self, table, column, definition):
+        row = self.fetch_one(
+            "SELECT COLUMN_NAME FROM information_schema.COLUMNS "
+            "WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = %s AND COLUMN_NAME = %s",
+            (table, column),
+        )
+        if not row:
+            self.execute(f"ALTER TABLE {table} ADD COLUMN {column} {definition}")
+
     def close(self):
         self.__connection.close()
 
@@ -61,9 +70,27 @@ class Database:
                 place VARCHAR(150) NOT NULL,
                 lat DECIMAL(9, 6) NOT NULL,
                 lng DECIMAL(9, 6) NOT NULL,
-                created_at DATETIME NOT NULL
+                created_at DATETIME NOT NULL,
+                severity VARCHAR(10) NOT NULL DEFAULT 'medium',
+                confidence INT NOT NULL DEFAULT 0,
+                duplicate_of VARCHAR(16) NULL,
+                is_duplicate TINYINT(1) NOT NULL DEFAULT 0,
+                override_severity VARCHAR(10) NULL,
+                override_by VARCHAR(100) NULL,
+                override_at DATETIME NULL
             )
         """)
+        db.ensure_column(
+            "reports", "severity", "VARCHAR(10) NOT NULL DEFAULT 'medium'"
+        )
+        db.ensure_column("reports", "confidence", "INT NOT NULL DEFAULT 0")
+        db.ensure_column("reports", "duplicate_of", "VARCHAR(16) NULL")
+        db.ensure_column(
+            "reports", "is_duplicate", "TINYINT(1) NOT NULL DEFAULT 0"
+        )
+        db.ensure_column("reports", "override_severity", "VARCHAR(10) NULL")
+        db.ensure_column("reports", "override_by", "VARCHAR(100) NULL")
+        db.ensure_column("reports", "override_at", "DATETIME NULL")
         db.execute("""
             CREATE TABLE IF NOT EXISTS report_media (
                 id INT AUTO_INCREMENT PRIMARY KEY,

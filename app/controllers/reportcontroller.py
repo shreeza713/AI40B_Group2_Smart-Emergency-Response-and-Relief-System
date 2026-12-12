@@ -4,6 +4,7 @@ from uuid import uuid4
 from flask import current_app, jsonify, redirect, render_template, request, url_for
 from werkzeug.utils import secure_filename
 
+from app.controllers.basecontroller import BaseController
 from app.models.reportmodel import Report
 from app.models.sosmodel import (
     DEFAULT_LOCATION,
@@ -13,7 +14,7 @@ from app.models.sosmodel import (
 )
 
 
-class ReportController:
+class ReportController(BaseController):
     PHOTO_EXTENSIONS = {"jpg", "jpeg", "png", "webp"}
     VIDEO_EXTENSIONS = {"mp4", "webm", "mov", "m4v"}
     MAX_PHOTOS = 3

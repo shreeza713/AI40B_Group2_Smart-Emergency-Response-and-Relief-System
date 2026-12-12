@@ -1,9 +1,10 @@
 from flask import flash, redirect, render_template, request, session, url_for
 
+from app.controllers.basecontroller import BaseController
 from app.models.usermodel import User
 
 
-class UserController:
+class UserController(BaseController):
     def register(self):
         if request.method == "POST":
             name = request.form.get("name", "").strip()

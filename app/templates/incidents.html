@@ -7,7 +7,7 @@
 {% block content %}
   <div class="section-heading">
     <h2>Incident reports</h2>
-    <p>Reports sent with photos or video. Open one to view the media before you arrive.</p>
+    <p>Reports sent with photos or video. Critical reports appear first.</p>
   </div>
 
   <section class="panel">
@@ -27,10 +27,16 @@
     {% for r in reports %}
       <div class="row-item">
         <div class="row-text">
-          <span class="row-title"><span class="ref-badge">{{ r.ref }}</span> &nbsp;{{ r.type_label }}</span>
-          <span class="row-sub">{{ r.description or "No description" }} · {{ r.place }} · {{ r.time }}</span>
+          <span class="row-title">
+            <span class="ref-badge">{{ r.ref }}</span> &nbsp;{{ r.type_label }}
+            <span class="severity-badge sev-{{ r.effective_severity }}">{{ r.effective_severity_label }}</span>
+          </span>
+          <span class="row-sub">{{ r.description or "No description" }} · {{ r.place }} · {{ r.time }} · {{ r.confidence }}% confidence</span>
         </div>
         <div class="row-side">
+          {% if r.is_duplicate %}
+            <span class="pill pill-red">Duplicate</span>
+          {% endif %}
           <span class="pill pill-amber">{{ r.media|length }} file{{ "" if r.media|length == 1 else "s" }}</span>
           <a href="{{ url_for('incidents.view', ref=r.ref) }}" class="btn btn-outline">View report</a>
         </div>

@@ -1,12 +1,13 @@
 from flask import render_template
 
+from app.controllers.basecontroller import BaseController
 from app.models.reportmodel import Report
 
 
-class IncidentController:
+class IncidentController(BaseController):
     def index(self):
         return render_template(
-            "incidents.html", active_nav="incidents", reports=Report.all()
+            "incidents.html", active_nav="incidents", reports=Report.priority_all()
         )
 
     def view(self, ref):

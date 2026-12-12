@@ -48,6 +48,9 @@
             <tr><th>Description</th><td>{{ report.description or "None given" }}</td></tr>
             <tr><th>Location</th><td>{{ report.place }} ({{ "%.4f"|format(report.lat) }}, {{ "%.4f"|format(report.lng) }})</td></tr>
             <tr><th>Timestamp</th><td>{{ report.time }}</td></tr>
+            <tr><th>Auto severity</th><td><span class="severity-badge sev-{{ report.severity }}">{{ report.severity_label }}</span> <span class="row-sub">{{ report.confidence }}% confidence</span></td></tr>
+            <tr><th>Final severity</th><td><span class="severity-badge sev-{{ report.effective_severity }}">{{ report.effective_severity_label }}</span>{% if report.is_overridden %} <span class="row-sub">overridden by {{ report.override_by }}</span>{% endif %}</td></tr>
+            <tr><th>Duplicate check</th><td>{% if report.is_duplicate %}<span class="pill pill-red">Duplicate of {{ report.duplicate_of }}</span>{% else %}<span class="pill pill-green">No duplicate found</span>{% endif %}</td></tr>
           </table>
         </section>
       </div>
