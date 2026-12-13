@@ -15,6 +15,8 @@ class AlertsView(MethodView):
 
     decorators = [login_required]
 
+    decorators = [login_required]
+
     def get(self):
         disaster_type = request.args.get("type", "all")
         frame = request.args.get("frame", "5")

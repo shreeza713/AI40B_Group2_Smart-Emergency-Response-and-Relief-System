@@ -110,8 +110,11 @@ def create_app(testing: bool = False) -> Flask:
             and raw_role == "admin"
             and session.get("auth_portal") == "admin"
         )
-        if is_authenticated:
-            user_name = session.get("user_name") or "ResponZa User"
+        user_name = (
+            session.get("user_name") or "ResponZa User"
+            if is_authenticated
+            else "Guest"
+        )
         if is_admin:
             display_role = "Administrator"
         elif is_authenticated:

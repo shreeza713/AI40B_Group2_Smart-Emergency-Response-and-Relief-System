@@ -26,7 +26,6 @@ SERVICE_LABELS = {
     "fire_station": "Fire station",
 }
 
-
 class MapView(MethodView):
     """Render the live map page."""
 
