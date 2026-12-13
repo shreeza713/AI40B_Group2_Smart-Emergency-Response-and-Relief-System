@@ -2,7 +2,6 @@
 
 from datetime import datetime
 
-
 class TrackingModel:
     """Sample emergency requests and their status update rules."""
 
@@ -45,7 +44,10 @@ class TrackingModel:
         if emergency is None or new_status not in cls.STATUSES:
             return None
 
-        if new_status != emergency["status"]:
+        status_changed = new_status != emergency["status"]
+        eta_changed = bool(new_eta) and new_eta != emergency["eta"]
+
+        if status_changed:
             emergency["status"] = new_status
             emergency["history"].append({
                 "status": new_status,
@@ -55,8 +57,11 @@ class TrackingModel:
                 f"Your emergency request status changed to {new_status}."
             )
 
-        if new_eta:
+        if eta_changed:
             emergency["eta"] = new_eta
+            emergency["notifications"].append(
+                f"Your estimated arrival time changed to {new_eta}."
+            )
 
         emergency["updated_at"] = datetime.now().strftime("%Y-%m-%d %H:%M")
         return emergency

@@ -1,0 +1,145 @@
+
+{% extends "base.html" %}
+
+{% block title %}Responder Recommendations{% endblock %}
+
+{% block content %}
+
+<div class="responder-page">
+
+    <h1>Responder Recommendations</h1>
+    <p>Find the nearest suitable emergency responder.</p>
+
+    <div class="incident-card">
+
+        <h2>Emergency Details</h2>
+
+        <p><strong>Incident:</strong> {{ incident.type }}</p>
+        <p><strong>Location:</strong> {{ incident.location }}</p>
+        <p><strong>Required Skills:</strong> {{ incident.skills | join(', ') }}</p>
+        <p><strong>Required Equipment:</strong> {{ incident.equipment | join(', ') }}</p>
+
+    </div>
+
+    <h2>Recommended Responders</h2>
+
+    <div class="responder-grid">
+
+        {% for responder in recommendations %}
+
+        <div class="responder-card">
+
+            <span class="available">Available</span>
+
+            <h3>{{ responder.name }}</h3>
+
+            <p><strong>Location:</strong> {{ responder.location }}</p>
+
+            <p><strong>Distance:</strong> {{ responder.distance }} km</p>
+
+            <p><strong>Skills:</strong> {{ responder.skills | join(', ') }}</p>
+
+            <p><strong>Equipment:</strong> {{ responder.equipment | join(', ') }}</p>
+
+            <p><strong>Workload:</strong> {{ responder.workload }}</p>
+
+            <form method="POST"
+                  action="{{ url_for('responders.assign') }}">
+
+                <input type="hidden"
+                       name="responder_id"
+                       value="{{ responder.id }}">
+
+                <button type="submit" class="assign-btn">
+                    Assign Responder
+                </button>
+
+            </form>
+
+        </div>
+
+        {% else %}
+
+        <p>No suitable responders available.</p>
+
+        {% endfor %}
+
+    </div>
+
+    <h2 class="assignment-heading">Assignment History</h2>
+
+    <div class="table-container">
+
+        <table class="assignment-table">
+
+            <thead>
+                <tr>
+                    <th>Responder</th>
+                    <th>Incident</th>
+                    <th>Date</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for assignment in assignments %}
+
+                <tr>
+
+                    <td>{{ assignment.responder_name }}</td>
+                    <td>{{ assignment.incident_id }}</td>
+                    <td>{{ assignment.created_at }}</td>
+                    <td>{{ assignment.status }}</td>
+
+                    <td>
+
+                        {% if assignment.status == "Pending" %}
+
+                        <form method="POST"
+                              action="{{ url_for(
+                                  'responders.respond',
+                                  assignment_id=assignment.id
+                              ) }}">
+
+                            <button name="decision"
+                                    value="accept"
+                                    class="accept-btn">
+                                Accept
+                            </button>
+
+                            <button name="decision"
+                                    value="decline"
+                                    class="decline-btn">
+                                Decline
+                            </button>
+
+                        </form>
+
+                        {% else %}
+                            {{ assignment.status }}
+                        {% endif %}
+
+                    </td>
+
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="5">No assignments yet.</td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+{% endblock %}
+

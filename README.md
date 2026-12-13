@@ -4,6 +4,20 @@ A clean, student-friendly **Flask + Jinja2** project template organized with 1-t
 
 ---
 
+## Notification persistence
+
+The in-app notification inbox stores official alerts, safety check-in records,
+and emergency tracking updates in MySQL. App startup creates the notification
+table from `database/notifications.sql` if it does not exist, so the configured
+database user needs table-creation permission. The current demo uses the
+application’s configured user ID; connect this to authenticated user IDs when
+authentication is enabled.
+
+Notifications created for emergency contacts are recorded in the inbox; this
+does not send SMS or push messages.
+
+---
+
 ## Folder Map (Where Everything Lives)
 
 ```text
@@ -47,7 +61,7 @@ AI40B_Group2_Smart-Emergency-Response-and-Relief-System/
 │   │
 │   ├── templates/             # Jinja2 HTML pages (1 file per page)
 │   │   ├── base.html          # Main layout (sidebar + topbar + page content)
-│   │   ├── components/        # Reusable HTML pieces (like React/Next components)
+│   │        # Reusable HTML pieces (like React/Next components)
 │   │   │   ├── sidebar.html
 │   │   │   ├── topbar.html
 │   │   │   └── flash_messages.html

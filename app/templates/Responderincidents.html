@@ -1,0 +1,285 @@
+{% extends "base.html" %}
+
+
+
+{% block title %}{{ app_name }} — Incidents{% endblock %}
+
+{% block header_title %}Incidents{% endblock %}
+
+{% block header_subtitle %}Active cases &amp; triage queue · {{ region }}{% endblock %}
+
+{% block styles %}
+
+<link rel="stylesheet" href="{{ url_for('static', filename='css/incident_chat.css') }}" />
+
+{% endblock %}
+
+
+
+{% block content %}
+
+<div class="section-heading">
+
+<h2>Active Incidents</h2>
+
+<p>Live triage queue · {{ region }}</p>
+
+</div>
+
+
+
+<section class="panel">
+
+<div class="panel-header">
+
+<span class="panel-title">Incident Queue</span>
+
+<span class="pill pill-red">{{ incidents|length }} live</span>
+
+</div>
+
+{% for incident in incidents %}
+
+<div class="row-item">
+
+<div class="row-text">
+
+<span class="row-title">#{{ incident.id }} · {{ incident.title }}</span>
+
+<span class="row-sub">{{ incident.category }} · {{ incident.location }}</span>
+
+<details class="queue-chat" id="chat-{{ incident.id }}"
+
+{% if open_chat_incident == incident.id %}open{% endif %}>
+
+<summary>Chat with assigned responder</summary>
+
+{% set chat = chats[incident.id] %}
+
+{% if chat.unit %}
+
+<form class="queue-chat__recipient" method="get"
+
+action="{{ url_for('incidents.index') }}">
+
+<input type="hidden" name="chat_incident" value="{{ incident.id }}">
+
+<label for="queue-chat-unit-{{ incident.id }}">Responder</label>
+
+<select id="queue-chat-unit-{{ incident.id }}" name="unit">
+
+{% for unit in incident.units %}
+
+<option value="{{ unit.name }}"
+
+{% if unit.name == chat.unit %}selected{% endif %}>
+
+{{ unit.name }}
+
+</option>
+
+{% endfor %}
+
+</select>
+
+<button class="btn btn-outline" type="submit">Open chat</button>
+
+</form>
+
+
+
+<div class="queue-chat__messages" role="log" aria-live="polite"
+
+aria-label="Messages with {{ chat.unit }}">
+
+{% for message in chat.messages %}
+
+<article class="incident-chat__message">
+
+<div class="incident-chat__message-meta">
+
+<strong>{{ message.sender }}</strong>
+
+<time>{{ message.sent_at }}</time>
+
+</div>
+
+<p>{{ message.body }}</p>
+
+</article>
+
+{% else %}
+
+<p class="queue-chat__empty">
+
+No messages with {{ chat.unit }} yet. Send an update to start the conversation.
+
+</p>
+
+{% endfor %}
+
+</div>
+
+
+
+<form class="queue-chat__composer" method="post"
+
+action="{{ url_for('incidents.detail', incident_id=incident.id) }}#chat">
+
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+<input type="hidden" name="unit" value="{{ chat.unit }}">
+
+<input type="hidden" name="return_to" value="queue">
+
+<label for="queue-chat-message-{{ incident.id }}">
+
+Message {{ chat.unit }}
+
+</label>
+
+<div class="queue-chat__compose-row">
+
+<textarea id="queue-chat-message-{{ incident.id }}" name="message"
+
+rows="2" maxlength="1000" required
+
+placeholder="Share an update or ask for a status report…"></textarea>
+
+<button class="btn btn-coral" type="submit">Send message</button>
+
+</div>
+
+</form>
+
+
+
+<form class="queue-chat__composer" method="post"
+
+action="{{ url_for('incidents.detail', incident_id=incident.id) }}#chat">
+
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+<input type="hidden" name="unit" value="{{ chat.unit }}">
+
+<input type="hidden" name="sender_type" value="responder">
+
+<input type="hidden" name="return_to" value="queue">
+
+<label for="queue-responder-message-{{ incident.id }}">
+
+Reply as {{ chat.unit }}
+
+</label>
+
+<div class="queue-chat__compose-row">
+
+<textarea id="queue-responder-message-{{ incident.id }}" name="message"
+
+rows="2" maxlength="1000" required
+
+placeholder="Send an update from the assigned responder…"></textarea>
+
+<button class="btn btn-outline" type="submit">Send reply</button>
+
+</div>
+
+</form>
+
+{% else %}
+
+<p class="queue-chat__empty">No responders are assigned to this incident yet.</p>
+
+{% endif %}
+
+</details>
+
+</div>
+
+<a class="btn btn-coral" href="{{ url_for('incidents.detail', incident_id=incident.id) }}">Open incident</a>
+
+</div>
+
+{% else %}
+
+<div class="row-item">
+
+<div class="row-text">
+
+<span class="row-title">No active incidents</span>
+
+<span class="row-sub">New reports will appear here automatically.</span>
+
+</div>
+
+</div>
+
+{% endfor %}
+
+</section>
+
+
+
+<!-- COMMUNITY HAZARD REPORTS -->
+
+<section class="panel">
+
+<div class="panel-header">
+
+<span class="panel-title">Community Hazard Reports</span>
+
+<span class="pill pill-amber">{{ pending_hazards|length }} Pending</span>
+
+</div>
+
+
+
+{% for hazard in hazard_reports %}
+
+<div class="row-item">
+
+<div class="row-text">
+
+<span class="row-title">{{ hazard.title }}</span>
+
+<span class="row-sub">Category: {{ hazard.category }}</span>
+
+<span class="row-sub">Location: {{ hazard.location }}</span>
+
+<span class="row-sub">{{ hazard.description }}</span>
+
+<span class="row-sub">Submitted: {{ hazard.created_at }}</span>
+
+<strong>Status: {{ hazard.status }}</strong>
+
+{% for attachment in hazard.attachments %}
+
+<a href="{{ url_for('static', filename='uploads/' + attachment) }}"
+
+target="_blank" rel="noopener">View attachment</a>
+
+{% endfor %}
+
+</div>
+
+</div>
+
+{% else %}
+
+<div class="row-item">
+
+<div class="row-text">
+
+<span class="row-title">No community hazard reports yet</span>
+
+<span class="row-sub">Reports submitted from the report page appear here for verification.</span>
+
+</div>
+
+</div>
+
+{% endfor %}
+
+</section>
+
+{% endblock %}

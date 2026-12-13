@@ -16,7 +16,9 @@
       <p class="alerts-page-subtitle">Kathmandu Valley &middot; Real-time disaster heatmap &amp; verified bulletins</p>
     </div>
     <div class="alerts-topbar-right">
-      <a href="{{ url_for('alerts.notifications') }}" class="btn-secondary-sm">Alerts inbox</a>
+      <a href="{{ url_for('alerts.notifications') }}" class="btn-secondary-sm">
+        Notifications{% if notification_count %} ({{ notification_count }}){% endif %}
+      </a>
       <span class="live-status-pill">
         <span class="live-dot"></span>
         DHM &amp; NDRRMA Feed Active
@@ -147,6 +149,37 @@
           </article>
           {% else %}
           <p class="panel-subtitle">No official warnings for this hazard filter.</p>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <div class="panel-header">
+          <h2 class="panel-title">Recent notifications</h2>
+          <a href="{{ url_for('alerts.notifications') }}" class="panel-link">View inbox</a>
+        </div>
+
+        <div class="warnings-list">
+          {% for notification in notifications %}
+          <article class="warning-item sev-{{ notification.severity }}">
+            <div class="warning-top">
+              <h3 class="warning-title">{{ notification.title }}</h3>
+              <span class="sev-pill {{ notification.severity }}">{{ notification.severity }}</span>
+            </div>
+            <p class="warning-desc">
+              {% if notification.link %}
+              <a href="{{ notification.link }}">{{ notification.description or notification.message }}</a>
+              {% else %}
+              {{ notification.description or notification.message }}
+              {% endif %}
+            </p>
+            <div class="warning-meta">
+              {% if notification.area %}<span>{{ notification.area }}</span>{% endif %}
+              <span>&middot; {{ notification.issued_at or notification.date }}</span>
+            </div>
+          </article>
+          {% else %}
+          <p class="panel-subtitle">No notifications recorded yet.</p>
           {% endfor %}
         </div>
       </div>

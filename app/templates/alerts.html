@@ -80,24 +80,41 @@
                 {{ notifications|length }} Total
             </span>
         </div>
+        {% if notifications %}
+        <form action="{{ url_for('alerts.delete_all_notifications') }}" method="POST" style="margin: 8px 0;">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+            <button type="submit" class="btn-secondary-sm">Delete all notifications</button>
+        </form>
+        {% endif %}
 
         {% if notifications %}
             {% for notification in notifications[:5] %}
                 <div class="row-item">
                     <div class="row-text">
+                        {% if notification.link %}
+                        <a href="{{ notification.link }}" class="notification-inbox-link">
+                        {% endif %}
                         <span class="row-title">
-                            {{ notification.contact_name }}
-                            ({{ notification.phone }})
+                            {{ notification.title }}
                         </span>
 
                         <span class="row-sub">
                             {{ notification.message }} · {{ notification.date }}
                         </span>
+                        {% if notification.link %}
+                        </a>
+                        {% endif %}
                     </div>
 
                     <span class="pill pill-green">
                         {{ notification.status }}
                     </span>
+                    {% if notification.id is number %}
+                    <form action="{{ url_for('alerts.delete_notification', notification_id=notification.id) }}" method="POST">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                        <button type="submit" class="btn-secondary-sm">Delete</button>
+                    </form>
+                    {% endif %}
                 </div>
             {% endfor %}
         {% else %}

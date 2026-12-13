@@ -1,0 +1,216 @@
+"""Persistent in-app notification storage."""
+
+import hashlib
+from pathlib import Path
+
+from app.utils.db import get_db_connection
+
+
+class NotificationModel:
+    """Persist, retrieve, and dismiss official alert notifications in MySQL."""
+
+    @staticmethod
+    def ensure_schema():
+        """Create the notification table from the checked-in MySQL schema."""
+        schema_path = (
+            Path(__file__).resolve().parents[2]
+            / "database"
+            / "notifications.sql"
+        )
+        schema = schema_path.read_text(encoding="utf-8")
+        connection = get_db_connection()
+        try:
+            with connection.cursor() as cursor:
+                cursor.execute(schema)
+            connection.commit()
+        except Exception:
+            connection.rollback()
+            raise
+        finally:
+            connection.close()
+
+    @staticmethod
+    def sync_official_alerts(alerts, user_id):
+        """Persist the current official alert feed without duplicating alerts."""
+        if not alerts:
+            return
+        connection = get_db_connection()
+        try:
+            with connection.cursor() as cursor:
+                cursor.executemany(
+                    """
+                    INSERT INTO notifications (
+                        user_id, source, source_hash, title, area, message,
+                        severity, link, delivery_status
+                    )
+                    VALUES (%s, 'official_alert', %s, %s, %s, %s, %s, %s, 'active')
+                    ON DUPLICATE KEY UPDATE
+                        id = LAST_INSERT_ID(id),
+                        title = VALUES(title),
+                        area = VALUES(area),
+                        message = VALUES(message),
+                        severity = VALUES(severity),
+                        link = VALUES(link)
+                    """,
+                    [
+                        (
+                            str(user_id),
+                            hashlib.sha256(
+                                str(alert["id"]).encode("utf-8")
+                            ).hexdigest(),
+                            alert["title"],
+                            alert["area"],
+                            alert["description"],
+                            alert["severity"],
+                            f"/alerts?type={alert['disaster_type']}&near={alert['zone_id']}",
+                        )
+                        for alert in alerts
+                    ],
+                )
+            connection.commit()
+        except Exception:
+            connection.rollback()
+            raise
+        finally:
+            connection.close()
+
+    @staticmethod
+    def list_for_user(user_id, limit=20):
+        params = (str(user_id), max(1, min(int(limit), 100)))
+
+        connection = get_db_connection()
+        try:
+            with connection.cursor() as cursor:
+                cursor.execute(
+                    f"""
+                    SELECT id, source, title, area, message, severity, link,
+                           delivery_status, is_read, created_at
+                    FROM notifications
+                    WHERE user_id = %s AND source = 'official_alert'
+                      AND delivery_status <> 'dismissed'
+                    ORDER BY created_at DESC, id DESC
+                    LIMIT %s
+                    """,
+                    params,
+                )
+                rows = cursor.fetchall()
+            return [NotificationModel._with_template_fields(row) for row in rows]
+        finally:
+            connection.close()
+
+    @staticmethod
+    def unread_count(user_id):
+        connection = get_db_connection()
+        try:
+            with connection.cursor() as cursor:
+                cursor.execute(
+                    "SELECT COUNT(*) AS unread_count FROM notifications "
+                    "WHERE user_id = %s AND source = 'official_alert' "
+                    "AND is_read = 0 "
+                    "AND delivery_status <> 'dismissed'",
+                    (str(user_id),),
+                )
+                return cursor.fetchone()["unread_count"]
+        finally:
+            connection.close()
+
+    @staticmethod
+    def mark_read(notification_id, user_id):
+        connection = get_db_connection()
+        try:
+            with connection.cursor() as cursor:
+                cursor.execute(
+                    """
+                    UPDATE notifications
+                    SET is_read = 1
+                    WHERE id = %s AND user_id = %s
+                    """,
+                    (notification_id, str(user_id)),
+                )
+                updated = cursor.rowcount
+            connection.commit()
+            return updated > 0
+        except Exception:
+            connection.rollback()
+            raise
+        finally:
+            connection.close()
+
+    @staticmethod
+    def mark_all_read(user_id):
+        connection = get_db_connection()
+        try:
+            with connection.cursor() as cursor:
+                updated = cursor.execute(
+                    """
+                    UPDATE notifications
+                    SET is_read = 1
+                    WHERE user_id = %s AND is_read = 0
+                    """,
+                    (str(user_id),),
+                )
+            connection.commit()
+            return updated
+        except Exception:
+            connection.rollback()
+            raise
+        finally:
+            connection.close()
+
+    @staticmethod
+    def delete(notification_id, user_id):
+        connection = get_db_connection()
+        try:
+            with connection.cursor() as cursor:
+                cursor.execute(
+                    """
+                    UPDATE notifications
+                    SET delivery_status = 'dismissed', is_read = 1
+                    WHERE id = %s AND user_id = %s
+                      AND delivery_status <> 'dismissed'
+                    """,
+                    (notification_id, str(user_id)),
+                )
+                dismissed = cursor.rowcount
+            connection.commit()
+            return dismissed > 0
+        except Exception:
+            connection.rollback()
+            raise
+        finally:
+            connection.close()
+
+    @staticmethod
+    def delete_all(user_id):
+        connection = get_db_connection()
+        try:
+            with connection.cursor() as cursor:
+                dismissed = cursor.execute(
+                    """
+                    UPDATE notifications
+                    SET delivery_status = 'dismissed', is_read = 1
+                    WHERE user_id = %s AND delivery_status <> 'dismissed'
+                    """,
+                    (str(user_id),),
+                )
+            connection.commit()
+            return dismissed
+        except Exception:
+            connection.rollback()
+            raise
+        finally:
+            connection.close()
+
+    @staticmethod
+    def _with_template_fields(notification):
+        row = dict(notification)
+        created_at = row.get("created_at")
+        row["description"] = row["message"]
+        row["issued_at"] = (
+            created_at.strftime("%Y-%m-%d %H:%M")
+            if created_at and hasattr(created_at, "strftime")
+            else str(created_at or "")
+        )
+        row["date"] = row["issued_at"]
+        row["status"] = row["delivery_status"]
+        return row

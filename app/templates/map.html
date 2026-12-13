@@ -1,10 +1,42 @@
 {% extends "base.html" %}
 
-{% block title %}{{ app_name }} — Incidents{% endblock %}
-{% block header_title %}Incidents{% endblock %}
-{% block header_subtitle %}Active cases &amp; triage queue · {{ region }}{% endblock %}
+{% block title %}{{ app_name }} — Map{% endblock %}
+{% block header_title %}Map{% endblock %}
+{% block header_subtitle %}Emergency services &amp; active incidents · {{ region }}{% endblock %}
+{% block styles %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/nearby.css') }}" />
+{% endblock %}
 
 {% block content %}
+  <section class="panel nearby-panel" aria-labelledby="nearby-heading">
+    <div class="panel-header">
+      <div>
+        <h2 class="panel-title" id="nearby-heading">Find nearby emergency services</h2>
+        <p class="nearby-intro">Find the closest hospital, shelter, police station, and fire station.</p>
+      </div>
+    </div>
+    <div class="nearby-controls">
+      <button
+        class="btn btn-coral"
+        id="nearby-search"
+        type="button"
+        data-nearby-url="{{ url_for('map.nearby') }}"
+        data-csrf-token="{{ csrf_token() }}"
+      >
+        Use my location
+      </button>
+      <p class="nearby-status" id="nearby-status" role="status" aria-live="polite">
+        Your location is only accessed when you choose to search.
+      </p>
+    </div>
+    <div class="nearby-results" id="nearby-results" aria-live="polite" hidden></div>
+    <p class="nearby-privacy">
+      Search sends your coordinates to ResponZa and OpenStreetMap; this app does not save your location.
+      Distances are approximate and map data may be incomplete. For emergencies, contact local emergency services.
+      <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a>.
+    </p>
+  </section>
+
   <div class="section-heading">
     <h2>Active Incidents</h2>
     <p>Live triage queue · {{ region }}</p>
@@ -59,4 +91,8 @@
       <p>No community hazard reports submitted yet.</p>
     {% endfor %}
   </section>
+{% endblock %}
+
+{% block scripts %}
+  <script src="{{ url_for('static', filename='js/nearby.js') }}" defer></script>
 {% endblock %}
