@@ -6,18 +6,22 @@ from datetime import datetime
 from urllib.parse import quote
 
 from flask import (
+    abort,
     current_app,
     flash,
     jsonify,
     redirect,
     render_template,
     request,
+    session,
     url_for,
 )
 from flask.views import MethodView
 from werkzeug.utils import secure_filename
 
+from app.models.emergency_report import EmergencyReport
 from app.models.reportmodel import ReportModel
+from app.utils.auth_guards import login_required
 from app.utils.media_data import REPORTS, check_files, create_report, save_media
 from app.utils.safety_data import SafetyData
 from app.utils.sos_data import DEFAULT_LOCATION, EMERGENCY_TYPES, SosData
@@ -83,6 +87,8 @@ class AttachmentHandler:
 class ReportView(MethodView):
     """Render the report page."""
 
+    decorators = [login_required]
+
     EMERGENCY_CATEGORIES = [
         "Medical",
         "Fire",
@@ -103,6 +109,14 @@ class ReportView(MethodView):
     ]
 
     def get(self):
+        recent_reports = []
+        try:
+            recent_reports = EmergencyReport.recent_by_user(
+                session.get("user_id"), limit=5
+            )
+        except Exception:
+            current_app.logger.warning("Could not load recent emergency reports")
+
         return render_template(
             "report.html",
             active_nav="report",
@@ -110,6 +124,11 @@ class ReportView(MethodView):
             services=SafetyData.EMERGENCY_SERVICES,
             emergency_categories=self.EMERGENCY_CATEGORIES,
             hazard_categories=self.HAZARD_CATEGORIES,
+            structured_types=EmergencyReport.EMERGENCY_TYPES,
+            severity_levels=EmergencyReport.SEVERITY_LEVELS,
+            form_data={},
+            duplicate_warning=None,
+            recent_reports=recent_reports,
             sms_link=self._sms_link(),
         )
 
@@ -126,6 +145,8 @@ class ReportView(MethodView):
 
 class SubmitReportView(MethodView):
     """Validate and store an emergency or hazard report."""
+
+    decorators = [login_required]
 
     def post(self):
         report_type = request.form.get("report_type", "")
@@ -201,6 +222,8 @@ class SubmitReportView(MethodView):
 class SosView(MethodView):
     """Render the SOS page and create SOS alerts."""
 
+    decorators = [login_required]
+
     def get(self):
         return render_template(
             "sos.html",
@@ -239,6 +262,8 @@ class SosView(MethodView):
 class SosSentView(MethodView):
     """Render the SOS confirmation page for one alert."""
 
+    decorators = [login_required]
+
     def get(self, ref):
         alert = SosData.ALERTS.get(ref)
         status = 200 if alert else 404
@@ -255,6 +280,8 @@ class SosSentView(MethodView):
 
 class MediaView(MethodView):
     """Render the media page and store photo/video attachments."""
+
+    decorators = [login_required]
 
     def get(self):
         return render_template(
@@ -308,6 +335,8 @@ class MediaView(MethodView):
 class MediaSentView(MethodView):
     """Render the confirmation page for a stored media report."""
 
+    decorators = [login_required]
+
     def get(self, ref):
         report = REPORTS.get(ref)
         status = 200 if report else 404
@@ -326,8 +355,156 @@ class MediaSentView(MethodView):
 class RequestHelpView(MethodView):
     """Record an emergency help request."""
 
+    decorators = [login_required]
+
     def post(self):
         emergency_type = request.form.get("emergency_type", "")
         ok, message = SafetyData.record_help_request(emergency_type)
         flash(message, "success" if ok else "error")
         return redirect(url_for("report.index"))
+
+
+class StructuredEmergencyReportView(MethodView):
+    """Render and process the structured emergency report form (/report/emergency)."""
+
+    decorators = [login_required]
+
+    @staticmethod
+    def _load_recent_reports() -> list:
+        try:
+            return EmergencyReport.recent_by_user(session.get("user_id"), limit=5)
+        except Exception:
+            current_app.logger.warning("Could not load recent emergency reports")
+            return []
+
+    def _render_form(self, form_data=None, duplicate_warning=None, status=200):
+        return (
+            render_template(
+                "emergency_report.html",
+                active_nav="report",
+                structured_types=EmergencyReport.EMERGENCY_TYPES,
+                severity_levels=EmergencyReport.SEVERITY_LEVELS,
+                min_desc_length=EmergencyReport.MIN_DESCRIPTION_LENGTH,
+                max_desc_length=EmergencyReport.MAX_DESCRIPTION_LENGTH,
+                form_data=form_data or {},
+                duplicate_warning=duplicate_warning,
+                recent_reports=self._load_recent_reports(),
+            ),
+            status,
+        )
+
+    def get(self):
+        return self._render_form()
+
+    def post(self):
+        emergency_type = request.form.get("emergency_type", "").strip()
+        severity = request.form.get("severity", "").strip()
+        description = request.form.get("description", "").strip()
+        location = request.form.get("location", "").strip()
+        latitude_raw = request.form.get("latitude", "").strip()
+        longitude_raw = request.form.get("longitude", "").strip()
+        confirm_duplicate = request.form.get("confirm_duplicate", "0").strip()
+        duplicate_of = request.form.get("duplicate_of", "").strip()
+
+        form_data = {
+            "emergency_type": emergency_type,
+            "severity": severity,
+            "description": description,
+            "location": location,
+            "latitude": latitude_raw,
+            "longitude": longitude_raw,
+        }
+
+        valid, cleaned, error_msg = EmergencyReport.validate_payload(
+            emergency_type=emergency_type,
+            severity=severity,
+            description=description,
+            location=location,
+            latitude_raw=latitude_raw,
+            longitude_raw=longitude_raw,
+        )
+        if not valid:
+            flash(error_msg, "error")
+            return self._render_form(form_data=form_data, status=400)
+
+        try:
+            if confirm_duplicate != "1":
+                duplicate = EmergencyReport.find_potential_duplicate(
+                    emergency_type=cleaned["emergency_type"],
+                    description=cleaned["description"],
+                    location=cleaned["location"],
+                    latitude=cleaned["latitude"],
+                    longitude=cleaned["longitude"],
+                    window_minutes=current_app.config.get(
+                        "DUPLICATE_REPORT_WINDOW_MINUTES", 60
+                    ),
+                    distance_km=current_app.config.get(
+                        "DUPLICATE_REPORT_DISTANCE_KM", 1.0
+                    ),
+                )
+                if duplicate:
+                    flash(
+                        f"A similar emergency report already exists near this location (Reference ID: {duplicate['reference_id']}). Please review and confirm if you still want to submit a separate report.",
+                        "error",
+                    )
+                    return self._render_form(
+                        form_data=form_data,
+                        duplicate_warning=duplicate,
+                        status=200,
+                    )
+
+            created = EmergencyReport.create(
+                user_id=session["user_id"],
+                emergency_type=cleaned["emergency_type"],
+                severity=cleaned["severity"],
+                description=cleaned["description"],
+                location=cleaned["location"],
+                latitude=cleaned["latitude"],
+                longitude=cleaned["longitude"],
+                duplicate_of=duplicate_of if confirm_duplicate == "1" else None,
+            )
+
+            flash("Emergency report submitted successfully.", "success")
+            return redirect(
+                url_for(
+                    "report.emergency_confirmation",
+                    reference_id=created["reference_id"],
+                )
+            )
+        except Exception:
+            current_app.logger.exception("Structured emergency report save failed")
+            flash(
+                "Unable to save your emergency report right now due to a database error. Please try again or call emergency services (100/101/102).",
+                "error",
+            )
+            return self._render_form(form_data=form_data, status=503)
+
+
+class EmergencyConfirmationView(MethodView):
+    """Display confirmation details and unique reference ID for a submitted report."""
+
+    decorators = [login_required]
+
+    def get(self, reference_id):
+        try:
+            report = EmergencyReport.find_by_reference_id(reference_id)
+        except Exception:
+            current_app.logger.exception("Failed to load emergency confirmation")
+            flash("Unable to load report confirmation from the database.", "error")
+            return redirect(url_for("report.emergency"))
+
+        if not report:
+            flash("Emergency report not found.", "error")
+            return redirect(url_for("report.emergency"))
+
+        if (
+            report.get("user_id") != session.get("user_id")
+            and session.get("user_role") != "admin"
+        ):
+            abort(403)
+
+        return render_template(
+            "emergency_confirmation.html",
+            active_nav="report",
+            report=report,
+        )

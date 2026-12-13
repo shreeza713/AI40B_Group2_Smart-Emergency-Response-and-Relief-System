@@ -13,9 +13,29 @@ class Config:
     WTF_CSRF_ENABLED = True
     MAX_CONTENT_LENGTH = 40 * 1024 * 1024
 
-    # MySQL database settings (used by app/models/database.py)
+    # MySQL database settings (used by app/utils/db.py)
     DB_HOST = os.environ.get("DB_HOST", "localhost")
     DB_PORT = int(os.environ.get("DB_PORT", "3306"))
     DB_NAME = os.environ.get("DB_NAME", "responza_db")
     DB_USER = os.environ.get("DB_USER", "root")
     DB_PASSWORD = os.environ.get("DB_PASSWORD", "")
+
+    # Predefined administrator credentials (configured via environment variables)
+    ADMIN_EMAIL = os.environ.get(
+        "ADMIN_EMAIL", "adminresponza@gmail.com"
+    ).strip().lower()
+    ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "")
+    ADMIN_PASSWORD_HASH = os.environ.get("ADMIN_PASSWORD_HASH", "")
+
+    # Optional Twilio SMS settings for OTP delivery
+    TWILIO_ACCOUNT_SID = os.environ.get("TWILIO_ACCOUNT_SID", "")
+    TWILIO_AUTH_TOKEN = os.environ.get("TWILIO_AUTH_TOKEN", "")
+    TWILIO_SMS_FROM = os.environ.get("TWILIO_SMS_FROM", "")
+
+    # Duplicate emergency report detection settings
+    DUPLICATE_REPORT_WINDOW_MINUTES = int(
+        os.environ.get("DUPLICATE_REPORT_WINDOW_MINUTES", "60")
+    )
+    DUPLICATE_REPORT_DISTANCE_KM = float(
+        os.environ.get("DUPLICATE_REPORT_DISTANCE_KM", "1.0")
+    )

@@ -9,6 +9,8 @@ from urllib.request import Request, urlopen
 from flask import current_app, jsonify, render_template, request
 from flask.views import MethodView
 
+from app.utils.auth_guards import login_required
+
 OVERPASS_URLS = (
     "https://overpass-api.de/api/interpreter",
     "https://overpass.kumi.systems/api/interpreter",
@@ -27,6 +29,8 @@ SERVICE_LABELS = {
 
 class MapView(MethodView):
     """Render the live map page."""
+
+    decorators = [login_required]
 
     def get(self):
         return render_template("map.html", active_nav="map")
