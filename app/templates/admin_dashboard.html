@@ -2,26 +2,114 @@
 
 {% block title %}{{ app_name }}: Admin{% endblock %}
 {% block header_title %}Admin{% endblock %}
-{% block header_subtitle %}Users and reports · {{ region }}{% endblock %}
+{% block header_subtitle %}Dispatcher view · {{ region }}{% endblock %}
 
 {% block content %}
   <div class="section-heading">
-    <h2>Admin dashboard</h2>
-    <p>Users and incident reports.</p>
+    <h2>Dispatcher dashboard</h2>
+    <p>Reports are sorted by severity so critical emergencies appear first.</p>
   </div>
 
   <div class="feature-grid">
     <div class="feature-card">
-      <span class="feature-icon">USERS</span>
+      <span class="feature-icon feature-icon-blue">REPORTS</span>
+      <h3>{{ reports|length }} incoming</h3>
+      <p>Reports saved by users.</p>
+    </div>
+    <div class="feature-card">
+      <span class="feature-icon">CRITICAL</span>
+      <h3>{{ critical_count }} critical</h3>
+      <p>Unique reports at critical priority.</p>
+    </div>
+    <div class="feature-card">
+      <span class="feature-icon feature-icon-amber">DUPLICATES</span>
+      <h3>{{ duplicate_count }} flagged</h3>
+      <p>Reports that match an earlier report.</p>
+    </div>
+    <div class="feature-card">
+      <span class="feature-icon feature-icon-green">USERS</span>
       <h3>{{ users|length }} registered</h3>
       <p>Accounts saved in the system.</p>
     </div>
-    <div class="feature-card">
-      <span class="feature-icon feature-icon-blue">REPORTS</span>
-      <h3>{{ reports|length }} reports</h3>
-      <p>Reports saved by users.</p>
-    </div>
   </div>
+
+  <section class="panel" style="margin-top: 14px;">
+    <div class="panel-header">
+      <span class="panel-title">Priority queue</span>
+      <span class="pill pill-amber">{{ reports|length }} total</span>
+    </div>
+    {% if not reports %}
+      <div class="row-item">
+        <div class="row-text">
+          <span class="row-title">No reports yet</span>
+          <span class="row-sub">Reports sent from the Report page will appear here.</span>
+        </div>
+      </div>
+    {% else %}
+      <div class="table-scroll">
+        <table class="details-table priority-table">
+          <thead>
+            <tr>
+              <th>Report</th>
+              <th>Emergency</th>
+              <th>Auto severity</th>
+              <th>Confidence</th>
+              <th>Duplicate</th>
+              <th>Dispatcher override</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for r in reports %}
+              <tr>
+                <td>
+                  <span class="ref-badge">{{ r.ref }}</span>
+                  <span class="row-sub">{{ r.time }}</span>
+                  <a class="table-link" href="{{ url_for('incidents.view', ref=r.ref) }}">View report</a>
+                </td>
+                <td>
+                  <strong>{{ r.type_label }}</strong>
+                  <span class="row-sub">{{ r.description or "No description" }}</span>
+                </td>
+                <td>
+                  <span class="severity-badge sev-{{ r.severity }}">{{ r.severity_label }}</span>
+                  {% if r.is_overridden %}
+                    <span class="row-sub">Final: <span class="severity-badge sev-{{ r.effective_severity }}">{{ r.effective_severity_label }}</span></span>
+                  {% endif %}
+                </td>
+                <td>
+                  <div class="confidence-bar"><span style="width: {{ r.confidence }}%"></span></div>
+                  <span class="row-sub">{{ r.confidence }}%</span>
+                </td>
+                <td>
+                  {% if r.is_duplicate %}
+                    <span class="pill pill-red">Duplicate</span>
+                    <span class="row-sub">of {{ r.duplicate_of }}</span>
+                  {% else %}
+                    <span class="pill pill-green">Unique</span>
+                  {% endif %}
+                </td>
+                <td>
+                  <form method="post" action="{{ url_for('admin.override_severity', ref=r.ref) }}" class="override-form">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                    <select name="severity" aria-label="Severity for {{ r.ref }}">
+                      <option value="auto" {% if not r.is_overridden %}selected{% endif %}>Auto ({{ r.severity_label }})</option>
+                      {% for level in severities %}
+                        <option value="{{ level }}" {% if r.override_severity == level %}selected{% endif %}>{{ level|title }}</option>
+                      {% endfor %}
+                    </select>
+                    <button type="submit" class="btn btn-navy">Save</button>
+                  </form>
+                  {% if r.is_overridden %}
+                    <span class="row-sub">by {{ r.override_by }}</span>
+                  {% endif %}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% endif %}
+  </section>
 
   <section class="panel" style="margin-top: 14px;">
     <div class="panel-header">
@@ -39,32 +127,5 @@
         </tr>
       {% endfor %}
     </table>
-  </section>
-
-  <section class="panel" style="margin-top: 14px;">
-    <div class="panel-header">
-      <span class="panel-title">Incident reports</span>
-      <span class="pill pill-amber">{{ reports|length }} total</span>
-    </div>
-    {% if not reports %}
-      <div class="row-item">
-        <div class="row-text">
-          <span class="row-title">No reports yet</span>
-          <span class="row-sub">Reports sent from the Report page will appear here.</span>
-        </div>
-      </div>
-    {% endif %}
-    {% for r in reports %}
-      <div class="row-item">
-        <div class="row-text">
-          <span class="row-title"><span class="ref-badge">{{ r.ref }}</span> &nbsp;{{ r.type_label }}</span>
-          <span class="row-sub">{{ r.description or "No description" }} · {{ r.place }} · {{ r.time }}</span>
-        </div>
-        <div class="row-side">
-          <span class="pill pill-green">{{ r.media|length }} file{{ "" if r.media|length == 1 else "s" }}</span>
-          <a href="{{ url_for('incidents.view', ref=r.ref) }}" class="btn btn-outline">View report</a>
-        </div>
-      </div>
-    {% endfor %}
   </section>
 {% endblock %}
