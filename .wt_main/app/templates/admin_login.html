@@ -1,0 +1,166 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{{ app_name }} | Admin Login</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/admin_login.css') }}">
+</head>
+
+<body>
+
+<main class="admin-auth-page">
+
+    <!-- LEFT BRAND PANEL -->
+    <section class="admin-brand-panel">
+
+        <div class="brand-top">
+
+            <img
+                src="{{ url_for('static', filename='images/logo.jpeg') }}"
+                alt="RespONZa Logo"
+                class="small-logo"
+            >
+
+            <div class="brand-name">
+                <h1>RespONZa</h1>
+                <span>EMERGENCY CONSOLE</span>
+            </div>
+
+        </div>
+
+
+        <div class="brand-content">
+
+            <p class="welcome-label">ADMINISTRATION PORTAL</p>
+
+            <h2>Every second gets a squad moving.</h2>
+
+            <p class="brand-description">
+                Coordinate emergency response, monitor incidents,
+                and manage relief operations from one central platform.
+            </p>
+
+            <div class="response-stat">
+                <div class="stat-number">
+                    3.2 <span>min</span>
+                </div>
+
+                <div class="stat-label">
+                    AVG. RESPONSE TIME
+                </div>
+            </div>
+
+        </div>
+
+
+        <div class="brand-footer">
+            <span>RESPONZA EMERGENCY RESPONSE SYSTEM</span>
+            <span>© 2026</span>
+        </div>
+
+    </section>
+
+
+    <!-- RIGHT LOGIN PANEL -->
+    <section class="admin-form-panel">
+
+        <div class="form-wrapper">
+
+            <div class="form-heading">
+
+                <span class="admin-tag">
+                    SECURE ADMIN ACCESS
+                </span>
+
+                <h2>Admin Login</h2>
+
+                <p>
+                    Welcome back. Sign in to access the administration portal.
+                </p>
+
+            </div>
+
+
+            {% include "components/flash_messages.html" %}
+
+
+            <form method="POST" action="{{ url_for('admin.login') }}">
+
+                <input
+                    type="hidden"
+                    name="csrf_token"
+                    value="{{ csrf_token() }}"
+                >
+
+
+                <div class="form-group">
+
+                    <label for="email">Email Address</label>
+
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        placeholder="Enter your admin email"
+                        required
+                        autocomplete="username"
+                    >
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label for="password">Password</label>
+
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        placeholder="Enter your password"
+                        required
+                        autocomplete="current-password"
+                    >
+
+                </div>
+
+
+                <button type="submit" class="login-button">
+
+                    <span>Sign In to Admin Portal</span>
+
+                    <span class="button-arrow">→</span>
+
+                </button>
+
+            </form>
+
+
+            <div class="back-link">
+                <a href="{{ url_for('auth.login') }}">
+                    ← Back to User Login
+                </a>
+            </div>
+
+
+            <div class="security-note">
+
+                <span class="security-dot"></span>
+
+                <span>Protected administrator access</span>
+
+            </div>
+
+        </div>
+
+    </section>
+
+</main>
+
+</body>
+</html>

@@ -1,0 +1,27 @@
+"""Route paths for the admin panel (/admin)."""
+
+from app.controllers.admincontroller import (
+    AdminIncidentsFeedView,
+    AdminLiveMapView,
+    AdminLoginView,
+    AdminLogoutView,
+    AdminView,
+)
+from app.routes.base import RouteGroup
+
+
+class AdminRoutes(RouteGroup):
+    name = "admin"
+    url_prefix = "/admin"
+
+    routes = (
+        ("/login", AdminLoginView, "login"),
+        ("/dashboard", AdminView, "dashboard"),
+        ("/live-map", AdminLiveMapView, "live_map"),
+        ("/api/incidents", AdminIncidentsFeedView, "incidents_feed"),
+        ("/", AdminView, "index", {"strict_slashes": False}),
+        ("/logout", AdminLogoutView, "logout"),
+    )
+
+
+admin_bp = AdminRoutes(__name__).blueprint

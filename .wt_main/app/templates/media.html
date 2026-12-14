@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block title %}{{ app_name }}: Attach media{% endblock %}
+{% block header_title %}Report incident{% endblock %}
+{% block header_subtitle %}Photos and video · {{ region }}{% endblock %}
+
+{% block content %}
+  <a class="back-link" href="{{ url_for('report.index') }}">&larr; Back to Report</a>
+  <div class="section-heading">
+    <h2>Attach photos or video</h2>
+    <p>Up to 3 photos or 1 short video (25 MB max). On a slow connection, photos are compressed in your browser before they upload.</p>
+  </div>
+
+  <form method="POST" action="{{ url_for('report.media') }}" enctype="multipart/form-data" class="sos-layout" id="media-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+    <div>
+      {% if error %}
+        <div class="error-bar" role="alert">{{ error }}</div>
+      {% endif %}
+
+      <div class="sos-label" id="media-type-label">EMERGENCY TYPE</div>
+      <div class="choices" role="radiogroup" aria-labelledby="media-type-label">
+        {% for value, label in types %}
+          <input type="radio" id="media-type-{{ value }}" name="etype" value="{{ value }}" {% if value == selected %}checked{% endif %}>
+          <label for="media-type-{{ value }}">{{ label }}</label>
+        {% endfor %}
+      </div>
+
+      <div class="field" style="margin-bottom: 14px;">
+        <label for="description">What is happening?</label>
+        <input type="text" id="description" name="description" maxlength="200" placeholder="e.g. Smoke coming from the second floor">
+      </div>
+
+      <div class="sos-label">PHOTOS OR VIDEO</div>
+      <div class="file-drop">
+        <input type="file" id="media-files" name="media" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime" multiple />
+        <div class="file-drop-note" id="file-summary">No files chosen yet.</div>
+        <div class="thumb-row" id="thumb-row"></div>
+      </div>
+
+      <div class="upload-progress" id="upload-progress" hidden>
+        <div class="progress-track">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+        <span class="progress-text" id="progress-text">Uploading… 0%</span>
+      </div>
+
+      <div class="action-bar" style="margin-top: 14px;">
+        <button class="btn btn-coral" type="submit" id="upload-btn">Upload with report</button>
+        <a class="btn btn-outline" href="{{ url_for('report.index') }}">Cancel</a>
+      </div>
+      <small class="form-note">Without JavaScript the form still uploads, but there is no progress bar and no compression.</small>
+    </div>
+
+    <div>
+      {% include "components/location_card.html" %}
+    </div>
+  </form>
+{% endblock %}
+
+{% block scripts %}
+  <script src="{{ url_for('static', filename='js/media.js') }}"></script>
+{% endblock %}

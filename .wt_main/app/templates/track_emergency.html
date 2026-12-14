@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+
+{% block title %}{{ app_name }} — Track {{ request_id }}{% endblock %}
+{% block header_title %}Track emergency request{% endblock %}
+{% block header_subtitle %}Live status &amp; responder updates · {{ region }}{% endblock %}
+
+{% block content %}
+  <a class="back-link" href="{{ url_for('dashboard.index') }}">&larr; Back to dashboard</a>
+
+  <div class="section-heading">
+    <h2>Request {{ request_id }}</h2>
+    <p>{{ emergency.emergency_type }} · {{ emergency.location }}</p>
+  </div>
+
+  <section class="panel">
+    <div class="panel-header">
+      <span class="panel-title">Current status</span>
+      <span class="pill pill-amber">{{ emergency.status }}</span>
+    </div>
+    <div class="row-item">
+      <div class="row-text">
+        <span class="row-title">Reported by {{ emergency.victim }}</span>
+        <span class="row-sub">Last update: {{ emergency.updated_at }}</span>
+      </div>
+      <span class="row-sub">ETA: {{ emergency.eta }}</span>
+    </div>
+    <div class="row-item">
+      <div class="row-text">
+        <span class="row-sub">Progress: {% for s in statuses %}{{ s }}{% if not loop.last %} → {% endif %}{% endfor %}</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="panels-row">
+    <div class="panel">
+      <div class="panel-header">
+        <span class="panel-title">History</span>
+      </div>
+      {% for item in emergency.history %}
+        <div class="row-item">
+          <div class="row-text">
+            <span class="row-title">{{ item.status }}</span>
+            <span class="row-sub">{{ item.time }}</span>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <span class="panel-title">Notifications</span>
+      </div>
+      {% for note in emergency.notifications %}
+        <div class="row-item">
+          <div class="row-text">
+            <span class="row-sub">{{ note }}</span>
+          </div>
+        </div>
+      {% else %}
+        <p>No notifications yet.</p>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-header">
+      <span class="panel-title">Update request</span>
+    </div>
+    <form action="{{ url_for('tracking.update_emergency', request_id=request_id) }}" method="POST" class="delete-form-box">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+      <div class="form-row">
+        <div class="field">
+          <label for="status">Status</label>
+          <select id="status" name="status">
+            {% for s in statuses %}
+              <option value="{{ s }}" {% if s == emergency.status %}selected{% endif %}>{{ s }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="field">
+          <label for="eta">ETA</label>
+          <input type="text" id="eta" name="eta" value="{{ emergency.eta }}" />
+        </div>
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-coral">Update request</button>
+      </div>
+    </form>
+  </section>
+{% endblock %}
