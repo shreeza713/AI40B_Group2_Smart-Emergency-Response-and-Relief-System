@@ -1,0 +1,182 @@
+<section
+  class="panel live-map-section"
+  id="admin-live-map-root"
+  data-feed-url="{{ url_for('admin.incidents_feed') }}"
+  aria-label="Live Incident Monitoring Map"
+>
+  <div class="panel-header live-map-header">
+    <div>
+      <span class="panel-title">Live Incident Monitoring Map</span>
+      <span class="live-map-subtitle">Real-time MySQL emergency incidents with GPS coordinates</span>
+    </div>
+    <div class="live-map-status-controls">
+      <span class="live-map-count-pill" id="live-map-count">
+        {{ map_data.mapped_count }} mapped · {{ map_data.unmapped_count }} unmapped
+      </span>
+      <span class="live-map-refresh-time" id="live-map-updated">
+        Updated: {{ refreshed_at }}
+      </span>
+      <button type="button" class="btn btn-outline" id="live-map-refresh-btn">
+        Refresh Now
+      </button>
+      <button
+        type="button"
+        class="btn btn-navy"
+        id="live-map-auto-toggle"
+        data-enabled="1"
+      >
+        Auto-Refresh: ON (15s)
+      </button>
+    </div>
+  </div>
+
+  {% if map_error %}
+  <div class="error-bar" style="margin: 12px 18px 0;">
+    Unable to load live incident coordinates from MySQL right now. Please try refreshing.
+  </div>
+  {% endif %}
+
+  <!-- Filter by Type, Status, and Region -->
+  <form
+    method="GET"
+    action="{{ request.path }}"
+    class="live-map-filters"
+    id="live-map-filter-form"
+  >
+    <div class="live-map-filter-field">
+      <label for="map-filter-type">Emergency Type</label>
+      <select id="map-filter-type" name="type">
+        <option value="all" {% if selected_type == 'all' %}selected{% endif %}>
+          All Emergency Types
+        </option>
+        {% for etype in emergency_types %}
+        <option value="{{ etype }}" {% if selected_type == etype %}selected{% endif %}>
+          {{ etype }}
+        </option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="live-map-filter-field">
+      <label for="map-filter-status">Incident Status</label>
+      <select id="map-filter-status" name="status">
+        <option value="active" {% if selected_status == 'active' %}selected{% endif %}>
+          Active (Unresolved)
+        </option>
+        <option value="all" {% if selected_status == 'all' %}selected{% endif %}>
+          All Statuses
+        </option>
+        {% for st in status_choices %}
+        <option value="{{ st }}" {% if selected_status|lower == st|lower %}selected{% endif %}>
+          {{ st }}
+        </option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="live-map-filter-field live-map-filter-region">
+      <label for="map-filter-region">Region / Location</label>
+      <input
+        type="text"
+        id="map-filter-region"
+        name="region"
+        value="{{ selected_region }}"
+        placeholder="Filter by region, ward, or city..."
+      />
+    </div>
+
+    <div class="live-map-filter-actions">
+      <button type="submit" class="btn btn-coral">Apply Filters</button>
+      <button type="button" class="btn btn-outline" id="live-map-reset-btn">Reset</button>
+    </div>
+  </form>
+
+  <div class="live-map-region-chips" aria-label="Quick region filters">
+    <span class="live-map-chip-label">Quick Region:</span>
+    {% for reg in ('', 'Kathmandu', 'Lalitpur', 'Bhaktapur', 'Pokhara', 'Chitwan') %}
+    <button
+      type="button"
+      class="guides-cat-pill js-region-chip {% if selected_region|lower == reg|lower %}is-active{% endif %}"
+      data-region="{{ reg }}"
+    >
+      {{ reg if reg else 'All Regions' }}
+    </button>
+    {% endfor %}
+  </div>
+
+  <!-- Map + Selected Incident Details Panel -->
+  <div class="live-map-workspace">
+    <div class="live-map-canvas-wrap">
+      <div id="live-incidents-map" class="live-map-canvas" aria-label="Interactive OpenStreetMap of active incidents"></div>
+      <div id="live-map-empty-banner" class="live-map-empty-banner" style="display: none;">
+        No GPS-mapped incidents match the selected filters.
+      </div>
+      <div class="live-map-legend">
+        <span><strong>Severity Markers:</strong></span>
+        <span class="legend-dot-item"><i class="sev-dot sev-dot--critical"></i> Critical</span>
+        <span class="legend-dot-item"><i class="sev-dot sev-dot--high"></i> High</span>
+        <span class="legend-dot-item"><i class="sev-dot sev-dot--medium"></i> Medium</span>
+        <span class="legend-dot-item"><i class="sev-dot sev-dot--low"></i> Low</span>
+      </div>
+    </div>
+
+    <aside class="live-map-inspector" aria-label="Selected incident details">
+      <div class="live-map-inspector__head">
+        <h4>Incident Inspector</h4>
+        <span class="pill pill-cream" id="inspector-badge">Select a marker</span>
+      </div>
+
+      <div id="inspector-placeholder" class="live-map-inspector__empty">
+        Click any marker on the map (or an incident below) to inspect its reference ID, type, severity, description, location, timestamp, status, and assigned resources.
+      </div>
+
+      <div id="inspector-details" class="live-map-inspector__details" style="display: none;">
+        <div class="inspector-row">
+          <span class="inspector-label">Reference ID</span>
+          <span class="ref-badge" id="ins-ref"></span>
+        </div>
+        <div class="inspector-row">
+          <span class="inspector-label">Emergency Type</span>
+          <strong id="ins-type"></strong>
+        </div>
+        <div class="inspector-row">
+          <span class="inspector-label">Severity</span>
+          <span id="ins-severity"></span>
+        </div>
+        <div class="inspector-row">
+          <span class="inspector-label">Current Status</span>
+          <span class="pill pill-amber" id="ins-status"></span>
+        </div>
+        <div class="inspector-row">
+          <span class="inspector-label">Location</span>
+          <span id="ins-location"></span>
+        </div>
+        <div class="inspector-row">
+          <span class="inspector-label">GPS Coordinates</span>
+          <span id="ins-coords"></span>
+        </div>
+        <div class="inspector-row">
+          <span class="inspector-label">Submitted At</span>
+          <span id="ins-submitted"></span>
+        </div>
+        <div class="inspector-row">
+          <span class="inspector-label">Assigned Resources</span>
+          <span id="ins-resources"></span>
+        </div>
+        <div class="inspector-desc-box">
+          <span class="inspector-label">Description</span>
+          <p id="ins-description"></p>
+        </div>
+      </div>
+
+      <div class="live-map-queue">
+        <div class="live-map-queue__title">Matching GPS Incidents</div>
+        <div id="live-map-incident-list" class="live-map-queue__list"></div>
+      </div>
+    </aside>
+  </div>
+
+  <script id="initial-live-map-data" type="application/json">
+    {{ map_data | tojson }}
+  </script>
+</section>

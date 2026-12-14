@@ -160,11 +160,16 @@
 
             </form>
 
-            <!-- REGISTER -->
+            <!-- REGISTER & PORTAL LINKS -->
             <p class="register-text">
                 <a href="{{ url_for('auth.register') }}">
                     Need an account? Register here!
                 </a>
+            </p>
+            <p class="register-text" style="margin-top: 8px;">
+                <a href="{{ url_for('auth.verify_otp') }}">Verify account with OTP</a>
+                &nbsp;·&nbsp;
+                <a href="{{ url_for('admin.login') }}">Admin Portal Login</a>
             </p>
 
             <!-- EMERGENCY NOTICE -->
