@@ -11,6 +11,7 @@ from flask.views import MethodView
 
 from app.utils.auth_guards import login_required
 
+
 OVERPASS_URLS = (
     "https://overpass-api.de/api/interpreter",
     "https://overpass.kumi.systems/api/interpreter",
