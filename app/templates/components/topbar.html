@@ -87,23 +87,47 @@
       </section>
     </div>
 
-    <div class="user-profile" aria-label="Current user profile">
-      <div class="user-profile__avatar" aria-hidden="true">{{ user_initials }}</div>
-      <div class="user-profile__info">
-        <span class="user-profile__name">{{ user_name }}</span>
-        <span class="user-profile__role">{{ user_role }}</span>
+    <div class="profile-menu">
+      <button
+        class="user-profile"
+        id="profile-toggle"
+        type="button"
+        aria-label="Open user account menu"
+        aria-expanded="false"
+        aria-controls="profile-dropdown"
+      >
+        <div class="user-profile__avatar" aria-hidden="true">{{ user_initials }}</div>
+        <div class="user-profile__info">
+          <span class="user-profile__name">{{ user_name }}</span>
+          <span class="user-profile__role">{{ user_role }}</span>
+        </div>
+        <svg class="user-profile__chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <path d="M5 7.5L10 12.5L15 7.5" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </button>
+
+      <div class="profile-dropdown" id="profile-dropdown" role="menu" hidden>
+        <a class="profile-dropdown__item" role="menuitem" href="{{ url_for('user.profile') }}">
+          Profile
+        </a>
+        <a class="profile-dropdown__item" role="menuitem" href="{{ url_for('user.settings') }}">
+          Settings
+        </a>
+
+        {% if is_authenticated %}
+        <hr class="profile-dropdown__divider" />
+        <form
+          method="POST"
+          action="{{ url_for('admin.logout') if is_admin else url_for('auth.logout') }}"
+          class="profile-dropdown__logout-form"
+        >
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+          <button type="submit" class="profile-dropdown__item profile-dropdown__item--danger" role="menuitem">
+            Logout
+          </button>
+        </form>
+        {% endif %}
       </div>
     </div>
-
-    {% if is_authenticated %}
-    <form
-      method="POST"
-      action="{{ url_for('admin.logout') if is_admin else url_for('auth.logout') }}"
-      class="topbar__logout-form"
-    >
-      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
-      <button type="submit" class="topbar__logout-btn">Logout</button>
-    </form>
-    {% endif %}
   </div>
 </header>
