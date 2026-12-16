@@ -1,9 +1,6 @@
+
 """
 Register all route blueprints here.
-To add a new page:
-  1. Create app/routes/my_page.py with a `RouteGroup` subclass declaring the
-     route paths, and expose `my_page_bp = MyPageRoutes(__name__).blueprint`
-  2. Import and add `my_page_bp` to ALL_BLUEPRINTS below.
 """
 
 from app.routes.admin import admin_bp
@@ -18,6 +15,8 @@ from app.routes.report import report_bp
 from app.routes.security import security_bp
 from app.routes.tracking import tracking_bp
 from app.routes.responders import responders_bp
+from app.routes.accessibility import accessibility_bp
+
 
 ALL_BLUEPRINTS = [
     auth_bp,
@@ -31,4 +30,5 @@ ALL_BLUEPRINTS = [
     security_bp,
     tracking_bp,
     responders_bp,
+    accessibility_bp,
 ]
