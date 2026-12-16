@@ -1,0 +1,325 @@
+/* =========================================================
+   Dashboard: content area, metric cards, panels, pills, buttons, forms
+   ========================================================= */
+
+/* Content area */
+.content {
+  padding: 10px 32px 40px;
+  max-width: 1280px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.section-heading h2 {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--text-primary);
+}
+
+.section-heading p {
+  font-size: 12.5px;
+  color: var(--text-muted);
+  margin-top: 3px;
+}
+
+.notice-bar {
+  padding: 10px 14px;
+  border-radius: 6px;
+  background-color: var(--green-bg);
+  color: var(--green-accent);
+  border: 1px solid #c6e7d4;
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+.error-bar {
+  padding: 10px 14px;
+  border-radius: 6px;
+  background-color: var(--red-bg);
+  color: var(--red-accent);
+  border: 1px solid #f3c5c2;
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+/* 4-card flex row */
+.metrics-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.metric-card {
+  flex: 1 1 200px;
+  background-color: var(--surface-bg);
+  border: 1px solid var(--border-subtle);
+  border-left-width: 3px;
+  border-radius: 8px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.metric-card.accent-coral { border-left-color: var(--coral-accent); }
+.metric-card.accent-green { border-left-color: var(--green-accent); }
+.metric-card.accent-amber { border-left-color: var(--amber-accent); }
+.metric-card.accent-blue { border-left-color: var(--blue-accent); }
+
+.metric-value {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.15;
+}
+
+.metric-label {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* Two-column flex split */
+.panels-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.panel {
+  flex: 1 1 380px;
+  background-color: var(--surface-bg);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+}
+
+.panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--row-border);
+}
+
+.panel-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.panel-link {
+  text-decoration: none;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--slate-avatar);
+}
+
+.panel-link:hover {
+  text-decoration: underline;
+}
+
+.row-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 13px 18px;
+  border-bottom: 1px solid var(--row-border);
+}
+
+.row-item:last-child {
+  border-bottom: none;
+}
+
+.row-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.notification-inbox-link {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.notification-inbox-link:hover .row-title {
+  text-decoration: underline;
+}
+
+.row-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.row-sub {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* Status pills */
+.pill {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.pill-green { background-color: var(--green-bg); color: var(--green-accent); }
+.pill-amber { background-color: var(--amber-bg); color: var(--amber-accent); }
+.pill-red { background-color: var(--red-bg); color: var(--red-accent); }
+
+/* Checkbox & buttons */
+.checkbox-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+
+.checkbox-group input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--slate-avatar);
+  cursor: pointer;
+}
+
+.action-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 9px 15px;
+  border-radius: 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid transparent;
+  text-decoration: none;
+}
+
+.btn-coral {
+  background-color: var(--coral-accent);
+  color: #ffffff;
+}
+
+.btn-coral:hover {
+  background-color: var(--coral-hover);
+}
+
+.btn-navy {
+  background-color: var(--navy-btn);
+  color: #ffffff;
+}
+
+.btn-navy:hover {
+  background-color: var(--navy-hover);
+}
+
+.btn-outline {
+  background-color: var(--surface-bg);
+  color: var(--text-primary);
+  border-color: var(--border-subtle);
+}
+
+.btn-outline:hover {
+  background-color: #f3f1ec;
+}
+
+.btn-danger-outline {
+  background-color: var(--surface-bg);
+  color: var(--red-accent);
+  border-color: #f3c5c2;
+}
+
+.btn-danger-outline:hover {
+  background-color: var(--red-bg);
+}
+
+.policy-box {
+  padding: 14px 18px;
+  border-top: 1px solid var(--row-border);
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  background-color: #faf9f6;
+}
+
+.policy-box ul {
+  padding-left: 18px;
+  margin-top: 6px;
+}
+
+.policy-box li {
+  margin-bottom: 4px;
+}
+
+/* Deletion form card */
+.delete-form-box {
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.form-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.field {
+  flex: 1 1 220px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.field label {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.field input,
+.field select {
+  padding: 8px 10px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 6px;
+  font-size: 12.5px;
+  background-color: var(--surface-bg);
+  color: var(--text-primary);
+}
+
+.form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+@media (max-width: 640px) {
+  .topbar,
+  .content {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+}
+
+

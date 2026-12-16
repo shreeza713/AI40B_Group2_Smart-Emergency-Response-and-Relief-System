@@ -14,7 +14,7 @@ _PHONE_RE = re.compile(r"^\+?[0-9]{7,15}$")
 
 
 class User(BaseModel):
-    """Handles user registration, OTP verification, and authentication."""
+    """Handles user registration, OTP verification, authentication, profile, and settings."""
 
     @property
     def table(self):
@@ -31,8 +31,11 @@ class User(BaseModel):
         additions = {
             "full_name": "VARCHAR(120) NOT NULL DEFAULT ''",
             "phone": "VARCHAR(20) NULL",
+            "department": "VARCHAR(100) NULL",
             "password_hash": "VARCHAR(255) NOT NULL DEFAULT ''",
             "role": "VARCHAR(20) NOT NULL DEFAULT 'user'",
+            "theme_preference": "VARCHAR(20) NOT NULL DEFAULT 'dark'",
+            "email_alerts": "TINYINT(1) NOT NULL DEFAULT 1",
             "is_verified": "TINYINT(1) NOT NULL DEFAULT 0",
             "failed_login_attempts": "INT NOT NULL DEFAULT 0",
             "locked_until": "DATETIME NULL",
@@ -79,6 +82,12 @@ class User(BaseModel):
             raise
         finally:
             connection.close()
+
+    @staticmethod
+    def get_initials(full_name: str) -> str:
+        """Return up to two uppercase initials for the user's avatar."""
+        parts = [p[0].upper() for p in (full_name or "").strip().split() if p]
+        return "".join(parts[:2]) or "U"
 
     @staticmethod
     def hash_password(password: str) -> str:
@@ -275,6 +284,70 @@ class User(BaseModel):
 
             connection.commit()
             return user_id
+        except Exception:
+            connection.rollback()
+            raise
+        finally:
+            connection.close()
+
+    @staticmethod
+    def update_profile(
+        user_id: int,
+        full_name: str,
+        phone: str,
+        department: str = "",
+    ) -> None:
+        """Update a user's profile details."""
+        clean_name = (full_name or "").strip()
+        clean_phone = User.normalize_phone(phone) or None
+        clean_department = (department or "").strip() or None
+
+        connection = get_db_connection()
+        try:
+            with connection.cursor() as cursor:
+                cursor.execute(
+                    """
+                    UPDATE users
+                    SET full_name = %s,
+                        phone = %s,
+                        department = %s
+                    WHERE id = %s
+                    """,
+                    (clean_name, clean_phone, clean_department, user_id),
+                )
+            connection.commit()
+        except Exception:
+            connection.rollback()
+            raise
+        finally:
+            connection.close()
+
+    @staticmethod
+    def update_settings(
+        user_id: int,
+        theme_preference: str = "dark",
+        email_alerts: bool = True,
+    ) -> None:
+        """Update a user's account preferences."""
+        safe_theme = (
+            theme_preference
+            if theme_preference in {"light", "dark", "system"}
+            else "dark"
+        )
+
+        connection = get_db_connection()
+        try:
+            with connection.cursor() as cursor:
+                cursor.execute(
+                    """
+                    UPDATE users
+                    SET theme_preference = %s,
+                        email_alerts = %s
+                    WHERE id = %s
+                    """,
+                    (safe_theme, 1 if email_alerts else 0, user_id),
+                )
+            connection.commit()
         except Exception:
             connection.rollback()
             raise

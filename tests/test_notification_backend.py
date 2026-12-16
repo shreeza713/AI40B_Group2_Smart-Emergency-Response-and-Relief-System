@@ -1,7 +1,12 @@
+import uuid
 from copy import deepcopy
+
+import pytest
 
 from app.controllers import alertscontroller
 from app.models import notificationmodel, trackingmodel
+from app.models.user import User
+from app.utils.db import get_db_connection
 from app.utils.safety_data import SafetyData
 
 
@@ -256,8 +261,43 @@ def test_delete_all_notifications_route_uses_current_user(client, monkeypatch):
     assert calls == [SafetyData.CURRENT_USER["id"]]
 
 
-def test_alert_page_displays_official_notifications(client):
-    response = client.get("/alerts")
+def test_alert_page_displays_official_notifications(app, client):
+    suffix = uuid.uuid4().hex[:8]
+    email = f"alerts_user_{suffix}@example.com"
+    password = "AlertsUser@123"
+    digits = str(int(suffix, 16))[:10].ljust(10, "2")
+
+    with app.app_context():
+        User.create(
+            full_name=f"Alerts User {suffix}",
+            email=email,
+            phone=f"98{digits[:8]}",
+            password=password,
+            role="user",
+            is_verified=1,
+        )
+
+    try:
+        login = client.post(
+            "/login",
+            data={"identity": email, "password": password},
+            follow_redirects=True,
+        )
+        assert login.status_code == 200
+        response = client.get("/alerts")
+    finally:
+        with app.app_context():
+            conn = get_db_connection()
+            try:
+                with conn.cursor() as cursor:
+                    cursor.execute(
+                        "DELETE FROM users WHERE LOWER(TRIM(email)) = %s AND id != 1",
+                        (email.lower(),),
+                    )
+                conn.commit()
+            finally:
+                conn.close()
+
     assert response.status_code == 200
     assert b"Recent notifications" in response.data
     assert b"Flash Flood" in response.data

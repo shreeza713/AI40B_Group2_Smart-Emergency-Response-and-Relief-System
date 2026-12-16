@@ -107,10 +107,10 @@
       </button>
 
       <div class="profile-dropdown" id="profile-dropdown" role="menu" hidden>
-        <a class="profile-dropdown__item" role="menuitem" href="{{ url_for('user.profile') }}">
+        <a class="profile-dropdown__item" role="menuitem" href="{{ url_for('admin.dashboard') if is_admin else url_for('dashboard.index') }}">
           Profile
         </a>
-        <a class="profile-dropdown__item" role="menuitem" href="{{ url_for('user.settings') }}">
+        <a class="profile-dropdown__item" role="menuitem" href="{{ url_for('security.index') }}">
           Settings
         </a>
 

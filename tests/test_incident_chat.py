@@ -1,4 +1,50 @@
+import uuid
+
+import pytest
+
 from app.models.incidentmessagemodel import IncidentMessageModel
+from app.models.user import User
+from app.utils.db import get_db_connection
+
+
+@pytest.fixture(autouse=True)
+def logged_in_user(app, client):
+    """Create a verified user, sign in, and clean it up after the test."""
+    suffix = uuid.uuid4().hex[:8]
+    email = f"chat_user_{suffix}@example.com"
+    password = "ChatUser@123"
+    digits = str(int(suffix, 16))[:10].ljust(10, "3")
+
+    with app.app_context():
+        User.create(
+            full_name=f"Chat User {suffix}",
+            email=email,
+            phone=f"97{digits[:8]}",
+            password=password,
+            role="user",
+            is_verified=1,
+        )
+
+    resp = client.post(
+        "/login",
+        data={"identity": email, "password": password},
+        follow_redirects=True,
+    )
+    assert resp.status_code == 200
+
+    yield
+
+    with app.app_context():
+        conn = get_db_connection()
+        try:
+            with conn.cursor() as cursor:
+                cursor.execute(
+                    "DELETE FROM users WHERE LOWER(TRIM(email)) = %s AND id != 1",
+                    (email.lower(),),
+                )
+            conn.commit()
+        finally:
+            conn.close()
 
 
 def test_incident_detail_shows_chat_for_assigned_unit(client):
