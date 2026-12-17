@@ -1,149 +1,216 @@
-
-"""Admin panel controllers (/admin)."""
+"""Admin panel controllers (/admin/login, /admin/dashboard, /admin/logout)."""
 
 from datetime import datetime
 
 from flask import (
+    current_app,
     flash,
+    jsonify,
     redirect,
     render_template,
     request,
     session,
     url_for,
 )
-
 from flask.views import MethodView
 
+from app.models.emergency_report import EmergencyReport
 from app.models.user import User
+from app.utils.auth_guards import admin_required
 from app.utils.safety_data import SafetyData
 
 
 class AdminLoginView(MethodView):
+    """Render the separate Admin Login page and authenticate the administrator."""
 
     def get(self):
+        if (
+            session.get("user_id")
+            and session.get("user_role") == "admin"
+            and session.get("auth_portal") == "admin"
+        ):
+            return redirect(url_for("admin.dashboard"))
         return render_template("admin_login.html")
 
     def post(self):
-
-        email = request.form.get("email", "").strip().lower()
+        email = User.normalize_email(request.form.get("email", ""))
         password = request.form.get("password", "")
 
-        # Check empty fields
         if not email or not password:
             flash("Please enter your email and password.", "error")
             return render_template("admin_login.html")
 
         try:
+            admin_email = (current_app.config.get("ADMIN_EMAIL") or "").strip().lower()
 
-            # Find admin account
-            user = User.find_by_identity(email)
+            if email != admin_email:
+                user_check = User.find_by_email(email)
+                if user_check and user_check.get("role") != "admin":
+                    flash(
+                        "You are not authorized to access the admin portal.",
+                        "error",
+                    )
+                else:
+                    flash("Invalid admin email or password.", "error")
+                return render_template("admin_login.html")
+
+            user = User.find_by_email(admin_email)
+            if not user:
+                user = User.ensure_admin_account(
+                    email=admin_email,
+                    password=current_app.config.get("ADMIN_PASSWORD", ""),
+                    password_hash=current_app.config.get("ADMIN_PASSWORD_HASH", ""),
+                )
 
             if not user:
                 flash("Invalid admin email or password.", "error")
                 return render_template("admin_login.html")
 
-            # Only admin accounts can use this login
             if user.get("role") != "admin":
-                flash("You are not authorized to access the admin portal.", "error")
-                return render_template("admin_login.html")
-
-            # Check account lock
-            locked_until = user.get("locked_until")
-
-            if locked_until and locked_until > datetime.now():
                 flash(
-                    "Your account is temporarily locked. Please try again later.",
-                    "error"
+                    "You are not authorized to access the admin portal.",
+                    "error",
                 )
                 return render_template("admin_login.html")
 
-            # Verify password
-            if not User.verify_password(
-                password,
-                user["password_hash"]
-            ):
+            locked_until = user.get("locked_until")
+            if locked_until and locked_until > datetime.now():
+                flash(
+                    "Your account is temporarily locked. Please try again later.",
+                    "error",
+                )
+                return render_template("admin_login.html")
 
+            if not User.verify_password(password, user.get("password_hash")):
                 User.record_failed_login(user["id"])
-
                 flash("Invalid admin email or password.", "error")
                 return render_template("admin_login.html")
 
-            # Check account verification
             if not user.get("is_verified"):
-                flash("Your admin account is not verified.", "error")
+                flash("Your admin account is not verified or active.", "error")
                 return render_template("admin_login.html")
 
-            # Reset failed attempts
             User.reset_failed_logins(user["id"])
 
-            # Create admin session
             session.clear()
-
             session["user_id"] = user["id"]
             session["user_role"] = "admin"
             session["user_name"] = user["full_name"]
             session["user_email"] = user.get("email")
+            session["auth_portal"] = "admin"
 
             flash("Admin login successful!", "success")
+            return redirect(url_for("admin.dashboard"))
 
-            return redirect(url_for("admin.index"))
-
-        except Exception as e:
-
-            # Print actual error in VS Code terminal
-            print("ADMIN LOGIN ERROR:", repr(e))
-
+        except Exception:
+            current_app.logger.exception("Admin login failed")
             flash(
                 "Unable to log in. Please check the server error.",
-                "error"
+                "error",
             )
-
             return render_template("admin_login.html")
 
 
+def _build_live_map_context():
+    selected_type = request.args.get("type", "all").strip()
+    selected_status = request.args.get("status", "active").strip()
+    selected_region = request.args.get("region", "").strip()
+
+    map_error = False
+    try:
+        map_data = EmergencyReport.list_for_live_map(
+            emergency_type=selected_type,
+            status=selected_status,
+            region=selected_region,
+        )
+    except Exception:
+        current_app.logger.exception("Failed to load live map incidents from MySQL")
+        map_error = True
+        map_data = {
+            "incidents": [],
+            "unmapped_incidents": [],
+            "mapped_count": 0,
+            "unmapped_count": 0,
+            "total_matching": 0,
+        }
+
+    return {
+        "map_data": map_data,
+        "map_error": map_error,
+        "emergency_types": EmergencyReport.EMERGENCY_TYPES,
+        "status_choices": EmergencyReport.STATUS_CHOICES,
+        "selected_type": selected_type,
+        "selected_status": selected_status,
+        "selected_region": selected_region,
+        "refreshed_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+    }
+
+
 class AdminView(MethodView):
+    """Render the protected Admin Dashboard with embedded Live Incident Map."""
+
+    decorators = [admin_required]
 
     def get(self):
+        safety_summary = SafetyData.get_admin_safety_summary()
+        map_context = _build_live_map_context()
+        return render_template(
+            "admin.html",
+            active_nav="admin",
+            **safety_summary,
+            **map_context,
+        )
 
-        # Check whether a user is logged in
-        user_id = session.get("user_id")
 
-        if not user_id:
-            return redirect(url_for("admin.login"))
+class AdminLiveMapView(MethodView):
+    """Render the dedicated Admin Live Incident Monitoring Map view."""
+
+    decorators = [admin_required]
+
+    def get(self):
+        map_context = _build_live_map_context()
+        return render_template(
+            "admin_live_map.html",
+            active_nav="admin_map",
+            **map_context,
+        )
+
+
+class AdminIncidentsFeedView(MethodView):
+    """Return real-time MySQL incident markers as JSON for the Admin Live Map."""
+
+    decorators = [admin_required]
+
+    def get(self):
+        selected_type = request.args.get("type", "all").strip()
+        selected_status = request.args.get("status", "active").strip()
+        selected_region = request.args.get("region", "").strip()
 
         try:
-
-            # Get current account from database
-            user = User.find_by_id(user_id)
-
-            if not user:
-                session.clear()
-                flash("Please log in again.", "error")
-                return redirect(url_for("admin.login"))
-
-            # Check admin permission
-            if user.get("role") != "admin":
-                session.clear()
-                flash("You are not authorized to access this page.", "error")
-                return redirect(url_for("auth.login"))
-
-            # Refresh session information
-            session["user_role"] = "admin"
-            session["user_name"] = user["full_name"]
-            session["user_email"] = user.get("email")
-
-            # Load admin dashboard data
-            safety_summary = SafetyData.get_admin_safety_summary()
-
-            return render_template(
-                "admin.html",
-                active_nav="admin",
-                **safety_summary
+            data = EmergencyReport.list_for_live_map(
+                emergency_type=selected_type,
+                status=selected_status,
+                region=selected_region,
+            )
+            data["refreshed_at"] = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+            return jsonify(data), 200
+        except Exception:
+            current_app.logger.exception("Live map JSON feed query failed")
+            return (
+                jsonify({"error": "Unable to load live incidents from MySQL."}),
+                503,
             )
 
-        except Exception as e:
 
-            print("ADMIN DASHBOARD ERROR:", repr(e))
+class AdminLogoutView(MethodView):
+    """Log out the current administrator session."""
 
-            flash("Unable to load the admin dashboard.", "error")
-            return redirect(url_for("admin.login"))
+    def get(self):
+        session.clear()
+        flash("You have been logged out of the admin portal.", "success")
+        return redirect(url_for("admin.login"))
+
+    def post(self):
+        session.clear()
+        flash("You have been logged out of the admin portal.", "success")
+        return redirect(url_for("admin.login"))

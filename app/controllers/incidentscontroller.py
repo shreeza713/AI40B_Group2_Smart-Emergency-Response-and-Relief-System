@@ -15,6 +15,7 @@ from flask.views import MethodView
 
 from app.models.incidentmessagemodel import IncidentMessageModel
 from app.models.reportmodel import ReportModel
+from app.utils.auth_guards import login_required
 from app.utils.incidents_data import IncidentsData
 
 # In-memory typing state: {(incident_id, unit_name, sender_type): expiry}
@@ -30,6 +31,8 @@ QUICK_REPLIES = [
 
 class IncidentsView(MethodView):
     """Render the incident queue with hazard reports."""
+
+    decorators = [login_required]
 
     def get(self):
         hazards = ReportModel.hazard_reports()
@@ -78,6 +81,8 @@ class IncidentsView(MethodView):
 
 class IncidentDetailView(MethodView):
     """Render one incident detail page."""
+
+    decorators = [login_required]
 
     def get(self, incident_id):
         incident = IncidentsData.get_incident(incident_id)

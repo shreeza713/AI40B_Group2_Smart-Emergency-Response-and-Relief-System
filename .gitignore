@@ -8,6 +8,7 @@ __pycache__/
 .pytest_cache/
 
 .env
+config_local.py
 instance/
 *.log
 
@@ -20,3 +21,4 @@ app/static/uploads/*
 Thumbs.db
 
 .freebuff/
+AI40B_Group2_Smart-Emergency-Response-and-Relief-System/

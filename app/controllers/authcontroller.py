@@ -1,25 +1,47 @@
-
-"""Authentication controllers (/login, /register and /forgot-password)."""
+"""Authentication controllers for regular users (/login, /register, /verify-otp, /logout)."""
 
 from datetime import datetime
 
+import pymysql
 from flask import (
+    current_app,
     flash,
     redirect,
     render_template,
     request,
-    url_for,
     session,
+    url_for,
 )
 from flask.views import MethodView
 
 from app.models.user import User
+from app.utils.otp_service import generate_otp_code, send_otp
+
+
+def _issue_verification_otp(user_id: int, phone: str | None, email: str | None) -> None:
+    """Create, store, and dispatch an account verification OTP."""
+    otp_code = generate_otp_code()
+    User.set_otp(user_id, otp_code, purpose="verify", expires_minutes=10)
+    delivery = send_otp(phone, email, otp_code)
+
+    session["pending_verify_user_id"] = user_id
+    session["pending_verify_identity"] = email or phone or ""
+    if delivery.get("dev_otp"):
+        session["pending_dev_otp"] = delivery["dev_otp"]
+    else:
+        session.pop("pending_dev_otp", None)
 
 
 class LoginView(MethodView):
-    """Render the login page and handle sign-in attempts."""
+    """Render the User Login page and handle regular user sign-in."""
 
     def get(self):
+        if session.get("user_id") and session.get("auth_portal") == "user":
+            if session.get("user_role") == "user":
+                return redirect(url_for("dashboard.index"))
+        if session.get("user_id") and session.get("auth_portal") == "admin":
+            if session.get("user_role") == "admin":
+                return redirect(url_for("admin.dashboard"))
         return render_template("login.html")
 
     def post(self):
@@ -37,9 +59,7 @@ class LoginView(MethodView):
                 flash("Invalid email/phone or password.", "error")
                 return render_template("login.html")
 
-            # Check whether the account is temporarily locked.
             locked_until = user.get("locked_until")
-
             if locked_until and locked_until > datetime.now():
                 flash(
                     "Your account is temporarily locked. Please try again later.",
@@ -47,56 +67,243 @@ class LoginView(MethodView):
                 )
                 return render_template("login.html")
 
-            # Verify password.
-            if not User.verify_password(password, user["password_hash"]):
+            if not User.verify_password(password, user.get("password_hash")):
                 User.record_failed_login(user["id"])
-                flash("Incorrect email/phone or password.", "error")
+                flash("Invalid email/phone or password.", "error")
                 return render_template("login.html")
 
-            # Only verified accounts can log in.
+            # Enforce strict separation: admins must use /admin/login.
+            if user.get("role") != "user":
+                flash(
+                    "Administrators must sign in through the Admin Login portal.",
+                    "error",
+                )
+                return render_template("login.html")
+
+            # Require OTP verification before allowing first login.
             if not user.get("is_verified"):
-                flash("Please verify your account before logging in.", "error")
-                return render_template("login.html")
+                _issue_verification_otp(
+                    user["id"], user.get("phone"), user.get("email")
+                )
+                flash(
+                    "Please verify your account using the OTP before logging in.",
+                    "error",
+                )
+                return redirect(url_for("auth.verify_otp"))
 
-            # Reset failed login attempts after successful login.
             User.reset_failed_logins(user["id"])
 
-            # Start authenticated session.
             session.clear()
             session["user_id"] = user["id"]
-            session["user_role"] = user["role"]
+            session["user_role"] = "user"
             session["user_name"] = user["full_name"]
             session["user_email"] = user.get("email")
+            session["auth_portal"] = "user"
 
             flash("Welcome back!", "success")
-
-            # Redirect according to the role stored in the database.
-            if user["role"] == "admin":
-                return redirect(url_for("admin.index"))
-
             return redirect(url_for("dashboard.index"))
 
         except Exception:
-            flash("Something went wrong while logging in. Please try again.", "error")
+            current_app.logger.exception("User login failed")
+            flash(
+                "Something went wrong while logging in. Please try again.",
+                "error",
+            )
             return render_template("login.html")
 
 
 class RegisterView(MethodView):
-    """Render the register page and handle account creation."""
+    """Render the User Registration page and save new user accounts in MySQL."""
 
     def get(self):
-        return render_template("register.html")
+        if session.get("user_id") and session.get("auth_portal") == "user":
+            return redirect(url_for("dashboard.index"))
+        return render_template("register.html", form_data={})
 
     def post(self):
         fullname = request.form.get("fullname", "").strip()
+        email = User.normalize_email(request.form.get("email", ""))
+        phone = User.normalize_phone(request.form.get("phone", ""))
         password = request.form.get("password", "")
         confirm = request.form.get("confirm_password", "")
 
-        if not fullname or password != confirm:
-            flash("Please check your name and matching passwords.", "error")
-            return render_template("register.html")
+        form_data = {
+            "fullname": fullname,
+            "email": email,
+            "phone": request.form.get("phone", "").strip(),
+        }
 
-        flash("Account created! Please sign in.", "success")
+        if len(fullname) < 2:
+            flash("Please enter your full name.", "error")
+            return render_template("register.html", form_data=form_data)
+
+        email_ok, email_err = User.validate_email(email)
+        if not email_ok:
+            flash(email_err, "error")
+            return render_template("register.html", form_data=form_data)
+
+        phone_ok, phone_err = User.validate_phone(phone)
+        if not phone_ok:
+            flash(phone_err, "error")
+            return render_template("register.html", form_data=form_data)
+
+        admin_email = (current_app.config.get("ADMIN_EMAIL") or "").strip().lower()
+        if email == admin_email:
+            flash("This email address cannot be used for user registration.", "error")
+            return render_template("register.html", form_data=form_data)
+
+        valid_pw, pw_msg = User.validate_password(password)
+        if not valid_pw:
+            flash(pw_msg, "error")
+            return render_template("register.html", form_data=form_data)
+
+        if password != confirm:
+            flash("Passwords do not match.", "error")
+            return render_template("register.html", form_data=form_data)
+
+        try:
+            if User.find_by_email(email):
+                flash("An account with this email address already exists.", "error")
+                return render_template("register.html", form_data=form_data)
+
+            if User.find_by_phone(phone):
+                flash("An account with this phone number already exists.", "error")
+                return render_template("register.html", form_data=form_data)
+
+            user_id = User.create(
+                full_name=fullname,
+                email=email,
+                phone=phone,
+                password=password,
+                role="user",
+                is_verified=0,
+            )
+
+            if not user_id:
+                flash("Unable to save your account. Please try again.", "error")
+                return render_template("register.html", form_data=form_data)
+
+            _issue_verification_otp(user_id, phone, email)
+
+            flash(
+                "Account saved! Please verify your account with the 6-digit OTP before signing in.",
+                "success",
+            )
+            return redirect(url_for("auth.verify_otp"))
+
+        except pymysql.err.IntegrityError:
+            flash("An account with this email or phone number already exists.", "error")
+            return render_template("register.html", form_data=form_data)
+
+        except Exception:
+            current_app.logger.exception("User registration failed")
+            flash(
+                "Unable to create your account. Please check your database connection.",
+                "error",
+            )
+            return render_template("register.html", form_data=form_data)
+
+
+class VerifyOtpView(MethodView):
+    """Verify the registration OTP before activating a user account."""
+
+    def get(self):
+        return render_template(
+            "verify_otp.html",
+            identity=session.get("pending_verify_identity", ""),
+            dev_otp=session.get("pending_dev_otp"),
+        )
+
+    def post(self):
+        identity = request.form.get("identity", "").strip()
+        otp_code = request.form.get("otp", "").strip()
+        user_id = session.get("pending_verify_user_id")
+
+        try:
+            user = User.find_by_id(user_id) if user_id else None
+            if not user and identity:
+                user = User.find_by_identity(identity)
+
+            if not user or user.get("role") != "user":
+                flash("No matching unverified user account was found.", "error")
+                return render_template(
+                    "verify_otp.html",
+                    identity=identity,
+                    dev_otp=session.get("pending_dev_otp"),
+                )
+
+            ok, message = User.verify_otp(user["id"], otp_code, purpose="verify")
+            if ok:
+                session.pop("pending_verify_user_id", None)
+                session.pop("pending_verify_identity", None)
+                session.pop("pending_dev_otp", None)
+                flash(
+                    "Account verified and activated! You can now sign in.",
+                    "success",
+                )
+                return redirect(url_for("auth.login"))
+
+            flash(message, "error")
+            return render_template(
+                "verify_otp.html",
+                identity=identity or user.get("email") or user.get("phone") or "",
+                dev_otp=session.get("pending_dev_otp"),
+            )
+
+        except Exception:
+            current_app.logger.exception("OTP verification failed")
+            flash("Unable to verify OTP right now. Please try again.", "error")
+            return render_template(
+                "verify_otp.html",
+                identity=identity,
+                dev_otp=session.get("pending_dev_otp"),
+            )
+
+
+class ResendOtpView(MethodView):
+    """Generate and send a fresh OTP for an unverified user account."""
+
+    def post(self):
+        identity = request.form.get("identity", "").strip()
+        user_id = session.get("pending_verify_user_id")
+
+        try:
+            user = User.find_by_id(user_id) if user_id else None
+            if not user and identity:
+                user = User.find_by_identity(identity)
+
+            if not user or user.get("role") != "user":
+                flash("No matching user account found.", "error")
+                return redirect(url_for("auth.verify_otp"))
+
+            if user.get("is_verified"):
+                session.pop("pending_verify_user_id", None)
+                session.pop("pending_verify_identity", None)
+                session.pop("pending_dev_otp", None)
+                flash("Your account is already verified. Please sign in.", "success")
+                return redirect(url_for("auth.login"))
+
+            _issue_verification_otp(user["id"], user.get("phone"), user.get("email"))
+            flash("A new 6-digit OTP has been issued.", "success")
+            return redirect(url_for("auth.verify_otp"))
+
+        except Exception:
+            current_app.logger.exception("Resend OTP failed")
+            flash("Unable to resend OTP right now. Please try again.", "error")
+            return redirect(url_for("auth.verify_otp"))
+
+
+class LogoutView(MethodView):
+    """Log out the current user session."""
+
+    def get(self):
+        session.clear()
+        flash("You have been logged out.", "success")
+        return redirect(url_for("auth.login"))
+
+    def post(self):
+        session.clear()
+        flash("You have been logged out.", "success")
         return redirect(url_for("auth.login"))
 
 
@@ -114,8 +321,7 @@ class ForgotPasswordView(MethodView):
             return render_template("forgot_password.html")
 
         flash(
-            "Your recovery request was received. OTP delivery is not connected yet.",
+            "If a matching user account exists, password recovery instructions will be sent.",
             "info",
         )
-
         return render_template("forgot_password.html")

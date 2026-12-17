@@ -120,111 +120,23 @@ Report incidents, mark yourself safe, and request help
 <section class="report-section">
 
     <div class="report-section-heading">
-        <span class="report-tag">FEATURE 2.1 & 2.2</span>
-        <h2>Report an Emergency</h2>
+        <span class="report-tag">FEATURE 2.1 &amp; 2.2</span>
+        <h2>Submit a Structured Emergency Report</h2>
         <p>
-            Submit a structured emergency report with photos
-            or videos as supporting evidence.
+            Select the emergency type and severity, describe the incident,
+            and detect your GPS coordinates or enter your location manually.
         </p>
     </div>
 
-    <div class="report-feature-card">
+    <div class="report-feature-card structured-report-card">
+        <div class="structured-card-head">
+            <h3>Structured Emergency Report Form</h3>
+            <a href="{{ url_for('report.emergency') }}" class="btn btn-outline">
+                Open Full Report Page
+            </a>
+        </div>
 
-        <h3>Emergency Report Form</h3>
-
-        <form action="{{ url_for('report.submit_report') }}"
-              method="POST"
-              enctype="multipart/form-data">
-
-            <input type="hidden" name="csrf_token"
-                   value="{{ csrf_token() }}">
-
-            <input type="hidden" name="report_type"
-                   value="emergency">
-
-            <div class="report-form-grid">
-
-                <div class="field">
-                    <label for="emergency_title">
-                        Emergency Title
-                    </label>
-
-                    <input type="text"
-                           id="emergency_title"
-                           name="title"
-                           placeholder="Enter emergency title"
-                           maxlength="120"
-                           required>
-                </div>
-
-                <div class="field">
-                    <label for="emergency_category">
-                        Emergency Type
-                    </label>
-
-                    <select id="emergency_category"
-                            name="category" required>
-
-                        <option value="">Select emergency type</option>
-
-                        {% for category in emergency_categories %}
-                            <option value="{{ category }}">
-                                {{ category }}
-                            </option>
-                        {% endfor %}
-
-                    </select>
-                </div>
-
-                <div class="field full-width">
-                    <label for="emergency_location">
-                        Emergency Location
-                    </label>
-
-                    <input type="text"
-                           id="emergency_location"
-                           name="location"
-                           placeholder="Enter the emergency location"
-                           maxlength="200"
-                           required>
-                </div>
-
-                <div class="field full-width">
-                    <label for="emergency_description">
-                        Description
-                    </label>
-
-                    <textarea id="emergency_description"
-                              name="description"
-                              rows="4"
-                              maxlength="3000"
-                              placeholder="Explain what happened..."
-                              required></textarea>
-                </div>
-
-                <div class="field full-width">
-                    <label for="emergency_attachments">
-                        Attach Photos or Videos
-                    </label>
-
-                    <input type="file"
-                           id="emergency_attachments"
-                           name="attachments"
-                           accept=".jpg,.jpeg,.png,.gif,.mp4,.mov,.webm"
-                           multiple>
-
-                    <small>
-                        Maximum 5 files. Each file must be 10 MB or smaller.
-                    </small>
-                </div>
-
-            </div>
-
-            <button type="submit" class="report-submit-btn">
-                Submit Emergency Report
-            </button>
-
-        </form>
+        {% include "components/structured_report_form.html" %}
     </div>
 
 </section>
@@ -444,5 +356,9 @@ Report incidents, mark yourself safe, and request help
 
 </section>
 
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/emergency_report.js') }}"></script>
 {% endblock %}
 

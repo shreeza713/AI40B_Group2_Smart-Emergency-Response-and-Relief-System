@@ -520,3 +520,25 @@ body {
         margin-top: 35px;
     }
 }
+
+.notice-bar,
+.error-bar {
+    margin: 0 0 16px;
+    padding: 11px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.4;
+}
+
+.notice-bar {
+    background-color: #e7f5ed;
+    color: #196b3b;
+    border: 1px solid #b9e4cb;
+}
+
+.error-bar {
+    background-color: #fdeceb;
+    color: #b42318;
+    border: 1px solid #f5c2be;
+}

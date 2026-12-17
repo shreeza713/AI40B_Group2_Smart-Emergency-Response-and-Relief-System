@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+
+{% block title %}{{ app_name }} — Emergency Report Confirmation{% endblock %}
+{% block header_title %}Report Confirmation{% endblock %}
+{% block header_subtitle %}Reference {{ report.reference_id }} · {{ region }}{% endblock %}
+
+{% block content %}
+<div class="section-heading">
+  <h2>Emergency Report Submitted</h2>
+  <p>Your emergency report has been recorded in RespONZa with a unique tracking reference ID.</p>
+</div>
+
+{% if report.is_duplicate %}
+<div class="duplicate-alert" role="status" style="margin-bottom: 18px;">
+  <div class="duplicate-alert__header">
+    <span class="pill pill-amber">Duplicate Notice</span>
+    <strong>Submitted as a separate report near an existing incident.</strong>
+  </div>
+  <p class="duplicate-alert__prompt" style="margin-top: 6px;">
+    This report was flagged as similar to existing report
+    <span class="ref-badge">{{ report.duplicate_of }}</span> and saved separately at your confirmation.
+  </p>
+</div>
+{% endif %}
+
+<section class="panel confirmation-card">
+  <div class="panel-header">
+    <span class="panel-title">Submission Summary</span>
+    <span class="pill pill-green">{{ report.status }}</span>
+  </div>
+
+  <div class="ref-copy-box">
+    <div>
+      <span class="ref-copy-label">UNIQUE REFERENCE ID</span>
+      <div class="ref-copy-value" id="reference-id-text">{{ report.reference_id }}</div>
+    </div>
+    <button
+      type="button"
+      class="btn btn-navy"
+      id="copy-ref-btn"
+      data-copy-target="reference-id-text"
+    >
+      Copy Reference ID
+    </button>
+  </div>
+
+  <table class="details-table">
+    <tr>
+      <th>Emergency Type</th>
+      <td>{{ report.emergency_type }}</td>
+    </tr>
+    <tr>
+      <th>Severity</th>
+      <td>
+        <span class="severity-pill severity-pill--{{ report.severity|lower }}">
+          {{ report.severity }}
+        </span>
+      </td>
+    </tr>
+    <tr>
+      <th>Submitted Date &amp; Time</th>
+      <td>{{ report.submitted_at }}</td>
+    </tr>
+    <tr>
+      <th>Reported Location</th>
+      <td>{{ report.location }}</td>
+    </tr>
+    <tr>
+      <th>GPS Coordinates</th>
+      <td>
+        {% if report.latitude is not none and report.longitude is not none %}
+          {{ "%.6f"|format(report.latitude) }}, {{ "%.6f"|format(report.longitude) }}
+        {% else %}
+          Not provided (manual location recorded)
+        {% endif %}
+      </td>
+    </tr>
+    <tr>
+      <th>Description</th>
+      <td>{{ report.description }}</td>
+    </tr>
+    {% if report.is_duplicate and report.duplicate_of %}
+    <tr>
+      <th>Related Report Reference</th>
+      <td><span class="ref-badge">{{ report.duplicate_of }}</span></td>
+    </tr>
+    {% endif %}
+  </table>
+
+  <div class="action-bar" style="margin-top: 18px;">
+    <a href="{{ url_for('report.emergency') }}" class="btn btn-coral">Submit Another Report</a>
+    <a href="{{ url_for('report.index') }}" class="btn btn-outline">Emergency Center</a>
+    <a
+      href="{{ url_for('admin.dashboard') if is_admin else url_for('dashboard.index') }}"
+      class="btn btn-outline"
+    >
+      Back to Dashboard
+    </a>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/emergency_report.js') }}"></script>
+{% endblock %}
