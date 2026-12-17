@@ -1,4 +1,4 @@
-
+```html
 {% extends "base.html" %}
 
 {% block title %}Accessibility | ResponZa{% endblock %}
@@ -150,7 +150,7 @@ function startVoiceNavigation() {
             window.location.href = "{{ url_for('report.index') }}";
         }
         else if (command.includes("history")) {
-            window.location.href = "{{ url_for('history.index') }}";
+            window.location.href = "{{ url_for('alerts.history') }}";
         }
         else if (command.includes("stop")) {
             stopVoiceNavigation();
@@ -184,4 +184,4 @@ function stopVoiceNavigation() {
 </script>
 
 {% endblock %}
-
+```

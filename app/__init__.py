@@ -42,9 +42,11 @@ def create_app(testing: bool = False) -> Flask:
         app.config["WTF_CSRF_ENABLED"] = False
     else:
         from app.models.notificationmodel import NotificationModel
+        from app.models.user import User
 
 
         with app.app_context():
+            User.ensure_schema()
             NotificationModel.ensure_schema()
 
 
@@ -69,7 +71,6 @@ def create_app(testing: bool = False) -> Flask:
     # Shared template variables derived from the active authenticated session
     @app.context_processor
     def inject_shared_data():
-
         from app.utils.heatmap import Heatmap
         from app.utils.safety_data import SafetyData
         from app.models.notificationmodel import NotificationModel
@@ -102,7 +103,6 @@ def create_app(testing: bool = False) -> Flask:
                 limit=5,
             )
             notification_count = NotificationModel.unread_count(user_id)
-
 
         is_authenticated = bool(
             session.get("user_id")

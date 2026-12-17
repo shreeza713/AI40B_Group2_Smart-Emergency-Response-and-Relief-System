@@ -2,6 +2,7 @@
 
 import re
 from datetime import datetime, timedelta
+from pathlib import Path
 
 from werkzeug.security import check_password_hash, generate_password_hash
 
@@ -18,6 +19,66 @@ class User(BaseModel):
     @property
     def table(self):
         return "users"
+
+    @staticmethod
+    def ensure_schema():
+        """Create the users table and upgrade the legacy schema if needed."""
+        schema_path = (
+            Path(__file__).resolve().parents[2] / "database" / "users.sql"
+        )
+        schema = schema_path.read_text(encoding="utf-8")
+
+        additions = {
+            "full_name": "VARCHAR(120) NOT NULL DEFAULT ''",
+            "phone": "VARCHAR(20) NULL",
+            "password_hash": "VARCHAR(255) NOT NULL DEFAULT ''",
+            "role": "VARCHAR(20) NOT NULL DEFAULT 'user'",
+            "is_verified": "TINYINT(1) NOT NULL DEFAULT 0",
+            "failed_login_attempts": "INT NOT NULL DEFAULT 0",
+            "locked_until": "DATETIME NULL",
+            "otp_hash": "VARCHAR(255) NULL",
+            "otp_purpose": "VARCHAR(32) NULL",
+            "otp_expires_at": "DATETIME NULL",
+            "otp_attempts": "INT NOT NULL DEFAULT 0",
+            "created_at": "TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP",
+            "updated_at": (
+                "TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP "
+                "ON UPDATE CURRENT_TIMESTAMP"
+            ),
+        }
+
+        connection = get_db_connection()
+        try:
+            with connection.cursor() as cursor:
+                cursor.execute(schema)
+                cursor.execute("SHOW COLUMNS FROM users")
+                columns = {
+                    list(row.values())[0] for row in cursor.fetchall()
+                }
+
+                # Rename columns created by the old Yusna database setup.
+                if "full_name" not in columns and "name" in columns:
+                    cursor.execute(
+                        "ALTER TABLE users CHANGE COLUMN name "
+                        "full_name VARCHAR(120) NOT NULL"
+                    )
+                if "password_hash" not in columns and "password" in columns:
+                    cursor.execute(
+                        "ALTER TABLE users CHANGE COLUMN password "
+                        "password_hash VARCHAR(255) NOT NULL"
+                    )
+
+                for column, definition in additions.items():
+                    if column not in columns:
+                        cursor.execute(
+                            f"ALTER TABLE users ADD COLUMN {column} {definition}"
+                        )
+            connection.commit()
+        except Exception:
+            connection.rollback()
+            raise
+        finally:
+            connection.close()
 
     @staticmethod
     def hash_password(password: str) -> str:
