@@ -5,9 +5,15 @@
   </div>
 
   <div class="topbar__actions">
+    {% include "components/language_selector.html" %}
+
     <div class="status-pill" role="status" aria-live="polite">
       <span class="status-pill__dot" aria-hidden="true"></span>
-      <span class="status-pill__text">{{ units_on_duty }} units on duty</span>
+      <span
+        class="status-pill__text"
+        data-i18n-en="{{ translate('topbar.units_on_duty', 'en', count=units_on_duty) }}"
+        data-i18n-ne="{{ translate('topbar.units_on_duty', 'ne', count=units_on_duty) }}"
+      >{{ t('topbar.units_on_duty', count=units_on_duty) }}</span>
     </div>
 
     <div class="notification-menu">
@@ -15,7 +21,7 @@
         class="notification-toggle"
         id="notification-toggle"
         type="button"
-        aria-label="Open {{ notification_count }} unread notifications"
+        aria-label="{{ t('topbar.notifications_aria', count=notification_count) }}"
         aria-expanded="false"
         aria-controls="notification-panel"
       >
@@ -35,17 +41,17 @@
         hidden
       >
         <header class="notification-panel__header">
-          <h2 id="notification-heading">Notifications ({{ notification_count }} unread)</h2>
+          <h2 id="notification-heading">{{ t('topbar.notifications_heading', count=notification_count) }}</h2>
           {% if notification_count %}
           <form action="{{ url_for('alerts.mark_all_notifications_read') }}" method="POST">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
-            <button class="notification-mark-read" type="submit">Mark all read</button>
+            <button class="notification-mark-read" type="submit">{{ t('topbar.mark_all_read') }}</button>
           </form>
           {% endif %}
           {% if notifications %}
           <form action="{{ url_for('alerts.delete_all_notifications') }}" method="POST">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
-            <button class="notification-mark-read" type="submit">Delete all</button>
+            <button class="notification-mark-read" type="submit">{{ t('topbar.delete_all') }}</button>
           </form>
           {% endif %}
         </header>
@@ -80,10 +86,10 @@
             {% endif %}
           </article>
           {% else %}
-          <p class="notification-empty">No notifications yet.</p>
+          <p class="notification-empty">{{ t('topbar.no_notifications') }}</p>
           {% endfor %}
         </div>
-        <a class="notification-panel__link" href="{{ url_for('alerts.notifications') }}">View all notifications</a>
+        <a class="notification-panel__link" href="{{ url_for('alerts.notifications') }}">{{ t('topbar.view_all_notifications') }}</a>
       </section>
     </div>
 
@@ -102,7 +108,12 @@
       class="topbar__logout-form"
     >
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
-      <button type="submit" class="topbar__logout-btn">Logout</button>
+      <button
+        type="submit"
+        class="topbar__logout-btn"
+        data-i18n-en="{{ translate('topbar.logout', 'en') }}"
+        data-i18n-ne="{{ translate('topbar.logout', 'ne') }}"
+      >{{ t('topbar.logout') }}</button>
     </form>
     {% endif %}
   </div>
