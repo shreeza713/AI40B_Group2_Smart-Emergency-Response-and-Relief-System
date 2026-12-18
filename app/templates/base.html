@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ current_lang|default('en') }}">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -15,7 +15,7 @@
 
     <div class="workspace">
       {% set header_title %}{% block header_title %}{{ app_name }}{% endblock %}{% endset %}
-      {% set header_subtitle %}{% block header_subtitle %}Smart Emergency Response &amp; Relief System · {{ region }}{% endblock %}{% endset %}
+      {% set header_subtitle %}{% block header_subtitle %}{{ t('topbar.default_subtitle') }} · {{ region }}{% endblock %}{% endset %}
       {% include "components/topbar.html" %}
 
       <main class="content">
@@ -26,6 +26,7 @@
   </div>
 
   <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/language.js') }}"></script>
   {% block scripts %}{% endblock %}
 </body>
 </html>
