@@ -1,18 +1,19 @@
 {% extends "base.html" %}
+{% from "components/emergency_icon.html" import render_emergency_icon %}
 
-{% block title %}{{ app_name }} — Preparedness Guides &amp; Training{% endblock %}
-{% block header_title %}Preparedness Guides &amp; Training{% endblock %}
-{% block header_subtitle %}Disaster safety guides, training videos, and offline downloads · {{ region }}{% endblock %}
+{% block title %}{{ app_name }} — {{ t('guides.page_title') }}{% endblock %}
+{% block header_title %}{{ t('guides.header_title') }}{% endblock %}
+{% block header_subtitle %}{{ t('guides.header_subtitle', region=region) }}{% endblock %}
 
 {% block content %}
 <div class="guides-header-row">
   <div class="section-heading" style="margin-bottom: 0;">
-    <h2>Preparedness Resources</h2>
-    <p>Browse verified disaster preparedness guides, training videos, and infographics for offline readiness.</p>
+    <h2 data-i18n-en="{{ translate('guides.heading', 'en') }}" data-i18n-ne="{{ translate('guides.heading', 'ne') }}">{{ t('guides.heading') }}</h2>
+    <p data-i18n-en="{{ translate('guides.subheading', 'en') }}" data-i18n-ne="{{ translate('guides.subheading', 'ne') }}">{{ t('guides.subheading') }}</p>
   </div>
   {% if is_admin %}
-  <a href="{{ url_for('guides.admin_manage') }}" class="btn btn-navy">
-    Manage Guides (Admin)
+  <a href="{{ url_for('guides.admin_manage') }}" class="btn btn-navy" data-i18n-en="{{ translate('guides.manage_admin', 'en') }}" data-i18n-ne="{{ translate('guides.manage_admin', 'ne') }}">
+    {{ t('guides.manage_admin') }}
   </a>
   {% endif %}
 </div>
@@ -27,7 +28,7 @@
         id="guides-search"
         name="q"
         value="{{ search_query }}"
-        placeholder="Search by title, disaster, or safety topic..."
+        placeholder="{{ t('guides.search_placeholder') }}"
       />
     </div>
 
@@ -35,7 +36,7 @@
       <label for="guides-category" class="sr-only">Filter by disaster category</label>
       <select id="guides-category" name="category">
         <option value="all" {% if selected_category == 'all' %}selected{% endif %}>
-          All Disaster Categories
+          {{ t('guides.all_categories') }}
         </option>
         {% for cat in categories %}
         <option value="{{ cat }}" {% if selected_category == cat %}selected{% endif %}>
@@ -49,7 +50,7 @@
       <label for="guides-format" class="sr-only">Filter by resource format</label>
       <select id="guides-format" name="format">
         <option value="all" {% if selected_format == 'all' %}selected{% endif %}>
-          All Formats
+          {{ t('guides.all_formats') }}
         </option>
         {% for fmt in resource_types %}
         <option value="{{ fmt }}" {% if selected_format == fmt %}selected{% endif %}>
@@ -60,9 +61,9 @@
     </div>
 
     <div class="guides-filter-form__actions">
-      <button type="submit" class="btn btn-navy">Search &amp; Filter</button>
+      <button type="submit" class="btn btn-navy" data-i18n-en="{{ translate('common.search_filter', 'en') }}" data-i18n-ne="{{ translate('common.search_filter', 'ne') }}">{{ t('common.search_filter') }}</button>
       {% if selected_category != 'all' or selected_format != 'all' or search_query %}
-      <a href="{{ url_for('guides.index') }}" class="btn btn-outline">Reset</a>
+      <a href="{{ url_for('guides.index') }}" class="btn btn-outline" data-i18n-en="{{ translate('common.reset', 'en') }}" data-i18n-ne="{{ translate('common.reset', 'ne') }}">{{ t('common.reset') }}</a>
       {% endif %}
     </div>
   </form>
@@ -72,19 +73,25 @@
     <a
       href="{{ url_for('guides.index', format=selected_format, q=search_query) }}"
       class="guides-cat-pill {% if selected_category == 'all' %}is-active{% endif %}"
+      data-i18n-en="{{ translate('common.all', 'en') }}"
+      data-i18n-ne="{{ translate('common.all', 'ne') }}"
     >
-      All
+      {{ t('common.all') }}
     </a>
     {% for cat in categories %}
+    {% set cat_icon = get_emergency_icon(cat) %}
     <a
       href="{{ url_for('guides.index', category=cat, format=selected_format, q=search_query) }}"
       class="guides-cat-pill {% if selected_category == cat %}is-active{% endif %}"
     >
-      {{ cat }}
+      {{ render_emergency_icon(cat_icon, 'emergency-icon-badge--xs') }}
+      <span data-i18n-en="{{ cat }}" data-i18n-ne="{{ cat_icon.ne.label }}">{{ cat_icon.ne.label if current_lang == 'ne' else cat }}</span>
     </a>
     {% endfor %}
   </div>
 </section>
+
+{% include "components/icon_instructions.html" %}
 
 <div id="guide-download-feedback" class="notice-bar guides-download-notice" style="display: none;" role="status"></div>
 
@@ -93,7 +100,7 @@
 <section class="panel">
   <div class="row-item">
     <div class="row-text">
-      <span class="row-title">No preparedness resources found</span>
+      <span class="row-title" data-i18n-en="{{ translate('guides.no_resources_title', 'en') }}" data-i18n-ne="{{ translate('guides.no_resources_title', 'ne') }}">{{ t('guides.no_resources_title') }}</span>
       <span class="row-sub">
         {% if search_query or selected_category != 'all' or selected_format != 'all' %}
           No guides matched your current search or filters. Try resetting filters.
@@ -110,20 +117,28 @@
 </section>
 {% else %}
   {% for category, items in grouped_resources.items() %}
+  {% set section_icon = get_emergency_icon(category) %}
   <section class="guides-category-section">
     <div class="guides-category-section__head">
-      <h3>{{ category }}</h3>
+      <div class="guides-category-section__title-wrap">
+        {{ render_emergency_icon(section_icon, 'emergency-icon-badge--sm') }}
+        <h3 data-i18n-en="{{ category }}" data-i18n-ne="{{ section_icon.ne.label }}">{{ section_icon.ne.label if current_lang == 'ne' else category }}</h3>
+      </div>
       <span class="pill pill-cream">{{ items|length }} resource{{ '' if items|length == 1 else 's' }}</span>
     </div>
 
     {% if items %}
     <div class="guides-grid">
       {% for item in items %}
+      {% set item_icon = get_emergency_icon(item.disaster_type) %}
       <article class="guide-card">
         <div class="guide-card__top">
-          <span class="guide-format-badge guide-format-badge--{{ item.resource_type|lower }}">
-            {{ item.resource_type }}
-          </span>
+          <div class="guide-card__badges">
+            {{ render_emergency_icon(item_icon, 'emergency-icon-badge--sm') }}
+            <span class="guide-format-badge guide-format-badge--{{ item.resource_type|lower }}">
+              {{ item.resource_type }}
+            </span>
+          </div>
           <span class="guide-date">{{ item.upload_date }}</span>
         </div>
 
@@ -131,20 +146,30 @@
         <p class="guide-card__desc">{{ item.description }}</p>
 
         <div class="guide-card__meta">
-          <span class="pill pill-cream">{{ item.disaster_type }}</span>
+          <span class="pill pill-cream" data-i18n-en="{{ item.disaster_type }}" data-i18n-ne="{{ item_icon.ne.label }}">{{ item_icon.ne.label if current_lang == 'ne' else item.disaster_type }}</span>
         </div>
 
         <div class="guide-card__actions">
           <a
             href="{{ url_for('guides.detail', guide_id=item.id) }}"
             class="btn btn-navy"
+            {% if item.resource_type == 'Video' %}
+              data-i18n-en="{{ translate('guides.watch_training', 'en') }}"
+              data-i18n-ne="{{ translate('guides.watch_training', 'ne') }}"
+            {% elif item.resource_type == 'Infographic' %}
+              data-i18n-en="{{ translate('guides.view_infographic', 'en') }}"
+              data-i18n-ne="{{ translate('guides.view_infographic', 'ne') }}"
+            {% else %}
+              data-i18n-en="{{ translate('guides.read_guide', 'en') }}"
+              data-i18n-ne="{{ translate('guides.read_guide', 'ne') }}"
+            {% endif %}
           >
             {% if item.resource_type == 'Video' %}
-              Watch Training
+              {{ t('guides.watch_training') }}
             {% elif item.resource_type == 'Infographic' %}
-              View Infographic
+              {{ t('guides.view_infographic') }}
             {% else %}
-              Read Guide
+              {{ t('guides.read_guide') }}
             {% endif %}
           </a>
 
@@ -153,13 +178,23 @@
             href="{{ url_for('guides.download', guide_id=item.id) }}"
             class="btn btn-outline js-guide-download"
             data-guide-title="{{ item.title }}"
+            {% if item.resource_type == 'Text' %}
+              data-i18n-en="{{ translate('guides.download_pdf', 'en') }}"
+              data-i18n-ne="{{ translate('guides.download_pdf', 'ne') }}"
+            {% elif item.resource_type == 'Infographic' %}
+              data-i18n-en="{{ translate('guides.download_image', 'en') }}"
+              data-i18n-ne="{{ translate('guides.download_image', 'ne') }}"
+            {% else %}
+              data-i18n-en="{{ translate('guides.download_video', 'en') }}"
+              data-i18n-ne="{{ translate('guides.download_video', 'ne') }}"
+            {% endif %}
           >
             {% if item.resource_type == 'Text' %}
-              Download PDF
+              {{ t('guides.download_pdf') }}
             {% elif item.resource_type == 'Infographic' %}
-              Download Image
+              {{ t('guides.download_image') }}
             {% else %}
-              Download Video
+              {{ t('guides.download_video') }}
             {% endif %}
           </a>
           {% endif %}
