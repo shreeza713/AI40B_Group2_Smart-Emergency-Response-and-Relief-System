@@ -1,0 +1,27 @@
+{% macro render_emergency_icon(icon_meta, size_class='') %}
+<span
+  class="emergency-icon-badge emergency-icon-badge--{{ icon_meta.theme }}{% if size_class %} {{ size_class }}{% endif %}"
+  role="img"
+  aria-label="{{ icon_meta.icon_label }}"
+  data-icon-key="{{ icon_meta.key }}"
+  data-i18n-aria-en="{{ icon_meta.en.icon_label }}"
+  data-i18n-aria-ne="{{ icon_meta.ne.icon_label }}"
+>
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.9"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+    focusable="false"
+  >
+    <title
+      data-i18n-title-en="{{ icon_meta.en.icon_label }}"
+      data-i18n-title-ne="{{ icon_meta.ne.icon_label }}"
+    >{{ icon_meta.icon_label }}</title>
+    {{ icon_meta.svg_markup|safe }}
+  </svg>
+</span>
+{% endmacro %}
