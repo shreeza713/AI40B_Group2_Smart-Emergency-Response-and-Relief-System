@@ -5,6 +5,7 @@ from app.controllers.admincontroller import (
     AdminLiveMapView,
     AdminLoginView,
     AdminLogoutView,
+    AdminProfileView,
     AdminView,
 )
 from app.routes.base import RouteGroup
@@ -17,6 +18,7 @@ class AdminRoutes(RouteGroup):
     routes = (
         ("/login", AdminLoginView, "login"),
         ("/dashboard", AdminView, "dashboard"),
+        ("/profile", AdminProfileView, "profile"),
         ("/live-map", AdminLiveMapView, "live_map"),
         ("/api/incidents", AdminIncidentsFeedView, "incidents_feed"),
         ("/", AdminView, "index", {"strict_slashes": False}),

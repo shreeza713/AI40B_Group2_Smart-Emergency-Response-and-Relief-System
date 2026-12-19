@@ -14,6 +14,7 @@ from flask import (
 )
 from flask.views import MethodView
 
+from app.controllers.mapcontroller import build_map_page_context
 from app.models.emergency_report import EmergencyReport
 from app.models.user import User
 from app.utils.auth_guards import admin_required
@@ -163,17 +164,12 @@ class AdminView(MethodView):
 
 
 class AdminLiveMapView(MethodView):
-    """Render the dedicated Admin Live Incident Monitoring Map view."""
+    """Render the unified Map page for administrators."""
 
     decorators = [admin_required]
 
     def get(self):
-        map_context = _build_live_map_context()
-        return render_template(
-            "admin_live_map.html",
-            active_nav="admin_map",
-            **map_context,
-        )
+        return render_template("map.html", **build_map_page_context())
 
 
 class AdminIncidentsFeedView(MethodView):

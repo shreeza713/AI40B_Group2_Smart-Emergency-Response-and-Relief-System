@@ -2,12 +2,357 @@
 
 {% block title %}{{ app_name }} — Map{% endblock %}
 {% block header_title %}Map{% endblock %}
-{% block header_subtitle %}Emergency services &amp; active incidents · {{ region }}{% endblock %}
+{% block header_subtitle %}Live incidents, safe routes &amp; nearby emergency services · {{ region }}{% endblock %}
 {% block styles %}
   <link rel="stylesheet" href="{{ url_for('static', filename='css/nearby.css') }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/admin-live-map.css') }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/map-page.css') }}" />
 {% endblock %}
 
 {% block content %}
+  <div class="section-heading">
+    <h2>Monitor All Active Incidents</h2>
+    <p>Live incident map, blocked-road safe routing, nearby emergency services, hazard reports, and the incident queue in one place.</p>
+  </div>
+
+  <section
+    class="panel live-map-section map-page-panel"
+    id="map-page-root"
+    data-feed-url="{{ url_for('map.incidents_feed') }}"
+    data-nearby-url="{{ url_for('map.nearby') }}"
+    data-csrf-token="{{ csrf_token() }}"
+    aria-label="Unified emergency map"
+  >
+    <div class="panel-header live-map-header">
+      <div>
+        <span class="panel-title">Live Incident Monitoring Map</span>
+        <span class="live-map-subtitle">Real-time MySQL emergency incidents, blocked roads, and safe routes on Google Maps</span>
+      </div>
+      <div class="live-map-status-controls">
+        <span class="live-map-count-pill" id="live-map-count">
+          {{ map_data.mapped_count }} mapped · {{ map_data.unmapped_count }} unmapped
+        </span>
+        <span class="live-map-refresh-time" id="live-map-updated">
+          Updated: {{ refreshed_at }}
+        </span>
+        <button type="button" class="btn btn-outline" id="live-map-refresh-btn">
+          Refresh Now
+        </button>
+        <button
+          type="button"
+          class="btn btn-navy"
+          id="live-map-auto-toggle"
+          data-enabled="1"
+        >
+          Auto-Refresh: ON (15s)
+        </button>
+      </div>
+    </div>
+
+    {% if map_error %}
+    <div class="error-bar" style="margin: 12px 18px 0;">
+      Unable to load live incident coordinates from MySQL right now. Please try refreshing.
+    </div>
+    {% endif %}
+
+    <!-- Filter by Type, Status, and Region -->
+    <form
+      method="GET"
+      action="{{ url_for('map.index') }}"
+      class="live-map-filters"
+      id="live-map-filter-form"
+    >
+      <div class="live-map-filter-field">
+        <label for="map-filter-type">Emergency Type</label>
+        <select id="map-filter-type" name="type">
+          <option value="all" {% if selected_type == 'all' %}selected{% endif %}>
+            All Emergency Types
+          </option>
+          {% for etype in emergency_types %}
+          <option value="{{ etype }}" {% if selected_type == etype %}selected{% endif %}>
+            {{ etype }}
+          </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="live-map-filter-field">
+        <label for="map-filter-status">Incident Status</label>
+        <select id="map-filter-status" name="status">
+          <option value="active" {% if selected_status == 'active' %}selected{% endif %}>
+            Active (Unresolved)
+          </option>
+          <option value="all" {% if selected_status == 'all' %}selected{% endif %}>
+            All Statuses
+          </option>
+          {% for st in status_choices %}
+          <option value="{{ st }}" {% if selected_status|lower == st|lower %}selected{% endif %}>
+            {{ st }}
+          </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="live-map-filter-field live-map-filter-region">
+        <label for="map-filter-region">Region / Location</label>
+        <input
+          type="text"
+          id="map-filter-region"
+          name="region"
+          value="{{ selected_region }}"
+          placeholder="Filter by region, ward, or city..."
+        />
+      </div>
+
+      <div class="live-map-filter-actions">
+        <button type="submit" class="btn btn-coral">Apply Filters</button>
+        <button type="button" class="btn btn-outline" id="live-map-reset-btn">Reset</button>
+      </div>
+    </form>
+
+    <div class="live-map-region-chips" aria-label="Quick region filters">
+      <span class="live-map-chip-label">Quick Region:</span>
+      {% for reg in ('', 'Kathmandu', 'Lalitpur', 'Bhaktapur', 'Pokhara', 'Chitwan') %}
+      <button
+        type="button"
+        class="guides-cat-pill js-region-chip {% if selected_region|lower == reg|lower %}is-active{% endif %}"
+        data-region="{{ reg }}"
+      >
+        {{ reg if reg else 'All Regions' }}
+      </button>
+      {% endfor %}
+    </div>
+
+    <!-- Map + Selected Incident Details Panel -->
+    <div class="live-map-workspace">
+      <div class="live-map-canvas-wrap">
+        <div
+          id="unified-map"
+          class="live-map-canvas map-page-canvas"
+          aria-label="Interactive Google Map of incidents, blocked roads, and safe routes"
+        >
+          {% if not google_maps_api_key %}
+          <div class="map-offline-fallback">
+            Google Maps is not configured. Add <code>GOOGLE_MAPS_API_KEY</code> to your
+            <code>.env</code> file to show the interactive map. Incident, route, and nearby-service
+            lists still work below.
+          </div>
+          {% endif %}
+        </div>
+        <div id="live-map-empty-banner" class="live-map-empty-banner" style="display: none;">
+          No GPS-mapped incidents match the selected filters.
+        </div>
+        <div class="live-map-legend">
+          <span><strong>Map Legend:</strong></span>
+          <span class="legend-dot-item"><i class="sev-dot sev-dot--critical"></i> Critical</span>
+          <span class="legend-dot-item"><i class="sev-dot sev-dot--high"></i> High</span>
+          <span class="legend-dot-item"><i class="sev-dot sev-dot--medium"></i> Medium</span>
+          <span class="legend-dot-item"><i class="sev-dot sev-dot--low"></i> Low</span>
+          <span class="legend-dot-item"><i class="legend-line legend-line--blocked"></i> Blocked road</span>
+          <span class="legend-dot-item"><i class="legend-line legend-line--safe"></i> Safe route</span>
+          <span class="legend-dot-item"><i class="legend-dot legend-dot--nearby"></i> Nearby service</span>
+        </div>
+      </div>
+
+      <aside class="live-map-inspector" aria-label="Selected incident details">
+        <div class="live-map-inspector__head">
+          <h4>Incident Inspector</h4>
+          <span class="pill pill-cream" id="inspector-badge">Select a marker</span>
+        </div>
+
+        <div id="inspector-placeholder" class="live-map-inspector__empty">
+          Click any marker on the map (or an incident below) to inspect its reference ID, type, severity, description, location, timestamp, status, and assigned resources.
+        </div>
+
+        <div id="inspector-details" class="live-map-inspector__details" style="display: none;">
+          <div class="inspector-row">
+            <span class="inspector-label">Reference ID</span>
+            <span class="ref-badge" id="ins-ref"></span>
+          </div>
+          <div class="inspector-row">
+            <span class="inspector-label">Emergency Type</span>
+            <strong id="ins-type"></strong>
+          </div>
+          <div class="inspector-row">
+            <span class="inspector-label">Severity</span>
+            <span id="ins-severity"></span>
+          </div>
+          <div class="inspector-row">
+            <span class="inspector-label">Current Status</span>
+            <span class="pill pill-amber" id="ins-status"></span>
+          </div>
+          <div class="inspector-row">
+            <span class="inspector-label">Location</span>
+            <span id="ins-location"></span>
+          </div>
+          <div class="inspector-row">
+            <span class="inspector-label">GPS Coordinates</span>
+            <span id="ins-coords"></span>
+          </div>
+          <div class="inspector-row">
+            <span class="inspector-label">Submitted At</span>
+            <span id="ins-submitted"></span>
+          </div>
+          <div class="inspector-row">
+            <span class="inspector-label">Assigned Resources</span>
+            <span id="ins-resources"></span>
+          </div>
+          <div class="inspector-desc-box">
+            <span class="inspector-label">Description</span>
+            <p id="ins-description"></p>
+          </div>
+        </div>
+
+        <div class="live-map-queue">
+          <div class="live-map-queue__title">Matching GPS Incidents</div>
+          <div id="live-map-incident-list" class="live-map-queue__list"></div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Safe Route Navigation + Blocked Roads -->
+    <div class="map-navigation-grid" id="safe-route">
+      <div class="map-navigation-card">
+        <div class="map-navigation-head">
+          <h3>Safe route navigation</h3>
+          <span class="pill pill-cream">Avoids blocked roads</span>
+        </div>
+
+        <form method="GET" action="{{ url_for('map.index') }}#safe-route" class="map-route-form">
+          <div class="map-route-field">
+            <label for="route-start">Start location</label>
+            <select id="route-start" name="start">
+              {% for loc in navigation.nodes %}
+              <option value="{{ loc.node_id }}" {% if loc.node_id == start_id %}selected{% endif %}>
+                {{ loc.name }} ({{ loc.area }})
+              </option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="map-route-field">
+            <label for="route-end">Destination</label>
+            <select id="route-end" name="end">
+              {% for loc in navigation.nodes %}
+              <option value="{{ loc.node_id }}" {% if loc.node_id == end_id %}selected{% endif %}>
+                {{ loc.name }} ({{ loc.area }})
+              </option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="map-route-modes">
+            <label class="map-route-mode">
+              <input type="radio" name="mode" value="walking" {% if travel_mode == 'walking' %}checked{% endif %}>
+              <span>Walking</span>
+            </label>
+            <label class="map-route-mode">
+              <input type="radio" name="mode" value="vehicle" {% if travel_mode == 'vehicle' %}checked{% endif %}>
+              <span>Vehicle</span>
+            </label>
+          </div>
+
+          {% if navigation.route.found %}
+          <div class="map-route-eta">
+            <div class="map-route-eta__time">
+              {{ navigation.route.eta_minutes }} min · {{ navigation.route.total_distance_km }} km
+            </div>
+            <div class="map-route-eta__note">
+              &#9888; avoids {{ blocked_segments|length }} blocked road{{ 's' if blocked_segments|length != 1 else '' }}
+            </div>
+          </div>
+          {% else %}
+          <div class="map-route-eta map-route-eta--warning">
+            &#9888; No open route available between the selected points.
+          </div>
+          {% endif %}
+
+          <button type="submit" class="btn btn-coral map-route-submit">Safe Route</button>
+        </form>
+
+        {% if blocked_segments %}
+        <div class="map-blocked-list">
+          <h4>Currently blocked roads ({{ blocked_segments|length }})</h4>
+          <ul>
+            {% for seg in blocked_segments %}
+            <li>
+              <strong>{{ seg.road_name }}</strong>
+              <span>{{ seg.hazard_reason or 'Blocked' }}</span>
+            </li>
+            {% endfor %}
+          </ul>
+        </div>
+        {% endif %}
+      </div>
+
+      <div class="map-navigation-card">
+        <h3>Report a blocked road</h3>
+        <p class="map-navigation-help">
+          Blocked roads are skipped when the safe route is calculated. Reset clears every reported block.
+        </p>
+
+        <form
+          method="POST"
+          action="{{ url_for('map.report_hazard') }}"
+          class="map-hazard-form"
+        >
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="start" value="{{ start_id }}">
+          <input type="hidden" name="end" value="{{ end_id }}">
+          <input type="hidden" name="mode" value="{{ travel_mode }}">
+
+          <div class="map-route-field">
+            <label for="hazard-segment">Road segment</label>
+            <select id="hazard-segment" name="segment_id" required>
+              {% for seg in navigation.segments %}
+              <option value="{{ seg.segment_id }}">
+                {{ seg.road_name }}{% if seg.is_blocked %} (already blocked){% endif %}
+              </option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="map-route-field">
+            <label for="hazard-title">Hazard title</label>
+            <input
+              type="text"
+              id="hazard-title"
+              name="hazard_title"
+              maxlength="120"
+              value="Blocked Road"
+              required
+            >
+          </div>
+
+          <div class="map-route-field">
+            <label for="hazard-location">Location name</label>
+            <input
+              type="text"
+              id="hazard-location"
+              name="location_name"
+              maxlength="160"
+              placeholder="Example: Thamel Chowk, Kathmandu"
+            >
+          </div>
+
+          <button type="submit" class="btn btn-coral">Report blocked road</button>
+        </form>
+
+        <form
+          method="POST"
+          action="{{ url_for('map.reset_hazards') }}"
+          class="map-reset-form"
+        >
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="start" value="{{ start_id }}">
+          <input type="hidden" name="end" value="{{ end_id }}">
+          <input type="hidden" name="mode" value="{{ travel_mode }}">
+          <button type="submit" class="btn btn-outline">Reset all blocked roads</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
   <section class="panel nearby-panel" aria-labelledby="nearby-heading">
     <div class="panel-header">
       <div>
@@ -72,7 +417,7 @@
       <span class="pill pill-amber">{{ pending_hazards|length }} Pending</span>
     </div>
 
-    {% for hazard in hazard_reports %}
+    {% for hazard in hazards %}
       <div class="row-item">
         <div class="row-text">
           <span class="row-title">{{ hazard.title }}</span>
@@ -81,7 +426,7 @@
           <span class="row-sub">{{ hazard.description }}</span>
           <span class="row-sub">Submitted: {{ hazard.created_at }}</span>
           <strong>Status: {{ hazard.status }}</strong>
-          {% for attachment in hazard.attachments %}
+          {% for attachment in hazard.get('attachments', []) %}
             <a href="{{ url_for('static', filename='uploads/' + attachment) }}"
                target="_blank" rel="noopener">View attachment</a>
           {% endfor %}
@@ -94,5 +439,10 @@
 {% endblock %}
 
 {% block scripts %}
-  <script src="{{ url_for('static', filename='js/nearby.js') }}" defer></script>
+  {% if google_maps_api_key %}
+  <script src="https://maps.googleapis.com/maps/api/js?key={{ google_maps_api_key|urlencode }}&libraries=places"></script>
+  {% endif %}
+  <script id="map-page-data" type="application/json">{{ page_data|tojson }}</script>
+  <script src="{{ url_for('static', filename='js/map_page.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/nearby.js') }}"></script>
 {% endblock %}

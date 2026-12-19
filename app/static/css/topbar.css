@@ -9,7 +9,7 @@
   background: transparent;
   border: 1px solid transparent;
   border-radius: 999px;
-  padding: 0.25rem 0.6rem 0.25rem 0.25rem;
+  padding: 0.25rem 0.65rem 0.25rem 0.25rem;
   color: inherit;
   text-align: left;
   cursor: pointer;
@@ -65,7 +65,7 @@
   position: absolute;
   top: calc(100% + 0.5rem);
   right: 0;
-  min-width: 11.5rem;
+  min-width: 12rem;
   padding: 0.35rem;
   border-radius: 0.625rem;
   background-color: #1e293b;
@@ -82,7 +82,7 @@
   display: flex;
   align-items: center;
   width: 100%;
-  padding: 0.5rem 0.75rem;
+  padding: 0.55rem 0.75rem;
   border: 0;
   border-radius: 0.4rem;
   background: transparent;

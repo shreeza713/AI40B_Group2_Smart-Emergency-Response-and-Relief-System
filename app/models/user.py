@@ -604,3 +604,61 @@ class User(BaseModel):
             raise
         finally:
             connection.close()
+
+    @staticmethod
+    def get_initials(full_name: str) -> str:
+        parts = [p[0].upper() for p in (full_name or "").strip().split() if p]
+        return "".join(parts[:2]) or "U"
+
+    @staticmethod
+    def update_profile(user_id: int, full_name: str, phone: str, department: str = "") -> None:
+        clean_name = (full_name or "").strip()
+        clean_phone = User.normalize_phone(phone) or None
+        clean_department = (department or "").strip() or None
+
+        connection = get_db_connection()
+        try:
+            with connection.cursor() as cursor:
+                cursor.execute(
+                    """
+                    UPDATE users
+                    SET full_name = %s,
+                        phone = %s,
+                        department = %s
+                    WHERE id = %s
+                    """,
+                    (clean_name, clean_phone, clean_department, user_id),
+                )
+            connection.commit()
+        except Exception:
+            connection.rollback()
+            raise
+        finally:
+            connection.close()
+
+    @staticmethod
+    def update_settings(user_id: int, theme_preference: str = "dark", email_alerts: bool = True) -> None:
+        safe_theme = (
+            theme_preference
+            if theme_preference in {"light", "dark", "system"}
+            else "dark"
+        )
+
+        connection = get_db_connection()
+        try:
+            with connection.cursor() as cursor:
+                cursor.execute(
+                    """
+                    UPDATE users
+                    SET theme_preference = %s,
+                        email_alerts = %s
+                    WHERE id = %s
+                    """,
+                    (safe_theme, 1 if email_alerts else 0, user_id),
+                )
+            connection.commit()
+        except Exception:
+            connection.rollback()
+            raise
+        finally:
+            connection.close()

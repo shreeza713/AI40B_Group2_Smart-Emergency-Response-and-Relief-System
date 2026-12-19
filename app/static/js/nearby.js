@@ -42,7 +42,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const directions = document.createElement("a");
         directions.className = "nearby-card__directions";
-        directions.href = `https://www.openstreetmap.org/directions?engine=fossgis_osrm_car&route=${origin.lat},${origin.lng};${nearest.lat},${nearest.lng}`;
+        directions.href = `https://www.google.com/maps/dir/?api=1&origin=${origin.lat},${origin.lng}&destination=${nearest.lat},${nearest.lng}&travelmode=driving`;
         directions.target = "_blank";
         directions.rel = "noopener noreferrer";
         directions.textContent = "Get directions";
@@ -120,6 +120,9 @@ document.addEventListener("DOMContentLoaded", () => {
       try {
         const data = await searchNearbyServices(origin.lat, origin.lng);
         renderResults(data.services, origin);
+        if (window.ResponZaMap && typeof window.ResponZaMap.showNearbyServices === "function") {
+          window.ResponZaMap.showNearbyServices(origin, data.services);
+        }
         status.textContent = `Showing the nearest services within 10 km (${data.result_count} map results checked).`;
       } catch (error) {
         status.textContent = error.name === "AbortError"

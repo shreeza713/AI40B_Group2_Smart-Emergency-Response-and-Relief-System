@@ -32,6 +32,9 @@ class Config:
     TWILIO_AUTH_TOKEN = os.environ.get("TWILIO_AUTH_TOKEN", "")
     TWILIO_SMS_FROM = os.environ.get("TWILIO_SMS_FROM", "")
 
+    # Google Maps JavaScript API key used by the Map page
+    GOOGLE_MAPS_API_KEY = os.environ.get("GOOGLE_MAPS_API_KEY", "").strip()
+
     # Duplicate emergency report detection settings
     DUPLICATE_REPORT_WINDOW_MINUTES = int(
         os.environ.get("DUPLICATE_REPORT_WINDOW_MINUTES", "60")
