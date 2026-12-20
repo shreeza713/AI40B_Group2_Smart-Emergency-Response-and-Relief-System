@@ -1,4 +1,4 @@
-<aside class="sidebar" aria-label="Primary Navigation">
+<aside class="sidebar" aria-label="{{ t('nav.primary_aria') }}">
   <div class="sidebar__brand">
     <a href="{{ url_for('admin.dashboard') if is_admin else url_for('dashboard.index') }}" class="sidebar__logo-box" aria-label="ResponZa Home">
       <img
@@ -9,7 +9,7 @@
     </a>
   </div>
 
-  <nav class="sidebar__nav" aria-label="Main sections">
+  <nav class="sidebar__nav" aria-label="{{ t('nav.sections_aria') }}">
     <ul class="sidebar__list">
       {% if not is_admin %}
       <li class="sidebar__item">
@@ -20,7 +20,7 @@
             <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
             <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
           </svg>
-          <span class="sidebar__label">Dashboard</span>
+          <span class="sidebar__label" data-i18n-en="{{ translate('nav.dashboard', 'en') }}" data-i18n-ne="{{ translate('nav.dashboard', 'ne') }}">{{ t('nav.dashboard') }}</span>
         </a>
       </li>
       {% endif %}
@@ -34,7 +34,7 @@
             <line x1="16" y1="17" x2="8" y2="17"></line>
             <polyline points="10 9 9 9 8 9"></polyline>
           </svg>
-          <span class="sidebar__label">Report</span>
+          <span class="sidebar__label" data-i18n-en="{{ translate('nav.report', 'en') }}" data-i18n-ne="{{ translate('nav.report', 'ne') }}">{{ t('nav.report') }}</span>
         </a>
       </li>
 
@@ -45,7 +45,7 @@
             <line x1="8" y1="2" x2="8" y2="18"></line>
             <line x1="16" y1="6" x2="16" y2="22"></line>
           </svg>
-          <span class="sidebar__label">Map</span>
+          <span class="sidebar__label" data-i18n-en="{{ translate('nav.map', 'en') }}" data-i18n-ne="{{ translate('nav.map', 'ne') }}">{{ t('nav.map') }}</span>
         </a>
       </li>
 
@@ -56,7 +56,7 @@
             <line x1="12" y1="9" x2="12" y2="13"></line>
             <line x1="12" y1="17" x2="12.01" y2="17"></line>
           </svg>
-          <span class="sidebar__label">Incidents</span>
+          <span class="sidebar__label" data-i18n-en="{{ translate('nav.incidents', 'en') }}" data-i18n-ne="{{ translate('nav.incidents', 'ne') }}">{{ t('nav.incidents') }}</span>
         </a>
       </li>
 
@@ -66,7 +66,7 @@
             <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
             <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
           </svg>
-          <span class="sidebar__label">Alerts</span>
+          <span class="sidebar__label" data-i18n-en="{{ translate('nav.alerts', 'en') }}" data-i18n-ne="{{ translate('nav.alerts', 'ne') }}">{{ t('nav.alerts') }}</span>
         </a>
       </li>
 
@@ -76,7 +76,7 @@
             <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
             <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
           </svg>
-          <span class="sidebar__label">Guides</span>
+          <span class="sidebar__label" data-i18n-en="{{ translate('nav.guides', 'en') }}" data-i18n-ne="{{ translate('nav.guides', 'ne') }}">{{ t('nav.guides') }}</span>
         </a>
       </li>
 
@@ -87,7 +87,7 @@
             <circle cx="12" cy="12" r="3"></circle>
             <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
           </svg>
-          <span class="sidebar__label">Admin</span>
+          <span class="sidebar__label" data-i18n-en="{{ translate('nav.admin', 'en') }}" data-i18n-ne="{{ translate('nav.admin', 'ne') }}">{{ t('nav.admin') }}</span>
         </a>
       </li>
 
@@ -97,7 +97,7 @@
             <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
             <circle cx="12" cy="10" r="3"></circle>
           </svg>
-          <span class="sidebar__label">Live Map</span>
+          <span class="sidebar__label" data-i18n-en="{{ translate('nav.admin_map', 'en') }}" data-i18n-ne="{{ translate('nav.admin_map', 'ne') }}">{{ t('nav.admin_map') }}</span>
         </a>
       </li>
 
@@ -117,7 +117,7 @@
           <svg class="sidebar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
           </svg>
-          <span class="sidebar__label">Security</span>
+          <span class="sidebar__label" data-i18n-en="{{ translate('nav.security', 'en') }}" data-i18n-ne="{{ translate('nav.security', 'ne') }}">{{ t('nav.security') }}</span>
         </a>
       </li>
 
