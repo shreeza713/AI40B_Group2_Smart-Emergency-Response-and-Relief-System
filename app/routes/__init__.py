@@ -4,6 +4,9 @@ Register all route blueprints here.
 """
 
 from app.routes.admin import admin_bp
+from app.routes.adminannouncements import admin_announcements_bp
+from app.routes.adminreports import admin_reports_bp
+from app.routes.adminusers import admin_users_bp
 from app.routes.alerts import alerts_bp
 from app.routes.auth import auth_bp
 from app.routes.cachedfacilities import cached_facilities_bp
@@ -12,26 +15,39 @@ from app.routes.dashboard import dashboard_bp
 from app.routes.guides import guides_bp
 from app.routes.incidents import incidents_bp
 from app.routes.map import map_bp
+from app.routes.offlinereport import offline_report_bp
 from app.routes.report import report_bp
 from app.routes.security import security_bp
 from app.routes.tracking import tracking_bp
 from app.routes.responders import responders_bp
+<<<<<<< Updated upstream
 from app.routes.accessibility import accessibility_bp
 from app.routes.victimlocation import victim_location_bp
+=======
+from app.routes.userroutes import user_bp
+>>>>>>> Stashed changes
 
 ALL_BLUEPRINTS = [
     auth_bp,
     cached_facilities_bp,
     dashboard_bp,
     report_bp,
+    offline_report_bp,
     map_bp,
     incidents_bp,
     alerts_bp,
     admin_bp,
+    admin_users_bp,
+    admin_reports_bp,
+    admin_announcements_bp,
     guides_bp,
     security_bp,
     tracking_bp,
     responders_bp,
+<<<<<<< Updated upstream
     accessibility_bp,
     victim_location_bp,
+=======
+    user_bp,
+>>>>>>> Stashed changes
 ]

@@ -1,5 +1,6 @@
 
 <!DOCTYPE html>
+<<<<<<< Updated upstream
 <html lang="{{ current_lang|default('en') }}">
 <head>
     <meta charset="UTF-8" />
@@ -16,6 +17,38 @@
           href="{{ url_for('static', filename='css/accessibility.css') }}">
 
     {% block styles %}{% endblock %}
+=======
+<html
+  lang="en"
+  data-theme="{{ theme_preference or 'light' }}"
+  data-theme-mode="{{ theme_preference or 'light' }}"
+  data-font="{{ font_scale or 'normal' }}"
+  data-reduce-motion="{{ 'true' if reduce_motion else 'false' }}"
+>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}{{ app_name }}{% endblock %}</title>
+  <script>
+    // Apply the saved or previewed theme before paint to avoid a flash.
+    (function () {
+      var root = document.documentElement;
+      var stored = null;
+      try { stored = localStorage.getItem("responza-theme"); } catch (e) {}
+      var mode = stored || root.getAttribute("data-theme-mode") || root.getAttribute("data-theme") || "light";
+      root.setAttribute("data-theme-mode", mode);
+      var resolved = mode;
+      if (mode === "system") {
+        resolved = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      root.setAttribute("data-theme", resolved);
+    })();
+  </script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/sidepanel.css') }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/header.css') }}" />
+  {% block styles %}{% endblock %}
+>>>>>>> Stashed changes
 </head>
 
 <body class="
@@ -23,6 +56,7 @@
     {% if session.get('high_contrast') %}high-contrast{% endif %}
 ">
 
+<<<<<<< Updated upstream
     <div class="layout">
 
         {% include "components/sidebar.html" %}
@@ -48,12 +82,46 @@
             </main>
 
         </div>
+=======
+      <main class="content">
+        {% if active_announcements %}
+          <div class="site-announcements" role="status" aria-label="Site announcements">
+            {% for notice in active_announcements %}
+              <div class="site-announcement site-announcement--{{ notice.severity }}">
+                <strong>{{ notice.title }}</strong>
+                <span>{{ notice.message }}</span>
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+        {% include "components/flash_messages.html" %}
+        {% block content %}{% endblock %}
+      </main>
+>>>>>>> Stashed changes
     </div>
 
+<<<<<<< Updated upstream
     <script src="{{ url_for('static', filename='js/script.js') }}"></script>
     <script src="{{ url_for('static', filename='js/language.js') }}"></script>
 
     {% block scripts %}{% endblock %}
+=======
+  <div class="confirm-modal" id="logout-confirm" hidden role="dialog" aria-modal="true" aria-labelledby="logout-confirm-title" aria-describedby="logout-confirm-desc">
+    <div class="confirm-modal__backdrop" data-logout-cancel></div>
+    <div class="confirm-modal__box">
+      <h2 class="confirm-modal__title" id="logout-confirm-title">Do you really want to sign out?</h2>
+      <p class="confirm-modal__text" id="logout-confirm-desc">You will need to sign in again to access your account.</p>
+      <div class="confirm-modal__actions">
+        <button type="button" class="confirm-modal__btn confirm-modal__btn--danger" id="logout-confirm-yes">Yes, sign out</button>
+        <button type="button" class="confirm-modal__btn confirm-modal__btn--ghost" id="logout-confirm-no">No, stay signed in</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+  {% block scripts %}{% endblock %}
+>>>>>>> Stashed changes
 </body>
 </html>
 

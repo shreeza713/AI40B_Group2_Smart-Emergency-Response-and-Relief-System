@@ -34,8 +34,12 @@ class User(BaseModel):
             "department": "VARCHAR(100) NULL",
             "password_hash": "VARCHAR(255) NOT NULL DEFAULT ''",
             "role": "VARCHAR(20) NOT NULL DEFAULT 'user'",
-            "theme_preference": "VARCHAR(20) NOT NULL DEFAULT 'dark'",
+            "theme_preference": "VARCHAR(20) NOT NULL DEFAULT 'light'",
             "email_alerts": "TINYINT(1) NOT NULL DEFAULT 1",
+            "sms_alerts": "TINYINT(1) NOT NULL DEFAULT 0",
+            "font_scale": "VARCHAR(10) NOT NULL DEFAULT 'normal'",
+            "reduce_motion": "TINYINT(1) NOT NULL DEFAULT 0",
+            "profile_photo": "VARCHAR(255) NULL",
             "is_verified": "TINYINT(1) NOT NULL DEFAULT 0",
             "failed_login_attempts": "INT NOT NULL DEFAULT 0",
             "locked_until": "DATETIME NULL",
@@ -322,17 +326,28 @@ class User(BaseModel):
         finally:
             connection.close()
 
+    ALLOWED_THEMES = {"light", "dark", "system", "high-contrast", "warm"}
+    ALLOWED_FONT_SCALES = {"normal", "large"}
+
     @staticmethod
     def update_settings(
         user_id: int,
-        theme_preference: str = "dark",
+        theme_preference: str = "light",
         email_alerts: bool = True,
+        sms_alerts: bool = False,
+        font_scale: str = "normal",
+        reduce_motion: bool = False,
     ) -> None:
         """Update a user's account preferences."""
         safe_theme = (
             theme_preference
-            if theme_preference in {"light", "dark", "system"}
-            else "dark"
+            if theme_preference in User.ALLOWED_THEMES
+            else "light"
+        )
+        safe_font = (
+            font_scale
+            if font_scale in User.ALLOWED_FONT_SCALES
+            else "normal"
         )
 
         connection = get_db_connection()
@@ -342,10 +357,37 @@ class User(BaseModel):
                     """
                     UPDATE users
                     SET theme_preference = %s,
-                        email_alerts = %s
+                        email_alerts = %s,
+                        sms_alerts = %s,
+                        font_scale = %s,
+                        reduce_motion = %s
                     WHERE id = %s
                     """,
-                    (safe_theme, 1 if email_alerts else 0, user_id),
+                    (
+                        safe_theme,
+                        1 if email_alerts else 0,
+                        1 if sms_alerts else 0,
+                        safe_font,
+                        1 if reduce_motion else 0,
+                        user_id,
+                    ),
+                )
+            connection.commit()
+        except Exception:
+            connection.rollback()
+            raise
+        finally:
+            connection.close()
+
+    @staticmethod
+    def update_profile_photo(user_id: int, filename) -> None:
+        """Save or clear the user's profile photo filename."""
+        connection = get_db_connection()
+        try:
+            with connection.cursor() as cursor:
+                cursor.execute(
+                    "UPDATE users SET profile_photo = %s WHERE id = %s",
+                    (filename or None, user_id),
                 )
             connection.commit()
         except Exception:
@@ -636,29 +678,146 @@ class User(BaseModel):
         finally:
             connection.close()
 
+    # ------------------------------------------------------------------
+    # Admin account controls (used only by admin-only routes)
+    # ------------------------------------------------------------------
     @staticmethod
-    def update_settings(user_id: int, theme_preference: str = "dark", email_alerts: bool = True) -> None:
-        safe_theme = (
-            theme_preference
-            if theme_preference in {"light", "dark", "system"}
-            else "dark"
-        )
+    def admin_list(search: str = "", status: str = "all") -> list:
+        """List user accounts for the Admin User Management page."""
+        where_clauses = []
+        params = []
 
+        clean_search = (search or "").strip()
+        if clean_search:
+            like = f"%{clean_search}%"
+            where_clauses.append(
+                "(full_name LIKE %s OR email LIKE %s OR COALESCE(phone, '') LIKE %s)"
+            )
+            params.extend([like, like, like])
+
+        clean_status = (status or "all").strip().lower()
+        if clean_status == "verified":
+            where_clauses.append("is_verified = 1")
+        elif clean_status == "pending":
+            where_clauses.append("is_verified = 0")
+        elif clean_status == "locked":
+            where_clauses.append("locked_until IS NOT NULL AND locked_until > NOW()")
+        elif clean_status == "admin":
+            where_clauses.append("role = 'admin'")
+
+        where_sql = f"WHERE {' AND '.join(where_clauses)}" if where_clauses else ""
+        sql = f"""
+            SELECT id, full_name, email, phone, department, role, is_verified,
+                   failed_login_attempts, locked_until, created_at,
+                   (SELECT COUNT(*) FROM emergency_reports er
+                    WHERE er.user_id = users.id) AS report_count
+            FROM users
+            {where_sql}
+            ORDER BY created_at DESC, id DESC
+        """
+
+        connection = get_db_connection()
+        try:
+            with connection.cursor() as cursor:
+                cursor.execute(sql, tuple(params))
+                return list(cursor.fetchall())
+        finally:
+            connection.close()
+
+    @staticmethod
+    def admin_get_counts() -> dict:
+        """Return account totals for the Admin Dashboard."""
         connection = get_db_connection()
         try:
             with connection.cursor() as cursor:
                 cursor.execute(
                     """
-                    UPDATE users
-                    SET theme_preference = %s,
-                        email_alerts = %s
-                    WHERE id = %s
-                    """,
-                    (safe_theme, 1 if email_alerts else 0, user_id),
+                    SELECT COUNT(*) AS total_users,
+                           COALESCE(SUM(is_verified = 1), 0) AS verified_users,
+                           COALESCE(SUM(is_verified = 0), 0) AS pending_users,
+                           COALESCE(SUM(locked_until IS NOT NULL AND locked_until > NOW()), 0) AS locked_users
+                    FROM users
+                    """
+                )
+                row = cursor.fetchone() or {}
+                return {
+                    "total_users": int(row.get("total_users") or 0),
+                    "verified_users": int(row.get("verified_users") or 0),
+                    "pending_users": int(row.get("pending_users") or 0),
+                    "locked_users": int(row.get("locked_users") or 0),
+                }
+        finally:
+            connection.close()
+
+    @staticmethod
+    def admin_set_verified(user_id: int, verified: bool) -> bool:
+        """Verify or unverify a regular user account."""
+        connection = get_db_connection()
+        try:
+            with connection.cursor() as cursor:
+                affected = cursor.execute(
+                    "UPDATE users SET is_verified = %s WHERE id = %s AND role != 'admin'",
+                    (1 if verified else 0, user_id),
                 )
             connection.commit()
+            return affected > 0
         except Exception:
             connection.rollback()
             raise
         finally:
             connection.close()
+
+    @staticmethod
+    def admin_unlock(user_id: int) -> bool:
+        """Clear a locked account and reset failed login attempts."""
+        connection = get_db_connection()
+        try:
+            with connection.cursor() as cursor:
+                affected = cursor.execute(
+                    "UPDATE users SET failed_login_attempts = 0, locked_until = NULL WHERE id = %s",
+                    (user_id,),
+                )
+            connection.commit()
+            return affected > 0
+        except Exception:
+            connection.rollback()
+            raise
+        finally:
+            connection.close()
+
+    @staticmethod
+    def admin_delete(user_id: int) -> tuple[bool, str]:
+        """Delete a regular user account that has no emergency reports."""
+        connection = get_db_connection()
+        try:
+            with connection.cursor() as cursor:
+                cursor.execute(
+                    "SELECT id, role FROM users WHERE id = %s LIMIT 1", (user_id,)
+                )
+                user = cursor.fetchone()
+                if not user:
+                    return False, "User account not found."
+                if user.get("role") == "admin":
+                    return False, "The administrator account cannot be deleted."
+
+                cursor.execute(
+                    "SELECT COUNT(*) AS total FROM emergency_reports WHERE user_id = %s",
+                    (user_id,),
+                )
+                report_count = int((cursor.fetchone() or {}).get("total") or 0)
+                if report_count > 0:
+                    return (
+                        False,
+                        f"This user has {report_count} emergency report(s). Delete those reports first.",
+                    )
+
+                cursor.execute("DELETE FROM users WHERE id = %s", (user_id,))
+            connection.commit()
+            return True, "User account deleted."
+        except Exception:
+            connection.rollback()
+            raise
+        finally:
+            connection.close()
+
+

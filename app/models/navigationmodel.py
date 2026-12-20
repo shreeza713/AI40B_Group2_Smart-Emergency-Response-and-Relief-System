@@ -5,7 +5,7 @@ database tables. Blocked roads reported from the map page stay active for
 the running server until the user resets them.
 """
 
-# Kathmandu Valley safe points with real GPS coordinates for Google Maps.
+# Kathmandu Valley safe points with real GPS coordinates for OpenStreetMap.
 _NODES = [
     {
         "node_id": 1,

@@ -1,0 +1,157 @@
+/* =========================================================
+   Feature 2.4: Offline emergency reporting
+   ========================================================= */
+
+.offline-status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border-radius: 10px;
+  border: 1px solid #bbf7d0;
+  background: #f0fdf4;
+  color: #166534;
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 18px;
+}
+
+.offline-status--offline {
+  border-color: #fed7aa;
+  background: #fff7ed;
+  color: #9a3412;
+}
+
+.offline-status__dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #16a34a;
+}
+
+.offline-status--offline .offline-status__dot {
+  background: #ea580c;
+}
+
+.offline-capabilities {
+  margin-bottom: 22px;
+}
+
+.offline-panel {
+  margin-top: 22px;
+}
+
+.offline-panel-note {
+  color: #64748b;
+  font-size: 14px;
+  line-height: 1.7;
+  margin-bottom: 16px;
+}
+
+.offline-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.offline-form-message {
+  margin-top: 12px;
+  font-size: 13px;
+  color: #166534;
+  min-height: 18px;
+}
+
+.offline-form-message.is-error {
+  color: #b91c1c;
+}
+
+.sms-record-form,
+.battery-saver-form {
+  margin-top: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.battery-saver-form .checkbox-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  color: #334155;
+}
+
+.sms-record-form .field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sms-record-form textarea,
+.sms-record-form input {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 14px;
+  box-sizing: border-box;
+}
+
+.sms-record-form small {
+  color: #64748b;
+  font-size: 12px;
+}
+
+.queued-reports {
+  margin-bottom: 16px;
+  padding: 14px;
+  border: 1px dashed #fdba74;
+  border-radius: 10px;
+  background: #fffaf3;
+}
+
+.queued-reports h4 {
+  color: #9a3412;
+  font-size: 14px;
+  margin-bottom: 10px;
+}
+
+.offline-report-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.offline-report-list li {
+  font-size: 13px;
+  color: #334155;
+}
+
+.offline-report-item .row-sub {
+  display: block;
+}
+
+.battery-saver-on .sidebar,
+.battery-saver-on .topbar {
+  transition: none;
+}
+
+body.battery-saver-on .offline-status__dot {
+  animation: none;
+}
+
+@media (max-width: 768px) {
+  .offline-form-actions {
+    flex-direction: column;
+  }
+
+  .offline-form-actions .btn {
+    width: 100%;
+    text-align: center;
+  }
+}

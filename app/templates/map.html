@@ -4,6 +4,11 @@
 {% block header_title %}{{ t('pages.map_header') }}{% endblock %}
 {% block header_subtitle %}{{ t('pages.map_subtitle', region=region) }}{% endblock %}
 {% block styles %}
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    crossorigin=""
+  />
   <link rel="stylesheet" href="{{ url_for('static', filename='css/nearby.css') }}" />
   <link rel="stylesheet" href="{{ url_for('static', filename='css/admin-live-map.css') }}" />
   <link rel="stylesheet" href="{{ url_for('static', filename='css/map-page.css') }}" />
@@ -26,7 +31,7 @@
     <div class="panel-header live-map-header">
       <div>
         <span class="panel-title">Live Incident Monitoring Map</span>
-        <span class="live-map-subtitle">Real-time MySQL emergency incidents, blocked roads, and safe routes on Google Maps</span>
+        <span class="live-map-subtitle">Real-time MySQL emergency incidents, blocked roads, and safe routes on OpenStreetMap</span>
       </div>
       <div class="live-map-status-controls">
         <span class="live-map-count-pill" id="live-map-count">
@@ -129,16 +134,8 @@
         <div
           id="unified-map"
           class="live-map-canvas map-page-canvas"
-          aria-label="Interactive Google Map of incidents, blocked roads, and safe routes"
-        >
-          {% if not google_maps_api_key %}
-          <div class="map-offline-fallback">
-            Google Maps is not configured. Add <code>GOOGLE_MAPS_API_KEY</code> to your
-            <code>.env</code> file to show the interactive map. Incident, route, and nearby-service
-            lists still work below.
-          </div>
-          {% endif %}
-        </div>
+          aria-label="Interactive OpenStreetMap of incidents, blocked roads, and safe routes"
+        ></div>
         <div id="live-map-empty-banner" class="live-map-empty-banner" style="display: none;">
           No GPS-mapped incidents match the selected filters.
         </div>
@@ -440,9 +437,10 @@
 {% endblock %}
 
 {% block scripts %}
-  {% if google_maps_api_key %}
-  <script src="https://maps.googleapis.com/maps/api/js?key={{ google_maps_api_key|urlencode }}&libraries=places"></script>
-  {% endif %}
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    crossorigin=""
+  ></script>
   <script id="map-page-data" type="application/json">{{ page_data|tojson }}</script>
   <script src="{{ url_for('static', filename='js/map_page.js') }}"></script>
   <script src="{{ url_for('static', filename='js/nearby.js') }}"></script>

@@ -178,6 +178,7 @@
 .pill-green { background-color: var(--green-bg); color: var(--green-accent); }
 .pill-amber { background-color: var(--amber-bg); color: var(--amber-accent); }
 .pill-red { background-color: var(--red-bg); color: var(--red-accent); }
+.pill-cream { background-color: var(--pill-cream); color: var(--text-muted); }
 
 /* Checkbox & buttons */
 .checkbox-group {

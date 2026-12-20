@@ -1,0 +1,180 @@
+{% extends "base.html" %}
+
+{% block title %}{{ app_name }} — Settings{% endblock %}
+{% block header_title %}Settings{% endblock %}
+{% block header_subtitle %}Account preferences · Appearance and notifications{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/settings.css') }}" />
+{% endblock %}
+
+{% block content %}
+<div class="settings-page">
+  <div class="section-heading">
+    <h2>Account settings</h2>
+    <p>Appearance, accessibility and notification preferences · {{ region }}</p>
+  </div>
+
+  <form id="settings-form" method="POST" action="{{ url_for(redirect_endpoint) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+
+    {% set current_theme = user.theme_preference or "light" %}
+    {% set current_font = user.font_scale or "normal" %}
+
+    <section class="panel settings-panel">
+      <div class="panel-header">
+        <span class="panel-title">Appearance</span>
+        <span class="pill pill-cream">Preview updates live</span>
+      </div>
+
+      <div class="settings-block">
+        <div class="row-text">
+          <span class="row-title">Interface theme</span>
+          <span class="row-sub">Choose how the interface looks. The change previews right away, then saves when you press Save settings.</span>
+        </div>
+
+        <div class="theme-grid" role="radiogroup" aria-label="Interface theme">
+          <label class="theme-card">
+            <input type="radio" name="theme_preference" value="light" {% if current_theme == "light" %}checked{% endif %} />
+            <span class="theme-card__preview theme-card__preview--light" aria-hidden="true">
+              <span class="theme-card__bar"></span>
+              <span class="theme-card__line"></span>
+              <span class="theme-card__line theme-card__line--short"></span>
+            </span>
+            <span class="theme-card__name">Light</span>
+            <span class="theme-card__desc">Bright background with dark text</span>
+          </label>
+
+          <label class="theme-card">
+            <input type="radio" name="theme_preference" value="dark" {% if current_theme == "dark" %}checked{% endif %} />
+            <span class="theme-card__preview theme-card__preview--dark" aria-hidden="true">
+              <span class="theme-card__bar"></span>
+              <span class="theme-card__line"></span>
+              <span class="theme-card__line theme-card__line--short"></span>
+            </span>
+            <span class="theme-card__name">Dark</span>
+            <span class="theme-card__desc">Dim background for low light</span>
+          </label>
+
+          <label class="theme-card">
+            <input type="radio" name="theme_preference" value="system" {% if current_theme == "system" %}checked{% endif %} />
+            <span class="theme-card__preview theme-card__preview--system" aria-hidden="true">
+              <span class="theme-card__bar"></span>
+              <span class="theme-card__line"></span>
+              <span class="theme-card__line theme-card__line--short"></span>
+            </span>
+            <span class="theme-card__name">System</span>
+            <span class="theme-card__desc">Follows your device setting</span>
+          </label>
+
+          <label class="theme-card">
+            <input type="radio" name="theme_preference" value="warm" {% if current_theme == "warm" %}checked{% endif %} />
+            <span class="theme-card__preview theme-card__preview--warm" aria-hidden="true">
+              <span class="theme-card__bar"></span>
+              <span class="theme-card__line"></span>
+              <span class="theme-card__line theme-card__line--short"></span>
+            </span>
+            <span class="theme-card__name">Warm</span>
+            <span class="theme-card__desc">Soft cream and brown tones</span>
+          </label>
+
+          <label class="theme-card">
+            <input type="radio" name="theme_preference" value="high-contrast" {% if current_theme == "high-contrast" %}checked{% endif %} />
+            <span class="theme-card__preview theme-card__preview--high-contrast" aria-hidden="true">
+              <span class="theme-card__bar"></span>
+              <span class="theme-card__line"></span>
+              <span class="theme-card__line theme-card__line--short"></span>
+            </span>
+            <span class="theme-card__name">High contrast</span>
+            <span class="theme-card__desc">Strong contrast for easy reading</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="settings-divider"></div>
+
+      <div class="row-item">
+        <div class="row-text">
+          <span class="row-title">Text size</span>
+          <span class="row-sub">Make text and controls larger for easier reading</span>
+        </div>
+        <div class="segmented" role="radiogroup" aria-label="Text size">
+          <label class="segmented__option">
+            <input type="radio" name="font_scale" value="normal" {% if current_font == "normal" %}checked{% endif %} />
+            <span>Normal</span>
+          </label>
+          <label class="segmented__option">
+            <input type="radio" name="font_scale" value="large" {% if current_font == "large" %}checked{% endif %} />
+            <span>Large</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="settings-divider"></div>
+
+      <div class="row-item">
+        <div class="row-text">
+          <span class="row-title">Reduce motion</span>
+          <span class="row-sub">Turn off animations and transitions on this interface</span>
+        </div>
+        <label class="switch" aria-label="Reduce motion">
+          <input type="checkbox" id="reduce_motion" name="reduce_motion" value="1" {% if user.reduce_motion %}checked{% endif %} />
+          <span class="switch__slider"></span>
+        </label>
+      </div>
+    </section>
+
+    <section class="panel settings-panel">
+      <div class="panel-header">
+        <span class="panel-title">Notifications</span>
+      </div>
+
+      <div class="row-item">
+        <div class="row-text">
+          <span class="row-title">Email alerts</span>
+          <span class="row-sub">Receive emergency alerts and updates by email</span>
+        </div>
+        <label class="switch" aria-label="Email alerts">
+          <input type="checkbox" id="email_alerts" name="email_alerts" value="1" {% if user.email_alerts %}checked{% endif %} />
+          <span class="switch__slider"></span>
+        </label>
+      </div>
+
+      <div class="settings-divider"></div>
+
+      <div class="row-item">
+        <div class="row-text">
+          <span class="row-title">SMS alerts</span>
+          <span class="row-sub">Receive emergency alerts by text message on your phone</span>
+        </div>
+        <label class="switch" aria-label="SMS alerts">
+          <input type="checkbox" id="sms_alerts" name="sms_alerts" value="1" {% if user.sms_alerts %}checked{% endif %} />
+          <span class="switch__slider"></span>
+        </label>
+      </div>
+    </section>
+
+    <div class="settings-actions">
+      <button type="submit" class="btn btn-coral">Save settings</button>
+      <a href="{{ url_for('admin.profile') if is_admin else url_for('user.profile') }}" class="btn btn-outline">Back to profile</a>
+    </div>
+  </form>
+
+  <section class="panel settings-panel">
+    <div class="panel-header">
+      <span class="panel-title">Security &amp; privacy</span>
+    </div>
+    <div class="row-item">
+      <div class="row-text">
+        <span class="row-title">Encryption, consent and data deletion</span>
+        <span class="row-sub">Manage third-party sharing consent and account deletion requests</span>
+      </div>
+      <a href="{{ url_for('security.index') }}" class="btn btn-outline">Open security</a>
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/settings.js') }}"></script>
+{% endblock %}

@@ -151,7 +151,6 @@ def build_map_page_context():
         "incidents": incidents,
         "hazards": hazards,
         "pending_hazards": pending_hazards,
-        "google_maps_api_key": current_app.config.get("GOOGLE_MAPS_API_KEY", ""),
         "page_data": page_data,
     }
 

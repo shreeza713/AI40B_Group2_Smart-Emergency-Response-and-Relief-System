@@ -102,7 +102,13 @@
         aria-expanded="false"
         aria-controls="profile-dropdown"
       >
-        <div class="user-profile__avatar" aria-hidden="true">{{ user_initials }}</div>
+        <div class="user-profile__avatar" aria-hidden="true">
+          {% if user_photo_url %}
+          <img src="{{ user_photo_url }}" alt="" class="user-profile__avatar-img" />
+          {% else %}
+          {{ user_initials }}
+          {% endif %}
+        </div>
         <div class="user-profile__info">
           <span class="user-profile__name">{{ user_name }}</span>
           <span class="user-profile__role">{{ user_role }}</span>
@@ -113,10 +119,10 @@
       </button>
 
       <div class="profile-dropdown" id="profile-dropdown" role="menu" hidden>
-        <a class="profile-dropdown__item" role="menuitem" href="{{ url_for('admin.dashboard') if is_admin else url_for('dashboard.index') }}">
+        <a class="profile-dropdown__item" role="menuitem" href="{{ url_for('admin.profile') if is_admin else url_for('user.profile') }}">
           Profile
         </a>
-        <a class="profile-dropdown__item" role="menuitem" href="{{ url_for('security.index') }}">
+        <a class="profile-dropdown__item" role="menuitem" href="{{ url_for('admin.settings') if is_admin else url_for('user.settings') }}">
           Settings
         </a>
 

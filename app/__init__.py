@@ -41,6 +41,7 @@ def create_app(testing: bool = False) -> Flask:
         app.config["TESTING"] = True
         app.config["WTF_CSRF_ENABLED"] = False
     else:
+        from app.models.announcementmodel import AnnouncementModel
         from app.models.notificationmodel import NotificationModel
         from app.models.user import User
 
@@ -48,6 +49,7 @@ def create_app(testing: bool = False) -> Flask:
         with app.app_context():
             User.ensure_schema()
             NotificationModel.ensure_schema()
+            AnnouncementModel.ensure_schema()
 
 
     # Enable CSRF protection
@@ -131,13 +133,52 @@ def create_app(testing: bool = False) -> Flask:
         else:
             display_role = "Guest"
 
+<<<<<<< Updated upstream
+=======
+        theme_preference = "light"
+        font_scale = "normal"
+        reduce_motion = False
+        user_photo_url = None
+        if is_authenticated:
+            try:
+                from app.models.user import User
+
+                account = User.find_by_id(session.get("user_id"))
+                if account:
+                    theme_preference = account.get("theme_preference") or "light"
+                    font_scale = account.get("font_scale") or "normal"
+                    reduce_motion = bool(account.get("reduce_motion"))
+                    photo = account.get("profile_photo")
+                    if photo:
+                        user_photo_url = url_for(
+                            "static", filename=f"uploads/avatars/{photo}"
+                        )
+                    if account.get("full_name"):
+                        user_name = account["full_name"]
+            except Exception:
+                app.logger.debug("Could not load account preferences")
+
+        active_announcements = []
+        if is_authenticated:
+            try:
+                from app.models.announcementmodel import AnnouncementModel
+
+                active_announcements = AnnouncementModel.get_active()
+            except Exception:
+                app.logger.debug("Could not load active announcements")
+>>>>>>> Stashed changes
 
         return {
             "app_name": app.config["APP_NAME"],
             "region": "Kathmandu Valley region",
+            "active_announcements": active_announcements,
             "user_name": user_name,
             "user_role": display_role,
             "user_initials": _get_initials(user_name),
+            "user_photo_url": user_photo_url,
+            "theme_preference": theme_preference,
+            "font_scale": font_scale,
+            "reduce_motion": reduce_motion,
             "units_on_duty": 247,
 
             "notifications": notifications,

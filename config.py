@@ -27,13 +27,13 @@ class Config:
     ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "")
     ADMIN_PASSWORD_HASH = os.environ.get("ADMIN_PASSWORD_HASH", "")
 
+    # Emergency SMS reporting number used by offline / SMS report links
+    EMERGENCY_SMS_NUMBER = os.environ.get("EMERGENCY_SMS_NUMBER", "100")
+
     # Optional Twilio SMS settings for OTP delivery
     TWILIO_ACCOUNT_SID = os.environ.get("TWILIO_ACCOUNT_SID", "")
     TWILIO_AUTH_TOKEN = os.environ.get("TWILIO_AUTH_TOKEN", "")
     TWILIO_SMS_FROM = os.environ.get("TWILIO_SMS_FROM", "")
-
-    # Google Maps JavaScript API key used by the Map page
-    GOOGLE_MAPS_API_KEY = os.environ.get("GOOGLE_MAPS_API_KEY", "").strip()
 
     # Duplicate emergency report detection settings
     DUPLICATE_REPORT_WINDOW_MINUTES = int(

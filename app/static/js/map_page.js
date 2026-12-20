@@ -1,4 +1,4 @@
-// Unified Map page: Google Maps live incidents, blocked roads, safe routes, and nearby services.
+// Unified Map page: OpenStreetMap (Leaflet) live incidents, blocked roads, safe routes, and nearby services.
 
 document.addEventListener("DOMContentLoaded", () => {
   const root = document.getElementById("map-page-root");
@@ -53,14 +53,13 @@ document.addEventListener("DOMContentLoaded", () => {
   };
 
   let map = null;
-  let infoWindow = null;
+  let blockedLayer = null;
+  let routeLayer = null;
+  let startEndLayer = null;
+  let incidentLayer = null;
+  let nearbyLayer = null;
   let incidentMarkers = [];
   let incidentMarkerByRef = {};
-  let routeLines = [];
-  let blockedLines = [];
-  let blockedMarkers = [];
-  let startEndMarkers = [];
-  let nearbyMarkers = [];
   let autoRefreshTimer = null;
   let autoEnabled = true;
   let selectedRef = null;
@@ -85,23 +84,34 @@ document.addEventListener("DOMContentLoaded", () => {
     return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
   }
 
+  function leafletMarkerIcon(fill, label, size = 38) {
+    return L.icon({
+      iconUrl: svgMarkerIcon(fill, label, size),
+      iconSize: [size, size],
+      iconAnchor: [size / 2, size / 2],
+      popupAnchor: [0, -size / 2],
+    });
+  }
+
   function initMap() {
-    if (!mapEl || typeof google === "undefined" || !google.maps) {
+    if (!mapEl || typeof L === "undefined") {
       if (mapEl && !mapEl.querySelector(".map-offline-fallback")) {
         mapEl.innerHTML =
-          '<div class="map-offline-fallback">Google Maps is not available. Add GOOGLE_MAPS_API_KEY to your .env file and reload. Incident, route, and nearby-service lists still work below.</div>';
+          '<div class="map-offline-fallback">OpenStreetMap library is not available. Check your internet connection and reload. Incident, route, and nearby-service lists still work below.</div>';
       }
       return;
     }
 
-    map = new google.maps.Map(mapEl, {
-      center: { lat: 27.7172, lng: 85.324 },
-      zoom: 12,
-      mapTypeControl: false,
-      streetViewControl: false,
-      fullscreenControl: true,
-    });
-    infoWindow = new google.maps.InfoWindow();
+    map = L.map(mapEl, { zoomControl: true }).setView([27.7172, 85.324], 12);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      attribution: "&copy; OpenStreetMap contributors",
+      maxZoom: 19,
+    }).addTo(map);
+    blockedLayer = L.layerGroup().addTo(map);
+    routeLayer = L.layerGroup().addTo(map);
+    startEndLayer = L.layerGroup().addTo(map);
+    incidentLayer = L.layerGroup().addTo(map);
+    nearbyLayer = L.layerGroup().addTo(map);
 
     renderNavigationOverlays();
     fitMapBounds();
@@ -112,7 +122,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function renderNavigationOverlays() {
-    if (!map || !google.maps) return;
+    if (!map || !blockedLayer) return;
     const nav = getNavigationData();
     const nodes = nav.nodes || [];
     const segments = nav.segments || [];
@@ -122,10 +132,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     // Blocked road segments as dashed red lines with a warning marker.
-    blockedLines.forEach((line) => line.setMap(null));
-    blockedMarkers.forEach((marker) => marker.setMap(null));
-    blockedLines = [];
-    blockedMarkers = [];
+    blockedLayer.clearLayers();
 
     segments.forEach((seg) => {
       if (!seg.is_blocked) return;
@@ -134,159 +141,105 @@ document.addEventListener("DOMContentLoaded", () => {
       if (!from || !to) return;
 
       const path = [
-        { lat: from.lat, lng: from.lng },
-        { lat: to.lat, lng: to.lng },
+        [from.lat, from.lng],
+        [to.lat, to.lng],
       ];
-      const line = new google.maps.Polyline({
-        path,
-        geodesic: true,
-        strokeColor: "#e04832",
-        strokeOpacity: 0.25,
-        strokeWeight: 12,
-        map,
-      });
-      blockedLines.push(line);
+      L.polyline(path, { color: "#e04832", opacity: 0.25, weight: 12 }).addTo(
+        blockedLayer
+      );
+      L.polyline(path, {
+        color: "#e04832",
+        opacity: 1,
+        weight: 4,
+        dashArray: "8 8",
+      }).addTo(blockedLayer);
 
-      const dashed = new google.maps.Polyline({
-        path,
-        geodesic: true,
-        strokeOpacity: 0,
-        map,
-        icons: [
-          {
-            icon: {
-              path: "M 0,-1 0,1",
-              strokeOpacity: 1,
-              strokeColor: "#e04832",
-              strokeWeight: 4,
-              scale: 4,
-            },
-            offset: "0",
-            repeat: "16px",
-          },
-        ],
-      });
-      blockedLines.push(dashed);
-
-      const midpoint = {
-        lat: (from.lat + to.lat) / 2,
-        lng: (from.lng + to.lng) / 2,
-      };
-      const marker = new google.maps.Marker({
-        position: midpoint,
-        map,
-        icon: svgMarkerIcon("#e04832", "!", 30),
+      const midpoint = [
+        (from.lat + to.lat) / 2,
+        (from.lng + to.lng) / 2,
+      ];
+      L.marker(midpoint, {
+        icon: leafletMarkerIcon("#e04832", "!", 30),
         title: `Blocked: ${seg.road_name}`,
-      });
-      marker.addListener("click", () => {
-        if (!infoWindow) return;
-        infoWindow.setContent(
+      })
+        .bindPopup(
           `<div class="live-popup"><strong>Blocked road</strong><div>${escapeHtml(
             seg.road_name
           )}</div><div>${escapeHtml(seg.hazard_reason || "Blocked")}</div></div>`
-        );
-        infoWindow.open(map, marker);
-      });
-      blockedMarkers.push(marker);
+        )
+        .addTo(blockedLayer);
     });
 
     // Safe route polyline.
-    routeLines.forEach((line) => line.setMap(null));
-    routeLines = [];
+    routeLayer.clearLayers();
     const route = nav.route || {};
     if (route.found && Array.isArray(route.path) && route.path.length > 1) {
-      const path = route.path.map(([lat, lng]) => ({ lat, lng }));
-      const halo = new google.maps.Polyline({
-        path,
-        geodesic: true,
-        strokeColor: "#9be3b7",
-        strokeOpacity: 0.6,
-        strokeWeight: 12,
-        map,
-      });
-      const main = new google.maps.Polyline({
-        path,
-        geodesic: true,
-        strokeColor: "#1d9a5b",
-        strokeOpacity: 1,
-        strokeWeight: 5,
-        map,
-      });
-      routeLines.push(halo, main);
+      const path = route.path.map(([lat, lng]) => [lat, lng]);
+      L.polyline(path, { color: "#9be3b7", opacity: 0.6, weight: 12 }).addTo(
+        routeLayer
+      );
+      L.polyline(path, { color: "#1d9a5b", opacity: 1, weight: 5 }).addTo(
+        routeLayer
+      );
     }
 
     // Start and destination pins.
-    startEndMarkers.forEach((marker) => marker.setMap(null));
-    startEndMarkers = [];
+    startEndLayer.clearLayers();
     if (nav.start_node) {
-      const startMarker = new google.maps.Marker({
-        position: { lat: nav.start_node.lat, lng: nav.start_node.lng },
-        map,
-        icon: svgMarkerIcon("#1d9a5b", "A", 34),
+      L.marker([nav.start_node.lat, nav.start_node.lng], {
+        icon: leafletMarkerIcon("#1d9a5b", "A", 34),
         title: `Start: ${nav.start_node.name}`,
-      });
-      startMarker.addListener("click", () => {
-        if (!infoWindow) return;
-        infoWindow.setContent(
+      })
+        .bindPopup(
           `<div class="live-popup"><strong>Start</strong><div>${escapeHtml(
             nav.start_node.name
           )}</div><div>${escapeHtml(nav.start_node.area)}</div></div>`
-        );
-        infoWindow.open(map, startMarker);
-      });
-      startEndMarkers.push(startMarker);
+        )
+        .addTo(startEndLayer);
     }
     if (nav.end_node) {
-      const endMarker = new google.maps.Marker({
-        position: { lat: nav.end_node.lat, lng: nav.end_node.lng },
-        map,
-        icon: svgMarkerIcon("#2563eb", "B", 34),
+      L.marker([nav.end_node.lat, nav.end_node.lng], {
+        icon: leafletMarkerIcon("#2563eb", "B", 34),
         title: `Destination: ${nav.end_node.name}`,
-      });
-      endMarker.addListener("click", () => {
-        if (!infoWindow) return;
-        infoWindow.setContent(
+      })
+        .bindPopup(
           `<div class="live-popup"><strong>Destination</strong><div>${escapeHtml(
             nav.end_node.name
           )}</div><div>${escapeHtml(nav.end_node.area)}</div></div>`
-        );
-        infoWindow.open(map, endMarker);
-      });
-      startEndMarkers.push(endMarker);
+        )
+        .addTo(startEndLayer);
     }
   }
 
   function fitMapBounds() {
-    if (!map || !google.maps) return;
-    const bounds = new google.maps.LatLngBounds();
-    let hasPoints = false;
+    if (!map) return;
+    const points = [];
 
-    const addLatLng = (lat, lng) => {
+    const addPoint = (lat, lng) => {
       if (typeof lat !== "number" || typeof lng !== "number") return;
-      bounds.extend({ lat, lng });
-      hasPoints = true;
+      points.push([lat, lng]);
     };
 
     incidentMarkers.forEach((marker) => {
-      const pos = marker.getPosition();
-      if (pos) addLatLng(pos.lat(), pos.lng());
+      const pos = marker.getLatLng();
+      if (pos) addPoint(pos.lat, pos.lng);
     });
 
     const nav = getNavigationData();
     const route = nav.route || {};
     if (route.found && Array.isArray(route.path)) {
-      route.path.forEach(([lat, lng]) => addLatLng(lat, lng));
+      route.path.forEach(([lat, lng]) => addPoint(lat, lng));
     }
-    if (nav.start_node) addLatLng(nav.start_node.lat, nav.start_node.lng);
-    if (nav.end_node) addLatLng(nav.end_node.lat, nav.end_node.lng);
+    if (nav.start_node) addPoint(nav.start_node.lat, nav.start_node.lng);
+    if (nav.end_node) addPoint(nav.end_node.lat, nav.end_node.lng);
     (nav.segments || []).forEach((seg) => {
       if (!seg.is_blocked) return;
-      addLatLng(seg.lat1, seg.lng1);
-      addLatLng(seg.lat2, seg.lng2);
+      addPoint(seg.lat1, seg.lng1);
+      addPoint(seg.lat2, seg.lng2);
     });
 
-    if (hasPoints) {
-      map.fitBounds(bounds, { padding: 36, maxZoom: 14 });
+    if (points.length > 0) {
+      map.fitBounds(points, { padding: [36, 36], maxZoom: 14 });
       hasInitialFit = true;
     }
   }
@@ -295,7 +248,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const sevSlug = String(incident.severity || "medium").toLowerCase();
     const color = severityColors[sevSlug] || severityColors.medium;
     const code = TYPE_CODES[incident.emergency_type] || "IN";
-    return svgMarkerIcon(color, code, 36);
+    return leafletMarkerIcon(color, code, 36);
   }
 
   function buildPopupHtml(incident) {
@@ -356,14 +309,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const marker = incidentMarkerByRef[incident.reference_id];
     if (panToMarker && map && marker) {
-      map.setView
-        ? map.setView(marker.getPosition(), Math.max(map.getZoom(), 14))
-        : map.panTo(marker.getPosition());
-      map.setZoom(Math.max(map.getZoom(), 14));
-      if (infoWindow) {
-        infoWindow.setContent(buildPopupHtml(incident));
-        infoWindow.open(map, marker);
-      }
+      map.setView(marker.getLatLng(), Math.max(map.getZoom(), 14), {
+        animate: true,
+      });
+      marker.openPopup();
     }
   }
 
@@ -420,25 +369,22 @@ document.addEventListener("DOMContentLoaded", () => {
       emptyBanner.style.display = incidents.length === 0 ? "block" : "none";
     }
 
-    if (map && google.maps) {
-      incidentMarkers.forEach((marker) => marker.setMap(null));
+    if (map && incidentLayer) {
+      incidentLayer.clearLayers();
       incidentMarkers = [];
 
       incidents.forEach((incident) => {
         if (incident.latitude === null || incident.longitude === null) return;
-        const marker = new google.maps.Marker({
-          position: { lat: Number(incident.latitude), lng: Number(incident.longitude) },
-          map,
-          icon: buildMarkerIcon(incident),
-          title: incident.reference_id,
-        });
-        marker.addListener("click", () => {
-          selectIncident(incident, false);
-          if (infoWindow) {
-            infoWindow.setContent(buildPopupHtml(incident));
-            infoWindow.open(map, marker);
+        const marker = L.marker(
+          [Number(incident.latitude), Number(incident.longitude)],
+          {
+            icon: buildMarkerIcon(incident),
+            title: incident.reference_id,
           }
-        });
+        );
+        marker.bindPopup(buildPopupHtml(incident));
+        marker.on("click", () => selectIncident(incident, false));
+        marker.addTo(incidentLayer);
         incidentMarkers.push(marker);
         incidentMarkerByRef[incident.reference_id] = marker;
       });
@@ -513,21 +459,15 @@ document.addEventListener("DOMContentLoaded", () => {
   // --- Nearby services markers hook (called from nearby.js) ---
   window.ResponZaMap = {
     showNearbyServices(origin, services) {
-      if (!map || !google.maps) return;
-      nearbyMarkers.forEach((marker) => marker.setMap(null));
-      nearbyMarkers = [];
+      if (!map || !nearbyLayer) return;
+      nearbyLayer.clearLayers();
 
-      const bounds = new google.maps.LatLngBounds();
-      const originPos = { lat: origin.lat, lng: origin.lng };
-      bounds.extend(originPos);
+      const bounds = [[origin.lat, origin.lng]];
 
-      const originMarker = new google.maps.Marker({
-        position: originPos,
-        map,
-        icon: svgMarkerIcon("#2c6bed", "You", 34),
+      L.marker([origin.lat, origin.lng], {
+        icon: leafletMarkerIcon("#2c6bed", "You", 34),
         title: "Your location",
-      });
-      nearbyMarkers.push(originMarker);
+      }).addTo(nearbyLayer);
 
       const colors = {
         hospital: "#e4572e",
@@ -545,33 +485,26 @@ document.addEventListener("DOMContentLoaded", () => {
       Object.keys(services || {}).forEach((category) => {
         const service = services[category];
         if (!service) return;
-        const position = { lat: service.lat, lng: service.lng };
-        bounds.extend(position);
-        const marker = new google.maps.Marker({
-          position,
-          map,
-          icon: svgMarkerIcon(colors[category] || "#2c6bed", labels[category] || "S", 34),
+        bounds.push([service.lat, service.lng]);
+        const distance =
+          service.distance_meters < 1000
+            ? `${Math.round(service.distance_meters)} m away`
+            : `${(service.distance_meters / 1000).toFixed(1)} km away`;
+        L.marker([service.lat, service.lng], {
+          icon: leafletMarkerIcon(colors[category] || "#2c6bed", labels[category] || "S", 34),
           title: service.name,
-        });
-        marker.addListener("click", () => {
-          if (!infoWindow) return;
-          const distance =
-            service.distance_meters < 1000
-              ? `${Math.round(service.distance_meters)} m away`
-              : `${(service.distance_meters / 1000).toFixed(1)} km away`;
-          infoWindow.setContent(
+        })
+          .bindPopup(
             `<div class="live-popup"><strong>${escapeHtml(service.name)}</strong><div>${escapeHtml(
               category.replace("_", " ")
             )}</div><div>${escapeHtml(distance)}</div>${
               service.address ? `<div>${escapeHtml(service.address)}</div>` : ""
             }</div>`
-          );
-          infoWindow.open(map, marker);
-        });
-        nearbyMarkers.push(marker);
+          )
+          .addTo(nearbyLayer);
       });
 
-      map.fitBounds(bounds, { padding: 40, maxZoom: 15 });
+      map.fitBounds(bounds, { padding: [40, 40], maxZoom: 15 });
     },
   };
 

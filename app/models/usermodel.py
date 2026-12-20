@@ -99,14 +99,33 @@ class UserModel:
         return Database.execute(sql, (full_name, phone, department, user_id))
 
     @classmethod
-    def update_settings(cls, user_id: int, theme_preference: str, email_alerts: bool):
+    def update_settings(
+        cls,
+        user_id: int,
+        theme_preference: str,
+        email_alerts: bool,
+        sms_alerts: bool = False,
+        font_scale: str = "normal",
+        reduce_motion: bool = False,
+    ):
         """Update account preferences for a user."""
         sql = (
             f"UPDATE {cls.TABLE} "
-            "SET theme_preference = %s, email_alerts = %s "
+            "SET theme_preference = %s, email_alerts = %s, sms_alerts = %s, "
+            "font_scale = %s, reduce_motion = %s "
             "WHERE id = %s"
         )
-        return Database.execute(sql, (theme_preference, bool(email_alerts), user_id))
+        return Database.execute(
+            sql,
+            (
+                theme_preference,
+                bool(email_alerts),
+                bool(sms_alerts),
+                font_scale,
+                bool(reduce_motion),
+                user_id,
+            ),
+        )
 
     @classmethod
     def all(cls) -> list:

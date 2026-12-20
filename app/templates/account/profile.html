@@ -2,7 +2,7 @@
 
 {% block title %}Profile · RespONZa{% endblock %}
 
-{% block extra_css %}
+{% block styles %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/profile.css') }}" />
 {% endblock %}
 
@@ -56,7 +56,13 @@
   <div class="profile-grid">
     <aside class="profile-card profile-card--summary">
       <div class="profile-summary">
-        <div class="profile-summary__avatar" aria-hidden="true">{{ user_initials }}</div>
+        <div class="profile-summary__avatar" aria-hidden="{{ 'false' if profile_photo_url else 'true' }}">
+          {% if profile_photo_url %}
+          <img src="{{ profile_photo_url }}" alt="Profile photo of {{ user.full_name or 'user' }}" class="profile-summary__avatar-img" />
+          {% else %}
+          {{ user_initials }}
+          {% endif %}
+        </div>
         <div class="profile-summary__meta">
           <h3 class="profile-summary__name">{{ user.full_name or "Unnamed User" }}</h3>
           <p class="profile-summary__email">{{ user.email or "No email set" }}</p>
@@ -98,10 +104,41 @@
         method="POST"
         action="{{ url_for('admin.profile') if is_admin else url_for('user.profile') }}"
         class="profile-form"
+        enctype="multipart/form-data"
       >
         {% if csrf_token is defined %}
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
         {% endif %}
+
+        <div class="profile-photo-editor">
+          <div class="profile-photo-preview" id="profile-photo-preview">
+            {% if profile_photo_url %}
+            <img src="{{ profile_photo_url }}" alt="Current profile photo" id="profile-photo-preview-img" />
+            {% else %}
+            <span id="profile-photo-preview-text">{{ user_initials }}</span>
+            {% endif %}
+          </div>
+          <div class="profile-photo-controls">
+            <label class="field__label" for="profile_photo">Profile photo</label>
+            <input
+              type="file"
+              id="profile_photo"
+              name="profile_photo"
+              class="profile-photo-input"
+              accept="image/png,image/jpeg,image/gif,image/webp"
+            />
+            <small class="profile-photo-hint">
+              JPG, PNG, GIF or WEBP · up to 5 MB. Click the button to browse folders on your computer.
+            </small>
+            {% if profile_photo_url %}
+            <label class="profile-remove-photo">
+              <input type="checkbox" id="remove_photo" name="remove_photo" value="1" />
+              <span>Remove current photo</span>
+            </label>
+            {% endif %}
+            <span class="profile-photo-status" id="profile-photo-status" role="status" aria-live="polite"></span>
+          </div>
+        </div>
 
         <div class="profile-form__row">
           <label class="field">
@@ -161,4 +198,8 @@
     </section>
   </div>
 </section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/profile.js') }}"></script>
 {% endblock %}
