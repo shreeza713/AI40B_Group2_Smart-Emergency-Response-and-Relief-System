@@ -44,9 +44,11 @@ def create_app(testing: bool = False) -> Flask:
         from app.models.notificationmodel import NotificationModel
         from app.models.user import User
 
+
         with app.app_context():
             User.ensure_schema()
             NotificationModel.ensure_schema()
+
 
     # Enable CSRF protection
     csrf.init_app(app)
@@ -112,17 +114,24 @@ def create_app(testing: bool = False) -> Flask:
             and raw_role == "admin"
             and session.get("auth_portal") == "admin"
         )
+
+        if is_authenticated:
+            user_name = session.get("user_name") or "ResponZa User"
+
         user_name = (
             session.get("user_name") or "ResponZa User"
             if is_authenticated
             else "Guest"
         )
+
         if is_admin:
             display_role = "Administrator"
         elif is_authenticated:
             display_role = "Registered User"
         else:
             display_role = "Guest"
+
+
         return {
             "app_name": app.config["APP_NAME"],
             "region": "Kathmandu Valley region",
@@ -130,8 +139,10 @@ def create_app(testing: bool = False) -> Flask:
             "user_role": display_role,
             "user_initials": _get_initials(user_name),
             "units_on_duty": 247,
+
             "notifications": notifications,
             "notification_count": notification_count,
+            
             "is_authenticated": is_authenticated,
             "is_admin": is_admin,
         }

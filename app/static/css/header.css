@@ -343,6 +343,7 @@ body {
   color: var(--color-text-secondary);
 }
 
+
 @media (max-width: 700px) {
   .topbar {
     height: auto;
@@ -358,6 +359,7 @@ body {
     display: none;
   }
 }
+
 
 .topbar__logout-form {
   display: inline-flex;
@@ -378,4 +380,5 @@ body {
 .topbar__logout-btn:hover {
   background-color: #f8fafc;
   border-color: #cbd5e1;
+
 }

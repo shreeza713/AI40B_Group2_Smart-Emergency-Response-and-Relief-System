@@ -101,6 +101,30 @@
           <span class="sidebar__label">Security</span>
         </a>
       </li>
+
+      <!-- Accessibility -->
+      <li class="sidebar__item">
+        <a href="{{ url_for('accessibility.index') }}"
+           class="sidebar__link{% if active_nav == 'accessibility' %} is-active{% endif %}"
+           {% if active_nav == 'accessibility' %}aria-current="page"{% endif %}
+           aria-label="Open accessibility settings">
+          <svg class="sidebar__icon"
+               viewBox="0 0 24 24"
+               fill="none"
+               stroke="currentColor"
+               stroke-width="1.8"
+               stroke-linecap="round"
+               stroke-linejoin="round"
+               aria-hidden="true">
+            <circle cx="12" cy="12" r="9"></circle>
+            <circle cx="12" cy="8" r="1"></circle>
+            <path d="M12 11v6"></path>
+            <path d="M8 13h8"></path>
+          </svg>
+          <span class="sidebar__label">Accessibility</span>
+        </a>
+      </li>
+
     </ul>
   </nav>
 </aside>
