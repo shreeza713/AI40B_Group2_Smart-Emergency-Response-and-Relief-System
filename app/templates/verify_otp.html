@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{{ app_name }} | Verify OTP</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}" />
+</head>
+
+<body>
+<main class="login-page">
+    <div class="background-emblem">
+        <img
+            src="{{ url_for('static', filename='images/logo.jpeg') }}"
+            alt="RespONZa Background Logo"
+        >
+    </div>
+
+    <section class="brand-panel">
+        <div class="brand-header">
+            <img
+                src="{{ url_for('static', filename='images/logo.jpeg') }}"
+                alt="RespONZa Logo"
+                class="brand-logo"
+            >
+            <div class="brand-name">
+                <h2>RespONZa</h2>
+                <span>EMERGENCY CONSOLE</span>
+            </div>
+        </div>
+
+        <div class="brand-description">
+            <h1>Verify your<br>RespONZa account.</h1>
+            <p>
+                Enter the 6-digit one-time verification code to activate your
+                account before signing in.
+            </p>
+        </div>
+
+        <div class="brand-statistics">
+            <div class="stat">
+                <h2>10 min</h2>
+                <span>OTP VALIDITY</span>
+            </div>
+            <div class="stat">
+                <h2>100%</h2>
+                <span>VERIFIED ACCESS</span>
+            </div>
+        </div>
+    </section>
+
+    <section class="login-panel">
+        <div class="login-card">
+            <h2>OTP Verification</h2>
+            <p class="login-subtitle">
+                Enter your registered email or phone and the 6-digit OTP code.
+            </p>
+
+            {% include "components/flash_messages.html" %}
+
+            {% if dev_otp %}
+            <div class="notice-bar" role="status">
+                Local verification OTP: <strong>{{ dev_otp }}</strong>
+            </div>
+            {% endif %}
+
+            <form method="POST" action="{{ url_for('auth.verify_otp') }}">
+                <input
+                    type="hidden"
+                    name="csrf_token"
+                    value="{{ csrf_token() }}"
+                >
+
+                <div class="form-group">
+                    <label for="identity">EMAIL OR PHONE NUMBER</label>
+                    <input
+                        type="text"
+                        id="identity"
+                        name="identity"
+                        value="{{ identity or '' }}"
+                        placeholder="Enter your email or phone"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="otp">6-DIGIT OTP CODE</label>
+                    <input
+                        type="text"
+                        id="otp"
+                        name="otp"
+                        inputmode="numeric"
+                        maxlength="6"
+                        pattern="[0-9]{6}"
+                        placeholder="Enter 6-digit OTP"
+                        required
+                        autocomplete="one-time-code"
+                    >
+                </div>
+
+                <button type="submit" class="sign-in-button">
+                    Verify &amp; Activate Account
+                </button>
+            </form>
+
+            <form
+                method="POST"
+                action="{{ url_for('auth.resend_otp') }}"
+                style="margin-top: 12px;"
+            >
+                <input
+                    type="hidden"
+                    name="csrf_token"
+                    value="{{ csrf_token() }}"
+                >
+                <input
+                    type="hidden"
+                    name="identity"
+                    value="{{ identity or '' }}"
+                >
+                <button type="submit" class="secondary-auth-button">
+                    Resend OTP Code
+                </button>
+            </form>
+
+            <p class="register-text">
+                Already verified?
+                <a href="{{ url_for('auth.login') }}">Back to User Login</a>
+            </p>
+        </div>
+    </section>
+</main>
+</body>
+</html>

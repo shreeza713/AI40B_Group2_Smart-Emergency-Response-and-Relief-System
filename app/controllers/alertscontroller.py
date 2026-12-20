@@ -4,13 +4,18 @@
 from flask import current_app, flash, redirect, render_template, request, url_for
 from flask.views import MethodView
 
+
 from app.models.notificationmodel import NotificationModel
+
+from app.utils.auth_guards import login_required
 from app.utils.heatmap import Heatmap
 from app.utils.safety_data import SafetyData
 
 
 class AlertsView(MethodView):
     """Render the disaster alerts / heatmap page and recent notifications."""
+
+    decorators = [login_required]
 
     def get(self):
         disaster_type = request.args.get("type", "all")
@@ -60,6 +65,8 @@ class AlertsView(MethodView):
 class MarkSafeView(MethodView):
     """Record a safety check-in."""
 
+    decorators = [login_required]
+
     def post(self):
         region = request.form.get("region", "Kathmandu")
 
@@ -76,6 +83,8 @@ class MarkSafeView(MethodView):
 class AddContactView(MethodView):
     """Add an emergency contact."""
 
+    decorators = [login_required]
+
     def post(self):
         ok, message = SafetyData.add_emergency_contact(
             request.form.get("name", "").strip(),
@@ -90,6 +99,8 @@ class AddContactView(MethodView):
 
 class NotificationsView(MethodView):
     """Render the alerts / notifications page."""
+
+    decorators = [login_required]
 
     def get(self):
         if current_app.testing:
@@ -181,6 +192,8 @@ class DeleteAllNotificationsView(MethodView):
 
 class HistoryView(MethodView):
     """Render the safety check-in history."""
+
+    decorators = [login_required]
 
     def get(self):
         context = SafetyData.get_user_alerts_context()

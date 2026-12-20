@@ -1,15 +1,15 @@
 {% extends "base.html" %}
 
-{% block title %}{{ app_name }} — Incidents{% endblock %}
-{% block header_title %}Incidents{% endblock %}
-{% block header_subtitle %}Active cases &amp; triage queue · {{ region }}{% endblock %}
+{% block title %}{{ app_name }} — {{ t('pages.incidents_header') }}{% endblock %}
+{% block header_title %}{{ t('pages.incidents_header') }}{% endblock %}
+{% block header_subtitle %}{{ t('pages.incidents_subtitle', region=region) }}{% endblock %}
 {% block styles %}
   <link rel="stylesheet" href="{{ url_for('static', filename='css/incident_chat.css') }}" />
 {% endblock %}
 
 {% block content %}
   <div class="section-heading">
-    <h2>Active Incidents</h2>
+    <h2 data-i18n-en="{{ translate('pages.incidents_heading', 'en') }}" data-i18n-ne="{{ translate('pages.incidents_heading', 'ne') }}">{{ t('pages.incidents_heading') }}</h2>
     <p>Live triage queue · {{ region }}</p>
   </div>
 

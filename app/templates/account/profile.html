@@ -1,0 +1,205 @@
+{% extends base_template | default("base.html") %}
+
+{% block title %}Profile · RespONZa{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/profile.css') }}" />
+{% endblock %}
+
+{% block content %}
+<section class="profile-page">
+  <div class="profile-page__header">
+    <div>
+      <h2 class="profile-page__title">
+        {{ "Admin profile" if is_admin else "My profile" }}
+      </h2>
+      <p class="profile-page__subtitle">
+        {{ "Account details and agency assignment · Kathmandu Valley region" if is_admin else "Manage your contact details and account verification" }}
+      </p>
+    </div>
+    <span class="role-badge {{ 'role-badge--admin' if is_admin else 'role-badge--user' }}">
+      {{ user_role | capitalize }}
+    </span>
+  </div>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="profile-alerts" role="status">
+        {% for category, message in messages %}
+          <div class="profile-alert profile-alert--{{ category }}">{{ message }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <div class="profile-stats">
+    <div class="profile-stat-card profile-stat-card--accent-orange">
+      <div class="profile-stat-card__value">{{ user.role | default("user") | capitalize }}</div>
+      <div class="profile-stat-card__label">Account role</div>
+    </div>
+    <div class="profile-stat-card profile-stat-card--accent-green">
+      <div class="profile-stat-card__value">
+        {{ "Verified" if user.is_verified else "Pending" }}
+      </div>
+      <div class="profile-stat-card__label">Verification status</div>
+    </div>
+    <div class="profile-stat-card profile-stat-card--accent-navy">
+      <div class="profile-stat-card__value">{{ user.department or "Unassigned" }}</div>
+      <div class="profile-stat-card__label">Department / Zone</div>
+    </div>
+    <div class="profile-stat-card profile-stat-card--accent-slate">
+      <div class="profile-stat-card__value">{{ user.theme_preference | default("light") | capitalize }}</div>
+      <div class="profile-stat-card__label">Interface theme</div>
+    </div>
+  </div>
+
+  <div class="profile-grid">
+    <aside class="profile-card profile-card--summary">
+      <div class="profile-summary">
+        <div class="profile-summary__avatar" aria-hidden="{{ 'false' if profile_photo_url else 'true' }}">
+          {% if profile_photo_url %}
+          <img src="{{ profile_photo_url }}" alt="Profile photo of {{ user.full_name or 'user' }}" class="profile-summary__avatar-img" />
+          {% else %}
+          {{ user_initials }}
+          {% endif %}
+        </div>
+        <div class="profile-summary__meta">
+          <h3 class="profile-summary__name">{{ user.full_name or "Unnamed User" }}</h3>
+          <p class="profile-summary__email">{{ user.email or "No email set" }}</p>
+        </div>
+      </div>
+
+      <dl class="profile-meta-list">
+        <div class="profile-meta-row">
+          <dt>Phone</dt>
+          <dd>{{ user.phone or "Not provided" }}</dd>
+        </div>
+        <div class="profile-meta-row">
+          <dt>Access scope</dt>
+          <dd>{{ "Full admin privileges" if is_admin else "Standard responder / user" }}</dd>
+        </div>
+        <div class="profile-meta-row">
+          <dt>Email alerts</dt>
+          <dd>{{ "Enabled" if user.email_alerts else "Disabled" }}</dd>
+        </div>
+      </dl>
+
+      <div class="profile-summary__actions">
+        <a
+          class="btn-secondary"
+          href="{{ url_for('admin.settings') if is_admin else url_for('user.settings') }}"
+        >
+          Account settings
+        </a>
+      </div>
+    </aside>
+
+    <section class="profile-card">
+      <div class="profile-card__header">
+        <h3>Edit profile details</h3>
+        <span>Changes save directly to your account</span>
+      </div>
+
+      <form
+        method="POST"
+        action="{{ url_for('admin.profile') if is_admin else url_for('user.profile') }}"
+        class="profile-form"
+        enctype="multipart/form-data"
+      >
+        {% if csrf_token is defined %}
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+        {% endif %}
+
+        <div class="profile-photo-editor">
+          <div class="profile-photo-preview" id="profile-photo-preview">
+            {% if profile_photo_url %}
+            <img src="{{ profile_photo_url }}" alt="Current profile photo" id="profile-photo-preview-img" />
+            {% else %}
+            <span id="profile-photo-preview-text">{{ user_initials }}</span>
+            {% endif %}
+          </div>
+          <div class="profile-photo-controls">
+            <label class="field__label" for="profile_photo">Profile photo</label>
+            <input
+              type="file"
+              id="profile_photo"
+              name="profile_photo"
+              class="profile-photo-input"
+              accept="image/png,image/jpeg,image/gif,image/webp"
+            />
+            <small class="profile-photo-hint">
+              JPG, PNG, GIF or WEBP · up to 5 MB. Click the button to browse folders on your computer.
+            </small>
+            {% if profile_photo_url %}
+            <label class="profile-remove-photo">
+              <input type="checkbox" id="remove_photo" name="remove_photo" value="1" />
+              <span>Remove current photo</span>
+            </label>
+            {% endif %}
+            <span class="profile-photo-status" id="profile-photo-status" role="status" aria-live="polite"></span>
+          </div>
+        </div>
+
+        <div class="profile-form__row">
+          <label class="field">
+            <span class="field__label">Full name</span>
+            <input
+              type="text"
+              name="full_name"
+              value="{{ user.full_name or '' }}"
+              required
+              placeholder="e.g. Marco Reyes"
+            />
+          </label>
+
+          <label class="field">
+            <span class="field__label">Email address</span>
+            <input
+              type="email"
+              value="{{ user.email or '' }}"
+              disabled
+              readonly
+            />
+          </label>
+        </div>
+
+        <div class="profile-form__row">
+          <label class="field">
+            <span class="field__label">Phone number</span>
+            <input
+              type="text"
+              name="phone"
+              value="{{ user.phone or '' }}"
+              placeholder="+9779800000000"
+            />
+          </label>
+
+          <label class="field">
+            <span class="field__label">{{ "Zone / Agency unit" if is_admin else "Department" }}</span>
+            <input
+              type="text"
+              name="department"
+              value="{{ user.department or '' }}"
+              placeholder="{{ 'Zone 3 — Central Kathmandu' if is_admin else 'Field Operations' }}"
+            />
+          </label>
+        </div>
+
+        <div class="profile-form__actions">
+          <button type="submit" class="btn-primary">Save changes</button>
+          <a
+            href="{{ url_for('admin.dashboard') if is_admin else url_for('dashboard.index') }}"
+            class="btn-ghost"
+          >
+            Back to dashboard
+          </a>
+        </div>
+      </form>
+    </section>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/profile.js') }}"></script>
+{% endblock %}

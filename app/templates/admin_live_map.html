@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block title %}{{ app_name }} — Admin Live Incident Map{% endblock %}
+{% block header_title %}Live Incident Map{% endblock %}
+{% block header_subtitle %}Real-time GPS incident monitoring · {{ region }}{% endblock %}
+
+{% block styles %}
+<link
+  rel="stylesheet"
+  href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+  crossorigin=""
+/>
+{% endblock %}
+
+{% block content %}
+<div class="guides-header-row">
+  <div class="section-heading" style="margin-bottom: 0;">
+    <h2>Monitor All Active Incidents</h2>
+    <p>Live MySQL incident tracking by GPS coordinates, emergency type, severity, status, and region.</p>
+  </div>
+  <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline">&larr; Back to Admin Dashboard</a>
+</div>
+
+{% include "components/admin_live_map.html" %}
+{% endblock %}
+
+{% block scripts %}
+<script
+  src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+  crossorigin=""
+></script>
+<script src="{{ url_for('static', filename='js/admin_live_map.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+
+{% block title %}Live Map — Safe Route Navigation{% endblock %}
+
+{% block content %}
+<div class="navigation-layout">
+    <!-- Map Canvas with Blocked & Safe Route Overlay -->
+    <section class="navigation-map-box">
+        <svg viewBox="0 0 760 580" class="navigation-svg" role="img" aria-label="Safe route map">
+            <rect x="0" y="0" width="760" height="580" fill="#dfe3dc" />
+            <polygon points="0,0 760,0 760,115 0,130" fill="#e6e9e3" />
+            <polygon points="65,580 165,315 255,580" fill="#cfd5c9" />
+            <polygon points="445,580 555,295 665,580" fill="#cfd5c9" />
+
+            <!-- Blocked / Damaged Road Segments -->
+            {% for blocked in blocked_routes %}
+            <path d="{{ blocked.svg_path }}"
+                  fill="none"
+                  stroke="#f59e9e"
+                  stroke-width="12"
+                  stroke-linecap="round"
+                  opacity="0.45" />
+            <path d="{{ blocked.svg_path }}"
+                  fill="none"
+                  stroke="#e04832"
+                  stroke-width="4"
+                  stroke-dasharray="9 7"
+                  stroke-linecap="round" />
+
+            <g transform="translate({{ blocked.label_x }}, {{ blocked.label_y }})">
+                <polygon points="0,-13 13,10 -13,10" fill="#e04832" />
+                <text x="0" y="6" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="700">!</text>
+                <text x="20" y="-4" fill="#c93520" font-size="12" font-weight="700">Blocked</text>
+                <text x="20" y="10" fill="#4b5563" font-size="10">({{ blocked.hazard_note }})</text>
+            </g>
+            {% endfor %}
+
+            <!-- Safe Detour Route -->
+            {% if safe_route %}
+            <path d="{{ safe_route.svg_path }}"
+                  fill="none"
+                  stroke="#9be3b7"
+                  stroke-width="14"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  opacity="0.55" />
+            <path d="{{ safe_route.svg_path }}"
+                  fill="none"
+                  stroke="#1d9a5b"
+                  stroke-width="5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round" />
+            <text x="{{ safe_route.label_x }}" y="{{ safe_route.label_y }}" fill="#15803d" font-size="12" font-weight="700">
+                {{ safe_route.route_name }}
+            </text>
+            {% endif %}
+
+            <!-- Start Pin (A) -->
+            {% if start_location %}
+            <g transform="translate({{ start_location.pos_x }}, {{ start_location.pos_y }})">
+                <circle cx="0" cy="0" r="6" fill="#1d9a5b" stroke="#ffffff" stroke-width="2" />
+                <circle cx="0" cy="-18" r="12" fill="#1d9a5b" />
+                <text x="0" y="-14" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="700">A</text>
+                <text x="18" y="-17" fill="#111827" font-size="12" font-weight="700">Start</text>
+                <text x="18" y="-4" fill="#4b5563" font-size="10">{{ start_location.area }}</text>
+            </g>
+            {% endif %}
+
+            <!-- Destination Pin (B) -->
+            {% if end_location %}
+            <g transform="translate({{ end_location.pos_x }}, {{ end_location.pos_y }})">
+                <circle cx="0" cy="0" r="10" fill="#2563eb" opacity="0.25" />
+                <circle cx="0" cy="0" r="5" fill="#1d4ed8" stroke="#ffffff" stroke-width="2" />
+                <circle cx="0" cy="-18" r="12" fill="#dc2626" />
+                <text x="0" y="-14" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="700">B</text>
+                <text x="18" y="-17" fill="#111827" font-size="12" font-weight="700">Destination</text>
+                <text x="18" y="-4" fill="#4b5563" font-size="10">{{ end_location.area }} Safe Point</text>
+            </g>
+            {% endif %}
+        </svg>
+
+        <div class="navigation-status-pill">
+            Kathmandu Valley &middot; live safe routing
+        </div>
+    </section>
+
+    <!-- Right Panel: Safe Route Navigation Controls -->
+    <aside class="navigation-panel">
+        <div class="navigation-card">
+            <div class="navigation-header">
+                <h3>Safe route navigation</h3>
+                <span>User Story 3.3</span>
+            </div>
+
+            <form method="GET" action="{{ url_for('navigation_bp.navigation_page') }}" class="navigation-form">
+                <div class="navigation-input">
+                    <span class="navigation-dot start"></span>
+                    <select name="start_id" aria-label="Start location">
+                        {% for loc in locations %}
+                        <option value="{{ loc.id }}" {% if loc.id == start_id %}selected{% endif %}>
+                            {{ loc.name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="navigation-input">
+                    <span class="navigation-dot end"></span>
+                    <select name="end_id" aria-label="Destination">
+                        {% for loc in locations %}
+                        <option value="{{ loc.id }}" {% if loc.id == end_id %}selected{% endif %}>
+                            {{ loc.name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="navigation-mode-toggle">
+                    <label class="navigation-mode-option">
+                        <input type="radio" name="mode" value="walking" {% if travel_mode == 'walking' %}checked{% endif %}>
+                        <span>Walking</span>
+                    </label>
+                    <label class="navigation-mode-option">
+                        <input type="radio" name="mode" value="vehicle" {% if travel_mode == 'vehicle' %}checked{% endif %}>
+                        <span>Vehicle</span>
+                    </label>
+                </div>
+
+                {% if safe_route %}
+                <div class="navigation-eta-box">
+                    <div class="navigation-eta-time">{{ eta_minutes }} min &middot; {{ safe_route.distance_km }} km</div>
+                    <div class="navigation-eta-avoid">
+                        &#9888; avoids {{ blocked_count }} blocked road{{ 's' if blocked_count != 1 else '' }}
+                    </div>
+                </div>
+                {% else %}
+                <div class="navigation-eta-box">
+                    <div class="navigation-eta-avoid">&#9888; No open route available between selected points.</div>
+                </div>
+                {% endif %}
+
+                <button type="submit" class="navigation-submit-btn">Safe Route</button>
+            </form>
+        </div>
+    </aside>
+</div>
+{% endblock %}

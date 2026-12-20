@@ -1,13 +1,29 @@
-"""Live Map page controllers (/map)."""
+"""Unified Map page controllers (/map): incidents, safe routes, nearby services."""
 
+from datetime import datetime
 import json
 import math
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
-from flask import current_app, jsonify, render_template, request
+from flask import (
+    current_app,
+    flash,
+    jsonify,
+    redirect,
+    render_template,
+    request,
+    url_for,
+)
 from flask.views import MethodView
+
+from app.models.emergency_report import EmergencyReport
+from app.models.navigationmodel import RouteModel
+from app.models.reportmodel import ReportModel
+from app.utils.auth_guards import login_required
+from app.utils.incidents_data import IncidentsData
+from app.utils.navigation import Pathfinder
 
 OVERPASS_URLS = (
     "https://overpass-api.de/api/interpreter",
@@ -24,12 +40,187 @@ SERVICE_LABELS = {
     "fire_station": "Fire station",
 }
 
+def _build_live_map_payload(selected_type, selected_status, selected_region):
+    try:
+        return EmergencyReport.list_for_live_map(
+            emergency_type=selected_type,
+            status=selected_status,
+            region=selected_region,
+        ), False
+    except Exception:
+        current_app.logger.exception("Failed to load live map incidents from MySQL")
+        return {
+            "incidents": [],
+            "unmapped_incidents": [],
+            "mapped_count": 0,
+            "unmapped_count": 0,
+            "total_matching": 0,
+        }, True
+
+
+def build_map_page_context():
+    """Build every dataset used by the unified Map page."""
+    selected_type = request.args.get("type", "all").strip() or "all"
+    selected_status = request.args.get("status", "active").strip() or "active"
+    selected_region = request.args.get("region", "").strip()
+    refreshed_at = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+
+    map_data, map_error = _build_live_map_payload(
+        selected_type, selected_status, selected_region
+    )
+
+    # --- Blocked-road safe route navigation ---
+    route_model = RouteModel()
+    nodes = route_model.fetch_all_nodes()
+    segments = route_model.fetch_all_segments()
+    node_ids = [node["node_id"] for node in nodes]
+
+    start_id = request.args.get("start", default=1, type=int)
+    end_id = request.args.get("end", default=6, type=int)
+    travel_mode = request.args.get("mode", default="vehicle", type=str)
+    if travel_mode not in ("walking", "vehicle"):
+        travel_mode = "vehicle"
+    if start_id not in node_ids:
+        start_id = node_ids[0] if node_ids else 1
+    if end_id not in node_ids:
+        end_id = node_ids[-1] if node_ids else 6
+
+    route_result = Pathfinder().calculate_safe_route(
+        nodes, segments, start_id, end_id, travel_mode
+    )
+    blocked_segments = [seg for seg in segments if seg.get("is_blocked")]
+    start_node = next((n for n in nodes if n["node_id"] == start_id), None)
+    end_node = next((n for n in nodes if n["node_id"] == end_id), None)
+
+    navigation = {
+        "nodes": nodes,
+        "segments": segments,
+        "blocked_segments": blocked_segments,
+        "start_node": start_node,
+        "end_node": end_node,
+        "start_id": start_id,
+        "end_id": end_id,
+        "mode": travel_mode,
+        "route": {
+            "found": route_result["found"],
+            "total_distance_km": route_result["total_distance_km"],
+            "eta_minutes": route_result["eta_minutes"],
+            "mode": route_result["mode"],
+            "path": [
+                [node["lat"], node["lng"]] for node in route_result["nodes"]
+            ],
+            "road_names": [
+                seg["road_name"] for seg in route_result["segments"]
+            ],
+        },
+    }
+
+    # --- Nearby services panel, incident queue, and community hazards ---
+    incidents = IncidentsData.get_incidents()
+    hazards = ReportModel.hazard_reports()
+    pending_hazards = [
+        hazard for hazard in hazards
+        if hazard.get("status") == "Pending Verification"
+    ]
+
+    page_data = {
+        "live": map_data,
+        "navigation": navigation,
+        "filters": {
+            "type": selected_type,
+            "status": selected_status,
+            "region": selected_region,
+        },
+    }
+
+    return {
+        "active_nav": "map",
+        "map_data": map_data,
+        "map_error": map_error,
+        "refreshed_at": refreshed_at,
+        "emergency_types": EmergencyReport.EMERGENCY_TYPES,
+        "status_choices": EmergencyReport.STATUS_CHOICES,
+        "selected_type": selected_type,
+        "selected_status": selected_status,
+        "selected_region": selected_region,
+        "navigation": navigation,
+        "blocked_segments": blocked_segments,
+        "start_id": start_id,
+        "end_id": end_id,
+        "travel_mode": travel_mode,
+        "incidents": incidents,
+        "hazards": hazards,
+        "pending_hazards": pending_hazards,
+        "page_data": page_data,
+    }
+
 
 class MapView(MethodView):
-    """Render the live map page."""
+    """Render the unified Map page with live incidents, safe routes, and nearby services."""
+
+    decorators = [login_required]
 
     def get(self):
-        return render_template("map.html", active_nav="map")
+        return render_template("map.html", **build_map_page_context())
+
+
+class MapIncidentsFeedView(MethodView):
+    """JSON feed for the live incident map on the unified Map page."""
+
+    decorators = [login_required]
+
+    def get(self):
+        selected_type = request.args.get("type", "all").strip()
+        selected_status = request.args.get("status", "active").strip()
+        selected_region = request.args.get("region", "").strip()
+        data, error = _build_live_map_payload(
+            selected_type, selected_status, selected_region
+        )
+        if error:
+            return jsonify(error="Unable to load live incidents from MySQL."), 503
+        data["refreshed_at"] = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        return jsonify(data), 200
+
+
+class ReportHazardView(MethodView):
+    """Mark a road segment as blocked from the Map page."""
+
+    decorators = [login_required]
+
+    def post(self):
+        segment_id = request.form.get("segment_id", type=int)
+        hazard_title = request.form.get("hazard_title", default="Blocked Road")
+        location_name = request.form.get("location_name", default="Kathmandu Valley")
+        start_id = request.form.get("start", default=1, type=int)
+        end_id = request.form.get("end", default=6, type=int)
+        mode = request.form.get("mode", default="vehicle", type=str)
+
+        if segment_id:
+            RouteModel().report_road_hazard(segment_id, hazard_title, location_name)
+            flash("Blocked road reported. Safe routes now avoid that road.", "success")
+        else:
+            flash("Choose a road to block.", "error")
+
+        return redirect(
+            url_for("map.index", start=start_id, end=end_id, mode=mode) + "#safe-route"
+        )
+
+
+class ResetHazardsView(MethodView):
+    """Clear every blocked road and restore normal routing."""
+
+    decorators = [login_required]
+
+    def post(self):
+        start_id = request.form.get("start", default=1, type=int)
+        end_id = request.form.get("end", default=6, type=int)
+        mode = request.form.get("mode", default="vehicle", type=str)
+
+        RouteModel().reset_all_hazards()
+        flash("All blocked roads were cleared.", "success")
+        return redirect(
+            url_for("map.index", start=start_id, end=end_id, mode=mode) + "#safe-route"
+        )
 
 
 class NearbyServicesUnavailable(Exception):

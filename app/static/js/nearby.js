@@ -120,6 +120,9 @@ document.addEventListener("DOMContentLoaded", () => {
       try {
         const data = await searchNearbyServices(origin.lat, origin.lng);
         renderResults(data.services, origin);
+        if (window.ResponZaMap && typeof window.ResponZaMap.showNearbyServices === "function") {
+          window.ResponZaMap.showNearbyServices(origin, data.services);
+        }
         status.textContent = `Showing the nearest services within 10 km (${data.result_count} map results checked).`;
       } catch (error) {
         status.textContent = error.name === "AbortError"

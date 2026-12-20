@@ -1,0 +1,269 @@
+{% extends "base.html" %}
+
+{% block title %}{{ app_name }} — Offline Report{% endblock %}
+{% block header_title %}Offline Emergency Report{% endblock %}
+{% block header_subtitle %}Report without internet · SMS fallback · Sync when online{% endblock %}
+
+{% block content %}
+<div
+  id="offline-report-app"
+  data-index-url="{{ url_for('offline_report.index') }}"
+  data-sync-url="{{ url_for('offline_report.sync') }}"
+  data-sms-number="{{ sms_number }}"
+  data-battery-saver="{{ '1' if battery_saver else '0' }}"
+>
+  <div class="section-heading">
+    <span class="report-tag">FEATURE 2.4</span>
+    <h2>Report an Emergency Without Internet</h2>
+    <p>
+      Still request help during network outages. Save a report on this device,
+      send it by SMS, and sync it when your connection returns.
+      For life-threatening emergencies call <strong>100</strong> (Police),
+      <strong>101</strong> (Fire), or <strong>102</strong> (Ambulance).
+    </p>
+  </div>
+
+  <div id="offline-status" class="offline-status offline-status--online" role="status" aria-live="polite">
+    <span class="offline-status__dot"></span>
+    <span id="offline-status-text">Connected. Offline reports sync automatically.</span>
+  </div>
+
+  <div class="feature-grid offline-capabilities">
+    <div class="feature-card">
+      <span class="pill pill-green">SMS Reporting</span>
+      <h3>Submit by SMS</h3>
+      <p>Prepare a report and send it from your phone messaging app. SMS works when mobile data or Wi-Fi is down.</p>
+    </div>
+    <div class="feature-card">
+      <span class="pill pill-amber">Verification</span>
+      <h3>Marked for Verification</h3>
+      <p>Every offline and SMS report is marked <strong>Pending Verification</strong> until a moderator confirms it.</p>
+    </div>
+    <div class="feature-card">
+      <span class="pill pill-cream">Battery Saver</span>
+      <h3>Battery-Saver Mode</h3>
+      <p>Reduces background usage by lowering automatic sync checks. You can still submit and sync manually.</p>
+    </div>
+    <div class="feature-card">
+      <span class="pill pill-green">Auto Sync</span>
+      <h3>Sync When Online</h3>
+      <p>Reports saved while offline stay on this device. They sync automatically when the connection returns.</p>
+    </div>
+  </div>
+
+  <!-- OFFLINE REPORT FORM -->
+  <section class="panel offline-panel">
+    <div class="panel-header">
+      <span class="panel-title">Prepare an Offline Emergency Report</span>
+      <span class="pill pill-cream">Saved on device when offline</span>
+    </div>
+
+    <form
+      id="offline-report-form"
+      method="POST"
+      action="{{ url_for('offline_report.submit') }}"
+      data-submit-url="{{ url_for('offline_report.submit') }}"
+    >
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" id="offline-csrf-token" />
+
+      <div class="report-form-grid">
+        <div class="field">
+          <label for="offline_emergency_type">Emergency Type <span aria-hidden="true">*</span></label>
+          <select id="offline_emergency_type" name="emergency_type" required>
+            <option value="">Select emergency type</option>
+            {% for etype in emergency_types %}
+            <option value="{{ etype }}">{{ etype }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="offline_contact_phone">Contact Phone (optional)</label>
+          <input
+            type="text"
+            id="offline_contact_phone"
+            name="contact_phone"
+            maxlength="20"
+            placeholder="Number responders can call back"
+            inputmode="tel"
+          />
+        </div>
+
+        <div class="field full-width">
+          <label for="offline_location">Emergency Location <span aria-hidden="true">*</span></label>
+          <input
+            type="text"
+            id="offline_location"
+            name="location"
+            maxlength="255"
+            placeholder="Street, landmark, ward, or area"
+            required
+          />
+        </div>
+
+        <div class="field full-width">
+          <label for="offline_description">Emergency Description <span aria-hidden="true">*</span></label>
+          <textarea
+            id="offline_description"
+            name="description"
+            rows="4"
+            minlength="{{ min_description_length }}"
+            maxlength="{{ max_description_length }}"
+            placeholder="Describe what happened, how many people need help, and what assistance is required..."
+            required
+          ></textarea>
+          <small>Minimum {{ min_description_length }} characters · Maximum {{ max_description_length }} characters.</small>
+        </div>
+      </div>
+
+      <div class="offline-form-actions">
+        <button type="submit" class="btn btn-coral" id="offline-submit-btn">
+          Save Offline Report
+        </button>
+        <a href="{{ url_for('report.index') }}" class="btn btn-outline">Back to Emergency Center</a>
+      </div>
+      <p id="offline-form-message" class="offline-form-message" role="status" aria-live="polite"></p>
+    </form>
+  </section>
+
+  <!-- SMS REPORTING -->
+  <section class="panel offline-panel">
+    <div class="panel-header">
+      <span class="panel-title">Submit by SMS</span>
+      <span class="pill pill-green">SMS number: {{ sms_number or "Not configured" }}</span>
+    </div>
+
+    <p class="offline-panel-note">
+      Use this when internet access is unavailable. Open your phone messaging app
+      with the report text filled in. After sending, record it here so it is marked
+      for verification and shown in your report list.
+    </p>
+
+    <a
+      id="sms-report-link"
+      class="sms-report-btn"
+      href="sms:{{ sms_number }}?body={{ sms_template|urlencode }}"
+    >
+      Send Report by SMS
+    </a>
+
+    <form
+      id="sms-report-form"
+      method="POST"
+      action="{{ url_for('offline_report.sms') }}"
+      class="sms-record-form"
+    >
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+
+      <div class="field">
+        <label for="sms_message">SMS Message Text</label>
+        <textarea id="sms_message" name="message" rows="5" maxlength="1000" required>{{ sms_template }}</textarea>
+        <small>
+          Format: TYPE, LOCATION, and DETAIL lines. The message text above updates
+          the SMS app button when you change it.
+        </small>
+      </div>
+
+      <div class="field">
+        <label for="sms_contact_phone">Contact Phone (optional)</label>
+        <input
+          type="text"
+          id="sms_contact_phone"
+          name="contact_phone"
+          maxlength="20"
+          placeholder="Number responders can call back"
+          inputmode="tel"
+        />
+      </div>
+
+      <button type="submit" class="btn btn-navy">Record SMS Report</button>
+    </form>
+  </section>
+
+  <!-- BATTERY SAVER -->
+  <section class="panel offline-panel">
+    <div class="panel-header">
+      <span class="panel-title">Battery-Saver Mode</span>
+      <span id="battery-saver-state" class="pill {{ 'pill-green' if battery_saver else 'pill-cream' }}">
+        {{ 'On' if battery_saver else 'Off' }}
+      </span>
+    </div>
+
+    <p class="offline-panel-note">
+      Battery-saver mode reduces background usage. Automatic sync checks run less
+      often, so you may need to press sync manually after the connection returns.
+    </p>
+
+    <form
+      id="battery-saver-form"
+      method="POST"
+      action="{{ url_for('offline_report.battery_saver') }}"
+      class="battery-saver-form"
+    >
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+
+      <label class="checkbox-group">
+        <input
+          type="checkbox"
+          id="battery-saver-toggle"
+          name="enabled"
+          value="1"
+          {% if battery_saver %}checked{% endif %}
+        />
+        <span>Reduce background usage</span>
+      </label>
+
+      <button type="submit" class="btn btn-outline">Save Battery-Saver Setting</button>
+    </form>
+  </section>
+
+  <!-- OFFLINE REPORTS LIST -->
+  <section class="panel offline-panel">
+    <div class="panel-header">
+      <span class="panel-title">Offline &amp; SMS Reports</span>
+      <button type="button" class="btn btn-outline" id="sync-now-btn">Sync Now</button>
+    </div>
+
+    <p id="sync-message" class="offline-form-message" role="status" aria-live="polite"></p>
+
+    <div id="queued-reports" class="queued-reports" hidden>
+      <h4>Saved on this device — waiting for connection</h4>
+      <ul id="queued-reports-list" class="offline-report-list"></ul>
+    </div>
+
+    {% if reports %}
+      {% for item in reports %}
+      <div class="row-item offline-report-item">
+        <div class="row-text">
+          <span class="row-title">
+            <span class="ref-badge">{{ item.reference_id }}</span>
+            · {{ item.emergency_type }} · {{ item.source_label }}
+          </span>
+          <span class="row-sub">
+            {{ item.location }} · {{ item.created_at }}
+            {% if item.contact_phone %} · Contact: {{ item.contact_phone }}{% endif %}
+          </span>
+          <span class="row-sub">{{ item.description }}</span>
+        </div>
+        <div class="recent-report-actions">
+          <span class="pill pill-amber">{{ item.verification_status }}</span>
+          <span class="pill {{ 'pill-green' if item.synced else 'pill-cream' }}">
+            {{ 'Synced' if item.synced else 'Not synced' }}
+          </span>
+        </div>
+      </div>
+      {% endfor %}
+    {% else %}
+      <div class="row-item">
+        <div class="row-text">
+          <span class="row-sub">You have no offline or SMS reports yet.</span>
+        </div>
+      </div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/offlinereport.js') }}"></script>
+{% endblock %}
