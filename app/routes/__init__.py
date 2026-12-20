@@ -20,12 +20,9 @@ from app.routes.report import report_bp
 from app.routes.security import security_bp
 from app.routes.tracking import tracking_bp
 from app.routes.responders import responders_bp
-<<<<<<< Updated upstream
 from app.routes.accessibility import accessibility_bp
 from app.routes.victimlocation import victim_location_bp
-=======
 from app.routes.userroutes import user_bp
->>>>>>> Stashed changes
 
 ALL_BLUEPRINTS = [
     auth_bp,
@@ -44,10 +41,7 @@ ALL_BLUEPRINTS = [
     security_bp,
     tracking_bp,
     responders_bp,
-<<<<<<< Updated upstream
     accessibility_bp,
     victim_location_bp,
-=======
     user_bp,
->>>>>>> Stashed changes
 ]

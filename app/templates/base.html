@@ -1,25 +1,6 @@
-
 <!DOCTYPE html>
-<<<<<<< Updated upstream
-<html lang="{{ current_lang|default('en') }}">
-<head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-
-    <title>{% block title %}{{ app_name }}{% endblock %}</title>
-
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/sidepanel.css') }}" />
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/header.css') }}" />
-
-    <!-- Accessibility CSS -->
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='css/accessibility.css') }}">
-
-    {% block styles %}{% endblock %}
-=======
 <html
-  lang="en"
+  lang="{{ current_lang|default('en') }}"
   data-theme="{{ theme_preference or 'light' }}"
   data-theme-mode="{{ theme_preference or 'light' }}"
   data-font="{{ font_scale or 'normal' }}"
@@ -28,7 +9,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
   <title>{% block title %}{{ app_name }}{% endblock %}</title>
+
   <script>
     // Apply the saved or previewed theme before paint to avoid a flash.
     (function () {
@@ -44,11 +27,16 @@
       root.setAttribute("data-theme", resolved);
     })();
   </script>
+
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
   <link rel="stylesheet" href="{{ url_for('static', filename='css/sidepanel.css') }}" />
   <link rel="stylesheet" href="{{ url_for('static', filename='css/header.css') }}" />
+
+  <!-- Accessibility CSS -->
+  <link rel="stylesheet"
+        href="{{ url_for('static', filename='css/accessibility.css') }}">
+
   {% block styles %}{% endblock %}
->>>>>>> Stashed changes
 </head>
 
 <body class="
@@ -56,7 +44,6 @@
     {% if session.get('high_contrast') %}high-contrast{% endif %}
 ">
 
-<<<<<<< Updated upstream
     <div class="layout">
 
         {% include "components/sidebar.html" %}
@@ -76,36 +63,24 @@
             {% include "components/topbar.html" %}
 
             <main class="content">
+                {% if active_announcements %}
+                  <div class="site-announcements" role="status" aria-label="Site announcements">
+                    {% for notice in active_announcements %}
+                      <div class="site-announcement site-announcement--{{ notice.severity }}">
+                        <strong>{{ notice.title }}</strong>
+                        <span>{{ notice.message }}</span>
+                      </div>
+                    {% endfor %}
+                  </div>
+                {% endif %}
                 {% include "components/flash_messages.html" %}
 
                 {% block content %}{% endblock %}
             </main>
 
         </div>
-=======
-      <main class="content">
-        {% if active_announcements %}
-          <div class="site-announcements" role="status" aria-label="Site announcements">
-            {% for notice in active_announcements %}
-              <div class="site-announcement site-announcement--{{ notice.severity }}">
-                <strong>{{ notice.title }}</strong>
-                <span>{{ notice.message }}</span>
-              </div>
-            {% endfor %}
-          </div>
-        {% endif %}
-        {% include "components/flash_messages.html" %}
-        {% block content %}{% endblock %}
-      </main>
->>>>>>> Stashed changes
     </div>
 
-<<<<<<< Updated upstream
-    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
-    <script src="{{ url_for('static', filename='js/language.js') }}"></script>
-
-    {% block scripts %}{% endblock %}
-=======
   <div class="confirm-modal" id="logout-confirm" hidden role="dialog" aria-modal="true" aria-labelledby="logout-confirm-title" aria-describedby="logout-confirm-desc">
     <div class="confirm-modal__backdrop" data-logout-cancel></div>
     <div class="confirm-modal__box">
@@ -120,8 +95,7 @@
 
   <script src="{{ url_for('static', filename='js/script.js') }}"></script>
   <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/language.js') }}"></script>
   {% block scripts %}{% endblock %}
->>>>>>> Stashed changes
 </body>
 </html>
-

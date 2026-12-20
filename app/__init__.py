@@ -6,11 +6,17 @@ Main Flask application setup for ResponZa.
 import os
 
 from dotenv import load_dotenv
-from flask import Flask, redirect, render_template, request, session, url_for
+from flask import Flask, jsonify, redirect, render_template, request, session, url_for
 from flask_wtf.csrf import CSRFProtect
 
 from config import Config
 from app.routes import ALL_BLUEPRINTS
+from app.utils.emergency_icons import (
+    get_emergency_icon,
+    get_icon_instructions,
+    get_icon_instructions_ui,
+)
+from app.utils.i18n import get_language, t, translate
 
 csrf = CSRFProtect()
 
@@ -59,6 +65,11 @@ def create_app(testing: bool = False) -> Flask:
     for blueprint in ALL_BLUEPRINTS:
         app.register_blueprint(blueprint)
 
+    # Translation and icon helpers available in every template
+    app.jinja_env.globals.update(
+        t=t, translate=translate, get_emergency_icon=get_emergency_icon
+    )
+
     # Homepage: Redirect to the active portal dashboard or user login
     @app.route("/")
     def home():
@@ -69,6 +80,19 @@ def create_app(testing: bool = False) -> Flask:
             if session.get("user_role") == "user":
                 return redirect(url_for("dashboard.index"))
         return redirect(url_for("auth.login"))
+
+    @app.route("/set-language", methods=["POST"])
+    def set_language():
+        lang = request.form.get("lang")
+        if not lang:
+            payload = request.get_json(silent=True) or {}
+            lang = payload.get("lang")
+        if lang in ("en", "ne"):
+            session["lang"] = lang
+        wants_json = request.is_json or request.accept_mimetypes.best == "application/json"
+        if wants_json:
+            return jsonify({"lang": get_language()}), 200
+        return redirect(request.referrer or url_for("home"))
 
     # Shared template variables derived from the active authenticated session
     @app.context_processor
@@ -133,8 +157,6 @@ def create_app(testing: bool = False) -> Flask:
         else:
             display_role = "Guest"
 
-<<<<<<< Updated upstream
-=======
         theme_preference = "light"
         font_scale = "normal"
         reduce_motion = False
@@ -166,11 +188,13 @@ def create_app(testing: bool = False) -> Flask:
                 active_announcements = AnnouncementModel.get_active()
             except Exception:
                 app.logger.debug("Could not load active announcements")
->>>>>>> Stashed changes
 
         return {
             "app_name": app.config["APP_NAME"],
             "region": "Kathmandu Valley region",
+            "current_lang": get_language(),
+            "icon_instructions_ui": get_icon_instructions_ui(get_language()),
+            "emergency_icon_instructions": get_icon_instructions(get_language()),
             "active_announcements": active_announcements,
             "user_name": user_name,
             "user_role": display_role,
