@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}{{ app_name }} — Live map{% endblock %}
+{% block header_title %}Live map{% endblock %}
+{% block header_subtitle %}<span id="marker-count">0</span> active markers{% endblock %}
+{% block styles %}
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/victim_live_map.css') }}" />
+{% endblock %}
+{% block content %}
+<div class="vmap">
+  <section class="panel">
+    <div id="victim-map" data-feed="{{ url_for('victim_location.feed') }}"></div>
+    <p class="vmap-legend"><span class="dot critical"></span>Critical / High
+      <span class="dot moderate"></span>Moderate / Low</p>
+    <p id="map-status" role="status">Loading…</p>
+  </section>
+  <aside>
+    <section class="panel">
+      <div class="panel-header"><span class="panel-title">Nearby alerts</span></div>
+      <div id="alert-list"></div>
+    </section>
+    <section class="panel" id="filters">
+      <div class="panel-header"><span class="panel-title">Filter layers</span></div>
+      {% for key, label in [('fire', 'Fire & rescue'), ('medical', 'Medical'), ('traffic', 'Traffic & road'), ('flood', 'Flood watch'), ('other', 'Other')] %}
+        <label class="vmap-filter">{{ label }} <input type="checkbox" value="{{ key }}" checked /></label>
+      {% endfor %}
+    </section>
+  </aside>
+</div>
+{% endblock %}
+{% block scripts %}
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="{{ url_for('static', filename='js/victim_live_map.js') }}"></script>
+{% endblock %}

@@ -6,6 +6,7 @@ Register all route blueprints here.
 from app.routes.admin import admin_bp
 from app.routes.alerts import alerts_bp
 from app.routes.auth import auth_bp
+from app.routes.cachedfacilities import cached_facilities_bp
 from app.routes.base import RouteGroup
 from app.routes.dashboard import dashboard_bp
 from app.routes.guides import guides_bp
@@ -16,10 +17,11 @@ from app.routes.security import security_bp
 from app.routes.tracking import tracking_bp
 from app.routes.responders import responders_bp
 from app.routes.accessibility import accessibility_bp
-
+from app.routes.victimlocation import victim_location_bp
 
 ALL_BLUEPRINTS = [
     auth_bp,
+    cached_facilities_bp,
     dashboard_bp,
     report_bp,
     map_bp,
@@ -31,4 +33,5 @@ ALL_BLUEPRINTS = [
     tracking_bp,
     responders_bp,
     accessibility_bp,
+    victim_location_bp,
 ]
