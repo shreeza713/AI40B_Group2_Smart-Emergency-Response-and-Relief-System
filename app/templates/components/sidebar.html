@@ -100,6 +100,16 @@
           <span class="sidebar__label">Live Map</span>
         </a>
       </li>
+
+      <li class="sidebar__item">
+        <a href="{{ url_for('victim_location.map') }}" class="sidebar__link{% if active_nav == 'victim_map' %} is-active{% endif %}"{% if active_nav == 'victim_map' %} aria-current="page"{% endif %}>
+          <svg class="sidebar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+            <circle cx="12" cy="10" r="3"></circle>
+          </svg>
+          <span class="sidebar__label">Victim Map</span>
+        </a>
+      </li>
       {% endif %}
 
       <li class="sidebar__item">

@@ -1,0 +1,25 @@
+.omap { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 18px; }
+#offline-map { height: 60vh; min-height: 340px; border-radius: 10px; }
+.omap-legend { margin-top: 8px; font-size: 13px; }
+.omap-dot { display: inline-block; width: 10px; height: 10px; margin: 0 5px 0 12px; border-radius: 50%; }
+.omap-dot.hospital { background: #2563eb; }
+.omap-dot.shelter { background: #1d9a5b; }
+.omap-dot.you { background: #e34a26; }
+.omap-field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; font-size: 14px; }
+.omap-field select { padding: 6px 8px; border-radius: 6px; border: 1px solid #d1d5db; }
+.omap-hint { font-size: 12px; opacity: .75; margin: 8px 0; }
+.omap-cached-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid rgba(0, 0, 0, .06); font-size: 13px; }
+.omap-facilities { max-height: 46vh; overflow-y: auto; margin-top: 8px; }
+.omap-facility { border-left: 4px solid #2563eb; padding: 8px 10px; margin-bottom: 8px; border-radius: 6px; background: rgba(0, 0, 0, .025); }
+.omap-facility.shelter { border-left-color: #1d9a5b; }
+.omap-facility-top { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.omap-facility-name { font-weight: 600; }
+.omap-facility-meta { display: block; font-size: 12px; opacity: .8; margin-top: 2px; }
+.omap-facility button { margin-top: 6px; padding: 4px 9px; font-size: 12px; border-radius: 6px; border: 1px solid #d1d5db; background: #fff; cursor: pointer; }
+.omap-guidance { margin: 10px 0; padding: 8px 10px; border-radius: 6px; background: rgba(37, 99, 235, .08); font-size: 13px; }
+.omap-empty { padding: 10px; opacity: .75; font-size: 13px; }
+.omap-marker { width: 16px; height: 16px; border: 2px solid #fff; border-radius: 50%; box-shadow: 0 1px 4px rgba(0, 0, 0, .35); }
+.omap-marker.hospital { background: #2563eb; }
+.omap-marker.shelter { background: #1d9a5b; }
+.omap-marker.you { background: #e34a26; }
+@media (max-width: 900px) { .omap { grid-template-columns: 1fr; } }

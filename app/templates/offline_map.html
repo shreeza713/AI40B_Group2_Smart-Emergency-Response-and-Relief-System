@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block title %}{{ app_name }} — Offline maps{% endblock %}
+{% block header_title %}Offline maps &amp; cached facilities{% endblock %}
+{% block header_subtitle %}Hospitals and shelters that stay available without internet · {{ region }}{% endblock %}
+
+{% block styles %}
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/offline_map.css') }}" />
+{% endblock %}
+
+{% block content %}
+<div class="omap" id="offline-map-root"
+     data-regions-url="{{ url_for('cached_facilities.regions') }}"
+     data-bundle-url="{{ url_for('cached_facilities.bundle') }}"
+     data-sw-url="{{ url_for('cached_facilities.service_worker') }}"
+     data-page-url="{{ url_for('cached_facilities.page') }}">
+  <section class="panel">
+    <div class="panel-header">
+      <span class="panel-title">Offline map</span>
+      <span class="pill" id="connection-badge">Checking…</span>
+    </div>
+    <div id="offline-map"></div>
+    <p id="offline-status" role="status" aria-live="polite">Loading regions…</p>
+    <div class="omap-legend">
+      <span class="omap-dot hospital"></span>Hospital
+      <span class="omap-dot shelter"></span>Shelter
+      <span class="omap-dot you"></span>Your location
+    </div>
+  </section>
+
+  <aside>
+    <section class="panel">
+      <div class="panel-header"><span class="panel-title">Download a region</span></div>
+      <label class="omap-field" for="region-select">Region
+        <select id="region-select"></select>
+      </label>
+      <button type="button" class="btn btn-coral" id="download-region">Download map for offline use</button>
+      <p class="omap-hint">Saves map tiles and hospital/shelter details on this device. Cached data updates when internet returns.</p>
+      <div id="downloaded-regions"></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-header"><span class="panel-title">Cached facilities</span></div>
+      <button type="button" class="btn btn-outline" id="use-my-location">Use my location</button>
+      <div id="navigation-guidance" class="omap-guidance" role="status" aria-live="polite">
+        Turn on location to see distances and simple directions to a facility.
+      </div>
+      <div id="facility-list" class="omap-facilities"></div>
+    </section>
+  </aside>
+</div>
+{% endblock %}
+
+{% block scripts %}
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="{{ url_for('static', filename='js/offline_map.js') }}"></script>
+{% endblock %}
