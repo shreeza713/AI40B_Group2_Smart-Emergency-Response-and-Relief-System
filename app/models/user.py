@@ -470,3 +470,54 @@ class User(BaseModel):
             raise
         finally:
             connection.close()
+
+    @staticmethod
+    def get_preferred_language(user_id: int) -> str | None:
+        """Read the user's saved language preference from MySQL when available."""
+        if not user_id:
+            return None
+        try:
+            connection = get_db_connection()
+        except Exception:
+            return None
+        try:
+            with connection.cursor() as cursor:
+                cursor.execute(
+                    "SELECT preferred_language FROM users WHERE id = %s LIMIT 1",
+                    (user_id,),
+                )
+                row = cursor.fetchone()
+                if row and row.get("preferred_language") in ("en", "ne"):
+                    return row["preferred_language"]
+                return None
+        except Exception:
+            return None
+        finally:
+            connection.close()
+
+    @staticmethod
+    def update_preferred_language(user_id: int, lang: str) -> bool:
+        """Persist the user's preferred language ('en' or 'ne') to MySQL when supported."""
+        if not user_id:
+            return False
+        safe_lang = "ne" if (lang or "").strip().lower() == "ne" else "en"
+        try:
+            connection = get_db_connection()
+        except Exception:
+            return False
+        try:
+            with connection.cursor() as cursor:
+                cursor.execute(
+                    "UPDATE users SET preferred_language = %s WHERE id = %s",
+                    (safe_lang, user_id),
+                )
+            connection.commit()
+            return True
+        except Exception:
+            try:
+                connection.rollback()
+            except Exception:
+                pass
+            return False
+        finally:
+            connection.close()
