@@ -135,3 +135,57 @@ body {
 .sidebar__link.is-active .sidebar__label {
   font-weight: 600;
 }
+
+@media (max-width: 768px) {
+  .sidebar {
+    top: auto;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    height: auto;
+    flex-direction: row;
+    padding: 6px 8px;
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: 0 -6px 20px rgba(8, 28, 54, 0.25);
+  }
+
+  .sidebar__brand {
+    display: none;
+  }
+
+  .sidebar__nav {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .sidebar__list {
+    flex-direction: row;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 4px;
+    min-width: max-content;
+  }
+
+  .sidebar__item {
+    width: auto;
+    flex: 0 0 auto;
+  }
+
+  .sidebar__link {
+    min-width: 62px;
+    padding: 7px 10px;
+    gap: 3px;
+  }
+
+  .sidebar__icon {
+    width: 19px;
+    height: 19px;
+  }
+
+  .sidebar__label {
+    font-size: 10px;
+    white-space: nowrap;
+  }
+}
