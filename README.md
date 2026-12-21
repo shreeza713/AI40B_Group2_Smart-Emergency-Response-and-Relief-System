@@ -4,6 +4,15 @@ A clean, student-friendly **Flask + Jinja2** project template organized with 1-t
 
 ---
 
+## Local database configuration
+
+Copy `.env.example` to `.env` and set `DB_USER` and `DB_PASSWORD` to credentials
+that are valid for your local MySQL server. The configured database (`DB_NAME`)
+must exist, and the account needs permission to create the notifications table
+on first startup. Do not put real passwords in `.env.example` or commit `.env`.
+
+---
+
 ## Notification persistence
 
 The in-app notification inbox stores official alerts, safety check-in records,
