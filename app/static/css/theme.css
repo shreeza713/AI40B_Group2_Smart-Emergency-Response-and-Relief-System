@@ -4,6 +4,7 @@
    ========================================================= */
 
 :root[data-theme="dark"] {
+  color-scheme: dark;
   --sidebar-bg: #0b131d;
   --sidebar-active: #1c2b3d;
   --sidebar-text: #93a3b5;
@@ -70,6 +71,7 @@
 }
 
 :root[data-theme="high-contrast"] {
+  color-scheme: dark;
   --sidebar-bg: #000000;
   --sidebar-active: #1a1a1a;
   --sidebar-text: #f5f5f5;
@@ -159,7 +161,9 @@ html:not([data-theme="light"]) :where(
   border-color: var(--border-subtle);
 }
 
-html:not([data-theme="light"]) :where(
+/* Page styles are loaded after this file on some pages, so keep a higher
+   specificity here. A component must not leave a white field on a dark page. */
+html:not([data-theme="light"]) body :where(
   input,
   select,
   textarea
