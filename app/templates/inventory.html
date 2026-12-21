@@ -1,191 +1,252 @@
 
-from flask import Blueprint, render_template, request, redirect, url_for, flash
-from app.utils.db import get_db_connection
+{% extends "base.html" %}
 
-inventory_bp = Blueprint("inventory", __name__)
+{% block title %}Relief Inventory | ResponZa{% endblock %}
 
+{% block content %}
 
-# INVENTORY DASHBOARD
-@inventory_bp.route("/inventory")
-def index():
+<link rel="stylesheet"
+href="{{ url_for('static', filename='css/inventory.css') }}">
 
-    conn = get_db_connection()
-    cursor = conn.cursor(dictionary=True)
+<div class="inventory-container">
 
-    cursor.execute("""
-        SELECT i.*, c.camp_name
-        FROM relief_inventory i
-        JOIN relief_camps c ON i.camp_id = c.id
-        ORDER BY i.item_name
-    """)
+    <h1>Relief Supply Inventory</h1>
+    <p>Monitor supplies across multiple relief camps.</p>
 
-    items = cursor.fetchall()
+    <!-- SUMMARY -->
+    <div class="summary-grid">
 
-    cursor.execute("SELECT * FROM relief_camps")
-    camps = cursor.fetchall()
+        <div class="summary-card">
+            <h3>Total Items</h3>
+            <h2>{{ total_items }}</h2>
+        </div>
 
-    cursor.execute("""
-        SELECT COUNT(*) AS total
-        FROM relief_inventory
-    """)
-    total_items = cursor.fetchone()["total"]
+        <div class="summary-card">
+            <h3>Total Stock</h3>
+            <h2>{{ total_stock }}</h2>
+        </div>
 
-    cursor.execute("""
-        SELECT COALESCE(SUM(quantity), 0) AS total
-        FROM relief_inventory
-    """)
-    total_stock = cursor.fetchone()["total"]
+        <div class="summary-card">
+            <h3>Low Stock Items</h3>
+            <h2>{{ low_stock }}</h2>
+        </div>
 
-    cursor.execute("""
-        SELECT COUNT(*) AS total
-        FROM relief_inventory
-        WHERE quantity <= min_stock
-    """)
-    low_stock = cursor.fetchone()["total"]
+        <div class="summary-card">
+            <h3>Relief Camps</h3>
+            <h2>{{ camps|length }}</h2>
+        </div>
 
-    cursor.execute("""
-        SELECT t.*, i.item_name, c.camp_name
-        FROM inventory_transactions t
-        JOIN relief_inventory i ON t.item_id = i.id
-        JOIN relief_camps c ON i.camp_id = c.id
-        ORDER BY t.created_at DESC
-        LIMIT 20
-    """)
-    history = cursor.fetchall()
+    </div>
 
-    cursor.close()
-    conn.close()
+    <!-- FLASH MESSAGES -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="message {{ category }}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endwith %}
 
-    return render_template(
-        "inventory.html",
-        items=items,
-        camps=camps,
-        history=history,
-        total_items=total_items,
-        total_stock=total_stock,
-        low_stock=low_stock
-    )
+    <!-- LOW STOCK ALERTS -->
+    <div class="inventory-card">
 
+        <h2>Low Stock Alerts</h2>
 
-# ADD INVENTORY ITEM
-@inventory_bp.route("/inventory/add", methods=["POST"])
-def add_item():
+        {% set alerts = items|selectattr('quantity', 'le', 0)|list %}
 
-    conn = get_db_connection()
-    cursor = conn.cursor()
+        {% for item in items %}
+            {% if item.quantity <= item.min_stock %}
 
-    try:
-        camp_id = int(request.form["camp_id"])
-        quantity = int(request.form["quantity"])
-        min_stock = int(request.form["min_stock"])
+                <div class="alert-item">
+                    Warning: {{ item.item_name }}
+                    at {{ item.camp_name }} has only
+                    {{ item.quantity }} remaining.
+                </div>
 
-        if quantity < 0 or min_stock < 0:
-            raise ValueError("Stock cannot be negative.")
+            {% endif %}
+        {% else %}
+            <p>No inventory available.</p>
+        {% endfor %}
 
-        cursor.execute("""
-            INSERT INTO relief_inventory
-            (camp_id, item_name, category, quantity,
-             min_stock, unit, barcode)
-            VALUES (%s, %s, %s, %s, %s, %s, %s)
-        """, (
-            camp_id,
-            request.form["item_name"],
-            request.form["category"],
-            quantity,
-            min_stock,
-            request.form.get("unit", "units"),
-            request.form.get("barcode") or None
-        ))
+    </div>
 
-        item_id = cursor.lastrowid
+    <!-- INVENTORY TABLE -->
+    <div class="inventory-card">
 
-        if quantity > 0:
-            cursor.execute("""
-                INSERT INTO inventory_transactions
-                (item_id, movement_type, quantity, notes)
-                VALUES (%s, 'IN', %s, 'Initial stock')
-            """, (item_id, quantity))
+        <h2>Current Inventory</h2>
 
-        conn.commit()
-        flash("Inventory item added successfully!", "success")
+        <table>
+            <thead>
+                <tr>
+                    <th>Item</th>
+                    <th>Category</th>
+                    <th>Camp</th>
+                    <th>Quantity</th>
+                    <th>Minimum Stock</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
 
-    except (ValueError, KeyError):
-        conn.rollback()
-        flash("Please enter valid inventory details.", "error")
+            <tbody>
+                {% for item in items %}
+                <tr>
+                    <td>{{ item.item_name }}</td>
+                    <td>{{ item.category }}</td>
+                    <td>{{ item.camp_name }}</td>
+                    <td>{{ item.quantity }} {{ item.unit }}</td>
+                    <td>{{ item.min_stock }}</td>
 
-    except Exception:
-        conn.rollback()
-        flash("Unable to add inventory item.", "error")
+                    <td>
+                        {% if item.quantity == 0 %}
+                            <span class="empty">Out of Stock</span>
+                        {% elif item.quantity <= item.min_stock %}
+                            <span class="low">Low Stock</span>
+                        {% else %}
+                            <span class="good">Available</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
 
-    finally:
-        cursor.close()
-        conn.close()
+    </div>
 
-    return redirect(url_for("inventory.index"))
+    <!-- ADD ITEM -->
+    <div class="inventory-card">
 
+        <h2>Add Relief Supply</h2>
 
-# CHECK IN / CHECK OUT
-@inventory_bp.route("/inventory/movement", methods=["POST"])
-def stock_movement():
+        <form method="POST"
+              action="{{ url_for('inventory.add_item') }}">
 
-    conn = get_db_connection()
-    cursor = conn.cursor(dictionary=True)
+            <input name="item_name"
+                   placeholder="Item Name" required>
 
-    try:
-        item_id = int(request.form["item_id"])
-        quantity = int(request.form["quantity"])
-        movement = request.form["movement_type"]
+            <input name="category"
+                   placeholder="Category" required>
 
-        if quantity <= 0 or movement not in ["IN", "OUT"]:
-            raise ValueError("Invalid stock movement.")
+            <select name="camp_id" required>
+                <option value="">Select Camp</option>
 
-        conn.start_transaction()
+                {% for camp in camps %}
+                    <option value="{{ camp.id }}">
+                        {{ camp.camp_name }}
+                    </option>
+                {% endfor %}
+            </select>
 
-        cursor.execute("""
-            SELECT quantity, min_stock
-            FROM relief_inventory
-            WHERE id = %s
-            FOR UPDATE
-        """, (item_id,))
+            <input name="quantity"
+                   type="number" min="0"
+                   placeholder="Initial Quantity" required>
 
-        item = cursor.fetchone()
+            <input name="min_stock"
+                   type="number" min="0"
+                   placeholder="Minimum Stock" required>
 
-        if not item:
-            raise ValueError("Inventory item not found.")
+            <input name="unit"
+                   placeholder="Unit (packets, boxes)">
 
-        current_stock = item["quantity"]
+            <input name="barcode"
+                   placeholder="QR / Barcode Number">
 
-        if movement == "OUT" and quantity > current_stock:
-            raise ValueError("Insufficient stock available.")
+            <button type="submit">Add Item</button>
 
-        new_stock = (
-            current_stock + quantity
-            if movement == "IN"
-            else current_stock - quantity
-        )
+        </form>
 
-        cursor.execute("""
-            UPDATE relief_inventory
-            SET quantity = %s
-            WHERE id = %s
-        """, (new_stock, item_id))
+    </div>
 
-        cursor.execute("""
-            INSERT INTO inventory_transactions
-            (item_id, movement_type, quantity, notes)
-            VALUES (%s, %s, %s, %s)
-        """, (
-            item_id,
-            movement,
-            quantity,
-            request.form.get("notes", "")
-        ))
+    <!-- CHECK IN / CHECK OUT -->
+    <div class="inventory-card">
 
-        conn.commit()
+        <h2>Stock Check-in / Check-out</h2>
 
-        if new_stock <= item["min_stock"]:
-            flash("Stock updated. Warning: This item is low on stock!", "warning")
-        else:
-            flash("Stock updated successfully!", "success")
+        <form method="POST"
+              action="{{ url_for('inventory.stock_movement') }}">
 
-   
+            <select name="item_id" required>
+                <option value="">Select Item</option>
+
+                {% for item in items %}
+                    <option value="{{ item.id }}">
+                        {{ item.item_name }} - {{ item.camp_name }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <input name="quantity"
+                   type="number" min="1"
+                   placeholder="Quantity" required>
+
+            <select name="movement_type">
+                <option value="IN">Check-in</option>
+                <option value="OUT">Check-out</option>
+            </select>
+
+            <input name="notes"
+                   placeholder="Notes">
+
+            <button type="submit">Update Stock</button>
+
+        </form>
+
+    </div>
+
+    <!-- BARCODE SEARCH -->
+    <div class="inventory-card">
+
+        <h2>QR / Barcode Search</h2>
+
+        <form method="POST"
+              action="{{ url_for('inventory.search_item') }}">
+
+            <input name="barcode"
+                   placeholder="Enter barcode" required>
+
+            <button type="submit">Search Item</button>
+
+        </form>
+
+        {% if search_item %}
+            <h3>Search Result</h3>
+            <p>Item: {{ search_item.item_name }}</p>
+            <p>Camp: {{ search_item.camp_name }}</p>
+            <p>Available: {{ search_item.quantity }}</p>
+        {% endif %}
+
+    </div>
+
+    <!-- STOCK HISTORY -->
+    <div class="inventory-card">
+
+        <h2>Stock History</h2>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Item</th>
+                    <th>Camp</th>
+                    <th>Movement</th>
+                    <th>Quantity</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for record in history %}
+                <tr>
+                    <td>{{ record.item_name }}</td>
+                    <td>{{ record.camp_name }}</td>
+                    <td>{{ record.movement_type }}</td>
+                    <td>{{ record.quantity }}</td>
+                    <td>{{ record.created_at }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+    </div>
+
+</div>
+
+{% endblock %}
