@@ -1,7 +1,7 @@
-```html
+
 {% extends "base.html" %}
 
-{% block title %}Accessibility | ResponZa{% endblock %}
+{% block title %}Accessibility Settings | ResponZa{% endblock %}
 
 {% block content %}
 
@@ -9,92 +9,113 @@
 
     <h1>Accessibility Settings</h1>
 
-    <p>
-        ResponZa supports users with visual impairments.
-        Customize your experience to access emergency
-        services more easily.
+    <p class="intro">
+        Customize ResponZa to make emergency services
+        easier to access.
     </p>
 
-    <form method="POST"
-          action="{{ url_for('accessibility.save_settings') }}">
+    <div class="accessibility-card">
 
-        <div class="accessibility-card">
-            <h2>Large Text Mode</h2>
+        <h2>Customize Your Experience</h2>
 
-            <p>Increase text size for better readability.</p>
+        <form method="POST"
+              action="{{ url_for('accessibility.save_settings') }}">
 
-            <label>
+            <input type="hidden" name="csrf_token"
+                   value="{{ csrf_token() }}">
+
+            <div class="setting-option">
+                <div>
+                    <h3>Large Text Mode</h3>
+                    <p>Increase text size for better readability.</p>
+                </div>
+
                 <input type="checkbox"
                        name="large_text"
-                       {% if large_text %}checked{% endif %}>
-                Enable Large Text
-            </label>
-        </div>
+                       {% if settings.large_text %}checked{% endif %}
+                       aria-label="Enable large text mode">
+            </div>
 
-        <div class="accessibility-card">
-            <h2>High Contrast Mode</h2>
+            <div class="setting-option">
+                <div>
+                    <h3>High Contrast Mode</h3>
+                    <p>Improve visibility using stronger colors.</p>
+                </div>
 
-            <p>Use stronger contrast between text and background.</p>
-
-            <label>
                 <input type="checkbox"
                        name="high_contrast"
-                       {% if high_contrast %}checked{% endif %}>
-                Enable High Contrast
-            </label>
-        </div>
+                       {% if settings.high_contrast %}checked{% endif %}
+                       aria-label="Enable high contrast mode">
+            </div>
 
-        <button type="submit" class="save-button">
-            Save Accessibility Settings
-        </button>
+            <div class="setting-option">
+                <div>
+                    <h3>Voice Guidance</h3>
+                    <p>Enable spoken guidance for navigation.</p>
+                </div>
 
-    </form>
+                <input type="checkbox"
+                       name="voice_guidance"
+                       {% if settings.voice_guidance %}checked{% endif %}
+                       aria-label="Enable voice guidance">
+            </div>
 
-    <div class="accessibility-card voice-card">
-        <h2>Voice Navigation</h2>
+            <button type="submit" class="save-btn">
+                Save Settings
+            </button>
 
-        <p>
-            Listen to page guidance or use voice commands
-            to navigate ResponZa.
-        </p>
+        </form>
 
-        <button type="button" onclick="readGuidance()">
-            Read Page Guidance
-        </button>
-
-        <button type="button" onclick="startVoiceNavigation()">
-            Start Voice Navigation
-        </button>
-
-        <button type="button" onclick="stopVoiceNavigation()">
-            Stop Voice Navigation
-        </button>
-
-        <p id="voice-status" role="status" aria-live="polite">
-            Voice navigation is ready.
-        </p>
     </div>
 
     <div class="accessibility-card">
+
+        <h2>Voice Navigation</h2>
+
+        <p>
+            Listen to guidance about using ResponZa.
+        </p>
+
+        <button type="button"
+                class="voice-btn"
+                onclick="speakGuidance()">
+            Listen to Guidance
+        </button>
+
+        <button type="button"
+                class="stop-btn"
+                onclick="stopGuidance()">
+            Stop Voice
+        </button>
+
+        <p id="voice-status"
+           role="status"
+           aria-live="polite"></p>
+
+    </div>
+
+    <div class="accessibility-card emergency-card">
+
         <h2>Emergency Services</h2>
 
-        <p>Quick access to important emergency services.</p>
+        <p>Important emergency contact numbers:</p>
 
-        <a href="{{ url_for('report.index') }}"
-           class="emergency-link">
-            Open Emergency Assistance
-        </a>
+        <ul>
+            <li>Police: 100</li>
+            <li>Ambulance: 102</li>
+            <li>Fire Brigade: 101</li>
+        </ul>
 
-        <a href="{{ url_for('dashboard.index') }}"
-           class="emergency-link">
-            Return to Dashboard
-        </a>
+        <p>
+            Use these contacts when emergency assistance is needed.
+        </p>
+
     </div>
 
 </div>
 
 <script>
-function readGuidance() {
+function speakGuidance() {
     if (!("speechSynthesis" in window)) {
         document.getElementById("voice-status").textContent =
             "Voice guidance is not supported by this browser.";
@@ -104,84 +125,32 @@ function readGuidance() {
     window.speechSynthesis.cancel();
 
     const message = new SpeechSynthesisUtterance(
-        "Welcome to ResponZa accessibility settings. " +
-        "You can enable large text, high contrast, " +
-        "or start voice navigation. " +
-        "Emergency assistance is available on this page."
+        "Welcome to ResponZa. Open the dashboard to view emergency information. " +
+        "Open alerts to mark yourself as safe. Open accessibility settings " +
+        "to customize text size and contrast."
     );
+
+    message.lang = "en-US";
+
+    document.getElementById("voice-status").textContent =
+        "Voice guidance is playing.";
+
+    message.onend = function() {
+        document.getElementById("voice-status").textContent =
+            "Voice guidance completed.";
+    };
 
     window.speechSynthesis.speak(message);
 }
 
-let recognition;
-
-function startVoiceNavigation() {
-    const SpeechRecognition =
-        window.SpeechRecognition ||
-        window.webkitSpeechRecognition;
-
-    if (!SpeechRecognition) {
-        document.getElementById("voice-status").textContent =
-            "Voice recognition is not supported. Please use a supported browser.";
-        return;
-    }
-
-    recognition = new SpeechRecognition();
-    recognition.lang = "en-US";
-    recognition.continuous = false;
-    recognition.interimResults = false;
-
-    recognition.onstart = function() {
-        document.getElementById("voice-status").textContent =
-            "Listening for a navigation command.";
-    };
-
-    recognition.onresult = function(event) {
-        const command = event.results[0][0].transcript.toLowerCase();
-
-        document.getElementById("voice-status").textContent =
-            "You said: " + command;
-
-        if (command.includes("dashboard")) {
-            window.location.href = "{{ url_for('dashboard.index') }}";
-        }
-        else if (command.includes("emergency") ||
-                 command.includes("report")) {
-            window.location.href = "{{ url_for('report.index') }}";
-        }
-        else if (command.includes("history")) {
-            window.location.href = "{{ url_for('alerts.history') }}";
-        }
-        else if (command.includes("stop")) {
-            stopVoiceNavigation();
-        }
-        else {
-            document.getElementById("voice-status").textContent =
-                "Command not recognized. Please try again.";
-        }
-    };
-
-    recognition.onerror = function() {
-        document.getElementById("voice-status").textContent =
-            "Voice recognition error. Please try again.";
-    };
-
-    recognition.start();
-}
-
-function stopVoiceNavigation() {
-    if (recognition) {
-        recognition.stop();
-    }
-
+function stopGuidance() {
     if ("speechSynthesis" in window) {
         window.speechSynthesis.cancel();
+        document.getElementById("voice-status").textContent =
+            "Voice guidance stopped.";
     }
-
-    document.getElementById("voice-status").textContent =
-        "Voice navigation stopped.";
 }
 </script>
 
 {% endblock %}
-```
+
