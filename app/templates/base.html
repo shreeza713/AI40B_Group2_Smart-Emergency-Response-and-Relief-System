@@ -5,6 +5,7 @@
   data-theme-mode="{{ theme_preference or 'light' }}"
   data-font="{{ font_scale or 'normal' }}"
   data-reduce-motion="{{ 'true' if reduce_motion else 'false' }}"
+  data-auth="{{ '1' if is_authenticated else '0' }}"
 >
 <head>
   <meta charset="UTF-8" />
@@ -12,21 +13,7 @@
 
   <title>{% block title %}{{ app_name }}{% endblock %}</title>
 
-  <script>
-    // Apply the saved or previewed theme before paint to avoid a flash.
-    (function () {
-      var root = document.documentElement;
-      var stored = null;
-      try { stored = localStorage.getItem("responza-theme"); } catch (e) {}
-      var mode = stored || root.getAttribute("data-theme-mode") || root.getAttribute("data-theme") || "light";
-      root.setAttribute("data-theme-mode", mode);
-      var resolved = mode;
-      if (mode === "system") {
-        resolved = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-      }
-      root.setAttribute("data-theme", resolved);
-    })();
-  </script>
+  {% include "components/theme_boot.html" %}
 
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
   <link rel="stylesheet" href="{{ url_for('static', filename='css/sidepanel.css') }}" />

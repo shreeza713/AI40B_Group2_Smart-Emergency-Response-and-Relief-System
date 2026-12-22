@@ -33,19 +33,59 @@
   background: #ea580c;
 }
 
+#offline-report-app .section-heading {
+  margin-bottom: 10px;
+}
+
+#offline-report-app .section-heading h2 {
+  font-size: 20px;
+  margin: 6px 0 4px;
+}
+
+#offline-report-app .section-heading p {
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.offline-status {
+  padding: 8px 12px;
+  margin-bottom: 12px;
+  font-size: 13px;
+}
+
 .offline-capabilities {
-  margin-bottom: 22px;
+  margin-bottom: 14px;
+  gap: 12px;
+}
+
+.offline-capabilities .feature-card {
+  padding: 12px 14px;
+  gap: 6px;
+}
+
+.offline-capabilities .feature-card h3 {
+  font-size: 14px;
+}
+
+.offline-capabilities .feature-card p {
+  font-size: 12px;
+  line-height: 1.5;
 }
 
 .offline-panel {
-  margin-top: 22px;
+  margin-top: 12px;
+  padding: 14px 16px;
+}
+
+.offline-panel .panel-header {
+  margin-bottom: 8px;
 }
 
 .offline-panel-note {
   color: #64748b;
-  font-size: 14px;
-  line-height: 1.7;
-  margin-bottom: 16px;
+  font-size: 13px;
+  line-height: 1.5;
+  margin-bottom: 10px;
 }
 
 .offline-form-actions {

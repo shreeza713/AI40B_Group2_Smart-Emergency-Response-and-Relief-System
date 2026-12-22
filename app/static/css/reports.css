@@ -157,37 +157,55 @@
 
 .offline-report-card {
     display: flex;
-    align-items: flex-start;
-    gap: 20px;
-    padding: 25px;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
     border: 1px solid #fed7aa;
-    border-radius: 14px;
+    border-radius: 10px;
     background: #fffaf3;
 }
 
 .offline-icon {
-    font-size: 35px;
+    font-size: 22px;
+    line-height: 1;
+}
+
+.offline-content {
+    min-width: 0;
 }
 
 .offline-content h3 {
     color: #92400e;
-    margin-bottom: 10px;
+    font-size: 16px;
+    margin-bottom: 4px;
 }
 
 .offline-content p {
     color: #64748b;
-    font-size: 14px;
-    line-height: 1.7;
-    margin-bottom: 16px;
+    font-size: 13px;
+    line-height: 1.5;
+    margin-bottom: 8px;
+}
+
+.offline-content-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.offline-content-actions .btn {
+    padding: 8px 14px;
+    font-size: 13px;
 }
 
 .sms-report-btn {
     display: inline-block;
-    padding: 12px 20px;
+    padding: 8px 14px;
     border-radius: 8px;
     background: #15803d;
     color: #ffffff;
-    font-size: 14px;
+    font-size: 13px;
     font-weight: 700;
     text-decoration: none;
 }
@@ -200,6 +218,20 @@
     display: block;
     margin-top: 12px;
     color: #64748b;
+}
+
+/* Compact offline section on the report page */
+.report-section:has(.offline-report-card) {
+    margin-top: 18px;
+}
+
+.report-section:has(.offline-report-card) .report-section-heading {
+    margin-bottom: 10px;
+}
+
+.report-section:has(.offline-report-card) .report-section-heading h2 {
+    font-size: 18px;
+    margin: 6px 0 2px;
 }
 
 /* MOBILE RESPONSIVENESS */
