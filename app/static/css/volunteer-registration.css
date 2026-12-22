@@ -86,10 +86,50 @@
   cursor: pointer;
 }
 
+.volunteer-skill input:focus-visible,
+.volunteer-availability-option input:focus-visible,
+.volunteer-form__field input:focus-visible,
+.volunteer-form__field select:focus-visible,
+.volunteer-location__button:focus-visible,
+.volunteer-form__save:focus-visible,
+.volunteer-form__back:focus-visible {
+  outline: 3px solid #2563eb;
+  outline-offset: 2px;
+}
+
 .volunteer-form__row {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1rem;
+}
+
+.volunteer-form__availability {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.volunteer-form__availability legend {
+  margin-bottom: 0.4rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.volunteer-availability-options {
+  display: grid;
+  gap: 0.65rem;
+}
+
+.volunteer-availability-option {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2.7rem;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--border-subtle, #cbd5e1);
+  border-radius: 0.55rem;
+  cursor: pointer;
 }
 
 .volunteer-form__field {

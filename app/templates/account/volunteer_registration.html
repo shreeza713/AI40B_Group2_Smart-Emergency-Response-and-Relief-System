@@ -20,9 +20,12 @@
 
   {% with messages = get_flashed_messages(with_categories=true) %}
     {% if messages %}
-    <div class="volunteer-registration__alerts" role="status">
+    <div class="volunteer-registration__alerts">
       {% for category, message in messages %}
-      <p class="volunteer-registration__alert volunteer-registration__alert--{{ category }}">{{ message }}</p>
+      <p
+        class="volunteer-registration__alert volunteer-registration__alert--{{ category }}"
+        role="{{ 'alert' if category == 'error' else 'status' }}"
+      >{{ message }}</p>
       {% endfor %}
     </div>
     {% endif %}
@@ -62,14 +65,31 @@
     </fieldset>
 
     <div class="volunteer-form__row">
-      <label class="volunteer-form__field" for="availability">
-        <span>Current availability</span>
-        <select id="availability" name="availability" required>
-          <option value="1" {% if profile.availability %}selected{% endif %}>Available to volunteer</option>
-          <option value="0" {% if not profile.availability %}selected{% endif %}>Not currently available</option>
-        </select>
-      </label>
-
+      <fieldset class="volunteer-form__availability">
+        <legend>Current availability</legend>
+        <div class="volunteer-availability-options">
+          <label class="volunteer-availability-option">
+            <input
+              type="radio"
+              name="availability"
+              value="1"
+              required
+              {% if profile.availability %}checked{% endif %}
+            />
+            <span>Available to volunteer</span>
+          </label>
+          <label class="volunteer-availability-option">
+            <input
+              type="radio"
+              name="availability"
+              value="0"
+              required
+              {% if not profile.availability %}checked{% endif %}
+            />
+            <span>Not currently available</span>
+          </label>
+        </div>
+      </fieldset>
       <label class="volunteer-form__field" for="location">
         <span>Location or service area</span>
         <input
@@ -89,10 +109,10 @@
       <div class="volunteer-location__heading">
         <div>
           <h3 id="volunteer-location-heading">Optional map coordinates</h3>
-          <p>Coordinates are saved only if you enter them or choose to share your current location.</p>
+          <p>Select the button to ask your browser for location permission. Coordinates are saved only when you submit this form.</p>
         </div>
         <button class="volunteer-location__button" id="use-current-location" type="button">
-          Use my current location
+          Share current location
         </button>
       </div>
       <p class="volunteer-location__status" id="location-status" role="status" aria-live="polite"></p>

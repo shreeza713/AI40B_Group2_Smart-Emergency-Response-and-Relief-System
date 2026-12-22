@@ -85,9 +85,12 @@ def test_registration_page_is_linked_and_loads_saved_profile(
     assert b"Volunteer registration" in response.data
     assert b'name="skills"' in response.data
     assert re.search(rb'value="first_aid"\s+checked', response.data)
+    assert b'<legend>Current availability</legend>' in response.data
+    assert b'name="availability"' in response.data
     assert b"Translation" in response.data
     assert b"Ward 4, Kathmandu" in response.data
-    assert b"Use my current location" in response.data
+    assert b"Share current location" in response.data
+    assert b"ask your browser for location permission" in response.data
     assert b'href="/account/volunteer-registration"' in response.data
     assert requested_users == [23]
 
@@ -101,6 +104,21 @@ def test_registration_post_saves_only_for_signed_in_user(client, monkeypatch):
         "save_for_user",
         staticmethod(lambda **values: saved.append(values)),
     )
+    monkeypatch.setattr(
+        VolunteerProfileModel,
+        "get_for_user",
+        staticmethod(
+            lambda user_id: {
+                "registered": True,
+                "skills": ["medical", "first_aid"],
+                "other_skill": "Translation",
+                "availability": True,
+                "location": "Ward 4, Kathmandu",
+                "latitude": 27.7,
+                "longitude": 85.3,
+            }
+        ),
+    )
 
     response = client.post(
         "/account/volunteer-registration",
@@ -112,12 +130,11 @@ def test_registration_post_saves_only_for_signed_in_user(client, monkeypatch):
             "latitude": "27.7",
             "longitude": "85.3",
         },
+        follow_redirects=True,
     )
 
-    assert response.status_code == 302
-    assert response.headers["Location"].endswith(
-        "/account/volunteer-registration"
-    )
+    assert response.status_code == 200
+    assert b"Volunteer registration saved." in response.data
     assert saved == [
         {
             "user_id": 23,
@@ -129,6 +146,40 @@ def test_registration_post_saves_only_for_signed_in_user(client, monkeypatch):
             "longitude": "85.3",
         }
     ]
+
+
+def test_registration_shows_validation_error(client, monkeypatch):
+    _login(client)
+    _mock_user(monkeypatch)
+    monkeypatch.setattr(
+        VolunteerProfileModel,
+        "get_for_user",
+        staticmethod(
+            lambda user_id: {
+                "registered": False,
+                "skills": [],
+                "other_skill": "",
+                "availability": False,
+                "location": "",
+                "latitude": None,
+                "longitude": None,
+            }
+        ),
+    )
+
+    response = client.post(
+        "/account/volunteer-registration",
+        data={
+            "skills": ["invalid"],
+            "availability": "1",
+            "location": "Kathmandu",
+        },
+        follow_redirects=True,
+    )
+
+    assert response.status_code == 200
+    assert b"Choose skills from the list." in response.data
+    assert b'role="alert"' in response.data
 
 
 def test_admin_cannot_register_as_volunteer(client, monkeypatch):
