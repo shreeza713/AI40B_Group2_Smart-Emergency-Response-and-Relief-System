@@ -2,6 +2,7 @@
 
 from app.utils.db import Database
 from app.models.analysismodel import ReportAnalyzer
+from app.models.cachedfacility import CachedFacilityModel
 from app.models.emergency_report import EmergencyReport
 from app.models.guide import PreparednessGuide
 from app.models.reportflag import ReportFlag
@@ -11,6 +12,7 @@ from app.models.usermodel import UserModel
 
 __all__ = [
     "Database",
+    "CachedFacilityModel",
     "EmergencyReport",
     "PreparednessGuide",
     "ReportAnalyzer",

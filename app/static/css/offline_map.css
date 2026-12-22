@@ -1,25 +1,50 @@
-.omap { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 18px; }
-#offline-map { height: 60vh; min-height: 340px; border-radius: 10px; }
-.omap-legend { margin-top: 8px; font-size: 13px; }
+.omap { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 18px; align-items: start; }
+.omap .panel { padding: 16px; border-radius: 12px; }
+.omap .panel-header { align-items: center; margin-bottom: 10px; }
+.omap .panel-title { font-size: 16px; font-weight: 600; }
+.omap .pill { font-size: 12px; padding: 3px 10px; border-radius: 999px; }
+.omap aside { display: flex; flex-direction: column; gap: 18px; }
+.omap .btn { width: 100%; justify-content: center; border-radius: 8px; padding: 9px 14px; font-size: 14px; }
+.omap .btn:hover { opacity: .92; }
+.omap .btn:focus-visible,
+.omap-field select:focus-visible,
+.omap-facility button:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
+
+#offline-map { height: 60vh; min-height: 340px; border-radius: 10px; border: 1px solid #e5e7eb; }
+.omap-legend { margin-top: 10px; font-size: 13px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
 .omap-dot { display: inline-block; width: 10px; height: 10px; margin: 0 5px 0 12px; border-radius: 50%; }
+.omap-dot:first-child { margin-left: 0; }
 .omap-dot.hospital { background: #2563eb; }
 .omap-dot.shelter { background: #1d9a5b; }
 .omap-dot.you { background: #e34a26; }
-.omap-field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; font-size: 14px; }
-.omap-field select { padding: 6px 8px; border-radius: 6px; border: 1px solid #d1d5db; }
-.omap-hint { font-size: 12px; opacity: .75; margin: 8px 0; }
-.omap-cached-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid rgba(0, 0, 0, .06); font-size: 13px; }
-.omap-facilities { max-height: 46vh; overflow-y: auto; margin-top: 8px; }
-.omap-facility { border-left: 4px solid #2563eb; padding: 8px 10px; margin-bottom: 8px; border-radius: 6px; background: rgba(0, 0, 0, .025); }
+
+.omap-field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; font-size: 14px; font-weight: 500; }
+.omap-field select { padding: 8px 10px; border-radius: 8px; border: 1px solid #d1d5db; font-size: 14px; background: #fff; }
+.omap-hint { font-size: 12px; line-height: 1.5; opacity: .75; margin: 8px 0 12px; }
+
+.omap-cached-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid rgba(0, 0, 0, .06); font-size: 13px; }
+.omap-cached-item:last-child { border-bottom: none; }
+
+.omap-facilities { max-height: 46vh; overflow-y: auto; margin-top: 10px; padding-right: 4px; }
+.omap-facility { border-left: 4px solid #2563eb; padding: 10px 12px; margin-bottom: 8px; border-radius: 8px; background: rgba(0, 0, 0, .025); }
+.omap-facility:last-child { margin-bottom: 0; }
 .omap-facility.shelter { border-left-color: #1d9a5b; }
 .omap-facility-top { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
-.omap-facility-name { font-weight: 600; }
-.omap-facility-meta { display: block; font-size: 12px; opacity: .8; margin-top: 2px; }
-.omap-facility button { margin-top: 6px; padding: 4px 9px; font-size: 12px; border-radius: 6px; border: 1px solid #d1d5db; background: #fff; cursor: pointer; }
-.omap-guidance { margin: 10px 0; padding: 8px 10px; border-radius: 6px; background: rgba(37, 99, 235, .08); font-size: 13px; }
-.omap-empty { padding: 10px; opacity: .75; font-size: 13px; }
+.omap-facility-name { font-weight: 600; font-size: 14px; }
+.omap-facility-meta { display: block; font-size: 12px; opacity: .8; margin-top: 3px; line-height: 1.4; }
+.omap-facility button { margin-top: 8px; padding: 5px 10px; font-size: 12px; border-radius: 6px; border: 1px solid #d1d5db; background: #fff; cursor: pointer; transition: background .15s ease; }
+.omap-facility button:hover { background: #f3f4f6; }
+
+.omap-guidance { margin: 10px 0; padding: 10px 12px; border-radius: 8px; background: rgba(37, 99, 235, .08); font-size: 13px; line-height: 1.45; }
+.omap-empty { padding: 12px; opacity: .75; font-size: 13px; text-align: center; }
+
 .omap-marker { width: 16px; height: 16px; border: 2px solid #fff; border-radius: 50%; box-shadow: 0 1px 4px rgba(0, 0, 0, .35); }
 .omap-marker.hospital { background: #2563eb; }
 .omap-marker.shelter { background: #1d9a5b; }
 .omap-marker.you { background: #e34a26; }
-@media (max-width: 900px) { .omap { grid-template-columns: 1fr; } }
+
+@media (max-width: 900px) {
+  .omap { grid-template-columns: 1fr; }
+  #offline-map { height: 45vh; min-height: 260px; }
+  .omap-facilities { max-height: none; }
+}

@@ -17,7 +17,7 @@
         <p><strong>Incident:</strong> {{ incident.type }}</p>
         <p><strong>Location:</strong> {{ incident.location }}</p>
         <p><strong>Required Skills:</strong> {{ incident.skills | join(', ') }}</p>
-        <p><strong>Required Equipment:</strong> {{ incident.equipment | join(', ') }}</p>
+        <p><strong>Required Equipment:</strong> Not specified for this incident.</p>
 
     </div>
 
@@ -35,11 +35,11 @@
 
             <p><strong>Location:</strong> {{ responder.location }}</p>
 
-            <p><strong>Distance:</strong> {{ responder.distance }} km</p>
+            <p><strong>Distance:</strong> {% if responder.distance is not none %}{{ responder.distance }} km{% else %}Not provided{% endif %}</p>
 
             <p><strong>Skills:</strong> {{ responder.skills | join(', ') }}</p>
 
-            <p><strong>Equipment:</strong> {{ responder.equipment | join(', ') }}</p>
+            <p><strong>Equipment:</strong> Not collected in volunteer registration</p>
 
             <p><strong>Workload:</strong> {{ responder.workload }}</p>
 

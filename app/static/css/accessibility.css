@@ -1,102 +1,322 @@
 
 .accessibility-container {
-    max-width: 950px;
+    max-width: 1000px;
     margin: 30px auto;
     padding: 20px;
 }
 
 .accessibility-container h1 {
-    font-size: 30px;
-    margin-bottom: 15px;
+    font-size: 32px;
+    margin-bottom: 10px;
+}
+
+.intro {
+    font-size: 17px;
+    margin-bottom: 25px;
 }
 
 .accessibility-card {
-    background: white;
+    background: #ffffff;
+    border: 1px solid #dddddd;
+    border-radius: 12px;
     padding: 25px;
-    margin: 20px 0;
-    border: 1px solid #cccccc;
-    border-radius: 10px;
+    margin-bottom: 25px;
 }
 
 .accessibility-card h2 {
-    margin-bottom: 12px;
+    font-size: 23px;
+    margin-bottom: 20px;
 }
 
-.accessibility-card p {
-    margin-bottom: 15px;
-    line-height: 1.6;
-}
-
-.accessibility-card label {
+.setting-option {
     display: flex;
+    justify-content: space-between;
     align-items: center;
-    gap: 12px;
-    font-size: 18px;
-    cursor: pointer;
+    gap: 20px;
+    padding: 18px 0;
+    border-bottom: 1px solid #dddddd;
 }
 
-.accessibility-card input[type="checkbox"] {
+.setting-option h3 {
+    font-size: 18px;
+    margin-bottom: 5px;
+}
+
+.setting-option p {
+    margin: 0;
+    color: #555555;
+}
+
+.setting-option input {
     width: 24px;
     height: 24px;
+    cursor: pointer;
+    flex-shrink: 0;
 }
 
-.accessibility-card button,
-.save-button,
-.emergency-link {
-    display: inline-block;
-    padding: 15px 22px;
-    margin: 8px 5px 8px 0;
-    min-height: 48px;
-    background: #123b65;
-    color: white;
-    border: 2px solid #123b65;
+.save-btn,
+.voice-btn,
+.stop-btn {
+    padding: 14px 22px;
+    border: none;
     border-radius: 7px;
     font-size: 17px;
     font-weight: bold;
-    text-decoration: none;
     cursor: pointer;
+    margin: 10px 5px 0 0;
+    min-height: 48px;
 }
 
-.accessibility-card button:hover,
-.save-button:hover,
-.emergency-link:hover {
-    background: #245b8c;
+.save-btn {
+    background: #087c45;
+    color: white;
 }
 
-.accessibility-card button:focus-visible,
-.save-button:focus-visible,
-.emergency-link:focus-visible,
-.accessibility-card input:focus-visible {
-    outline: 4px solid #ffbf47;
+.voice-btn {
+    background: #155eef;
+    color: white;
+}
+
+.stop-btn {
+    background: #b42318;
+    color: white;
+}
+
+.save-btn:hover,
+.voice-btn:hover,
+.stop-btn:hover {
+    opacity: 0.85;
+}
+
+.emergency-card li {
+    font-size: 19px;
+    margin: 12px 0;
+}
+
+/* Voice commands */
+
+.voice-commands {
+    margin-top: 20px;
+    padding: 15px;
+    border: 1px solid #dddddd;
+    border-radius: 8px;
+    background: #f9f9f9;
+}
+
+.voice-commands h3 {
+    font-size: 18px;
+    margin-bottom: 8px;
+}
+
+.voice-commands input {
+    padding: 10px;
+    font-size: 16px;
+    border: 1px solid #cccccc;
+    border-radius: 6px;
+    margin-right: 8px;
+    min-width: 200px;
+    min-height: 44px;
+}
+
+.voice-commands button {
+    min-height: 44px;
+}
+
+/* High contrast adjustments for voice commands */
+
+body.high-contrast .voice-commands {
+    background: #000000 !important;
+    border-color: #ffffff;
+}
+
+body.high-contrast .voice-commands input {
+    background: #000000;
+    color: #ffffff;
+    border-color: #ffffff;
+}
+
+/* Skip link for screen readers */
+
+.skip-link {
+    position: absolute;
+    top: -40px;
+    left: 0;
+    background: #000000;
+    color: #ffffff;
+    padding: 8px 16px;
+    z-index: 10000;
+    font-weight: bold;
+    text-decoration: none;
+    border-radius: 0 0 4px 0;
+}
+
+.skip-link:focus {
+    top: 0;
+}
+
+/* Keyboard accessibility */
+
+button:focus-visible,
+input:focus-visible,
+a:focus-visible,
+[tabindex]:focus-visible {
+    outline: 4px solid #ffbf00;
     outline-offset: 4px;
 }
 
-.large-text {
-    font-size: 125%;
+/* Tap targets meet accessibility requirements (min 44x44px) */
+
+button,
+[role="button"],
+a.btn,
+input[type="submit"],
+input[type="button"] {
+    min-height: 44px;
+    min-width: 44px;
 }
 
-.large-text p,
-.large-text label,
-.large-text button {
-    font-size: 1.2em;
+/* Ensure interactive elements have adequate touch targets */
+
+.sidebar__link,
+.topbar__logout-btn,
+.notification-toggle {
+    min-height: 44px;
+    min-width: 44px;
 }
 
-.high-contrast {
-    background: #000 !important;
-    color: #fff !important;
+/* Large text mode */
+
+body.large-text {
+    font-size: 20px;
 }
 
-.high-contrast .accessibility-card {
-    background: #000;
-    color: #fff;
-    border: 2px solid #fff;
+body.large-text p,
+body.large-text label,
+body.large-text li,
+body.large-text a {
+    font-size: 20px;
 }
 
-.high-contrast button,
-.high-contrast .save-button,
-.high-contrast .emergency-link {
-    background: #000;
-    color: #ff0;
-    border: 2px solid #ff0;
+body.large-text h1 {
+    font-size: 38px;
 }
+
+body.large-text h2 {
+    font-size: 29px;
+}
+
+/* High contrast mode */
+
+body.high-contrast {
+    background: #000000 !important;
+    color: #ffffff !important;
+}
+
+body.high-contrast .accessibility-card {
+    background: #000000 !important;
+    color: #ffffff !important;
+    border: 2px solid #ffffff;
+}
+
+body.high-contrast p,
+body.high-contrast h1,
+body.high-contrast h2,
+body.high-contrast h3,
+body.high-contrast li {
+    color: #ffffff !important;
+}
+
+body.high-contrast .setting-option {
+    border-color: #ffffff;
+}
+
+body.high-contrast button {
+    border: 2px solid #ffffff;
+}
+
+/* High contrast mode - comprehensive */
+
+body.high-contrast a {
+    color: #ffff00 !important;
+}
+
+body.high-contrast input,
+body.high-contrast select,
+body.high-contrast textarea {
+    background: #000000 !important;
+    color: #ffffff !important;
+    border: 2px solid #ffffff !important;
+}
+
+body.high-contrast .sidebar,
+body.high-contrast .topbar {
+    background: #000000 !important;
+    border-color: #ffffff !important;
+}
+
+body.high-contrast .sidebar__link,
+body.high-contrast .topbar__title,
+body.high-contrast .topbar__subtitle {
+    color: #ffffff !important;
+}
+
+body.high-contrast .sidebar__link.is-active {
+    background: #ffffff !important;
+    color: #000000 !important;
+}
+
+body.high-contrast .notification-panel,
+body.high-contrast .profile-dropdown {
+    background: #000000 !important;
+    border: 2px solid #ffffff !important;
+}
+
+body.high-contrast .notification-card__title,
+body.high-contrast .notification-card__message {
+    color: #ffffff !important;
+}
+
+/* Large text mode - comprehensive */
+
+body.large-text .sidebar__label,
+body.large-text .topbar__title,
+body.large-text .topbar__subtitle {
+    font-size: 16px;
+}
+
+body.large-text button,
+body.large-text input,
+body.large-text select,
+body.large-text textarea {
+    font-size: 18px;
+}
+
+body.large-text .notification-card__title,
+body.large-text .notification-card__message {
+    font-size: 16px;
+}
+
+/* Mobile responsive design */
+
+@media (max-width: 600px) {
+    .accessibility-container {
+        padding: 12px;
+    }
+
+    .setting-option {
+        align-items: flex-start;
+    }
+
+    .accessibility-card {
+        padding: 18px;
+    }
+
+    .save-btn,
+    .voice-btn,
+    .stop-btn {
+        width: 100%;
+        margin: 8px 0;
+    }
+}
+
 

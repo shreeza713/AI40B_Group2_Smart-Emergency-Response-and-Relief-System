@@ -13,11 +13,31 @@ from app.routes.base import RouteGroup
 class CachedFacilitiesRoutes(RouteGroup):
     name = "cached_facilities"
     routes = (
-        ("/map/offline", OfflineMapView, "page"),
-        ("/map/offline/api/regions", OfflineRegionsView, "regions"),
-        ("/map/offline/api/bundle", OfflineBundleView, "bundle"),
-        ("/map/offline/api/nearest", OfflineNearestView, "nearest"),
-        ("/sw.js", ServiceWorkerView, "service_worker"),
+        (
+            "/map/offline",
+            OfflineMapView,
+            "page",
+            {"methods": ["GET"], "strict_slashes": False},
+        ),
+        (
+            "/map/offline/api/regions",
+            OfflineRegionsView,
+            "regions",
+            {"methods": ["GET"]},
+        ),
+        (
+            "/map/offline/api/bundle",
+            OfflineBundleView,
+            "bundle",
+            {"methods": ["GET"]},
+        ),
+        (
+            "/map/offline/api/nearest",
+            OfflineNearestView,
+            "nearest",
+            {"methods": ["GET"]},
+        ),
+        ("/sw.js", ServiceWorkerView, "service_worker", {"methods": ["GET"]}),
     )
 
 

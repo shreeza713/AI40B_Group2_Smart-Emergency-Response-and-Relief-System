@@ -75,6 +75,15 @@ body {
 .sidebar__nav {
   width: 100%;
   flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.sidebar__nav::-webkit-scrollbar {
+  display: none;
 }
 
 .sidebar__list {
@@ -83,6 +92,7 @@ body {
   flex-direction: column;
   gap: 6px;
   width: 100%;
+  padding-bottom: 8px;
 }
 
 .sidebar__item {
