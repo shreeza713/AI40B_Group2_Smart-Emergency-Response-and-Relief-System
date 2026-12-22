@@ -22,6 +22,7 @@ def _load_verified_session_user():
         return None, None
 
     db_role = user.get("role")
+    # Clear stale sessions when the role or portal no longer matches the database.
     if db_role != session_role or auth_portal != db_role:
         session.clear()
         return None, None
@@ -100,6 +101,7 @@ def admin_required(view_func):
     @wraps(view_func)
     def wrapped(*args, **kwargs):
         user, role = _load_verified_session_user()
+        # Admin API calls return JSON errors instead of redirects.
         is_api = request.path.startswith("/admin/api/")
 
         if not user:

@@ -10,6 +10,7 @@ from app.controllers.adminreportscontroller import (
 from app.routes.base import RouteGroup
 
 
+# Report management routes live under one blueprint; each view still uses admin_required.
 class AdminReportsRoutes(RouteGroup):
     name = "admin_reports"
     url_prefix = "/admin/reports"
