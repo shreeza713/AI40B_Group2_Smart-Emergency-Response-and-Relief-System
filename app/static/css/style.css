@@ -2283,6 +2283,8 @@ body {
 
 .live-queue-item__meta {
   font-size: 11px;
+
+  
   color: var(--text-muted);
 }
 
