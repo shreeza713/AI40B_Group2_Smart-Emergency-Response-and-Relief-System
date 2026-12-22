@@ -5,6 +5,7 @@ from functools import wraps
 from flask import current_app, flash, jsonify, redirect, request, session, url_for
 
 from app.models.user import User
+from app.utils.translations import LANGUAGE_COOKIE_NAME, clear_session_preserving_language
 
 
 def _load_verified_session_user():
@@ -18,18 +19,18 @@ def _load_verified_session_user():
 
     user = User.find_by_id(user_id)
     if not user or not user.get("is_verified"):
-        session.clear()
+        clear_session_preserving_language(session, request.cookies.get(LANGUAGE_COOKIE_NAME))
         return None, None
 
     db_role = user.get("role")
     if db_role != session_role or auth_portal != db_role:
-        session.clear()
+        clear_session_preserving_language(session, request.cookies.get(LANGUAGE_COOKIE_NAME))
         return None, None
 
     if db_role == "admin":
         admin_email = (current_app.config.get("ADMIN_EMAIL") or "").strip().lower()
         if (user.get("email") or "").strip().lower() != admin_email:
-            session.clear()
+            clear_session_preserving_language(session, request.cookies.get(LANGUAGE_COOKIE_NAME))
             return None, None
 
     # Keep session display fields synchronized with the database record.
@@ -68,7 +69,7 @@ def user_required(view_func):
             return redirect(url_for("admin.dashboard"))
 
         if role != "user":
-            session.clear()
+            clear_session_preserving_language(session, request.cookies.get(LANGUAGE_COOKIE_NAME))
             flash("You are not authorized to access this dashboard.", "error")
             return redirect(url_for("auth.login"))
 
