@@ -349,3 +349,46 @@ def test_resend_otp_success(client, app):
     assert response.status_code == 302
 
 
+
+# --------------------------------------------------
+# LOGOUT TESTS
+# --------------------------------------------------
+
+def test_logout(client, app):
+    with client.session_transaction() as session:
+        session["user_id"] = 1
+        session["user_role"] = "user"
+
+    response = client.post(get_url(app, "auth.logout"))
+
+    assert response.status_code == 302
+
+    with client.session_transaction() as session:
+        assert "user_id" not in session
+
+
+# --------------------------------------------------
+# FORGOT PASSWORD TESTS
+# --------------------------------------------------
+
+def test_forgot_password_page_loads(client, app):
+    response = client.get(get_url(app, "auth.forgot_password"))
+    assert response.status_code == 200
+
+
+def test_forgot_password_empty_identity(client, app):
+    response = client.post(
+        get_url(app, "auth.forgot_password"),
+        data={"identity": ""},
+    )
+
+    assert response.status_code == 200
+
+
+def test_forgot_password_valid_identity(client, app):
+    response = client.post(
+        get_url(app, "auth.forgot_password"),
+        data={"identity": "test@example.com"},
+    )
+
+    assert response.status_code == 200
