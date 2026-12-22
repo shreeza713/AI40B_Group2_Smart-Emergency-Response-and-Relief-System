@@ -3,13 +3,16 @@
 from datetime import datetime, timedelta
 from difflib import SequenceMatcher
 import math
+from pathlib import Path
 import re
 import secrets
 
 import pymysql
 
+from app.models.analysismodel import ReportAnalyzer
 from app.models.base_model import BaseModel
-from app.utils.db import get_db_connection
+from app.models.reportflag import ReportFlag
+from app.utils.db import Database, get_db_connection
 
 _REF_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 _WORD_RE = re.compile(r"[a-z0-9]+")
@@ -105,6 +108,95 @@ class EmergencyReport(BaseModel):
     @property
     def table(self):
         return "emergency_reports"
+
+    @classmethod
+    def ensure_schema(cls):
+        schema_path = (
+            Path(__file__).resolve().parents[2]
+            / "migrations"
+            / "001_create_emergency_reports.sql"
+        )
+        schema = schema_path.read_text(encoding="utf-8")
+        connection = get_db_connection()
+        try:
+            with connection.cursor() as cursor:
+                cursor.execute(schema)
+                cursor.execute("SHOW COLUMNS FROM emergency_reports")
+                columns = {list(row.values())[0] for row in cursor.fetchall()}
+                # Add new columns on existing databases so old installs do not need a reset.
+                additions = {
+                    "assigned_resources": "VARCHAR(255) NULL",
+                    "auto_severity": "ENUM('Low','Medium','High','Critical') NULL",
+                    "confidence": "INT NOT NULL DEFAULT 0",
+                    "urgency_score": "INT NOT NULL DEFAULT 0",
+                    "urgency_label": "VARCHAR(12) NOT NULL DEFAULT 'Normal'",
+                    "is_urgent": "TINYINT(1) NOT NULL DEFAULT 0",
+                    "escalated": "TINYINT(1) NOT NULL DEFAULT 0",
+                    "spam_score": "INT NOT NULL DEFAULT 0",
+                    "is_spam": "TINYINT(1) NOT NULL DEFAULT 0",
+                    "is_false": "TINYINT(1) NOT NULL DEFAULT 0",
+                    "override_severity": "ENUM('Low','Medium','High','Critical') NULL",
+                    "override_by": "VARCHAR(120) NULL",
+                    "override_at": "DATETIME NULL",
+                }
+                for column, definition in additions.items():
+                    if column not in columns:
+                        cursor.execute(
+                            f"ALTER TABLE emergency_reports ADD COLUMN {column} {definition}"
+                        )
+                # Old reports need an automatic value before effective severity is used.
+                cursor.execute(
+                    "UPDATE emergency_reports SET auto_severity = severity "
+                    "WHERE auto_severity IS NULL"
+                )
+                cursor.execute(
+                    """
+                    CREATE TABLE IF NOT EXISTS report_flags (
+                        id INT NOT NULL AUTO_INCREMENT,
+                        report_id INT NOT NULL,
+                        flag_type VARCHAR(16) NOT NULL,
+                        reason VARCHAR(255) NOT NULL,
+                        created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                        PRIMARY KEY (id),
+                        KEY idx_report_flags_report_id (report_id),
+                        CONSTRAINT fk_report_flags_report
+                            FOREIGN KEY (report_id) REFERENCES emergency_reports (id)
+                            ON DELETE CASCADE ON UPDATE CASCADE
+                    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+                    """
+                )
+            connection.commit()
+        except Exception:
+            connection.rollback()
+            raise
+        finally:
+            connection.close()
+
+    @classmethod
+    def _decorate_report(cls, row):
+        if not row:
+            return row
+        flags = ReportFlag.for_report(row["id"])
+        auto_severity = row.get("auto_severity") or row.get("severity")
+        override_severity = row.get("override_severity")
+        row["flags"] = flags
+        row["flag_reasons"] = [flag["reason"] for flag in flags]
+        row["auto_severity"] = auto_severity
+        # Override comes first, then automatic, then the reporter's choice.
+        row["effective_severity"] = (
+            override_severity or auto_severity or row.get("severity")
+        )
+        row["is_overridden"] = bool(override_severity)
+        row["is_urgent"] = bool(row.get("is_urgent"))
+        row["escalated"] = bool(row.get("escalated"))
+        row["is_spam"] = bool(row.get("is_spam"))
+        row["is_false"] = bool(row.get("is_false"))
+        row["is_flagged"] = row["is_spam"] or row["is_false"]
+        row["confidence"] = int(row.get("confidence") or 0)
+        row["urgency_score"] = int(row.get("urgency_score") or 0)
+        row["urgency_label"] = row.get("urgency_label") or "Normal"
+        row["spam_score"] = int(row.get("spam_score") or 0)
+        return row
 
     @classmethod
     def validate_coordinates(cls, latitude_raw, longitude_raw):
@@ -232,6 +324,37 @@ class EmergencyReport(BaseModel):
             None,
         )
 
+    @classmethod
+    def validate_analysis_payload(cls, emergency_type: str, description: str):
+        clean_type = (emergency_type or "").strip()
+        clean_desc = (description or "").strip()
+
+        if clean_type not in cls.EMERGENCY_TYPES:
+            return False, None, "Please select a valid emergency type."
+
+        if not clean_desc:
+            return False, None, "Please enter a description of the emergency."
+
+        if len(clean_desc) < cls.MIN_DESCRIPTION_LENGTH:
+            return (
+                False,
+                None,
+                f"Description must be at least {cls.MIN_DESCRIPTION_LENGTH} characters long.",
+            )
+
+        if len(clean_desc) > cls.MAX_DESCRIPTION_LENGTH:
+            return (
+                False,
+                None,
+                f"Description cannot exceed {cls.MAX_DESCRIPTION_LENGTH} characters.",
+            )
+
+        return (
+            True,
+            {"emergency_type": clean_type, "description": clean_desc},
+            None,
+        )
+
     @staticmethod
     def generate_reference_id(submitted_at: datetime | None = None) -> str:
         """Generate a unique readable reference ID like RSP-2026-A7K9M2Q4."""
@@ -249,23 +372,31 @@ class EmergencyReport(BaseModel):
         longitude: float | None = None,
         window_minutes: int = 60,
         distance_km: float = 1.0,
+        exclude_report_id: int | None = None,
     ):
         """Return the closest recent matching emergency report, or None."""
         cutoff = datetime.now() - timedelta(minutes=max(1, int(window_minutes)))
+        # Ignore flagged reports in duplicate checks so spam cannot hide a genuine report.
+        where_clauses = ["submitted_at >= %s", "is_spam = 0", "is_false = 0"]
+        params = [cutoff]
+        # An edited report should not match itself.
+        if exclude_report_id is not None:
+            where_clauses.append("id != %s")
+            params.append(exclude_report_id)
         connection = get_db_connection()
 
         try:
             with connection.cursor() as cursor:
                 cursor.execute(
-                    """
+                    f"""
                     SELECT id, reference_id, emergency_type, severity,
                            description, location, latitude, longitude, submitted_at
                     FROM emergency_reports
-                    WHERE submitted_at >= %s
+                    WHERE {' AND '.join(where_clauses)}
                     ORDER BY submitted_at DESC
                     LIMIT 100
                     """,
-                    (cutoff,),
+                    tuple(params),
                 )
                 candidates = cursor.fetchall()
         finally:
@@ -354,6 +485,8 @@ class EmergencyReport(BaseModel):
     ) -> dict:
         """Insert a validated emergency report with a server-generated timestamp and unique reference ID."""
         submitted_at = datetime.now().replace(microsecond=0)
+        # Keep the reporter severity and store the analyzer result in separate columns.
+        analysis = ReportAnalyzer.analyze(emergency_type, description)
         resolved_dup_of = None
         is_duplicate = 0
 
@@ -383,9 +516,21 @@ class EmergencyReport(BaseModel):
                                 submitted_at,
                                 is_duplicate,
                                 duplicate_of,
-                                status
+                                status,
+                                auto_severity,
+                                confidence,
+                                urgency_score,
+                                urgency_label,
+                                is_urgent,
+                                escalated,
+                                spam_score,
+                                is_spam,
+                                is_false
                             )
-                            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, 'Submitted')
+                            VALUES (
+                                %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s,
+                                'Submitted', %s, %s, %s, %s, %s, %s, %s, %s, %s
+                            )
                             """,
                             (
                                 reference_id,
@@ -399,8 +544,23 @@ class EmergencyReport(BaseModel):
                                 submitted_at,
                                 is_duplicate,
                                 resolved_dup_of,
+                                analysis["auto_severity"],
+                                analysis["confidence"],
+                                analysis["urgency_score"],
+                                analysis["urgency_label"],
+                                1 if analysis["is_urgent"] else 0,
+                                1 if analysis["escalated"] else 0,
+                                analysis["spam_score"],
+                                1 if analysis["is_spam"] else 0,
+                                1 if analysis["is_false"] else 0,
                             ),
                         )
+                        report_id = cursor.lastrowid
+                    ReportFlag.replace_for_report(
+                        report_id=report_id,
+                        flags=analysis["flags"],
+                        connection=connection,
+                    )
                     connection.commit()
                     return cls.find_by_reference_id(reference_id)
                 except pymysql.err.IntegrityError:
@@ -414,8 +574,8 @@ class EmergencyReport(BaseModel):
         finally:
             connection.close()
 
-    @staticmethod
-    def find_by_reference_id(reference_id: str):
+    @classmethod
+    def find_by_reference_id(cls, reference_id: str):
         """Fetch a single emergency report by its unique reference ID."""
         cleaned = (reference_id or "").strip().upper()
         if not cleaned:
@@ -434,12 +594,13 @@ class EmergencyReport(BaseModel):
                     """,
                     (cleaned,),
                 )
-                return cursor.fetchone()
+                row = cursor.fetchone()
         finally:
             connection.close()
+        return cls._decorate_report(row)
 
-    @staticmethod
-    def recent_by_user(user_id: int, limit: int = 10) -> list:
+    @classmethod
+    def recent_by_user(cls, user_id: int, limit: int = 10) -> list:
         """Fetch recent structured emergency reports submitted by one user."""
         connection = get_db_connection()
         try:
@@ -447,7 +608,10 @@ class EmergencyReport(BaseModel):
                 cursor.execute(
                     """
                     SELECT id, reference_id, emergency_type, severity, location,
-                           latitude, longitude, submitted_at, is_duplicate, duplicate_of, status
+                           latitude, longitude, submitted_at, is_duplicate,
+                           duplicate_of, status, auto_severity, confidence,
+                           urgency_score, urgency_label, is_urgent, escalated,
+                           spam_score, is_spam, is_false, override_severity
                     FROM emergency_reports
                     WHERE user_id = %s
                     ORDER BY submitted_at DESC, id DESC
@@ -455,9 +619,10 @@ class EmergencyReport(BaseModel):
                     """,
                     (user_id, limit),
                 )
-                return list(cursor.fetchall())
+                rows = list(cursor.fetchall())
         finally:
             connection.close()
+        return [cls._decorate_report(row) for row in rows]
 
     @classmethod
     def list_for_live_map(
@@ -467,7 +632,8 @@ class EmergencyReport(BaseModel):
         region: str = "",
     ) -> dict:
         """Query MySQL emergency_reports for the Admin Live Map with parameterized filters."""
-        where_clauses = []
+        # Flagged reports stay off the live map until a dispatcher reviews them.
+        where_clauses = ["er.is_spam = 0", "er.is_false = 0"]
         params = []
 
         clean_type = (emergency_type or "").strip()
@@ -498,7 +664,10 @@ class EmergencyReport(BaseModel):
             FROM emergency_reports er
             LEFT JOIN users u ON u.id = er.user_id
             {where_sql}
-            ORDER BY FIELD(er.severity, 'Critical', 'High', 'Medium', 'Low'),
+            ORDER BY FIELD(
+                         COALESCE(er.override_severity, er.auto_severity, er.severity),
+                         'Critical', 'High', 'Medium', 'Low'
+                     ),
                      er.submitted_at DESC, er.id DESC
             LIMIT 250
         """
@@ -583,16 +752,26 @@ class EmergencyReport(BaseModel):
             params.extend([like, like, like, like])
 
         where_sql = f"WHERE {' AND '.join(where_clauses)}" if where_clauses else ""
+        # Genuine reports come first, then by effective severity.
         sql = f"""
             SELECT er.id, er.reference_id, er.emergency_type, er.severity,
                    er.description, er.location, er.submitted_at, er.status,
-                   er.assigned_resources, er.user_id,
+                   er.assigned_resources, er.user_id, er.is_duplicate,
+                   er.duplicate_of, er.auto_severity,
+                   er.confidence, er.urgency_score, er.urgency_label,
+                   er.is_urgent, er.escalated, er.spam_score, er.is_spam,
+                   er.is_false, er.override_severity, er.override_by,
+                   er.override_at,
                    COALESCE(u.full_name, 'Unknown user') AS reporter_name,
                    u.email AS reporter_email
             FROM emergency_reports er
             LEFT JOIN users u ON u.id = er.user_id
             {where_sql}
-            ORDER BY FIELD(er.severity, 'Critical', 'High', 'Medium', 'Low'),
+            ORDER BY (er.is_spam = 1 OR er.is_false = 1),
+                     FIELD(
+                         COALESCE(er.override_severity, er.auto_severity, er.severity),
+                         'Critical', 'High', 'Medium', 'Low'
+                     ),
                      er.submitted_at DESC, er.id DESC
         """
 
@@ -600,9 +779,142 @@ class EmergencyReport(BaseModel):
         try:
             with connection.cursor() as cursor:
                 cursor.execute(sql, tuple(params))
-                return list(cursor.fetchall())
+                rows = list(cursor.fetchall())
         finally:
             connection.close()
+        return [cls._decorate_report(row) for row in rows]
+
+    @classmethod
+    def find_admin_by_id(cls, report_id: int):
+        row = Database.fetch_one(
+            """
+            SELECT er.*, COALESCE(u.full_name, 'Unknown user') AS reporter_name,
+                   u.email AS reporter_email
+            FROM emergency_reports er
+            LEFT JOIN users u ON u.id = er.user_id
+            WHERE er.id = %s
+            LIMIT 1
+            """,
+            (report_id,),
+        )
+        return cls._decorate_report(row)
+
+    @classmethod
+    def update_details(
+        cls,
+        report_id: int,
+        emergency_type: str,
+        description: str,
+        window_minutes: int = 60,
+        distance_km: float = 1.0,
+    ):
+        valid, cleaned, error = cls.validate_analysis_payload(
+            emergency_type, description
+        )
+        if not valid:
+            raise ValueError(error)
+
+        existing = Database.fetch_one(
+            "SELECT id, reference_id, emergency_type, description, location, "
+            "latitude, longitude FROM emergency_reports WHERE id = %s LIMIT 1",
+            (report_id,),
+        )
+        if not existing:
+            return None
+
+        # Editing a report can change severity, flags, and duplicate status.
+        analysis = ReportAnalyzer.analyze(
+            cleaned["emergency_type"], cleaned["description"]
+        )
+        duplicate = cls.find_potential_duplicate(
+            emergency_type=cleaned["emergency_type"],
+            description=cleaned["description"],
+            location=existing["location"],
+            latitude=existing["latitude"],
+            longitude=existing["longitude"],
+            window_minutes=window_minutes,
+            distance_km=distance_km,
+            exclude_report_id=report_id,
+        )
+        is_duplicate = 1 if duplicate else 0
+        duplicate_of = duplicate["reference_id"] if duplicate else None
+
+        connection = get_db_connection()
+        try:
+            with connection.cursor() as cursor:
+                cursor.execute(
+                    """
+                    UPDATE emergency_reports
+                    SET emergency_type = %s,
+                        description = %s,
+                        auto_severity = %s,
+                        confidence = %s,
+                        urgency_score = %s,
+                        urgency_label = %s,
+                        is_urgent = %s,
+                        escalated = %s,
+                        spam_score = %s,
+                        is_spam = %s,
+                        is_false = %s,
+                        is_duplicate = %s,
+                        duplicate_of = %s
+                    WHERE id = %s
+                    """,
+                    (
+                        cleaned["emergency_type"],
+                        cleaned["description"],
+                        analysis["auto_severity"],
+                        analysis["confidence"],
+                        analysis["urgency_score"],
+                        analysis["urgency_label"],
+                        1 if analysis["is_urgent"] else 0,
+                        1 if analysis["escalated"] else 0,
+                        analysis["spam_score"],
+                        1 if analysis["is_spam"] else 0,
+                        1 if analysis["is_false"] else 0,
+                        is_duplicate,
+                        duplicate_of,
+                        report_id,
+                    ),
+                )
+            ReportFlag.replace_for_report(
+                report_id=report_id,
+                flags=analysis["flags"],
+                connection=connection,
+            )
+            connection.commit()
+        except Exception:
+            connection.rollback()
+            raise
+        finally:
+            connection.close()
+        return cls.find_admin_by_id(report_id)
+
+    @classmethod
+    def set_severity_override(cls, report_id: int, severity: str, admin_name: str):
+        existing = Database.fetch_one(
+            "SELECT id FROM emergency_reports WHERE id = %s LIMIT 1",
+            (report_id,),
+        )
+        if not existing:
+            return False
+        clean_severity = (severity or "").strip()
+        # Empty or auto clears the override and falls back to the analyzer.
+        if clean_severity.lower() in ("auto", "automatic", ""):
+            Database.execute(
+                "UPDATE emergency_reports SET override_severity = NULL, "
+                "override_by = NULL, override_at = NULL WHERE id = %s",
+                (report_id,),
+            )
+            return True
+        if clean_severity not in cls.SEVERITY_LEVELS:
+            raise ValueError("Please select a valid severity level.")
+        Database.execute(
+            "UPDATE emergency_reports SET override_severity = %s, "
+            "override_by = %s, override_at = NOW() WHERE id = %s",
+            (clean_severity, (admin_name or "Admin")[:120], report_id),
+        )
+        return True
 
     @classmethod
     def admin_counts(cls) -> dict:
@@ -614,7 +926,18 @@ class EmergencyReport(BaseModel):
                     """
                     SELECT COUNT(*) AS total_reports,
                            COALESCE(SUM(status NOT IN ('Resolved', 'Closed')), 0) AS active_reports,
-                           COALESCE(SUM(severity = 'Critical' AND status NOT IN ('Resolved', 'Closed')), 0) AS critical_reports
+                           COALESCE(SUM(
+                               COALESCE(override_severity, auto_severity, severity) = 'Critical'
+                               AND status NOT IN ('Resolved', 'Closed')
+                               AND is_spam = 0 AND is_false = 0
+                           ), 0) AS critical_reports,
+                           COALESCE(SUM(is_spam = 1 OR is_false = 1), 0) AS suspected_reports,
+                           COALESCE(SUM(
+                               is_urgent = 1 AND is_spam = 0 AND is_false = 0
+                           ), 0) AS urgent_reports,
+                           COALESCE(SUM(
+                               escalated = 1 AND is_spam = 0 AND is_false = 0
+                           ), 0) AS escalated_reports
                     FROM emergency_reports
                     """
                 )
@@ -623,6 +946,9 @@ class EmergencyReport(BaseModel):
                     "total_reports": int(row.get("total_reports") or 0),
                     "active_reports": int(row.get("active_reports") or 0),
                     "critical_reports": int(row.get("critical_reports") or 0),
+                    "suspected_reports": int(row.get("suspected_reports") or 0),
+                    "urgent_reports": int(row.get("urgent_reports") or 0),
+                    "escalated_reports": int(row.get("escalated_reports") or 0),
                 }
         finally:
             connection.close()

@@ -31,6 +31,7 @@ document.addEventListener("DOMContentLoaded", () => {
       detectBtn.textContent = "Detecting GPS...";
       setGpsStatus("loading", "Requesting GPS permission and reading current coordinates...");
 
+      // GPS is optional, so errors leave the manual location field usable.
       navigator.geolocation.getCurrentPosition(
         (position) => {
           const lat = position.coords.latitude.toFixed(6);
@@ -91,6 +92,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
+  // Keep the character counter and inline error in sync with the server limits.
   if (descInput && descCounter) {
     const minLen = Number(descInput.getAttribute("minlength") || 15);
     const maxLen = Number(descInput.getAttribute("maxlength") || 3000);
@@ -111,6 +113,7 @@ document.addEventListener("DOMContentLoaded", () => {
     descInput.addEventListener("input", updateCounter);
   }
 
+  // Browser checks give quick feedback; the server validates the same fields again.
   if (form && descInput) {
     form.addEventListener("submit", (event) => {
       const typeEl = document.getElementById("structured_emergency_type");
@@ -156,6 +159,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const refText = document.getElementById(targetId)?.textContent?.trim();
       if (!refText) return;
 
+      // Fall back to selecting the text when clipboard access is blocked.
       try {
         await navigator.clipboard.writeText(refText);
         const original = copyBtn.textContent;

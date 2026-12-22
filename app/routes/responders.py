@@ -2,6 +2,7 @@
 from flask import Blueprint
 
 from app.controllers.responderscontroller import RespondersController
+from app.utils.auth_guards import admin_required
 
 
 responders_bp = Blueprint(
@@ -12,18 +13,18 @@ responders_bp = Blueprint(
 
 responders_bp.add_url_rule(
     "/",
-    view_func=RespondersController.index,
+    view_func=admin_required(RespondersController.index),
     methods=["GET"]
 )
 
 responders_bp.add_url_rule(
     "/assign",
-    view_func=RespondersController.assign,
+    view_func=admin_required(RespondersController.assign),
     methods=["POST"]
 )
 
 responders_bp.add_url_rule(
     "/respond/<int:assignment_id>",
-    view_func=RespondersController.respond,
+    view_func=admin_required(RespondersController.respond),
     methods=["POST"]
 )

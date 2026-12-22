@@ -49,12 +49,42 @@
       <th>Emergency Type</th>
       <td>{{ report.emergency_type }}</td>
     </tr>
+    <!-- Show both the reported severity and the automatic result so the user sees how the report was read. -->
     <tr>
-      <th>Severity</th>
+      <th>Reported Severity</th>
       <td>
         <span class="severity-pill severity-pill--{{ report.severity|lower }}">
           {{ report.severity }}
         </span>
+      </td>
+    </tr>
+    <tr>
+      <th>Automatic Severity</th>
+      <td>
+        <span class="severity-pill severity-pill--{{ report.auto_severity|lower }}">
+          {{ report.auto_severity }}
+        </span>
+        <span class="row-sub">
+          {{ report.confidence }}% confidence{% if report.escalated %} · escalated from urgent language{% endif %}
+        </span>
+      </td>
+    </tr>
+    <tr>
+      <th>Urgency Check</th>
+      <td>
+        {{ report.urgency_label }} ({{ report.urgency_score }})
+        {% if report.is_urgent %} · urgent language detected{% endif %}
+      </td>
+    </tr>
+    <tr>
+      <th>Report Review</th>
+      <td>
+        <!-- Flagged reports wait for dispatcher review before resources are assigned. -->
+        {% if report.is_flagged %}
+          Flagged for dispatcher review before resources are assigned.
+        {% else %}
+          Passed standard checks.
+        {% endif %}
       </td>
     </tr>
     <tr>

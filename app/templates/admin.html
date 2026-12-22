@@ -68,6 +68,11 @@
         <strong>Live incident map</strong>
         <span>Monitor active incidents and locations in real time.</span>
       </a>
+      <a class="admin-control-card" href="{{ url_for('admin_responders.index') }}">
+        <span class="admin-control-icon">RESP</span>
+        <strong>Responder recommendations</strong>
+        <span>Recommend nearby suitable responders and assign quickly.</span>
+      </a>
       <a class="admin-control-card" href="{{ url_for('admin.settings') }}">
         <span class="admin-control-icon">CONFIG</span>
         <strong>Admin settings</strong>
@@ -108,10 +113,21 @@
         {% for r in recent_reports %}
           <div class="row-item">
             <div class="row-text">
-              <span class="row-title">{{ r.emergency_type }} — {{ r.location }}</span>
+              <span class="row-title">{{ r.emergency_type }} - {{ r.location }}</span>
               <span class="row-sub">{{ r.reference_id }} · {{ r.reporter_name }} · {{ r.submitted_at }}</span>
+              <span class="row-sub">
+                Final: {{ r.effective_severity }} · Auto: {{ r.auto_severity }} ({{ r.confidence }}%)
+                {% if r.is_urgent %} · Urgent language{% endif %}
+              </span>
             </div>
-            <span class="pill {{ 'pill-red' if r.severity == 'Critical' else 'pill-amber' }}">{{ r.status }}</span>
+            <div class="analysis-badges">
+              {% if r.is_false %}
+                <span class="pill pill-red">Suspected false report</span>
+              {% elif r.is_spam %}
+                <span class="pill pill-red">Suspected spam</span>
+              {% endif %}
+              <span class="pill {{ 'pill-red' if r.effective_severity == 'Critical' else ('pill-amber' if r.effective_severity == 'High' else 'pill-cream') }}">{{ r.status }}</span>
+            </div>
           </div>
         {% endfor %}
       {% else %}

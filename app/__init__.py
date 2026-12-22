@@ -43,23 +43,42 @@ def create_app(testing: bool = False) -> Flask:
     )
     os.makedirs(app.config["UPLOAD_FOLDER"], exist_ok=True)
 
+    # Tests turn off CSRF and skip startup schema checks.
     if testing:
         app.config["TESTING"] = True
         app.config["WTF_CSRF_ENABLED"] = False
     else:
         from app.models.announcementmodel import AnnouncementModel
+        from app.models.emergency_report import EmergencyReport
         from app.models.notificationmodel import NotificationModel
         from app.models.trustedcontactmodel import TrustedContactModel
+        from app.models.volunteerprofilemodel import VolunteerProfileModel
         from app.models.user import User
         from app.utils.db_init import ensure_database
 
 
+        # Create tables at startup so a fresh MySQL database works on first run.
         with app.app_context():
             ensure_database()
             User.ensure_schema()
+            EmergencyReport.ensure_schema()
             NotificationModel.ensure_schema()
             AnnouncementModel.ensure_schema()
             TrustedContactModel.ensure_schema()
+            VolunteerProfileModel.ensure_schema()
+
+    # Ensure the predefined administrator account exists (idempotent).
+    try:
+        from app.models.user import User as _User
+
+        with app.app_context():
+            _User.ensure_admin_account(
+                email=app.config.get("ADMIN_EMAIL", ""),
+                password=app.config.get("ADMIN_PASSWORD", ""),
+                password_hash=app.config.get("ADMIN_PASSWORD_HASH", ""),
+            )
+    except Exception:
+        app.logger.debug("Could not ensure predefined admin account")
 
 
     # Enable CSRF protection
@@ -222,6 +241,10 @@ def create_app(testing: bool = False) -> Flask:
 
     @app.after_request
     def disable_protected_cache(response):
+        if request.endpoint == "cached_facilities.service_worker":
+            # Keep the service worker updateable; the view sets its own header.
+            return response
+        # Keep logged-in pages out of browser cache after logout.
         if request.endpoint and not request.endpoint.startswith("static"):
             response.headers["Cache-Control"] = (
                 "no-store, no-cache, must-revalidate, max-age=0"

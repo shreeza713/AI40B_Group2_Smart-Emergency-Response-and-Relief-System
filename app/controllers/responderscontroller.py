@@ -41,29 +41,24 @@ class RespondersController:
             "lat": 27.7172,
             "lon": 85.3240,
             "skills": ["medical"],
-            "equipment": ["ambulance"]
+            "equipment": []
         }
 
         recommendations = []
 
         for responder in ResponderModel.get_available():
 
-            if not set(incident["skills"]).issubset(
-                set(responder["skills"])
-            ):
+            if not set(incident["skills"]).issubset(set(responder["skill_codes"])):
                 continue
 
-            if not set(incident["equipment"]).issubset(
-                set(responder["equipment"])
-            ):
-                continue
-
-            distance = RespondersController.calculate_distance(
-                incident["lat"],
-                incident["lon"],
-                responder["lat"],
-                responder["lon"]
-            )
+            distance = None
+            if responder["lat"] is not None and responder["lon"] is not None:
+                distance = RespondersController.calculate_distance(
+                    incident["lat"],
+                    incident["lon"],
+                    responder["lat"],
+                    responder["lon"]
+                )
 
             workload = AssignmentModel.get_active_workload(
                 responder["id"]
@@ -71,12 +66,16 @@ class RespondersController:
 
             recommendations.append({
                 **responder,
-                "distance": round(distance, 2),
+                "distance": round(distance, 2) if distance is not None else None,
                 "workload": workload
             })
 
         recommendations.sort(
-            key=lambda r: (r["distance"], r["workload"])
+            key=lambda r: (
+                r["distance"] is None,
+                r["distance"] if r["distance"] is not None else math.inf,
+                r["workload"],
+            )
         )
 
         return incident, recommendations

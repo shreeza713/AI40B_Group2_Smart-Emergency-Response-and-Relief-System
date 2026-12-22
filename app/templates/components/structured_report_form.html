@@ -5,6 +5,7 @@
   novalidate
 >
   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+  <!-- Hidden fields let the buttons tell the server whether the reporter confirmed a duplicate. -->
   <input
     type="hidden"
     name="confirm_duplicate"
@@ -18,6 +19,7 @@
     value="{{ duplicate_warning.reference_id if duplicate_warning else '' }}"
   />
 
+  <!-- Show the matching report so the reporter can decide whether to continue. -->
   {% if duplicate_warning %}
   <div class="duplicate-alert" role="alert">
     <div class="duplicate-alert__header">
@@ -95,7 +97,7 @@
         </label>
         {% endfor %}
       </div>
-      <small>Select Low, Medium, High, or Critical urgency.</small>
+      <small>Select Low, Medium, High, or Critical urgency. The dispatcher also receives an automatic classification and urgency check.</small>
     </div>
 
     <!-- C. DESCRIPTION -->
@@ -155,6 +157,7 @@
       </div>
     </div>
 
+    <!-- GPS is optional; the written location is still required. -->
     <div class="field">
       <label for="structured_latitude">Latitude (optional GPS)</label>
       <input

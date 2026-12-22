@@ -8,6 +8,7 @@ import pymysql
 from flask import current_app
 
 
+# Read MySQL settings from app config so credentials stay out of model files.
 def get_db_connection():
     """Create and return a MySQL connection using app config."""
     return pymysql.connect(
@@ -71,6 +72,7 @@ class Database:
         try:
             with connection.cursor() as cursor:
                 row_count = cursor.execute(sql, params)
+            # Commit single statements here so callers do not have to remember.
             connection.commit()
             return row_count
         finally:
