@@ -1,4 +1,4 @@
-// Theme modes (light, dark, system, warm, high-contrast), font scale, reduce motion.
+// Theme modes (light, dark, system, warm, ocean), font scale, reduce motion.
 
 (function () {
   const THEME_KEY = "responza-theme";
@@ -19,7 +19,7 @@
   }
 
   function applyTheme(mode, persist) {
-    const cleanMode = ["light", "dark", "system", "warm", "high-contrast"].includes(mode)
+    const cleanMode = ["light", "dark", "system", "warm", "ocean"].includes(mode)
       ? mode
       : "light";
     const resolved = resolveTheme(cleanMode);

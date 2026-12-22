@@ -624,15 +624,3 @@
   text-decoration: underline;
 }
 
-/* =========================================================
-   High-contrast theme adjustments
-   ========================================================= */
-
-:root[data-theme="high-contrast"] .ud-btn--coral {
-  color: #000000;
-}
-
-:root[data-theme="high-contrast"] .ud-hero,
-:root[data-theme="high-contrast"] .ud-hero__status {
-  border: 2px solid #ffffff;
-}

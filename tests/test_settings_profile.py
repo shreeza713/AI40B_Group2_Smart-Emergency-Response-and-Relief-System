@@ -97,7 +97,7 @@ def test_settings_page_has_themes_and_new_options(client, test_user_and_cleanup)
 
     resp = client.get("/account/settings")
     assert resp.status_code == 200
-    for theme in ("light", "dark", "system", "warm", "high-contrast"):
+    for theme in ("light", "dark", "system", "warm", "ocean"):
         assert f'value="{theme}"'.encode() in resp.data
     assert b'name="font_scale"' in resp.data
     assert b'name="reduce_motion"' in resp.data
@@ -140,8 +140,8 @@ def test_theme_and_feature_preferences_apply(app, client, test_user_and_cleanup)
     dash = client.get("/dashboard")
     assert b'data-theme="dark"' in dash.data
 
-    # Warm and high-contrast themes are accepted
-    for theme in ("warm", "high-contrast", "system"):
+    # Warm and ocean themes are accepted
+    for theme in ("warm", "ocean", "system"):
         client.post(
             "/account/settings",
             data={"theme_preference": theme, "font_scale": "normal"},

@@ -375,7 +375,7 @@ INSERT INTO themes (theme_name, description) VALUES
     ('light', 'Light appearance'),
     ('dark', 'Dark appearance'),
     ('system', 'Follow device setting'),
-    ('high-contrast', 'High contrast appearance'),
+    ('ocean', 'Ocean appearance'),
     ('warm', 'Warm appearance')
 ON DUPLICATE KEY UPDATE description = VALUES(description);
 

@@ -36,22 +36,22 @@ def test_large_text_setting_is_saved(client):
     assert response.status_code == 200
 
 
-def test_high_contrast_setting_is_saved(client):
+def test_voice_guidance_setting_is_saved(client):
     response = client.post(
         "/accessibility/save",
-        data={"high_contrast": "on"},
+        data={"voice_guidance": "on"},
         follow_redirects=True
     )
 
     assert response.status_code == 200
 
 
-def test_both_accessibility_settings_are_saved(client):
+def test_multiple_accessibility_settings_are_saved(client):
     response = client.post(
         "/accessibility/save",
         data={
             "large_text": "on",
-            "high_contrast": "on"
+            "voice_guidance": "on"
         },
         follow_redirects=True
     )
