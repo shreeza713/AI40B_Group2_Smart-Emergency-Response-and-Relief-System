@@ -25,6 +25,8 @@ The authenticated-user API supports:
 All operations are restricted to the verified regular user in the session.
 Mutation requests require a valid Flask-WTF CSRF token in the `X-CSRFToken`
 header. The API does not accept a user ID from the request.
+must exist, and the account needs permission to create the notifications table
+on first startup. Do not put real passwords in `.env.example` or commit `.env`.
 
 ---
 

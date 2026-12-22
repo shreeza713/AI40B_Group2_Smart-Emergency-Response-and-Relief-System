@@ -42,7 +42,12 @@
 <body class="
     {% if session.get('large_text') %}large-text{% endif %}
     {% if session.get('high_contrast') %}high-contrast{% endif %}
-">
+"
+     data-large-text="{{ 'true' if session.get('large_text') else 'false' }}"
+     data-high-contrast="{{ 'true' if session.get('high_contrast') else 'false' }}">
+
+    <!-- Skip link for screen reader users -->
+    <a href="#main-content" class="skip-link">Skip to main content</a>
 
     <div class="layout">
 
@@ -62,7 +67,7 @@
 
             {% include "components/topbar.html" %}
 
-            <main class="content">
+            <main class="content" id="main-content" role="main" tabindex="-1">
                 {% if active_announcements %}
                   <div class="site-announcements" role="status" aria-label="Site announcements">
                     {% for notice in active_announcements %}
