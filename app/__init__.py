@@ -50,6 +50,7 @@ def create_app(testing: bool = False) -> Flask:
         from app.models.announcementmodel import AnnouncementModel
         from app.models.notificationmodel import NotificationModel
         from app.models.trustedcontactmodel import TrustedContactModel
+        from app.models.volunteerprofilemodel import VolunteerProfileModel
         from app.models.user import User
 
 
@@ -58,6 +59,7 @@ def create_app(testing: bool = False) -> Flask:
             NotificationModel.ensure_schema()
             AnnouncementModel.ensure_schema()
             TrustedContactModel.ensure_schema()
+            VolunteerProfileModel.ensure_schema()
 
 
     # Enable CSRF protection

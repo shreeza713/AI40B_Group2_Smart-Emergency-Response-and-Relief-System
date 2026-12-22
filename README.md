@@ -8,9 +8,23 @@ A clean, student-friendly **Flask + Jinja2** project template organized with 1-t
 
 Copy `.env.example` to `.env` and set `DB_USER` and `DB_PASSWORD` to credentials
 that are valid for your local MySQL server. The configured database (`DB_NAME`)
-must exist, and the account needs permission to create the notifications and
-trusted emergency contacts tables on first startup. Do not put real passwords
-in `.env.example` or commit `.env`.
+must exist, and the account needs permission to create the notifications,
+trusted emergency contacts, and volunteer profile tables on first startup. Do
+not put real passwords in `.env.example` or commit `.env`.
+
+## Volunteer registration
+
+Signed-in non-admin users can open **Volunteer registration** from the profile
+menu at `/account/volunteer-registration`. They can save multiple skills,
+current availability, a service area, and optional coordinates. The app creates
+the supporting tables on startup; the SQL migration is
+`migrations/005_create_volunteer_profiles.sql`.
+
+The admin-only responder recommendations at `/responders/` use verified
+volunteer registrations, matching currently available volunteers by skill.
+Volunteers without coordinates remain eligible and are ranked after those with
+known distance. Equipment is not matched because it is not collected by the
+registration form.
 
 ## Trusted emergency contacts API
 
