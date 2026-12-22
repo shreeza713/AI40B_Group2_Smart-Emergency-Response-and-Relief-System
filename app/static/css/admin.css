@@ -114,6 +114,7 @@
   margin: 0;
 }
 
+/* Inline forms let the admin update status or severity without leaving the queue. */
 .admin-inline-form {
   display: flex;
   flex-wrap: wrap;
@@ -184,6 +185,7 @@
   background-color: var(--red-bg);
 }
 
+/* Small badges keep severity and flag checks readable inside the report table. */
 .analysis-badges {
   display: flex;
   flex-wrap: wrap;
@@ -198,6 +200,7 @@
   color: var(--text-muted);
 }
 
+/* The edit form uses the same input sizing as the other admin forms. */
 .admin-edit-form {
   display: flex;
   flex-direction: column;
