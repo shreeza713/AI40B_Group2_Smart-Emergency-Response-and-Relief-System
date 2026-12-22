@@ -41,17 +41,31 @@
         hidden
       >
         <header class="notification-panel__header">
-          <h2 id="notification-heading">{{ t('topbar.notifications_heading', count=notification_count) }}</h2>
+          <h2
+            id="notification-heading"
+            data-i18n-en="{{ translate('topbar.notifications_heading', 'en', count=notification_count) }}"
+            data-i18n-ne="{{ translate('topbar.notifications_heading', 'ne', count=notification_count) }}"
+          >{{ t('topbar.notifications_heading', count=notification_count) }}</h2>
           {% if notification_count %}
           <form action="{{ url_for('alerts.mark_all_notifications_read') }}" method="POST">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
-            <button class="notification-mark-read" type="submit">{{ t('topbar.mark_all_read') }}</button>
+            <button
+              class="notification-mark-read"
+              type="submit"
+              data-i18n-en="{{ translate('topbar.mark_all_read', 'en') }}"
+              data-i18n-ne="{{ translate('topbar.mark_all_read', 'ne') }}"
+            >{{ t('topbar.mark_all_read') }}</button>
           </form>
           {% endif %}
           {% if notifications %}
           <form action="{{ url_for('alerts.delete_all_notifications') }}" method="POST">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
-            <button class="notification-mark-read" type="submit">{{ t('topbar.delete_all') }}</button>
+            <button
+              class="notification-mark-read"
+              type="submit"
+              data-i18n-en="{{ translate('topbar.delete_all', 'en') }}"
+              data-i18n-ne="{{ translate('topbar.delete_all', 'ne') }}"
+            >{{ t('topbar.delete_all') }}</button>
           </form>
           {% endif %}
         </header>
@@ -75,21 +89,40 @@
             {% if notification.id is number and notification.is_read is defined and not notification.is_read %}
               <form action="{{ url_for('alerts.mark_notification_read', notification_id=notification.id) }}" method="POST">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
-                <button class="notification-mark-read" type="submit">Mark as read</button>
+                <button
+                  class="notification-mark-read"
+                  type="submit"
+                  data-i18n-en="{{ translate('topbar.mark_as_read', 'en') }}"
+                  data-i18n-ne="{{ translate('topbar.mark_as_read', 'ne') }}"
+                >{{ t('topbar.mark_as_read') }}</button>
               </form>
             {% endif %}
             {% if notification.id is number %}
               <form action="{{ url_for('alerts.delete_notification', notification_id=notification.id) }}" method="POST">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
-                <button class="notification-mark-read" type="submit">Delete</button>
+                <button
+                  class="notification-mark-read"
+                  type="submit"
+                  data-i18n-en="{{ translate('topbar.delete', 'en') }}"
+                  data-i18n-ne="{{ translate('topbar.delete', 'ne') }}"
+                >{{ t('topbar.delete') }}</button>
               </form>
             {% endif %}
           </article>
           {% else %}
-          <p class="notification-empty">{{ t('topbar.no_notifications') }}</p>
+          <p
+            class="notification-empty"
+            data-i18n-en="{{ translate('topbar.no_notifications', 'en') }}"
+            data-i18n-ne="{{ translate('topbar.no_notifications', 'ne') }}"
+          >{{ t('topbar.no_notifications') }}</p>
           {% endfor %}
         </div>
-        <a class="notification-panel__link" href="{{ url_for('alerts.notifications') }}">{{ t('topbar.view_all_notifications') }}</a>
+        <a
+          class="notification-panel__link"
+          href="{{ url_for('alerts.notifications') }}"
+          data-i18n-en="{{ translate('topbar.view_all_notifications', 'en') }}"
+          data-i18n-ne="{{ translate('topbar.view_all_notifications', 'ne') }}"
+        >{{ t('topbar.view_all_notifications') }}</a>
       </section>
     </div>
 
@@ -97,7 +130,11 @@
       <div class="user-profile__avatar" aria-hidden="true">{{ user_initials }}</div>
       <div class="user-profile__info">
         <span class="user-profile__name">{{ user_name }}</span>
-        <span class="user-profile__role">{{ user_role }}</span>
+        <span
+          class="user-profile__role"
+          data-i18n-en="{{ translate('topbar.role_admin' if is_admin else ('topbar.role_user' if is_authenticated else 'topbar.role_guest'), 'en') }}"
+          data-i18n-ne="{{ translate('topbar.role_admin' if is_admin else ('topbar.role_user' if is_authenticated else 'topbar.role_guest'), 'ne') }}"
+        >{{ user_role }}</span>
       </div>
     </div>
 
