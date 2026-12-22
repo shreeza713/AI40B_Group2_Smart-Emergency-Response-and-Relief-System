@@ -1,3 +1,4 @@
+-- Analysis columns for urgency, spam, and false report checks.
 ALTER TABLE emergency_reports
     ADD COLUMN auto_severity ENUM('Low','Medium','High','Critical') NULL;
 
@@ -25,6 +26,7 @@ ALTER TABLE emergency_reports
 ALTER TABLE emergency_reports
     ADD COLUMN is_false TINYINT(1) NOT NULL DEFAULT 0;
 
+-- Dispatcher override columns.
 ALTER TABLE emergency_reports
     ADD COLUMN override_severity ENUM('Low','Medium','High','Critical') NULL;
 
@@ -34,6 +36,7 @@ ALTER TABLE emergency_reports
 ALTER TABLE emergency_reports
     ADD COLUMN override_at DATETIME NULL;
 
+-- One row per flag reason so a report can show multiple reasons.
 CREATE TABLE IF NOT EXISTS report_flags (
     id INT NOT NULL AUTO_INCREMENT,
     report_id INT NOT NULL,

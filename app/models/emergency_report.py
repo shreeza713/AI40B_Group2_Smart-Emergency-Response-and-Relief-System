@@ -123,6 +123,7 @@ class EmergencyReport(BaseModel):
                 cursor.execute(schema)
                 cursor.execute("SHOW COLUMNS FROM emergency_reports")
                 columns = {list(row.values())[0] for row in cursor.fetchall()}
+                # Add new columns on existing databases so old installs do not need a reset.
                 additions = {
                     "assigned_resources": "VARCHAR(255) NULL",
                     "auto_severity": "ENUM('Low','Medium','High','Critical') NULL",
@@ -143,6 +144,7 @@ class EmergencyReport(BaseModel):
                         cursor.execute(
                             f"ALTER TABLE emergency_reports ADD COLUMN {column} {definition}"
                         )
+                # Old reports need an automatic value before effective severity is used.
                 cursor.execute(
                     "UPDATE emergency_reports SET auto_severity = severity "
                     "WHERE auto_severity IS NULL"
@@ -180,6 +182,7 @@ class EmergencyReport(BaseModel):
         row["flags"] = flags
         row["flag_reasons"] = [flag["reason"] for flag in flags]
         row["auto_severity"] = auto_severity
+        # Override comes first, then automatic, then the reporter's choice.
         row["effective_severity"] = (
             override_severity or auto_severity or row.get("severity")
         )
@@ -373,8 +376,10 @@ class EmergencyReport(BaseModel):
     ):
         """Return the closest recent matching emergency report, or None."""
         cutoff = datetime.now() - timedelta(minutes=max(1, int(window_minutes)))
+        # Ignore flagged reports in duplicate checks so spam cannot hide a genuine report.
         where_clauses = ["submitted_at >= %s", "is_spam = 0", "is_false = 0"]
         params = [cutoff]
+        # An edited report should not match itself.
         if exclude_report_id is not None:
             where_clauses.append("id != %s")
             params.append(exclude_report_id)
@@ -480,6 +485,7 @@ class EmergencyReport(BaseModel):
     ) -> dict:
         """Insert a validated emergency report with a server-generated timestamp and unique reference ID."""
         submitted_at = datetime.now().replace(microsecond=0)
+        # Keep the reporter severity and store the analyzer result in separate columns.
         analysis = ReportAnalyzer.analyze(emergency_type, description)
         resolved_dup_of = None
         is_duplicate = 0
@@ -626,6 +632,7 @@ class EmergencyReport(BaseModel):
         region: str = "",
     ) -> dict:
         """Query MySQL emergency_reports for the Admin Live Map with parameterized filters."""
+        # Flagged reports stay off the live map until a dispatcher reviews them.
         where_clauses = ["er.is_spam = 0", "er.is_false = 0"]
         params = []
 
@@ -745,6 +752,7 @@ class EmergencyReport(BaseModel):
             params.extend([like, like, like, like])
 
         where_sql = f"WHERE {' AND '.join(where_clauses)}" if where_clauses else ""
+        # Genuine reports come first, then by effective severity.
         sql = f"""
             SELECT er.id, er.reference_id, er.emergency_type, er.severity,
                    er.description, er.location, er.submitted_at, er.status,
@@ -814,6 +822,7 @@ class EmergencyReport(BaseModel):
         if not existing:
             return None
 
+        # Editing a report can change severity, flags, and duplicate status.
         analysis = ReportAnalyzer.analyze(
             cleaned["emergency_type"], cleaned["description"]
         )
@@ -890,6 +899,7 @@ class EmergencyReport(BaseModel):
         if not existing:
             return False
         clean_severity = (severity or "").strip()
+        # Empty or auto clears the override and falls back to the analyzer.
         if clean_severity.lower() in ("auto", "automatic", ""):
             Database.execute(
                 "UPDATE emergency_reports SET override_severity = NULL, "
