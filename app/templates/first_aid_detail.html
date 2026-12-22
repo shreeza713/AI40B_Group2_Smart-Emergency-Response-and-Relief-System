@@ -1,3 +1,4 @@
+
 {% extends "base.html" %}
 {% from "components/emergency_icon.html" import render_emergency_icon %}
 
@@ -12,7 +13,7 @@
     class="btn btn-outline"
     data-i18n-en="← {{ translate('first_aid.back_to_categories', 'en') }}"
     data-i18n-ne="← {{ translate('first_aid.back_to_categories', 'ne') }}"
-  > {{ t('first_aid.back_to_categories') }}</a>
+  >{{ t('first_aid.back_to_categories') }}</a>
 
   <a
     href="{{ url_for('report.sos') }}"
@@ -28,7 +29,7 @@
   <a
     href="{{ url_for('first_aid.detail', slug=cat.slug, step=1) }}"
     class="guides-cat-pill {% if cat.slug == guide.slug %}is-active{% endif %}"
-    {% if cat.slug == guide.slug %}aria-current="page"{% endif %}
+    {% if cat.slug =guide.slug %}aria-current="page"{% endif %}
   >
     {{ render_emergency_icon(cat.icon, 'emergency-icon-badge--xs') }}
     <span data-i18n-en="{{ cat.en.title }}" data-i18n-ne="{{ cat.ne.title }}">{{ cat.title }}</span>
@@ -43,9 +44,11 @@
   data-current-step="{{ current_step }}"
   data-total-steps="{{ total_steps }}"
 >
+  <!-- Category Header -->
   <div class="first-aid-detail-header">
     <div class="first-aid-detail-header__left">
       {{ render_emergency_icon(guide.icon, 'emergency-icon-badge--md') }}
+
       <div>
         <div class="first-aid-detail-header__meta">
           <span
@@ -53,6 +56,7 @@
             data-i18n-en="{{ guide.urgency_en }}"
             data-i18n-ne="{{ guide.urgency_ne }}"
           >{{ guide.urgency_label }}</span>
+
           <span
             class="pill pill-cream"
             data-step-progress
@@ -60,11 +64,13 @@
             data-progress-template-ne="चरण {current} / {total}"
           >{{ t('first_aid.step_progress', current=current_step, total=total_steps) }}</span>
         </div>
+
         <h2
           class="first-aid-detail-title"
           data-i18n-en="{{ guide.en.title }}"
           data-i18n-ne="{{ guide.ne.title }}"
         >{{ guide.title }}</h2>
+
         <p
           class="first-aid-detail-summary"
           data-i18n-en="{{ guide.en.summary }}"
@@ -72,23 +78,25 @@
         >{{ guide.summary }}</p>
       </div>
     </div>
-
-<div class="first-aid-stepper" role="navigation" aria-label="Step-by-step progress">
-  <div class="first-aid-progress-track" aria-hidden="true">
-    <div
-      class="first-aid-progress-fill"
-      data-progress-fill
-      style="width: {{ ((current_step / total_steps) * 100)|round(0, 'ceil') if total_steps else 100 }}%;">
-    </div>
   </div>
 
-  <div class="first-aid-step-pills">
-    {% for step in guide.steps %}
-    <a
-      href="{{ url_for('first_aid.detail', slug=guide.slug, step=step.number) }}">
+  <!-- Visual Progress Bar & Numbered Step Pills -->
+  <div class="first-aid-stepper" role="navigation" aria-label="Step-by-step progress">
+    <div class="first-aid-progress-track" aria-hidden="true">
+      <div
+        class="first-aid-progress-fill"
+        data-progress-fill
+        style="width: {{ ((current_step / total_steps) * 100)|round(0, 'ceil') if total_steps else 100 }}%;">
+      </div>
+    </div>
+
+    <div class="first-aid-step-pills">
+      {% for step in guide.steps %}
+      <a
+        href="{{ url_for('first_aid.detail', slug=guide.slug, step=step.number) }}"
         class="first-aid-step-pill {% if step.number == current_step %}is-active{% elif step.number < current_step %}is-complete{% endif %}"
         data-step-jump="{{ step.number }}"
-        {% if step.number = current_step %}aria-current="step"{% endif %}
+        {% if step.number == current_step %}aria-current="step"{% endif %}
         aria-label="{{ t('first_aid.step_progress', current=step.number, total=total_steps) }}: {{ step.title }}"
       >
         <span class="first-aid-step-pill__num">{{ step.number }}</span>
@@ -97,7 +105,7 @@
     </div>
   </div>
 
-  <!-- Active Step Cards (server selects current_step, JS switches live without reload) -->
+  <!-- Active Step Cards -->
   <div class="first-aid-active-step-wrap">
     {% for step in guide.steps %}
     <article
@@ -105,18 +113,23 @@
       data-step-panel="{{ step.number }}"
       {% if step.number != current_step %}hidden{% endif %}
     >
-      <div class="first-aid-step-spotlight__num" aria-hidden="true">{{ step.number }}</div>
+      <div class="first-aid-step-spotlight__num" aria-hidden="true">
+        {{ step.number }}
+      </div>
+
       <div class="first-aid-step-spotlight__body">
         <span
           class="first-aid-step-spotlight__eyebrow"
           data-i18n-en="Step {{ step.number }} of {{ total_steps }}"
           data-i18n-ne="चरण {{ step.number }} / {{ total_steps }}"
         >{{ t('first_aid.step_progress', current=step.number, total=total_steps) }}</span>
+
         <h3
           class="first-aid-step-spotlight__title"
           data-i18n-en="{{ step.en.title }}"
           data-i18n-ne="{{ step.ne.title }}"
         >{{ step.title }}</h3>
+
         <p
           class="first-aid-step-spotlight__detail"
           data-i18n-en="{{ step.en.detail }}"
@@ -131,12 +144,13 @@
   <div class="first-aid-step-nav">
     {% set prev_num = current_step - 1 if current_step > 1 else 1 %}
     {% set next_num = current_step + 1 if current_step < total_steps else total_steps %}
+
     <a
       href="{{ url_for('first_aid.detail', slug=guide.slug, step=prev_num) }}"
       class="btn btn-outline first-aid-nav-btn{% if current_step <= 1 %} is-disabled{% endif %}"
       data-step-prev
       data-base-url="{{ url_for('first_aid.detail', slug=guide.slug) }}"
-      {% if current_step 1 %}aria-disabled="true"{% endif %}
+      {% if current_step  1 %}aria-disabled="true" tabindex="-1"{% endif %}
       data-i18n-en="← {{ translate('first_aid.prev_step', 'en') }}"
       data-i18n-ne="← {{ translate('first_aid.prev_step', 'ne') }}"
     >{{ t('first_aid.prev_step') }}</a>
@@ -146,15 +160,16 @@
       class="btn btn-navy first-aid-nav-btn{% if current_step >= total_steps %} is-disabled{% endif %}"
       data-step-next
       data-base-url="{{ url_for('first_aid.detail', slug=guide.slug) }}"
-      {% if current_step >= total_steps %}aria-disabled="true"{% endif %}
+      {% if current_step >= total_steps %}aria-disabled="true" tabindex="-1"{% endif %}
       data-i18n-en="{{ translate('first_aid.next_step', 'en') }} →"
       data-i18n-ne="{{ translate('first_aid.next_step', 'ne') }} →"
-    >{{ t('first_aid.next_step') }} </a>
+    >{{ t('first_aid.next_step') }} →</a>
   </div>
 </section>
 
-<!-- Full Numbered Step Checklist + Critical Safety Warnings & Actions to Avoid -->
+<!-- Full Numbered Step Checklist & Safety Warnings -->
 <div class="first-aid-split-grid">
+
   <section class="panel first-aid-all-steps-panel" aria-labelledby="all-steps-heading">
     <div class="panel-header">
       <h2
@@ -163,8 +178,10 @@
         data-i18n-en="{{ translate('first_aid.all_steps_heading', 'en') }}"
         data-i18n-ne="{{ translate('first_aid.all_steps_heading', 'ne') }}"
       >{{ t('first_aid.all_steps_heading') }}</h2>
+
       <span class="pill pill-cream">{{ total_steps }}</span>
     </div>
+
     <ol class="first-aid-numbered-list">
       {% for step in guide.steps %}
       <li
@@ -177,9 +194,17 @@
           data-step-jump="{{ step.number }}"
         >
           <span class="first-aid-numbered-item__badge">{{ step.number }}</span>
+
           <span class="first-aid-numbered-item__text">
-            <strong data-i18n-en="{{ step.en.title }}" data-i18n-ne="{{ step.ne.title }}">{{ step.title }}</strong>
-            <span data-i18n-en="{{ step.en.detail }}" data-i18n-ne="{{ step.ne.detail }}">{{ step.detail }}</span>
+            <strong
+              data-i18n-en="{{ step.en.title }}"
+              data-i18n-ne="{{ step.ne.title }}"
+            >{{ step.title }}</strong>
+
+            <span
+              data-i18n-en="{{ step.en.detail }}"
+              data-i18n-ne="{{ step.ne.detail }}"
+            >{{ step.detail }}</span>
           </span>
         </a>
       </li>
@@ -188,18 +213,22 @@
   </section>
 
   <div class="first-aid-safety-stack">
+
+    <!-- Critical Safety Warning -->
     <section class="first-aid-warning-box" role="alert" aria-labelledby="safety-warning-title">
       <h2
         id="safety-warning-title"
         data-i18n-en="{{ translate('first_aid.safety_warning_heading', 'en') }}"
         data-i18n-ne="{{ translate('first_aid.safety_warning_heading', 'ne') }}"
       >{{ t('first_aid.safety_warning_heading') }}</h2>
+
       <p
         data-i18n-en="{{ guide.en.warning }}"
         data-i18n-ne="{{ guide.ne.warning }}"
       >{{ guide.warning }}</p>
     </section>
 
+    <!-- Actions to Avoid -->
     <section class="panel first-aid-avoid-panel" aria-labelledby="avoid-actions-title">
       <div class="panel-header">
         <h2
@@ -208,8 +237,10 @@
           data-i18n-en="{{ translate('first_aid.avoid_heading', 'en') }}"
           data-i18n-ne="{{ translate('first_aid.avoid_heading', 'ne') }}"
         >{{ t('first_aid.avoid_heading') }}</h2>
+
         <span class="pill pill-red">!</span>
       </div>
+
       <ul class="first-aid-avoid-list">
         {% for avoid_item in guide.avoid %}
         <li
@@ -220,23 +251,28 @@
       </ul>
     </section>
 
+    <!-- Medical Disclaimer -->
     <section class="first-aid-disclaimer" role="note" aria-labelledby="detail-disclaimer-title">
       <div class="first-aid-disclaimer__icon" aria-hidden="true">!</div>
+
       <div class="first-aid-disclaimer__body">
         <h3
           id="detail-disclaimer-title"
           data-i18n-en="{{ translate('first_aid.disclaimer_title', 'en') }}"
           data-i18n-ne="{{ translate('first_aid.disclaimer_title', 'ne') }}"
         >{{ t('first_aid.disclaimer_title') }}</h3>
+
         <p
           data-i18n-en="{{ translate('first_aid.disclaimer_body', 'en') }}"
           data-i18n-ne="{{ translate('first_aid.disclaimer_body', 'ne') }}"
         >{{ t('first_aid.disclaimer_body') }}</p>
       </div>
     </section>
+
   </div>
 </div>
 
+<!-- Related Preparedness Guides -->
 {% if related_guides %}
 <section class="panel">
   <div class="panel-header">
@@ -245,23 +281,32 @@
       data-i18n-en="{{ translate('first_aid.related_guides_heading', 'en') }}"
       data-i18n-ne="{{ translate('first_aid.related_guides_heading', 'ne') }}"
     >{{ t('first_aid.related_guides_heading') }}</span>
-    <a href="{{ url_for('guides.index', category=guide.related_disaster_type) }}" class="panel-link">
-      {{ t('guides.heading') }} 
-    </a>
+
+    <a
+      href="{{ url_for('guides.index', category=guide.related_disaster_type) }}"
+      class="panel-link"
+    >{{ t('guides.heading') }}</a>
   </div>
+
   {% for rg in related_guides %}
   <div class="row-item">
     <div class="row-text">
       <span class="row-title">{{ rg.title }}</span>
       <span class="row-sub">{{ rg.disaster_type }} · {{ rg.resource_type }}</span>
     </div>
-    <a href="{{ url_for('guides.detail', guide_id=rg.id) }}" class="btn btn-outline">{{ t('guides.read_guide') }}</a>
+
+    <a
+      href="{{ url_for('guides.detail', guide_id=rg.id) }}"
+      class="btn btn-outline"
+    >{{ t('guides.read_guide') }}</a>
   </div>
   {% endfor %}
 </section>
 {% endif %}
 
+<!-- First-Aid Assistance Component -->
 {% include "components/first_aid_assistance.html" %}
+
 {% endblock %}
 
 {% block scripts %}
