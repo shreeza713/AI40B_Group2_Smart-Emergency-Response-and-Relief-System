@@ -11,6 +11,7 @@ class SeverityClassifier:
         "critical": "Critical",
     }
 
+    # Base levels cover the old lowercase types and the current structured report types.
     BASE = {
         "medical": ("high", 72),
         "fire": ("high", 76),
@@ -173,6 +174,7 @@ class SeverityClassifier:
         if not text.strip():
             confidence -= 18
 
+        # Keep the score inside a readable range for dispatchers.
         confidence = max(35, min(98, confidence))
         return cls.LEVELS[score - 1], confidence
 

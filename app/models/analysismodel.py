@@ -4,6 +4,7 @@ from app.models.severitymodel import SeverityClassifier
 
 
 class ReportAnalyzer:
+    # High phrases carry the most urgency weight.
     URGENT_HIGH = {
         "not breathing": 30,
         "can't breathe": 30,
@@ -71,6 +72,7 @@ class ReportAnalyzer:
         "please": 8,
     }
 
+    # False report wording scores higher than spam wording.
     FALSE_PHRASES = {
         "prank": 45,
         "fake": 45,
@@ -255,6 +257,7 @@ class ReportAnalyzer:
 
         auto_level = base_level
         escalated = False
+        # Only genuine urgent reports move up one severity level.
         if is_urgent and not is_flagged:
             rank = SeverityClassifier.RANK[base_level]
             if rank < 4:
@@ -284,6 +287,7 @@ class ReportAnalyzer:
         upper = sum(1 for char in letters if char.isupper())
         return upper / len(letters) >= 0.7
 
+    # Skip a keyword when it appears after words like no or not.
     @staticmethod
     def _has(text, phrase):
         if " " in phrase:
