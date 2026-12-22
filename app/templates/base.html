@@ -28,10 +28,8 @@
 
 <body class="
     {% if session.get('large_text') %}large-text{% endif %}
-    {% if session.get('high_contrast') %}high-contrast{% endif %}
 "
-     data-large-text="{{ 'true' if session.get('large_text') else 'false' }}"
-     data-high-contrast="{{ 'true' if session.get('high_contrast') else 'false' }}">
+     data-large-text="{{ 'true' if session.get('large_text') else 'false' }}">
 
     <!-- Skip link for screen reader users -->
     <a href="#main-content" class="skip-link">Skip to main content</a>

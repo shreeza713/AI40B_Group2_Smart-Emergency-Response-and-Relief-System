@@ -190,7 +190,11 @@ def create_app(testing: bool = False) -> Flask:
 
                 account = User.find_by_id(session.get("user_id"))
                 if account:
-                    theme_preference = account.get("theme_preference") or "light"
+                    saved_theme = account.get("theme_preference") or "light"
+                    # Old "high-contrast" values fall back to the light theme.
+                    theme_preference = (
+                        saved_theme if saved_theme in User.ALLOWED_THEMES else "light"
+                    )
                     font_scale = account.get("font_scale") or "normal"
                     reduce_motion = bool(account.get("reduce_motion"))
                     photo = account.get("profile_photo")

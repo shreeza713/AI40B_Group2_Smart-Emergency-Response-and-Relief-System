@@ -39,19 +39,6 @@
             <div class="setting-option">
 
                 <div>
-                    <h3>High Contrast Mode</h3>
-                    <p>Improve visibility using stronger colors.</p>
-                </div>
-
-                <input type="checkbox"
-                       name="high_contrast"
-                       {% if settings.high_contrast %}checked{% endif %}
-                       aria-label="Enable high contrast mode">
-            </div>
-
-            <div class="setting-option">
-
-                <div>
                     <h3>Voice Guidance</h3>
                     <p>Enable spoken guidance for navigation.</p>
                 </div>
@@ -157,7 +144,7 @@ function speakGuidance() {
 
     const message = new SpeechSynthesisUtterance(
         "Welcome to ResponZa. This is the accessibility settings page. " +
-        "You can enable large text mode, high contrast mode, and voice guidance. " +
+        "You can enable large text mode and voice guidance. "
         "Use the sidebar to navigate to the dashboard, alerts, reports, and map. " +
         "Tap targets on this page meet accessibility requirements."
     );
@@ -192,7 +179,7 @@ function speakNavigation() {
         "Map: view emergency locations and safe routes. " +
         "Incidents: track active emergencies. " +
         "Guides: read preparedness guides. " +
-        "Accessibility: customize text size, contrast, and voice settings. " +
+        "Accessibility: customize text size and voice settings. "
         "Settings: manage your account preferences."
     );
 

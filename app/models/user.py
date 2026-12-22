@@ -326,7 +326,7 @@ class User(BaseModel):
         finally:
             connection.close()
 
-    ALLOWED_THEMES = {"light", "dark", "system", "high-contrast", "warm"}
+    ALLOWED_THEMES = {"light", "dark", "system", "ocean", "warm"}
     ALLOWED_FONT_SCALES = {"normal", "large"}
 
     @staticmethod
