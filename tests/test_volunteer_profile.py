@@ -5,6 +5,7 @@ import re
 import pytest
 
 from app import create_app
+from app.models import volunteerprofilemodel
 from app.models.user import User
 from app.models.volunteerprofilemodel import VolunteerProfileModel
 
@@ -57,6 +58,23 @@ def test_registration_rejects_stale_session(client, monkeypatch):
 
     assert response.status_code == 302
     assert response.headers["Location"].endswith("/login")
+
+
+def test_registration_post_requires_csrf_token(app, client):
+    app.config["WTF_CSRF_ENABLED"] = True
+    _login(client)
+
+    response = client.post(
+        "/account/volunteer-registration",
+        data={
+            "user_id": "999",
+            "skills": ["medical"],
+            "availability": "1",
+            "location": "Kathmandu",
+        },
+    )
+
+    assert response.status_code == 400
 
 
 def test_registration_page_is_linked_and_loads_saved_profile(
@@ -124,6 +142,7 @@ def test_registration_post_saves_only_for_signed_in_user(client, monkeypatch):
     response = client.post(
         "/account/volunteer-registration",
         data={
+            "user_id": "999",
             "skills": ["medical", "first_aid"],
             "other_skill": "Translation",
             "availability": "1",
@@ -286,3 +305,137 @@ def test_model_normalizes_valid_registration_values():
         "latitude": 27.7,
         "longitude": 85.3,
     }
+
+
+def test_model_save_scopes_profile_and_skills_to_owner(monkeypatch):
+    class FakeCursor:
+        def __init__(self):
+            self.calls = []
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return None
+
+        def execute(self, query, params=()):
+            self.calls.append((query, params))
+            return 1
+
+    class FakeConnection:
+        def __init__(self):
+            self.cursor_instance = FakeCursor()
+            self.committed = False
+            self.rolled_back = False
+            self.closed = False
+
+        def cursor(self):
+            return self.cursor_instance
+
+        def commit(self):
+            self.committed = True
+
+        def rollback(self):
+            self.rolled_back = True
+
+        def close(self):
+            self.closed = True
+
+    connection = FakeConnection()
+    monkeypatch.setattr(
+        volunteerprofilemodel,
+        "get_db_connection",
+        lambda: connection,
+    )
+
+    VolunteerProfileModel.save_for_user(
+        user_id=23,
+        skills=["medical", "first_aid"],
+        other_skill="Translation",
+        availability="1",
+        location="Kathmandu",
+        latitude="27.7",
+        longitude="85.3",
+    )
+
+    calls = connection.cursor_instance.calls
+    assert "INSERT INTO volunteer_profiles" in calls[0][0]
+    assert calls[0][1][0] == 23
+    assert calls[1] == (
+        "DELETE FROM volunteer_profile_skills WHERE user_id = %s",
+        (23,),
+    )
+    assert [params for query, params in calls[2:]] == [
+        (23, "medical"),
+        (23, "first_aid"),
+        (23, "other:Translation"),
+    ]
+    assert connection.committed
+    assert not connection.rolled_back
+    assert connection.closed
+
+
+def test_model_reads_profile_and_skills_only_for_requested_owner(monkeypatch):
+    class FakeCursor:
+        def __init__(self):
+            self.calls = []
+            self.result = None
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return None
+
+        def execute(self, query, params=()):
+            self.calls.append((query, params))
+            if "FROM volunteer_profiles" in query:
+                self.result = {
+                    "availability": 1,
+                    "location": "Kathmandu",
+                    "latitude": 27.7,
+                    "longitude": 85.3,
+                }
+            else:
+                self.result = [{"skill": "medical"}, {"skill": "other:Translation"}]
+
+        def fetchone(self):
+            return self.result
+
+        def fetchall(self):
+            return self.result
+
+    class FakeConnection:
+        def __init__(self):
+            self.cursor_instance = FakeCursor()
+            self.closed = False
+
+        def cursor(self):
+            return self.cursor_instance
+
+        def close(self):
+            self.closed = True
+
+    connection = FakeConnection()
+    monkeypatch.setattr(
+        volunteerprofilemodel,
+        "get_db_connection",
+        lambda: connection,
+    )
+
+    profile = VolunteerProfileModel.get_for_user(41)
+
+    assert profile == {
+        "registered": True,
+        "skills": ["medical"],
+        "other_skill": "Translation",
+        "availability": True,
+        "location": "Kathmandu",
+        "latitude": 27.7,
+        "longitude": 85.3,
+    }
+    assert [params for _, params in connection.cursor_instance.calls] == [
+        (41,),
+        (41,),
+    ]
+    assert connection.closed
