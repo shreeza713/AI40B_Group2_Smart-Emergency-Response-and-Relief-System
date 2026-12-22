@@ -1,5 +1,5 @@
 
-from flask import Blueprint
+from flask import Blueprint, render_template
 from app.controllers.accessibilitycontroller import AccessibilityController
 
 accessibility_bp = Blueprint(
@@ -8,14 +8,18 @@ accessibility_bp = Blueprint(
     url_prefix="/accessibility"
 )
 
-accessibility_bp.add_url_rule(
-    "/",
-    view_func=AccessibilityController.index,
-    methods=["GET"]
-)
 
-accessibility_bp.add_url_rule(
-    "/save",
-    view_func=AccessibilityController.save_settings,
-    methods=["POST"]
-)
+@accessibility_bp.route("/", methods=["GET"])
+def index():
+    settings = AccessibilityController.index()
+
+    return render_template(
+        "accessibility/index.html",
+        settings=settings
+    )
+
+
+@accessibility_bp.route("/save", methods=["POST"])
+def save_settings():
+    return AccessibilityController.save_settings()
+
