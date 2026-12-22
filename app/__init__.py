@@ -43,6 +43,7 @@ def create_app(testing: bool = False) -> Flask:
     )
     os.makedirs(app.config["UPLOAD_FOLDER"], exist_ok=True)
 
+    # Tests turn off CSRF and skip startup schema checks.
     if testing:
         app.config["TESTING"] = True
         app.config["WTF_CSRF_ENABLED"] = False
@@ -55,6 +56,7 @@ def create_app(testing: bool = False) -> Flask:
         from app.models.user import User
 
 
+        # Create tables at startup so a fresh MySQL database works on first run.
         with app.app_context():
             User.ensure_schema()
             EmergencyReport.ensure_schema()
@@ -223,6 +225,7 @@ def create_app(testing: bool = False) -> Flask:
         if request.endpoint == "cached_facilities.service_worker":
             # Keep the service worker updateable; the view sets its own header.
             return response
+        # Keep logged-in pages out of browser cache after logout.
         if request.endpoint and not request.endpoint.startswith("static"):
             response.headers["Cache-Control"] = (
                 "no-store, no-cache, must-revalidate, max-age=0"
