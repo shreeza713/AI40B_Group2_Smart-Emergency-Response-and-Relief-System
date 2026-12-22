@@ -218,6 +218,9 @@ def create_app(testing: bool = False) -> Flask:
 
     @app.after_request
     def disable_protected_cache(response):
+        if request.endpoint == "cached_facilities.service_worker":
+            # Keep the service worker updateable; the view sets its own header.
+            return response
         if request.endpoint and not request.endpoint.startswith("static"):
             response.headers["Cache-Control"] = (
                 "no-store, no-cache, must-revalidate, max-age=0"
