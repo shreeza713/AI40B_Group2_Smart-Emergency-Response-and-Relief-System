@@ -41,8 +41,9 @@ def _mock_user(monkeypatch, user_id=23, role="user"):
     )
 
 
-def test_registration_requires_login(client):
-    response = client.get("/account/volunteer-registration")
+@pytest.mark.parametrize("method", ["get", "post"])
+def test_registration_requires_login(client, method):
+    response = getattr(client, method)("/account/volunteer-registration")
 
     assert response.status_code == 302
     assert response.headers["Location"].endswith("/login")
@@ -216,6 +217,50 @@ def test_admin_cannot_register_as_volunteer(client, monkeypatch):
                 "longitude": "",
             },
             "Choose skills from the list.",
+        ),
+        (
+            {
+                "skills": ["medical"],
+                "other_skill": "",
+                "availability": "sometimes",
+                "location": "Kathmandu",
+                "latitude": "",
+                "longitude": "",
+            },
+            "Choose whether you are currently available.",
+        ),
+        (
+            {
+                "skills": ["medical"],
+                "other_skill": "",
+                "availability": "1",
+                "location": "x" * 256,
+                "latitude": "",
+                "longitude": "",
+            },
+            "Location must be 255 characters or fewer.",
+        ),
+        (
+            {
+                "skills": ["medical"],
+                "other_skill": "",
+                "availability": "1",
+                "location": "Kathmandu",
+                "latitude": "90.1",
+                "longitude": "85.3",
+            },
+            "Latitude must be between -90 and 90 degrees.",
+        ),
+        (
+            {
+                "skills": ["medical"],
+                "other_skill": "",
+                "availability": "1",
+                "location": "Kathmandu",
+                "latitude": "27.7",
+                "longitude": "180.1",
+            },
+            "Longitude must be between -180 and 180 degrees.",
         ),
     ],
 )
