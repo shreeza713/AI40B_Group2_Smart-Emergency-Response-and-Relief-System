@@ -1,13 +1,22 @@
 
 """Alerts, safety check-in, and notification controllers."""
 
-from flask import current_app, flash, redirect, render_template, request, url_for
+from flask import (
+    current_app,
+    flash,
+    redirect,
+    render_template,
+    request,
+    session,
+    url_for,
+)
 from flask.views import MethodView
 
 
 from app.models.notificationmodel import NotificationModel
+from app.models.trustedcontactmodel import TrustedContactModel
 
-from app.utils.auth_guards import login_required
+from app.utils.auth_guards import login_required, user_required
 from app.utils.heatmap import Heatmap
 from app.utils.safety_data import SafetyData
 
@@ -83,16 +92,20 @@ class MarkSafeView(MethodView):
 class AddContactView(MethodView):
     """Add an emergency contact."""
 
-    decorators = [login_required]
+    decorators = [user_required]
 
     def post(self):
-        ok, message = SafetyData.add_emergency_contact(
-            request.form.get("name", "").strip(),
-            request.form.get("phone", "").strip(),
-            request.form.get("relationship", "").strip(),
-        )
-
-        flash(message, "success" if ok else "error")
+        try:
+            TrustedContactModel.create(
+                session["user_id"],
+                request.form.get("name"),
+                request.form.get("phone"),
+                request.form.get("relationship"),
+            )
+        except ValueError as exc:
+            flash(str(exc), "error")
+        else:
+            flash("Trusted emergency contact added.", "success")
 
         return redirect(url_for("alerts.notifications"))
 
@@ -127,6 +140,12 @@ class NotificationsView(MethodView):
             }
         else:
             context = SafetyData.get_user_alerts_context()
+            if session.get("user_role") == "user":
+                context["contacts"] = TrustedContactModel.list_for_user(
+                    session["user_id"]
+                )
+            else:
+                context["contacts"] = []
 
         context.setdefault("app_name", "ResponZa")
         context.setdefault("region", "Kathmandu")

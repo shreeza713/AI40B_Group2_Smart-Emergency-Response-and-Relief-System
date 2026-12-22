@@ -48,14 +48,20 @@ def create_app(testing: bool = False) -> Flask:
         app.config["WTF_CSRF_ENABLED"] = False
     else:
         from app.models.announcementmodel import AnnouncementModel
+        from app.models.emergency_report import EmergencyReport
         from app.models.notificationmodel import NotificationModel
+        from app.models.trustedcontactmodel import TrustedContactModel
+        from app.models.volunteerprofilemodel import VolunteerProfileModel
         from app.models.user import User
 
 
         with app.app_context():
             User.ensure_schema()
+            EmergencyReport.ensure_schema()
             NotificationModel.ensure_schema()
             AnnouncementModel.ensure_schema()
+            TrustedContactModel.ensure_schema()
+            VolunteerProfileModel.ensure_schema()
 
     # Ensure the predefined administrator account exists (idempotent).
     try:
@@ -227,6 +233,9 @@ def create_app(testing: bool = False) -> Flask:
 
     @app.after_request
     def disable_protected_cache(response):
+        if request.endpoint == "cached_facilities.service_worker":
+            # Keep the service worker updateable; the view sets its own header.
+            return response
         if request.endpoint and not request.endpoint.startswith("static"):
             response.headers["Cache-Control"] = (
                 "no-store, no-cache, must-revalidate, max-age=0"

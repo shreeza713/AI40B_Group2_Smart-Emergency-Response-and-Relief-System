@@ -6,6 +6,10 @@ from flask import current_app, flash, redirect, render_template, request, sessio
 from werkzeug.utils import secure_filename
 
 from app.models.user import User
+from app.models.volunteerprofilemodel import (
+    VOLUNTEER_SKILL_OPTIONS,
+    VolunteerProfileModel,
+)
 
 PHOTO_EXTENSIONS = {"jpg", "jpeg", "png", "gif", "webp"}
 PHOTO_MAX_BYTES = 5 * 1024 * 1024
@@ -221,5 +225,49 @@ def handle_settings_update(form_data, redirect_endpoint: str = "user.settings"):
     )
     flash("Settings saved.", "success")
     return redirect(url_for(redirect_endpoint))
+
+
+def render_volunteer_registration():
+    user = get_current_user()
+    if not user:
+        flash("Please sign in to continue.", "warning")
+        return redirect(url_for("auth.login"))
+    if (user.get("role") or "").lower() == "admin":
+        flash("Volunteer registration is for non-admin accounts.", "error")
+        return redirect(url_for("admin.profile"))
+
+    return render_template(
+        "account/volunteer_registration.html",
+        profile=VolunteerProfileModel.get_for_user(user["id"]),
+        skill_options=VOLUNTEER_SKILL_OPTIONS,
+        active_nav="profile",
+    )
+
+
+def handle_volunteer_registration(form_data):
+    user = get_current_user()
+    if not user:
+        flash("Please sign in to continue.", "warning")
+        return redirect(url_for("auth.login"))
+    if (user.get("role") or "").lower() == "admin":
+        flash("Volunteer registration is for non-admin accounts.", "error")
+        return redirect(url_for("admin.profile"))
+
+    try:
+        VolunteerProfileModel.save_for_user(
+            user_id=user["id"],
+            skills=form_data.getlist("skills"),
+            other_skill=form_data.get("other_skill", ""),
+            availability=form_data.get("availability", ""),
+            location=form_data.get("location", ""),
+            latitude=form_data.get("latitude", ""),
+            longitude=form_data.get("longitude", ""),
+        )
+    except ValueError as exc:
+        flash(str(exc), "error")
+        return redirect(url_for("user.volunteer_registration"))
+
+    flash("Volunteer registration saved.", "success")
+    return redirect(url_for("user.volunteer_registration"))
 
 
