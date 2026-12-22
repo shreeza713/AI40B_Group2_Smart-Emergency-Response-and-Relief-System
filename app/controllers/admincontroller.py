@@ -25,6 +25,11 @@ from app.models.emergency_report import EmergencyReport
 from app.models.user import User
 from app.utils.auth_guards import admin_required
 from app.utils.safety_data import SafetyData
+from app.utils.translations import (
+    LANGUAGE_COOKIE_NAME,
+    SUPPORTED_LANGUAGES,
+    clear_session_preserving_language,
+)
 
 
 class AdminLoginView(MethodView):
@@ -99,7 +104,17 @@ class AdminLoginView(MethodView):
 
             User.reset_failed_logins(user["id"])
 
-            session.clear()
+            preserved_lang = clear_session_preserving_language(
+                session, request.cookies.get(LANGUAGE_COOKIE_NAME)
+            )
+            db_lang = user.get("preferred_language")
+            if preserved_lang in SUPPORTED_LANGUAGES:
+                session["lang"] = preserved_lang
+                if db_lang != preserved_lang:
+                    User.update_preferred_language(user["id"], preserved_lang)
+            elif db_lang in SUPPORTED_LANGUAGES:
+                session["lang"] = db_lang
+
             session["user_id"] = user["id"]
             session["user_role"] = "admin"
             session["user_name"] = user["full_name"]
@@ -272,11 +287,15 @@ class AdminLogoutView(MethodView):
     """Log out the current administrator session."""
 
     def get(self):
-        session.clear()
+        clear_session_preserving_language(
+            session, request.cookies.get(LANGUAGE_COOKIE_NAME)
+        )
         flash("You have been logged out of the admin portal.", "success")
         return redirect(url_for("admin.login"))
 
     def post(self):
-        session.clear()
+        clear_session_preserving_language(
+            session, request.cookies.get(LANGUAGE_COOKIE_NAME)
+        )
         flash("You have been logged out of the admin portal.", "success")
         return redirect(url_for("admin.login"))

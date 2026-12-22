@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+{% from "components/emergency_icon.html" import render_emergency_icon %}
+
+{% block title %}{{ app_name }} — {{ t('first_aid.page_title') }}{% endblock %}
+{% block header_title %}{{ t('first_aid.header_title') }}{% endblock %}
+{% block header_subtitle %}{{ t('first_aid.header_subtitle', region=region) }}{% endblock %}
+
+{% block content %}
+<div class="guides-header-row">
+  <div class="section-heading" style="margin-bottom: 0;">
+    <h2 data-i18n-en="{{ translate('first_aid.heading', 'en') }}" data-i18n-ne="{{ translate('first_aid.heading', 'ne') }}">{{ t('first_aid.heading') }}</h2>
+    <p data-i18n-en="{{ translate('first_aid.subheading', 'en') }}" data-i18n-ne="{{ translate('first_aid.subheading', 'ne') }}">{{ t('first_aid.subheading') }}</p>
+  </div>
+  <span
+    class="pill pill-amber"
+    data-i18n-en="{{ translate('first_aid.categories_count', 'en', count=categories|length) }}"
+    data-i18n-ne="{{ translate('first_aid.categories_count', 'ne', count=categories|length) }}"
+  >{{ t('first_aid.categories_count', count=categories|length) }}</span>
+</div>
+
+<!-- Prominent Medical Safety Disclaimer -->
+<section class="first-aid-disclaimer" role="note" aria-labelledby="first-aid-disclaimer-title">
+  <div class="first-aid-disclaimer__icon" aria-hidden="true">!</div>
+  <div class="first-aid-disclaimer__body">
+    <h3
+      id="first-aid-disclaimer-title"
+      data-i18n-en="{{ translate('first_aid.disclaimer_title', 'en') }}"
+      data-i18n-ne="{{ translate('first_aid.disclaimer_title', 'ne') }}"
+    >{{ t('first_aid.disclaimer_title') }}</h3>
+    <p
+      data-i18n-en="{{ translate('first_aid.disclaimer_body', 'en') }}"
+      data-i18n-ne="{{ translate('first_aid.disclaimer_body', 'ne') }}"
+    >{{ t('first_aid.disclaimer_body') }}</p>
+  </div>
+</section>
+
+<!-- Search Bar -->
+<section class="panel first-aid-search-panel">
+  <form method="GET" action="{{ url_for('first_aid.index') }}" class="first-aid-search-form">
+    <label for="first-aid-search" class="sr-only">Search first-aid categories</label>
+    <input
+      type="search"
+      id="first-aid-search"
+      name="q"
+      value="{{ search_query }}"
+      placeholder="{{ t('first_aid.search_placeholder') }}"
+      data-i18n-placeholder-en="{{ translate('first_aid.search_placeholder', 'en') }}"
+      data-i18n-placeholder-ne="{{ translate('first_aid.search_placeholder', 'ne') }}"
+    />
+    <button
+      type="submit"
+      class="btn btn-navy"
+      data-i18n-en="{{ translate('first_aid.search_btn', 'en') }}"
+      data-i18n-ne="{{ translate('first_aid.search_btn', 'ne') }}"
+    >{{ t('first_aid.search_btn') }}</button>
+    {% if search_query %}
+    <a
+      href="{{ url_for('first_aid.index') }}"
+      class="btn btn-outline"
+      data-i18n-en="{{ translate('common.reset', 'en') }}"
+      data-i18n-ne="{{ translate('common.reset', 'ne') }}"
+    >{{ t('common.reset') }}</a>
+    {% endif %}
+  </form>
+</section>
+
+<!-- 7 Emergency First-Aid Category Cards -->
+{% if categories %}
+<section class="first-aid-grid" role="list" aria-label="First-aid emergency categories">
+  {% for cat in categories %}
+  <article
+    class="first-aid-card"
+    role="listitem"
+    data-first-aid-category="{{ cat.slug }}"
+    aria-labelledby="fa-cat-title-{{ cat.slug }}"
+  >
+    <div class="first-aid-card__top">
+      {{ render_emergency_icon(cat.icon, 'emergency-icon-badge--md') }}
+      <div class="first-aid-card__badges">
+        <span
+          class="pill {{ 'pill-red' if cat.urgency == 'Critical' else 'pill-amber' }}"
+          data-i18n-en="{{ cat.urgency_en }}"
+          data-i18n-ne="{{ cat.urgency_ne }}"
+        >{{ cat.urgency_label }}</span>
+        <span
+          class="pill pill-cream"
+          data-i18n-en="{{ translate('first_aid.steps_count', 'en', count=cat.step_count) }}"
+          data-i18n-ne="{{ translate('first_aid.steps_count', 'ne', count=cat.step_count) }}"
+        >{{ t('first_aid.steps_count', count=cat.step_count) }}</span>
+      </div>
+    </div>
+
+    <h3
+      class="first-aid-card__title"
+      id="fa-cat-title-{{ cat.slug }}"
+      data-i18n-en="{{ cat.en.title }}"
+      data-i18n-ne="{{ cat.ne.title }}"
+    >{{ cat.title }}</h3>
+
+    <p
+      class="first-aid-card__desc"
+      data-i18n-en="{{ cat.en.summary }}"
+      data-i18n-ne="{{ cat.ne.summary }}"
+    >{{ cat.summary }}</p>
+
+    <div class="first-aid-card__actions">
+      <a
+        href="{{ url_for('first_aid.detail', slug=cat.slug, step=1) }}"
+        class="btn btn-navy"
+        data-i18n-en="{{ translate('first_aid.open_steps', 'en') }} →"
+        data-i18n-ne="{{ translate('first_aid.open_steps', 'ne') }} →"
+      >{{ t('first_aid.open_steps') }} &rarr;</a>
+    </div>
+  </article>
+  {% endfor %}
+</section>
+{% else %}
+<section class="panel">
+  <div class="row-item">
+    <div class="row-text">
+      <span
+        class="row-title"
+        data-i18n-en="{{ translate('first_aid.no_matches', 'en') }}"
+        data-i18n-ne="{{ translate('first_aid.no_matches', 'ne') }}"
+      >{{ t('first_aid.no_matches') }}</span>
+    </div>
+    <a
+      href="{{ url_for('first_aid.index') }}"
+      class="btn btn-outline"
+      data-i18n-en="{{ translate('common.reset', 'en') }}"
+      data-i18n-ne="{{ translate('common.reset', 'ne') }}"
+    >{{ t('common.reset') }}</a>
+  </div>
+</section>
+{% endif %}
+
+{% include "components/first_aid_assistance.html" %}
+{% endblock %}

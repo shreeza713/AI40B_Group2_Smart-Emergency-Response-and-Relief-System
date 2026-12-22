@@ -1,286 +1,425 @@
-"""Emergency icon catalog and instruction cards for bilingual templates.
+"""Bilingual (English & Nepali) emergency icon definitions and instruction registry."""
 
-Used by the guide pages, the dashboard, and components/icon_instructions.html.
-"""
+from __future__ import annotations
 
-SVG_PATHS = {
-    "earthquake": '<path d="M2 12h4l2-7 4 14 3-9 2 2h5"></path>',
-    "flood": (
-        '<path d="M3 14c2 0 2-2 4.5-2s2.5 2 4.5 2 2-2 4.5-2 2.5 2 4.5 2"></path>'
-        '<path d="M3 18c2 0 2-2 4.5-2s2.5 2 4.5 2 2-2 4.5-2 2.5 2 4.5 2"></path>'
-        '<path d="M12 3v6M9 6l3-3 3 3"></path>'
-    ),
+from app.utils.translations import SUPPORTED_LANGUAGES, normalize_language
+
+# Recognizable inline SVG path primitives (rendered inside a 24x24 viewBox).
+ICON_SVG_SHAPES: dict[str, str] = {
     "fire": (
-        '<path d="M12 2s5 4 5 9a5 5 0 0 1-10 0c0-2 1-4 2-5 0 2 1 3 2 3 0-3 1-5 1-7z"></path>'
+        '<path d="M12 2.5c1.9 3.1 4.8 5.4 4.8 9.4a4.8 4.8 0 1 1-9.6 0c0-2.3 1-4.3 2.2-5.8'
+        ' .1 1.6 1.1 2.6 2.2 2.6 0-2 .2-4.1.4-6.2z"></path>'
+        '<path d="M12 13.2c1 1.2 1.6 2.1 1.6 3.2a1.6 1.6 0 1 1-3.2 0c0-.8.5-1.7 1.6-3.2z"></path>'
+        '<path d="M4.5 21h15"></path>'
+    ),
+    "earthquake": (
+        '<path d="M3 12h3.2l2.1-5.5 3.1 10.5 2.7-7.5 1.9 4.5H21"></path>'
+        '<path d="M4 20h16"></path>'
+        '<path d="M7 4.5L9.5 3l2.5 1.5"></path>'
+    ),
+    "flood": (
+        '<path d="M3 14.5c2-1.6 4-1.6 6 0s4 1.6 6 0 4-1.6 6 0"></path>'
+        '<path d="M3 19c2-1.6 4-1.6 6 0s4 1.6 6 0 4-1.6 6 0"></path>'
+        '<path d="M12 10.5V3.5"></path>'
+        '<polyline points="8.5 7 12 3.5 15.5 7"></polyline>'
+    ),
+    "first_aid": (
+        '<rect x="3" y="6" width="18" height="14" rx="2.5"></rect>'
+        '<path d="M9 6V4.5A1.5 1.5 0 0 1 10.5 3h3A1.5 1.5 0 0 1 15 4.5V6"></path>'
+        '<path d="M12 9.5v7"></path>'
+        '<path d="M8.5 13h7"></path>'
+    ),
+    "evacuation": (
+        '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>'
+        '<polyline points="15 17 20 12 15 7"></polyline>'
+        '<line x1="20" y1="12" x2="8.5" y2="12"></line>'
+    ),
+    "safe_shelter": (
+        '<path d="M3 10.5L12 3l9 7.5"></path>'
+        '<path d="M5.5 9.5V20h13V9.5"></path>'
+        '<path d="M9.5 14.5l1.8 1.8 3.5-3.8"></path>'
     ),
     "landslide": (
-        '<path d="M3 20l6-9 4 5 3-4 5 8z"></path>'
-        '<circle cx="16" cy="5" r="2"></circle>'
+        '<path d="M3 20l6-12 4 6 3-4 5 10H3z"></path>'
+        '<circle cx="17.5" cy="5.5" r="1.5"></circle>'
     ),
     "storm": (
-        '<path d="M17 17a4 4 0 0 0 0-8 6 6 0 0 0-11.5-1.5A4.5 4.5 0 0 0 6 17z"></path>'
-        '<path d="M12 12l-2 4h3l-1 4"></path>'
+        '<path d="M17.5 15a4 4 0 0 0 .5-7.9A5.5 5.5 0 0 0 7.2 8.3 3.5 3.5 0 0 0 6.5 15"></path>'
+        '<polyline points="13 13 10.5 17.5 13.5 17.5 11 21.5"></polyline>'
     ),
-    "accident": (
-        '<path d="M3 16h18M5 16l1.5-5h11L19 16"></path>'
-        '<circle cx="7" cy="17" r="1.5"></circle>'
-        '<circle cx="17" cy="17" r="1.5"></circle>'
-        '<path d="M12 3v6M8 5l8 0"></path>'
+    "road_accident": (
+        '<path d="M5 17h14l-1.5-6.5a2 2 0 0 0-2-1.5h-7a2 2 0 0 0-2 1.5L5 17z"></path>'
+        '<circle cx="7.5" cy="17.5" r="1.5"></circle>'
+        '<circle cx="16.5" cy="17.5" r="1.5"></circle>'
+        '<path d="M12 3v3"></path>'
     ),
-    "general": (
-        '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>'
-        '<path d="M12 8v4M12 16h.01"></path>'
+    "preparedness": (
+        '<path d="M12 2.5l7.5 3.3v5.5c0 4.9-3.2 9.2-7.5 10.5-4.3-1.3-7.5-5.6-7.5-10.5V5.8L12 2.5z"></path>'
+        '<path d="M9.5 12l1.8 1.8 3.7-3.8"></path>'
     ),
-    "sos": (
-        '<path d="M12 2l10 18H2z"></path>'
-        '<path d="M12 9v5M12 17h.01"></path>'
+    "bleeding": (
+        '<path d="M12 3s5.5 6.2 5.5 10.2a5.5 5.5 0 1 1-11 0C6.5 9.2 12 3 12 3z"></path>'
+        '<path d="M12 11.5v4"></path>'
+        '<path d="M10 13.5h4"></path>'
     ),
-    "report": (
-        '<path d="M4 4h16v16H4z"></path>'
-        '<path d="M8 9h8M8 13h8M8 17h5"></path>'
+    "burns": (
+        '<path d="M12 2.5c1.7 2.8 4.2 4.9 4.2 8.2a4.2 4.2 0 1 1-8.4 0c0-1.9.8-3.6 1.8-5 .1 1.3.9 2.1 1.8 2.1 0-1.7.2-3.4.6-5.3z"></path>'
+        '<path d="M5 19.5c1.8-1 3.5-1 5.2 0s3.4 1 5.2 0 3.4-1 3.6 0"></path>'
     ),
-    "map": (
-        '<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>'
-        '<circle cx="12" cy="10" r="3"></circle>'
+    "fractures": (
+        '<path d="M7.5 4.5a2 2 0 0 0-3 2.5l1.2 1.2L15.8 18.3l1.2 1.2a2 2 0 1 0 2.5-3l-.7-.7.7-.7a2 2 0 0 0-2.8-2.8l-.7.7L8.2 5.2z"></path>'
+        '<path d="M9 12l6-6"></path>'
+        '<path d="M10.5 16.5l5-5"></path>'
     ),
-    "alerts": (
-        '<path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>'
-        '<path d="M13.73 21a2 2 0 0 1-3.46 0"></path>'
+    "fainting": (
+        '<circle cx="12" cy="6.5" r="2.5"></circle>'
+        '<path d="M4 17.5c1.5-2.5 4-4 8-4s6.5 1.5 8 4"></path>'
+        '<path d="M3 10.5h3l1.5-2.5 1.5 5 1.5-2.5H13"></path>'
     ),
-    "guides": (
-        '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>'
-        '<path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>'
+    "choking": (
+        '<circle cx="12" cy="6" r="2.5"></circle>'
+        '<path d="M7 12c0-2 2.2-3.5 5-3.5s5 1.5 5 3.5"></path>'
+        '<path d="M9 15.5h6"></path>'
+        '<path d="M12 12.5v7"></path>'
+        '<polyline points="9.5 17 12 19.5 14.5 17"></polyline>'
+    ),
+    "cpr_cardiac": (
+        '<path d="M12 20.5s-7-4.5-7-9.8a4.2 4.2 0 0 1 7-3.1 4.2 4.2 0 0 1 7 3.1c0 5.3-7 9.8-7 9.8z"></path>'
+        '<path d="M7 12h2.2l1.3-2.5 2 5 1.5-2.5H17"></path>'
+    ),
+    "earthquake_injuries": (
+        '<path d="M3 19h18"></path>'
+        '<path d="M4.5 15.5l3-5 3.5 4 3.5-6.5 3 7.5"></path>'
+        '<path d="M12 4.5v4"></path>'
+        '<path d="M10 6.5h4"></path>'
     ),
 }
 
-ICONS = {
-    "Earthquake": {
-        "key": "earthquake",
-        "theme": "coral",
-        "en": {"label": "Earthquake", "icon_label": "Earthquake safety icon"},
-        "ne": {"label": "भूकम्प", "icon_label": "भूकम्प सुरक्षा प्रतिमा"},
-    },
-    "Flood": {
-        "key": "flood",
-        "theme": "blue",
-        "en": {"label": "Flood", "icon_label": "Flood safety icon"},
-        "ne": {"label": "बाढी", "icon_label": "बाढी सुरक्षा प्रतिमा"},
-    },
-    "Fire": {
-        "key": "fire",
-        "theme": "amber",
-        "en": {"label": "Fire", "icon_label": "Fire safety icon"},
-        "ne": {"label": "आगलागी", "icon_label": "आगलागी सुरक्षा प्रतिमा"},
-    },
-    "Landslide": {
-        "key": "landslide",
-        "theme": "amber",
-        "en": {"label": "Landslide", "icon_label": "Landslide safety icon"},
-        "ne": {"label": "पहिरो", "icon_label": "पहिरो सुरक्षा प्रतिमा"},
-    },
-    "Storm and Extreme Weather": {
-        "key": "storm",
-        "theme": "blue",
-        "en": {
-            "label": "Storm and Extreme Weather",
-            "icon_label": "Storm and extreme weather safety icon",
-        },
-        "ne": {"label": "आँधीबेहरी", "icon_label": "आँधीबेहरी सुरक्षा प्रतिमा"},
-    },
-    "Road Accident": {
-        "key": "accident",
-        "theme": "coral",
-        "en": {"label": "Road Accident", "icon_label": "Road accident safety icon"},
-        "ne": {"label": "सडक दुर्घटना", "icon_label": "सडक दुर्घटना सुरक्षा प्रतिमा"},
-    },
-    "General Emergency Preparedness": {
-        "key": "general",
-        "theme": "green",
-        "en": {
-            "label": "General Emergency Preparedness",
-            "icon_label": "General emergency preparedness icon",
-        },
-        "ne": {"label": "सामान्य आपतकालीन तयारी", "icon_label": "सामान्य आपतकालीन तयारी प्रतिमा"},
-    },
-}
-
-ALIASES = {
-    "storm": "Storm and Extreme Weather",
-    "storm and extreme weather": "Storm and Extreme Weather",
-    "road accident": "Road Accident",
-    "general": "General Emergency Preparedness",
-    "general emergency preparedness": "General Emergency Preparedness",
-}
-
-
-def _finalize(key, meta):
-    icon = dict(meta)
-    icon["svg_markup"] = SVG_PATHS.get(icon["key"], SVG_PATHS["general"])
-    icon["icon_label"] = icon["en"]["icon_label"]
-    return icon
-
-
-def get_emergency_icon(name):
-    """Return icon metadata for a disaster category or emergency type."""
-    label = (name or "").strip()
-    meta = ICONS.get(label)
-    if meta is None:
-        canonical = ALIASES.get(label.lower())
-        meta = ICONS.get(canonical) if canonical else None
-    if meta is None:
-        meta = ICONS["General Emergency Preparedness"]
-    return _finalize(label or meta["key"], meta)
-
-
-INSTRUCTION_CARDS = (
-    {
-        "key": "sos",
-        "theme": "coral",
-        "icon_key": "sos",
-        "en": {
-            "label": "SOS",
-            "badge": "Immediate danger",
-            "title": "Send an SOS alert",
-            "description": "Send your location and emergency type to responders in one tap.",
-            "action_text": "Open SOS",
-        },
-        "ne": {
-            "label": "SOS",
-            "badge": "तत्काल खतरा",
-            "title": "SOS अलर्ट पठाउनुहोस्",
-            "description": "एकै ट्यापमा आफ्नो स्थान र आपतकालीन प्रकार प्रतिकार्यकर्तालाई पठाउनुहोस्।",
-            "action_text": "SOS खोल्नुहोस्",
-        },
-        "action_route": "report.sos",
-        "action_params": {},
-    },
-    {
-        "key": "report",
-        "theme": "amber",
-        "icon_key": "report",
-        "en": {
-            "label": "Report",
-            "badge": "Hazard spotted",
-            "title": "Report an emergency",
-            "description": "Share what happened and where so response teams can act.",
-            "action_text": "Report incident",
-        },
-        "ne": {
-            "label": "रिपोर्ट",
-            "badge": "खतरा देखियो",
-            "title": "आपतकालीन घटना रिपोर्ट गर्नुहोस्",
-            "description": "प्रतिकार्य टोलीले कारबाही गर्न सकून् भनेर के भयो र कहाँ भयो साझा गर्नुहोस्।",
-            "action_text": "घटना रिपोर्ट गर्नुहोस्",
-        },
-        "action_route": "report.emergency",
-        "action_params": {},
-    },
-    {
-        "key": "map",
-        "theme": "blue",
-        "icon_key": "map",
-        "en": {
-            "label": "Map",
-            "badge": "Plan a route",
-            "title": "Check the live map",
-            "description": "See active incidents, blocked roads, and safe routes near you.",
-            "action_text": "Open map",
-        },
-        "ne": {
-            "label": "नक्सा",
-            "badge": "मार्ग योजना",
-            "title": "प्रत्यक्ष नक्सा हेर्नुहोस्",
-            "description": "नजिकैका सक्रिय घटना, अवरूद्ध सडक र सुरक्षित मार्ग हेर्नुहोस्।",
-            "action_text": "नक्सा खोल्नुहोस्",
-        },
-        "action_route": "map.index",
-        "action_params": {},
-    },
-    {
-        "key": "alerts",
-        "theme": "green",
-        "icon_key": "alerts",
-        "en": {
-            "label": "Alerts",
-            "badge": "Stay informed",
-            "title": "Check official alerts",
-            "description": "Read warnings and mark yourself safe for your emergency contacts.",
-            "action_text": "Open alerts",
-        },
-        "ne": {
-            "label": "अलर्टहरू",
-            "badge": "जानकारीमा रहनुहोस्",
-            "title": "आधिकारिक अलर्ट हेर्नुहोस्",
-            "description": "चेतावनी पढ्नुहोस् र आपतकालीन सम्पर्कलाई सुरक्षित छु भनी जनाउनुहोस्।",
-            "action_text": "अलर्ट खोल्नुहोस्",
-        },
-        "action_route": "alerts.index",
-        "action_params": {},
-    },
-    {
-        "key": "guides",
-        "theme": "navy",
-        "icon_key": "guides",
-        "en": {
-            "label": "Guides",
-            "badge": "Be prepared",
-            "title": "Learn safety steps",
-            "description": "Read preparedness guides and watch training videos offline.",
-            "action_text": "Open guides",
-        },
-        "ne": {
-            "label": "मार्गदर्शिका",
-            "badge": "तयार रहनुहोस्",
-            "title": "सुरक्षा कदम सिक्नुहोस्",
-            "description": "तयारी मार्गदर्शिका पढ्नुहोस् र प्रशिक्षण भिडियो अफलाइन हेर्नुहोस्।",
-            "action_text": "मार्गदर्शिका खोल्नुहोस्",
-        },
-        "action_route": "guides.index",
-        "action_params": {},
-    },
-)
-
-UI_TEXT = {
+ICON_INSTRUCTIONS_SECTION_TEXT: dict[str, dict[str, str]] = {
     "en": {
         "heading": "Icon-Based Emergency Instructions",
         "subtitle": "Recognizable visual life-safety steps for immediate action",
         "cta_guides": "All Safety Guides",
         "list_aria_label": "Emergency icon-based instructions",
+        "badge_guides_title": "Preparedness Guides & Training",
+        "badge_guides_subtitle": "Disaster safety guides, training videos, and offline downloads",
+        "open_guide": "Read Guide",
+        "find_shelter": "Find Shelter",
     },
     "ne": {
         "heading": "आइकनमा आधारित आपतकालीन निर्देशनहरू",
         "subtitle": "तत्काल सुरक्षित कदमका लागि सजिलै चिनिने दृश्य जीवन-रक्षा निर्देशनहरू",
         "cta_guides": "सबै सुरक्षा गाइडहरू",
         "list_aria_label": "आपतकालीन आइकनमा आधारित निर्देशनहरू",
+        "badge_guides_title": "पूर्वतयारी गाइड तथा तालिम",
+        "badge_guides_subtitle": "विपद् सुरक्षा गाइड, तालिम भिडियो र अफलाइन डाउनलोड",
+        "open_guide": "गाइड पढ्नुहोस्",
+        "find_shelter": "आश्रय खोज्नुहोस्",
+    },
+}
+
+# Core six US 5.4 Commit 3 icon-based emergency instructions.
+EMERGENCY_ICON_INSTRUCTIONS: tuple[dict, ...] = (
+    {
+        "key": "fire",
+        "theme": "fire",
+        "guide_category": "Fire",
+        "action_route": "guides.index",
+        "action_params": {"category": "Fire"},
+        "en": {
+            "label": "Fire",
+            "badge": "FIRE · 101",
+            "icon_label": "Fire emergency icon",
+            "title": "Stay Low & Exit Quickly",
+            "description": "Crawl beneath smoke, use stairs instead of elevators, and call 101 once outside.",
+            "action_text": "Fire Safety Guide",
+        },
+        "ne": {
+            "label": "आगो",
+            "badge": "आगो · १०१",
+            "icon_label": "आगो आपतकालीन आइकन",
+            "title": "तल निहुरिएर छिटो बाहिर निस्कनुहोस्",
+            "description": "धुवाँमुनि घस्रिएर हिँड्नुहोस्, लिफ्टको सट्टा सिँढी प्रयोग गर्नुहोस् र बाहिर पुगेपछि १०१ मा फोन गर्नुहोस्।",
+            "action_text": "आगो सुरक्षा गाइड",
+        },
+    },
+    {
+        "key": "earthquake",
+        "theme": "earthquake",
+        "guide_category": "Earthquake",
+        "action_route": "guides.index",
+        "action_params": {"category": "Earthquake"},
+        "en": {
+            "label": "Earthquake",
+            "badge": "EARTHQUAKE",
+            "icon_label": "Earthquake emergency icon",
+            "title": "Drop, Cover & Hold On",
+            "description": "Drop to the floor, take cover under sturdy furniture away from glass, and hold on until shaking stops.",
+            "action_text": "Earthquake Guide",
+        },
+        "ne": {
+            "label": "भूकम्प",
+            "badge": "भूकम्प",
+            "icon_label": "भूकम्प आपतकालीन आइकन",
+            "title": "झुक्नुहोस्, ओत लाग्नुहोस् र समात्नुहोस्",
+            "description": "भुइँमा झुक्नुहोस्, सिसा र झ्यालबाट टाढा बलियो टेबलमुनि ओत लाग्नुहोस् र कम्पन नरोकिएसम्म समात्नुहोस्।",
+            "action_text": "भूकम्प गाइड",
+        },
+    },
+    {
+        "key": "flood",
+        "theme": "flood",
+        "guide_category": "Flood",
+        "action_route": "guides.index",
+        "action_params": {"category": "Flood"},
+        "en": {
+            "label": "Flood",
+            "badge": "FLOOD · 1155",
+            "icon_label": "Flood emergency icon",
+            "title": "Move to High Ground",
+            "description": "Turn off main electricity, avoid walking or driving through floodwater, and climb to higher ground.",
+            "action_text": "Flood Safety Guide",
+        },
+        "ne": {
+            "label": "बाढी",
+            "badge": "बाढी · ११५५",
+            "icon_label": "बाढी आपतकालीन आइकन",
+            "title": "उच्च सुरक्षित स्थानमा जानुहोस्",
+            "description": "मुख्य बिजुली बन्द गर्नुहोस्, बगेको पानीमा नहिँड्नुहोस् वा सवारी नचलाउनुहोस् र अग्लो स्थानमा जानुहोस्।",
+            "action_text": "बाढी सुरक्षा गाइड",
+        },
+    },
+    {
+        "key": "first_aid",
+        "theme": "first_aid",
+        "guide_category": "General Emergency Preparedness",
+        "action_route": "first_aid.index",
+        "action_params": {},
+        "en": {
+            "label": "First Aid",
+            "badge": "FIRST AID · 102",
+            "icon_label": "First aid emergency icon",
+            "title": "Check Breathing & Stop Bleeding",
+            "description": "Check responsiveness and breathing, press firmly on bleeding wounds with clean cloth, and call 102.",
+            "action_text": "Step-by-Step First Aid",
+        },
+        "ne": {
+            "label": "प्राथमिक उपचार",
+            "badge": "प्राथमिक उपचार · १०२",
+            "icon_label": "प्राथमिक उपचार आपतकालीन आइकन",
+            "title": "श्वास जाँच्नुहोस् र रक्तस्राव रोक्नुहोस्",
+            "description": "बिरामीको होस र श्वास जाँच्नुहोस्, सफा कपडाले घाउ थिचेर रगत रोक्नुहोस् र एम्बुलेन्स १०२ मा फोन गर्नुहोस्।",
+            "action_text": "चरणबद्ध प्राथमिक उपचार",
+        },
+    },
+    {
+        "key": "evacuation",
+        "theme": "evacuation",
+        "guide_category": "General Emergency Preparedness",
+        "action_route": "report.sos",
+        "action_params": {},
+        "en": {
+            "label": "Evacuation",
+            "badge": "EVACUATION",
+            "icon_label": "Evacuation route icon",
+            "title": "Follow Marked Exit Routes",
+            "description": "Leave danger zones calmly using marked exits, keep emergency kit ready, and assist children or elders.",
+            "action_text": "SOS & Exit Help",
+        },
+        "ne": {
+            "label": "सुरक्षित निकास",
+            "badge": "निकासी",
+            "icon_label": "सुरक्षित निकास आइकन",
+            "title": "तोकिएको निकास मार्ग पछ्याउनुहोस्",
+            "description": "शान्त भई निकास चिन्ह पछ्याउँदै जोखिम क्षेत्र छोड्नुहोस्, आपतकालीन झोला साथ राख्नुहोस् र वृद्ध तथा बालबालिकालाई सघाउनुहोस्।",
+            "action_text": "SOS र निकास मद्दत",
+        },
+    },
+    {
+        "key": "safe_shelter",
+        "theme": "safe_shelter",
+        "guide_category": "General Emergency Preparedness",
+        "action_route": "map.index",
+        "action_params": {},
+        "en": {
+            "label": "Safe Shelter",
+            "badge": "SAFE SHELTER",
+            "icon_label": "Safe shelter icon",
+            "title": "Reach Designated Safe Shelter",
+            "description": "Head to an open assembly point or verified safe shelter away from damaged buildings and power lines.",
+            "action_text": "Nearby Shelters",
+        },
+        "ne": {
+            "label": "सुरक्षित आश्रय",
+            "badge": "सुरक्षित आश्रय",
+            "icon_label": "सुरक्षित आश्रय आइकन",
+            "title": "तोकिएको सुरक्षित आश्रयमा पुग्नुहोस्",
+            "description": "क्षतिग्रस्त भवन र बिजुलीको तारबाट टाढा खुला मैदान वा प्रमाणित सुरक्षित आश्रय स्थलमा जानुहोस्।",
+            "action_text": "नजिकको आश्रय नक्सा",
+        },
+    },
+)
+
+CATEGORY_ICON_MAP: dict[str, dict] = {
+    "Fire": {
+        "key": "fire",
+        "theme": "fire",
+        "en": {"label": "Fire", "icon_label": "Fire emergency icon"},
+        "ne": {"label": "आगो", "icon_label": "आगो आपतकालीन आइकन"},
+    },
+    "Earthquake": {
+        "key": "earthquake",
+        "theme": "earthquake",
+        "en": {"label": "Earthquake", "icon_label": "Earthquake emergency icon"},
+        "ne": {"label": "भूकम्प", "icon_label": "भूकम्प आपतकालीन आइकन"},
+    },
+    "Flood": {
+        "key": "flood",
+        "theme": "flood",
+        "en": {"label": "Flood", "icon_label": "Flood emergency icon"},
+        "ne": {"label": "बाढी", "icon_label": "बाढी आपतकालीन आइकन"},
+    },
+    "First Aid": {
+        "key": "first_aid",
+        "theme": "first_aid",
+        "en": {"label": "First Aid", "icon_label": "First aid emergency icon"},
+        "ne": {"label": "प्राथमिक उपचार", "icon_label": "प्राथमिक उपचार आपतकालीन आइकन"},
+    },
+    "Medical Emergency": {
+        "key": "first_aid",
+        "theme": "first_aid",
+        "en": {"label": "First Aid", "icon_label": "First aid emergency icon"},
+        "ne": {"label": "प्राथमिक उपचार", "icon_label": "प्राथमिक उपचार आपतकालीन आइकन"},
+    },
+    "Evacuation": {
+        "key": "evacuation",
+        "theme": "evacuation",
+        "en": {"label": "Evacuation", "icon_label": "Evacuation route icon"},
+        "ne": {"label": "सुरक्षित निकास", "icon_label": "सुरक्षित निकास आइकन"},
+    },
+    "Safe Shelter": {
+        "key": "safe_shelter",
+        "theme": "safe_shelter",
+        "en": {"label": "Safe Shelter", "icon_label": "Safe shelter icon"},
+        "ne": {"label": "सुरक्षित आश्रय", "icon_label": "सुरक्षित आश्रय आइकन"},
+    },
+    "Landslide": {
+        "key": "landslide",
+        "theme": "landslide",
+        "en": {"label": "Landslide", "icon_label": "Landslide hazard icon"},
+        "ne": {"label": "पहिरो", "icon_label": "पहिरो जोखिम आइकन"},
+    },
+    "Storm and Extreme Weather": {
+        "key": "storm",
+        "theme": "storm",
+        "en": {"label": "Storm & Extreme Weather", "icon_label": "Storm emergency icon"},
+        "ne": {"label": "आँधी र प्रतिकूल मौसम", "icon_label": "आँधी आपतकालीन आइकन"},
+    },
+    "Road Accident": {
+        "key": "road_accident",
+        "theme": "road_accident",
+        "en": {"label": "Road Accident", "icon_label": "Road accident emergency icon"},
+        "ne": {"label": "सडक दुर्घटना", "icon_label": "सडक दुर्घटना आइकन"},
+    },
+    "General Emergency Preparedness": {
+        "key": "preparedness",
+        "theme": "preparedness",
+        "en": {"label": "General Preparedness", "icon_label": "General emergency preparedness icon"},
+        "ne": {"label": "सामान्य पूर्वतयारी", "icon_label": "सामान्य आपतकालीन पूर्वतयारी आइकन"},
+    },
+    "Bleeding": {
+        "key": "bleeding",
+        "theme": "fire",
+        "en": {"label": "Bleeding", "icon_label": "Bleeding first aid icon"},
+        "ne": {"label": "रक्तस्राव", "icon_label": "रक्तस्राव प्राथमिक उपचार आइकन"},
+    },
+    "Burns": {
+        "key": "burns",
+        "theme": "evacuation",
+        "en": {"label": "Burns", "icon_label": "Burns first aid icon"},
+        "ne": {"label": "जलन (पोलाइ)", "icon_label": "जलन प्राथमिक उपचार आइकन"},
+    },
+    "Fractures": {
+        "key": "fractures",
+        "theme": "earthquake",
+        "en": {"label": "Fractures", "icon_label": "Fractures immobilization icon"},
+        "ne": {"label": "हड्डी भाँचिएको", "icon_label": "हड्डी भाँचिएको प्राथमिक उपचार आइकन"},
+    },
+    "Fainting and unconsciousness": {
+        "key": "fainting",
+        "theme": "flood",
+        "en": {"label": "Fainting & Unconsciousness", "icon_label": "Fainting recovery position icon"},
+        "ne": {"label": "बेहोस वा मूर्च्छा", "icon_label": "बेहोस प्राथमिक उपचार आइकन"},
+    },
+    "Choking": {
+        "key": "choking",
+        "theme": "storm",
+        "en": {"label": "Choking", "icon_label": "Choking airway rescue icon"},
+        "ne": {"label": "घाँटी अड्किएको", "icon_label": "घाँटी अड्किएको प्राथमिक उपचार आइकन"},
+    },
+    "CPR and cardiac emergencies": {
+        "key": "cpr_cardiac",
+        "theme": "fire",
+        "en": {"label": "CPR & Cardiac Emergencies", "icon_label": "CPR and cardiac emergency icon"},
+        "ne": {"label": "सीपीआर र हृदय आपतकाल", "icon_label": "सीपीआर र हृदय आपतकालीन आइकन"},
+    },
+    "Earthquake-related injuries": {
+        "key": "earthquake_injuries",
+        "theme": "earthquake",
+        "en": {"label": "Earthquake Injuries", "icon_label": "Earthquake injuries first aid icon"},
+        "ne": {"label": "भूकम्प चोटपटक", "icon_label": "भूकम्प चोटपटक प्राथमिक उपचार आइकन"},
     },
 }
 
 
-def get_icon_instructions_ui(lang="en"):
-    """Return the localized labels for the icon instructions section."""
-    text = UI_TEXT.get(lang, UI_TEXT["en"])
-    return dict(text)
+def get_emergency_icon_instructions(lang: str = "en") -> list[dict]:
+    """Return the six icon-based emergency instructions localized for `lang`."""
+    active_lang = normalize_language(lang)
+    items: list[dict] = []
+    for entry in EMERGENCY_ICON_INSTRUCTIONS:
+        loc = entry[active_lang]
+        items.append(
+            {
+                "key": entry["key"],
+                "theme": entry["theme"],
+                "svg_markup": ICON_SVG_SHAPES[entry["key"]],
+                "guide_category": entry["guide_category"],
+                "action_route": entry["action_route"],
+                "action_params": entry["action_params"],
+                "label": loc["label"],
+                "badge": loc["badge"],
+                "icon_label": loc["icon_label"],
+                "title": loc["title"],
+                "description": loc["description"],
+                "action_text": loc["action_text"],
+                "en": entry["en"],
+                "ne": entry["ne"],
+            }
+        )
+    return items
 
 
-def get_icon_instructions(lang="en"):
-    """Return localized instruction card items for the active language."""
-    cards = []
-    for card in INSTRUCTION_CARDS:
-        en = card["en"]
-        ne = card["ne"]
-        active = ne if lang == "ne" else en
-        item = {
-            "key": card["key"],
-            "theme": card["theme"],
-            "en": en,
-            "ne": ne,
-            "label": active["label"],
-            "badge": active["badge"],
-            "title": active["title"],
-            "description": active["description"],
-            "action_text": active["action_text"],
-            "action_route": card["action_route"],
-            "action_params": card["action_params"],
-        }
-        cards.append(item)
-    return cards
+def get_icon_for_category(category: str | None, lang: str = "en") -> dict:
+    """Resolve icon metadata and bilingual accessible labels for a guide or emergency category."""
+    active_lang = normalize_language(lang)
+    meta = CATEGORY_ICON_MAP.get(
+        (category or "").strip(),
+        CATEGORY_ICON_MAP["General Emergency Preparedness"],
+    )
+    key = meta["key"]
+    loc = meta[active_lang]
+    return {
+        "key": key,
+        "theme": meta["theme"],
+        "svg_markup": ICON_SVG_SHAPES[key],
+        "label": loc["label"],
+        "icon_label": loc["icon_label"],
+        "en": meta["en"],
+        "ne": meta["ne"],
+    }
+
+
+def get_icon_instructions_ui(lang: str = "en") -> dict[str, str]:
+    """Return localized UI strings for the icon-based instructions component."""
+    active_lang = normalize_language(lang)
+    return ICON_INSTRUCTIONS_SECTION_TEXT[active_lang]

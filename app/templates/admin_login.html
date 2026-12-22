@@ -1,5 +1,6 @@
 
 <!DOCTYPE html>
+<html lang="{{ current_lang|default('en') }}">
 <html lang="en"
   data-theme="{{ theme_preference or 'light' }}"
   data-theme-mode="{{ theme_preference or 'light' }}"
@@ -77,6 +78,10 @@
 
     <!-- RIGHT LOGIN PANEL -->
     <section class="admin-form-panel">
+        <div class="auth-lang-bar">
+            {% set lang_selector_id = 'admin-login-language-switcher' %}
+            {% include "components/language_selector.html" %}
+        </div>
 
         <div class="form-wrapper">
 
@@ -171,6 +176,7 @@
 
 </main>
 
+<script src="{{ url_for('static', filename='js/language.js') }}"></script>
   <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
 </body>
 </html>

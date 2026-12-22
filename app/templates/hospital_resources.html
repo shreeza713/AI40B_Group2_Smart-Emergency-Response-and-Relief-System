@@ -1,0 +1,545 @@
+{% extends "base.html" %}
+
+{% block title %}{{ app_name }} — Hospital  Resource Availability{% endblock %}
+{% block header_title %}Hospital  Resource Availability{% endblock %}
+{% block header_subtitle %}Real-time hospital bed capacity, ambulance fleet blood stock · {{ region }}{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/hospital_resources.css') }}" />
+{% endblock %}
+
+{% block content %}
+{# Realistic static demonstration dataset for US 6.3 (frontend-only, no backend DB/API) #}
+{% set blood_types = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'] %}
+{% set hospitals = [
+  {
+    'id': 'bir-hospital',
+    'name': 'Bir Hospital Trauma Center',
+    'location': 'Kanti Path, Central Kathmandu',
+    'district': 'Kathmandu',
+    'phone': '01-4221119',
+    'trauma_level': 'Level I Trauma',
+    'total_beds': 180,
+    'occupied_beds': 166,
+    'available_beds': 14,
+    'occupancy_pct': 92,
+    'capacity_status': 'Critical',
+    'total_ambulances': 5,
+    'available_ambulances': 1,
+    'dispatched_ambulances': 3,
+    'maintenance_ambulances': 1,
+    'blood_stock': {'A+': 18, 'A-': 4, 'B+': 14, 'B-': 3, 'AB+': 6, 'AB-': 2, 'O+': 11, 'O-': 2}
+  },
+  {
+    'id': 'tu-teaching',
+    'name': 'Tribhuvan University Teaching Hospital',
+    'location': 'Maharajgunj, North Kathmandu',
+    'district': 'Kathmandu',
+    'phone': '01-4412303',
+    'trauma_level': 'Level I Tertiary',
+    'total_beds': 220,
+    'occupied_beds': 174,
+    'available_beds': 46,
+    'occupancy_pct': 79,
+    'capacity_status': 'High',
+    'total_ambulances': 5,
+    'available_ambulances': 2,
+    'dispatched_ambulances': 3,
+    'maintenance_ambulances': 0,
+    'blood_stock': {'A+': 28, 'A-': 8, 'B+': 24, 'B-': 5, 'AB+': 11, 'AB-': 3, 'O+': 22, 'O-': 4}
+  },
+  {
+    'id': 'patan-hospital',
+    'name': 'Patan Academy of Health Sciences',
+    'location': 'Lagankhel, Lalitpur',
+    'district': 'Lalitpur',
+    'phone': '01-5522295',
+    'trauma_level': 'Level II Emergency',
+    'total_beds': 150,
+    'occupied_beds': 96,
+    'available_beds': 54,
+    'occupancy_pct': 64,
+    'capacity_status': 'Normal',
+    'total_ambulances': 4,
+    'available_ambulances': 3,
+    'dispatched_ambulances': 1,
+    'maintenance_ambulances': 0,
+    'blood_stock': {'A+': 22, 'A-': 9, 'B+': 20, 'B-': 7, 'AB+': 10, 'AB-': 5, 'O+': 25, 'O-': 6}
+  },
+  {
+    'id': 'civil-service',
+    'name': 'Civil Service Hospital',
+    'location': 'Minbhawan, New Baneshwor',
+    'district': 'Kathmandu',
+    'phone': '01-4107000',
+    'trauma_level': 'Emergency & ICU',
+    'total_beds': 120,
+    'occupied_beds': 98,
+    'available_beds': 22,
+    'occupancy_pct': 82,
+    'capacity_status': 'High',
+    'total_ambulances': 3,
+    'available_ambulances': 1,
+    'dispatched_ambulances': 1,
+    'maintenance_ambulances': 1,
+    'blood_stock': {'A+': 15, 'A-': 5, 'B+': 12, 'B-': 4, 'AB+': 7, 'AB-': 2, 'O+': 14, 'O-': 3}
+  },
+  {
+    'id': 'bhaktapur-hospital',
+    'name': 'Bhaktapur Provincial Hospital',
+    'location': 'Dudhpati, Bhaktapur',
+    'district': 'Bhaktapur',
+    'phone': '01-6610798',
+    'trauma_level': 'District Emergency',
+    'total_beds': 100,
+    'occupied_beds': 58,
+    'available_beds': 42,
+    'occupancy_pct': 58,
+    'capacity_status': 'Normal',
+    'total_ambulances': 3,
+    'available_ambulances': 2,
+    'dispatched_ambulances': 1,
+    'maintenance_ambulances': 0,
+    'blood_stock': {'A+': 16, 'A-': 6, 'B+': 15, 'B-': 6, 'AB+': 8, 'AB-': 4, 'O+': 19, 'O-': 5}
+  },
+  {
+    'id': 'b-and-b-hospital',
+    'name': 'B & B Trauma & Orthopedic Hospital',
+    'location': 'Gwarko, Lalitpur',
+    'district': 'Lalitpur',
+    'phone': '01-5531933',
+    'trauma_level': 'Trauma & Ortho',
+    'total_beds': 130,
+    'occupied_beds': 121,
+    'available_beds': 9,
+    'occupancy_pct': 93,
+    'capacity_status': 'Critical',
+    'total_ambulances': 4,
+    'available_ambulances': 0,
+    'dispatched_ambulances': 3,
+    'maintenance_ambulances': 1,
+    'blood_stock': {'A+': 12, 'A-': 3, 'B+': 10, 'B-': 2, 'AB+': 5, 'AB-': 1, 'O+': 9, 'O-': 1}
+  }
+] %}
+
+{% set ambulances = [
+  {'id': 'AMB-KTM-101', 'hospital_id': 'bir-hospital', 'hospital': 'Bir Hospital Trauma Center', 'type': 'ALS Cardiac', 'crew': 'Crew Alpha-1', 'status': 'Available', 'note': 'Standby at Gate 2 Trauma Bay'},
+  {'id': 'AMB-KTM-102', 'hospital_id': 'bir-hospital', 'hospital': 'Bir Hospital Trauma Center', 'type': 'ICU Mobile', 'crew': 'Crew Alpha-2', 'status': 'Dispatched', 'note': 'En route · Thamel Fire Zone'},
+  {'id': 'AMB-KTM-103', 'hospital_id': 'bir-hospital', 'hospital': 'Bir Hospital Trauma Center', 'type': 'BLS Rescue', 'crew': 'Crew Alpha-3', 'status': 'Dispatched', 'note': 'Returning from Kalanki'},
+  {'id': 'AMB-KTM-104', 'hospital_id': 'bir-hospital', 'hospital': 'Bir Hospital Trauma Center', 'type': 'ALS Trauma', 'crew': 'Crew Alpha-4', 'status': 'Dispatched', 'note': 'Active triage · Asan'},
+  {'id': 'AMB-KTM-105', 'hospital_id': 'bir-hospital', 'hospital': 'Bir Hospital Trauma Center', 'type': 'BLS Unit', 'crew': 'Depot Tech', 'status': 'Under Maintenance', 'note': 'Oxygen & tire inspection'},
+  {'id': 'AMB-TUTH-201', 'hospital_id': 'tu-teaching', 'hospital': 'Tribhuvan University Teaching Hospital', 'type': 'ALS Cardiac', 'crew': 'Crew North-1', 'status': 'Available', 'note': 'Ready at Maharajgunj ER'},
+  {'id': 'AMB-TUTH-202', 'hospital_id': 'tu-teaching', 'hospital': 'Tribhuvan University Teaching Hospital', 'type': 'ICU Mobile', 'crew': 'Crew North-2', 'status': 'Available', 'note': 'Ready at Emergency Ramp'},
+  {'id': 'AMB-TUTH-203', 'hospital_id': 'tu-teaching', 'hospital': 'Tribhuvan University Teaching Hospital', 'type': 'ALS Trauma', 'crew': 'Crew North-3', 'status': 'Dispatched', 'note': 'Dispatched · Budhanilkantha'},
+  {'id': 'AMB-TUTH-204', 'hospital_id': 'tu-teaching', 'hospital': 'Tribhuvan University Teaching Hospital', 'type': 'BLS Unit', 'crew': 'Crew North-4', 'status': 'Dispatched', 'note': 'Patient transfer · Tokha'},
+  {'id': 'AMB-TUTH-205', 'hospital_id': 'tu-teaching', 'hospital': 'Tribhuvan University Teaching Hospital', 'type': 'BLS Unit', 'crew': 'Crew North-5', 'status': 'Dispatched', 'note': 'Dispatched · Gongabu'},
+  {'id': 'AMB-PAT-301', 'hospital_id': 'patan-hospital', 'hospital': 'Patan Academy of Health Sciences', 'type': 'ALS Trauma', 'crew': 'Crew Patan-1', 'status': 'Available', 'note': 'Standby · Lagankhel Bay 1'},
+  {'id': 'AMB-PAT-302', 'hospital_id': 'patan-hospital', 'hospital': 'Patan Academy of Health Sciences', 'type': 'ICU Mobile', 'crew': 'Crew Patan-2', 'status': 'Available', 'note': 'Standby · Lagankhel Bay 2'},
+  {'id': 'AMB-PAT-303', 'hospital_id': 'patan-hospital', 'hospital': 'Patan Academy of Health Sciences', 'type': 'BLS Rescue', 'crew': 'Crew Patan-3', 'status': 'Available', 'note': 'Ready for dispatch'},
+  {'id': 'AMB-PAT-304', 'hospital_id': 'patan-hospital', 'hospital': 'Patan Academy of Health Sciences', 'type': 'ALS Unit', 'crew': 'Crew Patan-4', 'status': 'Dispatched', 'note': 'En route · Satdobato'},
+  {'id': 'AMB-CIV-401', 'hospital_id': 'civil-service', 'hospital': 'Civil Service Hospital', 'type': 'ALS Cardiac', 'crew': 'Crew Civil-1', 'status': 'Available', 'note': 'Standby · New Baneshwor'},
+  {'id': 'AMB-CIV-402', 'hospital_id': 'civil-service', 'hospital': 'Civil Service Hospital', 'type': 'BLS Unit', 'crew': 'Crew Civil-2', 'status': 'Dispatched', 'note': 'Flood standby · Koteshwor'},
+  {'id': 'AMB-CIV-403', 'hospital_id': 'civil-service', 'hospital': 'Civil Service Hospital', 'type': 'BLS Unit', 'crew': 'Service Bay', 'status': 'Under Maintenance', 'note': 'Battery replacement'},
+  {'id': 'AMB-BKT-501', 'hospital_id': 'bhaktapur-hospital', 'hospital': 'Bhaktapur Provincial Hospital', 'type': 'ALS Trauma', 'crew': 'Crew BKT-1', 'status': 'Available', 'note': 'Standby · Dudhpati ER'},
+  {'id': 'AMB-BKT-502', 'hospital_id': 'bhaktapur-hospital', 'hospital': 'Bhaktapur Provincial Hospital', 'type': 'BLS Rescue', 'crew': 'Crew BKT-2', 'status': 'Available', 'note': 'Standby · East Corridor'},
+  {'id': 'AMB-BKT-503', 'hospital_id': 'bhaktapur-hospital', 'hospital': 'Bhaktapur Provincial Hospital', 'type': 'BLS Unit', 'crew': 'Crew BKT-3', 'status': 'Dispatched', 'note': 'En route · Suryabinayak'},
+  {'id': 'AMB-BNB-601', 'hospital_id': 'b-and-b-hospital', 'hospital': 'B & B Trauma & Orthopedic Hospital', 'type': 'ALS Trauma', 'crew': 'Crew Gwarko-1', 'status': 'Dispatched', 'note': 'Trauma transfer · Ekantakuna'},
+  {'id': 'AMB-BNB-602', 'hospital_id': 'b-and-b-hospital', 'hospital': 'B & B Trauma & Orthopedic Hospital', 'type': 'ICU Mobile', 'crew': 'Crew Gwarko-2', 'status': 'Dispatched', 'note': 'Highway call · Balkumari'},
+  {'id': 'AMB-BNB-603', 'hospital_id': 'b-and-b-hospital', 'hospital': 'B & B Trauma & Orthopedic Hospital', 'type': 'ALS Unit', 'crew': 'Crew Gwarko-3', 'status': 'Dispatched', 'note': 'Responding · Imadol'},
+  {'id': 'AMB-BNB-604', 'hospital_id': 'b-and-b-hospital', 'hospital': 'B & B Trauma & Orthopedic Hospital', 'type': 'BLS Unit', 'crew': 'Fleet Garage', 'status': 'Under Maintenance', 'note': 'Stretcher lock servicing'}
+] %}
+
+{% set ns = namespace(
+  total_beds=0, occupied_beds=0, available_beds=0,
+  total_amb=0, avail_amb=0, disp_amb=0, maint_amb=0,
+  total_blood=0
+) %}
+{% for h in hospitals %}
+  {% set ns.total_beds = ns.total_beds + h.total_beds %}
+  {% set ns.occupied_beds = ns.occupied_beds + h.occupied_beds %}
+  {% set ns.available_beds = ns.available_beds + h.available_beds %}
+  {% set ns.total_amb = ns.total_amb + h.total_ambulances %}
+  {% set ns.avail_amb = ns.avail_amb + h.available_ambulances %}
+  {% set ns.disp_amb = ns.disp_amb + h.dispatched_ambulances %}
+  {% set ns.maint_amb = ns.maint_amb + h.maintenance_ambulances %}
+  {% for bt in blood_types %}
+    {% set ns.total_blood = ns.total_blood + h.blood_stock[bt] %}
+  {% endfor %}
+{% endfor %}
+{% set overall_occupancy_pct = ((ns.occupied_beds / ns.total_beds) * 100)|round|int %}
+
+<div class="hr-page-header">
+  <div class="section-heading" style="margin-bottom: 0;">
+    <h2>Hospital Emergency Resource Monitor</h2>
+    <p>Live readiness overview of bed occupancy, ambulance fleet dispatch, and regional blood bank units · {{ region }}</p>
+  </div>
+  <div class="hr-sync-bar" role="status" aria-live="polite">
+    <span class="hr-live-dot" aria-hidden="true"></span>
+    <span class="hr-sync-text" id="hr-last-updated">Demo Feed · Updated just now</span>
+    <button type="button" class="btn btn-outline" id="hr-refresh-btn">Refresh View</button>
+  </div>
+</div>
+
+<!-- Top Summary Cards -->
+<section class="metrics-row" aria-label="Resource Availability Summary">
+  <article class="metric-card accent-coral">
+    <div class="metric-value" id="summary-available-beds">{{ ns.available_beds }}</div>
+    <div class="metric-label">Available hospital beds</div>
+    <div class="hr-metric-sub" id="summary-beds-sub">{{ ns.occupied_beds }} occupied of {{ ns.total_beds }} total ({{ overall_occupancy_pct }}%)</div>
+  </article>
+
+  <article class="metric-card accent-green">
+    <div class="metric-value" id="summary-available-amb">{{ ns.avail_amb }}</div>
+    <div class="metric-label">Ambulances ready for dispatch</div>
+    <div class="hr-metric-sub" id="summary-amb-sub">{{ ns.disp_amb }} dispatched · {{ ns.maint_amb }} maintenance · {{ ns.total_amb }} total</div>
+  </article>
+
+  <article class="metric-card accent-red">
+    <div class="metric-value" id="summary-total-blood">{{ ns.total_blood }}</div>
+    <div class="metric-label">Total blood units in stock</div>
+    <div class="hr-metric-sub" id="summary-blood-sub">Across 8 ABO/Rh blood types</div>
+  </article>
+
+  <article class="metric-card accent-blue">
+    <div class="metric-value" id="summary-hospital-count">{{ hospitals|length }}</div>
+    <div class="metric-label">Monitored emergency hospitals</div>
+    <div class="hr-metric-sub" id="summary-hospital-sub">2 Normal · 2 High · 2 Critical</div>
+  </article>
+</section>
+
+<!-- Search & Filter Controls -->
+<section class="panel hr-filter-panel" aria-label="Hospital Search and Filters">
+  <div class="hr-filter-grid">
+    <div class="hr-filter-field hr-filter-field--search">
+      <label for="hr-search-input">Search Hospital or Location</label>
+      <input
+        type="search"
+        id="hr-search-input"
+        placeholder="Search by hospital name, street, or district (e.g. Patan, Lalitpur, Bir)..."
+        autocomplete="off"
+      />
+    </div>
+
+    <div class="hr-filter-field">
+      <label for="hr-availability-filter">Resource Availability</label>
+      <select id="hr-availability-filter">
+        <option value="all">All Availability</option>
+        <option value="beds-available">Has Available Beds (20+)</option>
+        <option value="ambulance-ready">Ambulance Available Now</option>
+        <option value="limited">Limited Capacity ( 15 beds)</option>
+      </select>
+    </div>
+
+    <div class="hr-filter-field">
+      <label for="hr-capacity-filter">Bed Occupancy Status</label>
+      <select id="hr-capacity-filter">
+        <option value="all">All Capacity Levels</option>
+        <option value="normal">Normal ( 70%)</option>
+        <option value="high">High (70% – 89%)</option>
+        <option value="critical">Critical ( 90%)</option>
+      </select>
+    </div>
+
+    <div class="hr-filter-actions">
+      <button type="button" class="btn btn-outline" id="hr-reset-filters">Reset</button>
+    </div>
+  </div>
+
+  <div class="hr-filter-footer">
+    <div class="hr-status-legend" aria-label="Occupancy color key">
+      <span class="hr-legend-item"><i class="hr-dot hr-dot--normal" aria-hidden="true"></i> Normal ( 70%)</span>
+      <span class="hr-legend-item"><i class="hr-dot hr-dot--high" aria-hidden="true"></i> High (70–89%)</span>
+      <span class="hr-legend-item"><i class="hr-dot hr-dot--critical" aria-hidden="true"></i> Critical (90%)</span>
+    </div>
+    <span class="hr-filter-count" id="hr-hospital-results-count">Showing {{ hospitals|length }} of {{ hospitals|length }} hospitals</span>
+  </div>
+</section>
+
+<!-- 4. Hospital Capacity & 2. Bed Occupancy Cards -->
+<section class="hr-section" aria-labelledby="hr-hospitals-heading">
+  <div class="hr-section-head">
+    <div>
+      <h3 id="hr-hospitals-heading">Hospital Capacity &amp; Bed Occupancy</h3>
+      <p>Click any hospital card to focus blood stock and ambulance fleet for that facility.</p>
+    </div>
+    <button type="button" class="btn btn-outline hr-clear-focus-btn" id="hr-clear-hospital-focus" hidden>
+      Show All Hospitals
+    </button>
+  </div>
+
+  <div class="hr-hospital-grid" id="hr-hospital-grid">
+    {% for h in hospitals %}
+    {% set cap_key = h.capacity_status|lower %}
+    <article
+      class="hr-hospital-card hr-hospital-card--{{ cap_key }}"
+      data-hospital-card
+      data-hospital-id="{{ h.id }}"
+      data-hospital-name="{{ h.name|lower }}"
+      data-hospital-location="{{ h.location|lower }} {{ h.district|lower }}"
+      data-capacity-status="{{ cap_key }}"
+      data-available-beds="{{ h.available_beds }}"
+      data-available-ambulances="{{ h.available_ambulances }}"
+    >
+      <div class="hr-hospital-card__head">
+        <div>
+          <span class="hr-trauma-tag">{{ h.trauma_level }}</span>
+          <h4 class="hr-hospital-card__name">{{ h.name }}</h4>
+          <p class="hr-hospital-card__loc">{{ h.location }} · {{ h.phone }}</p>
+        </div>
+        <span class="pill {{ 'pill-green' if cap_key == 'normal' else ('pill-amber' if cap_key == 'high' else 'pill-red') }}">
+          {{ h.capacity_status }}
+        </span>
+      </div>
+
+      <!-- Bed Occupancy Progress Bar -->
+      <div class="hr-occupancy-block">
+        <div class="hr-occupancy-block__top">
+          <span class="hr-occupancy-label">Bed Occupancy</span>
+          <strong class="hr-occupancy-pct hr-occupancy-pct--{{ cap_key }}">{{ h.occupancy_pct }}%</strong>
+        </div>
+        <div
+          class="hr-progress-track"
+          role="progressbar"
+          aria-label="{{ h.name }} bed occupancy"
+          aria-valuenow="{{ h.occupancy_pct }}"
+          aria-valuemin="0"
+          aria-valuemax="100"
+        >
+          <div class="hr-progress-fill hr-progress-fill--{{ cap_key }}" style="width: {{ h.occupancy_pct }}%;">
+            
+          </div>
+        </div>
+        <div class="hr-bed-stats">
+          <span><strong>{{ h.total_beds }}</strong> Total</span>
+          <span><strong>{{ h.occupied_beds }}</strong> Occupied</span>
+          <span class="hr-bed-avail hr-bed-avail--{{ cap_key }}"><strong>{{ h.available_beds }}</strong> Available</span>
+        </div>
+      </div>
+
+      <!-- Ambulance & Blood Stock Quick Summary -->
+      <div class="hr-hospital-card__footer">
+        <div class="hr-mini-stat">
+          <span class="hr-mini-stat__label">Ambulances</span>
+          <span class="hr-mini-stat__val">
+            <span class="pill {{ 'pill-green' if h.available_ambulances > 0 else 'pill-red' }}">
+              {{ h.available_ambulances }} / {{ h.total_ambulances }} Ready
+            </span>
+          </span>
+        </div>
+        <div class="hr-mini-stat">
+          <span class="hr-mini-stat__label">Blood Summary</span>
+          <div class="hr-blood-mini-row">
+            {% set h_total_blood = h.blood_stock.values()|sum %}
+            {% set low_types = [] %}
+            {% for bt in blood_types %}
+              {% if h.blood_stock[bt] <= 3 %}
+                {% set _ = low_types.append(bt) %}
+              {% endif %}
+            {% endfor %}
+            <span class="pill pill-cream">{{ h_total_blood }} units</span>
+            {% if low_types %}
+            <span class="pill pill-red">Low: {{ low_types[:3]|join(', ') }}{% if low_types|length > 3 %} +{{ low_types|length - 3 }}{% endif %}</span>
+            {% else %}
+            <span class="pill pill-green">All Stable</span>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+
+  <div class="panel hr-empty-state" id="hr-hospital-empty" hidden>
+    <div class="row-item">
+      <div class="row-text">
+        <span class="row-title">No hospitals matched your search or filters</span>
+        <span class="row-sub">Try clearing the search query or selecting "All Availability" and "All Capacity Levels".</span>
+      </div>
+      <button type="button" class="btn btn-outline" id="hr-empty-reset-btn">Reset Filters</button>
+    </div>
+  </div>
+</section>
+
+<!-- Quick Scannable Hospital Bed Occupancy Table -->
+<section class="panel" aria-labelledby="hr-bed-table-heading">
+  <div class="panel-header">
+    <div>
+      <h3 class="panel-title" id="hr-bed-table-heading">Hospital Bed Occupancy Breakdown</h3>
+      <span class="hr-panel-sub">Side-by-side comparison of total, occupied, and available beds across active hospitals</span>
+    </div>
+    <span class="pill pill-cream">{{ overall_occupancy_pct }}% Network Avg</span>
+  </div>
+
+  <div class="admin-table-wrap">
+    <table class="admin-guides-table hr-table">
+      <thead>
+        <tr>
+          <th>Hospital</th>
+          <th>Location</th>
+          <th>Total Beds</th>
+          <th>Occupied</th>
+          <th>Available</th>
+          <th>Occupancy</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody id="hr-bed-table-body">
+        {% for h in hospitals %}
+        {% set cap_key = h.capacity_status|lower %}
+        <tr data-hospital-row="{{ h.id }}">
+          <td><strong>{{ h.name }}</strong></td>
+          <td>{{ h.location }}</td>
+          <td>{{ h.total_beds }}</td>
+          <td>{{ h.occupied_beds }}</td>
+          <td><strong>{{ h.available_beds }}</strong></td>
+          <td class="hr-table-progress-cell">
+            <div class="hr-table-progress-wrap">
+              <div class="hr-progress-track hr-progress-track--sm" aria-hidden="true">
+                <div class="hr-progress-fill hr-progress-fill--{{ cap_key }}" style="width: {{ h.occupancy_pct }}%;"></div>
+              </div>
+              <span>{{ h.occupancy_pct }}%</span>
+            </div>
+          </td>
+          <td>
+            <span class="pill {{ 'pill-green' if cap_key == 'normal' else ('pill-amber' if cap_key == 'high' else 'pill-red') }}">
+              {{ h.capacity_status }}
+            </span>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- 3. Blood Stock by Blood Type -->
+<section class="panel" aria-labelledby="hr-blood-heading">
+  <div class="panel-header hr-blood-header">
+    <div>
+      <h3 class="panel-title" id="hr-blood-heading">Blood Stock by Blood Type</h3>
+      <span class="hr-panel-sub" id="hr-blood-scope-label">Network-wide inventory across all 6 hospitals (units)</span>
+    </div>
+    <div class="hr-blood-controls">
+      <label for="hr-blood-hospital-select" class="sr-only">Filter blood stock by hospital</label>
+      <select id="hr-blood-hospital-select" class="hr-inline-select">
+        <option value="all">All Hospitals (Network Total)</option>
+        {% for h in hospitals %}
+        <option value="{{ h.id }}">{{ h.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+  </div>
+
+  <div class="hr-blood-legend">
+    <span class="hr-legend-item"><span class="pill pill-green">Sufficient</span> &ge; 60 units (network) / &ge; 10 (hospital)</span>
+    <span class="hr-legend-item"><span class="pill pill-amber">Low</span> 25–59 units (network) / 4–9 (hospital)</span>
+    <span class="hr-legend-item"><span class="pill pill-red">Critical</span> &lt; 25 units (network) / &le; 3 (hospital)</span>
+  </div>
+
+  <div class="hr-blood-grid" id="hr-blood-grid">
+    {% for bt in blood_types %}
+      {% set bt_ns = namespace(units=0) %}
+      {% for h in hospitals %}
+        {% set bt_ns.units = bt_ns.units + h.blood_stock[bt] %}
+      {% endfor %}
+      {% if bt_ns.units >= 60 %}
+        {% set stock_status = 'Sufficient' %}
+        {% set stock_class = 'sufficient' %}
+        {% set pill_cls = 'pill-green' %}
+      {% elif bt_ns.units >= 25 %}
+        {% set stock_status = 'Low' %}
+        {% set stock_class = 'low' %}
+        {% set pill_cls = 'pill-amber' %}
+      {% else %}
+        {% set stock_status = 'Critical' %}
+        {% set stock_class = 'critical' %}
+        {% set pill_cls = 'pill-red' %}
+      {% endif %}
+      {% set bar_pct = [((bt_ns.units / 140) * 100)|round|int, 100]|min %}
+      <article class="hr-blood-card hr-blood-card--{{ stock_class }}" data-blood-type="{{ bt }}">
+        <div class="hr-blood-card__top">
+          <span class="hr-blood-group">{{ bt }}</span>
+          <span class="pill {{ pill_cls }}" data-blood-badge>{{ stock_status }}</span>
+        </div>
+        <div class="hr-blood-card__units">
+          <strong data-blood-units>{{ bt_ns.units }}</strong>
+          <span>units available</span>
+        </div>
+        <div class="hr-progress-track hr-progress-track--sm" aria-hidden="true">
+          <div class="hr-progress-fill hr-progress-fill--{{ 'normal' if stock_class == 'sufficient' else ('high' if stock_class == 'low' else 'critical') }}" data-blood-bar style="width: {{ bar_pct }}%;"></div>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- 1. Ambulance Availability -->
+<section class="panel" aria-labelledby="hr-ambulance-heading">
+  <div class="panel-header hr-amb-header">
+    <div>
+      <h3 class="panel-title" id="hr-ambulance-heading">Ambulance Availability &amp; Fleet Status</h3>
+      <span class="hr-panel-sub">
+        Total: <strong>{{ ns.total_amb }}</strong> ·
+        Available: <strong>{{ ns.avail_amb }}</strong> ·
+        Dispatched: <strong>{{ ns.disp_amb }}</strong> ·
+        Under Maintenance: <strong>{{ ns.maint_amb }}</strong>
+      </span>
+    </div>
+
+    <div class="hr-amb-filters" role="group" aria-label="Filter ambulances by status">
+      <button type="button" class="guides-cat-pill is-active" data-amb-status-filter="all">All ({{ ns.total_amb }})</button>
+      <button type="button" class="guides-cat-pill" data-amb-status-filter="Available">Available ({{ ns.avail_amb }})</button>
+      <button type="button" class="guides-cat-pill" data-amb-status-filter="Dispatched">Dispatched ({{ ns.disp_amb }})</button>
+      <button type="button" class="guides-cat-pill" data-amb-status-filter="Under Maintenance">Under Maintenance ({{ ns.maint_amb }})</button>
+    </div>
+  </div>
+
+  <div class="admin-table-wrap">
+    <table class="admin-guides-table hr-table">
+      <thead>
+        <tr>
+          <th>Ambulance ID</th>
+          <th>Assigned Hospital</th>
+          <th>Unit Type &amp; Crew</th>
+          <th>Status</th>
+          <th>Operational Note</th>
+        </tr>
+      </thead>
+      <tbody id="hr-ambulance-table-body">
+        {% for amb in ambulances %}
+        <tr
+          data-ambulance-row
+          data-hospital-id="{{ amb.hospital_id }}"
+          data-ambulance-status="{{ amb.status }}"
+        >
+          <td><span class="ref-badge">{{ amb.id }}</span></td>
+          <td><strong>{{ amb.hospital }}</strong></td>
+          <td>{{ amb.type }} · {{ amb.crew }}</td>
+          <td>
+            <span class="pill {{ 'pill-green' if amb.status == 'Available' else ('pill-amber' if amb.status == 'Dispatched' else 'pill-red') }}">
+              {{ amb.status }}
+            </span>
+          </td>
+          <td>{{ amb.note }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="row-item" id="hr-ambulance-empty" hidden>
+    <div class="row-text">
+      <span class="row-title">No ambulance units match the selected status or hospital</span>
+      <span class="row-sub">Select "All" to view the complete emergency ambulance fleet.</span>
+    </div>
+  </div>
+</section>
+
+<script id="hr-static-data" type="application/json">
+  {{ {'hospitals': hospitals, 'ambulances': ambulances, 'blood_types': blood_types}|tojson }}
+</script>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/hospital_resources.js') }}"></script>
+{% endblock %}

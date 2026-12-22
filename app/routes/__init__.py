@@ -13,6 +13,7 @@ from app.routes.auth import auth_bp
 from app.routes.cachedfacilities import cached_facilities_bp
 from app.routes.base import RouteGroup
 from app.routes.dashboard import dashboard_bp
+from app.routes.first_aid import first_aid_bp
 from app.routes.guides import guides_bp
 from app.routes.incidents import incidents_bp
 from app.routes.map import map_bp
@@ -41,6 +42,7 @@ ALL_BLUEPRINTS = [
     admin_announcements_bp,
     admin_responders_bp,
     guides_bp,
+    first_aid_bp,
     security_bp,
     tracking_bp,
     trusted_contacts_bp,

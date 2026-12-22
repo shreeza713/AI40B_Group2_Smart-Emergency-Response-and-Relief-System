@@ -16,6 +16,11 @@ from flask.views import MethodView
 
 from app.models.user import User
 from app.utils.otp_service import generate_otp_code, send_otp
+from app.utils.translations import (
+    LANGUAGE_COOKIE_NAME,
+    SUPPORTED_LANGUAGES,
+    clear_session_preserving_language,
+)
 
 
 def _issue_verification_otp(user_id: int, phone: str | None, email: str | None) -> None:
@@ -93,7 +98,17 @@ class LoginView(MethodView):
 
             User.reset_failed_logins(user["id"])
 
-            session.clear()
+            preserved_lang = clear_session_preserving_language(
+                session, request.cookies.get(LANGUAGE_COOKIE_NAME)
+            )
+            db_lang = user.get("preferred_language")
+            if preserved_lang in SUPPORTED_LANGUAGES:
+                session["lang"] = preserved_lang
+                if db_lang != preserved_lang:
+                    User.update_preferred_language(user["id"], preserved_lang)
+            elif db_lang in SUPPORTED_LANGUAGES:
+                session["lang"] = db_lang
+
             session["user_id"] = user["id"]
             session["user_role"] = "user"
             session["user_name"] = user["full_name"]
@@ -297,12 +312,16 @@ class LogoutView(MethodView):
     """Log out the current user session."""
 
     def get(self):
-        session.clear()
+        clear_session_preserving_language(
+            session, request.cookies.get(LANGUAGE_COOKIE_NAME)
+        )
         flash("You have been logged out.", "success")
         return redirect(url_for("auth.login"))
 
     def post(self):
-        session.clear()
+        clear_session_preserving_language(
+            session, request.cookies.get(LANGUAGE_COOKIE_NAME)
+        )
         flash("You have been logged out.", "success")
         return redirect(url_for("auth.login"))
 

@@ -78,13 +78,17 @@
 
     <!-- RIGHT LOGIN PANEL -->
     <section class="login-panel">
+        <div class="auth-lang-bar">
+            {% set lang_selector_id = 'login-language-switcher' %}
+            {% include "components/language_selector.html" %}
+        </div>
 
         <div class="login-card">
 
-            <h2>Welcome</h2>
+            <h2 data-i18n-en="Welcome" data-i18n-ne="स्वागत छ">{{ 'स्वागत छ' if current_lang == 'ne' else 'Welcome' }}</h2>
 
-            <p class="login-subtitle">
-                Sign in to access your RespONZa account.
+            <p class="login-subtitle" data-i18n-en="Sign in to access your RespONZa account." data-i18n-ne="आफ्नो RespONZa खातामा प्रवेश गर्न साइन इन गर्नुहोस्।">
+                {{ 'आफ्नो RespONZa खातामा प्रवेश गर्न साइन इन गर्नुहोस्।' if current_lang == 'ne' else 'Sign in to access your RespONZa account.' }}
             </p>
 
             {% include "components/flash_messages.html" %}
@@ -221,6 +225,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
 });
 </script>
+<script src="{{ url_for('static', filename='js/language.js') }}"></script>
 
   <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
 </body>
