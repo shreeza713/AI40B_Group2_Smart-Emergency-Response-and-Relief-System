@@ -1,4 +1,3 @@
-
 {% extends "base.html" %}
 
 {% block title %}Accessibility Settings | ResponZa{% endblock %}
@@ -25,6 +24,7 @@
                    value="{{ csrf_token() }}">
 
             <div class="setting-option">
+
                 <div>
                     <h3>Large Text Mode</h3>
                     <p>Increase text size for better readability.</p>
@@ -37,6 +37,7 @@
             </div>
 
             <div class="setting-option">
+
                 <div>
                     <h3>High Contrast Mode</h3>
                     <p>Improve visibility using stronger colors.</p>
@@ -49,6 +50,7 @@
             </div>
 
             <div class="setting-option">
+
                 <div>
                     <h3>Voice Guidance</h3>
                     <p>Enable spoken guidance for navigation.</p>
@@ -153,4 +155,3 @@ function stopGuidance() {
 </script>
 
 {% endblock %}
-
