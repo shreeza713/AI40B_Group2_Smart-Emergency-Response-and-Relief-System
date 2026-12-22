@@ -16,6 +16,7 @@
     </div>
   </div>
 
+  <!-- Counts separate genuine critical reports from suspected spam and false reports. -->
   <section class="metrics-row" aria-label="Report counts">
     <div class="metric-card accent-blue">
       <div class="metric-value">{{ total_reports }}</div>
@@ -82,6 +83,7 @@
     </form>
   </section>
 
+  <!-- The model sorts genuine reports first, so the table order is the working priority queue. -->
   <section class="panel">
     <div class="panel-header">
       <span class="panel-title">Priority queue ({{ reports|length }})</span>
@@ -133,6 +135,7 @@
                   {% if r.is_overridden %}
                     <div class="admin-table-sub">Override by {{ r.override_by }}</div>
                   {% endif %}
+                  <!-- The override stays inline so a dispatcher can change priority from the queue. -->
                   <form method="post" action="{{ url_for('admin_reports.override_severity', report_id=r.id) }}" class="admin-inline-form" style="margin-top: 6px;">
                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
                     <input type="hidden" name="next" value="{{ request.full_path }}" />
@@ -146,6 +149,7 @@
                   </form>
                 </td>
                 <td>
+                  <!-- Show the reasons behind each flag so the dispatcher can review quickly. -->
                   <div class="analysis-badges">
                     {% if r.is_urgent %}
                       <span class="pill pill-amber">Urgent language</span>

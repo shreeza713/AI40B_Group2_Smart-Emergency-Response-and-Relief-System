@@ -7,6 +7,7 @@ class ReportFlag(BaseModel):
     def table(self):
         return "report_flags"
 
+    # Flags are stored one row per reason so the admin page can show why a report was held.
     @classmethod
     def for_report(cls, report_id):
         return Database.fetch_all(
@@ -15,6 +16,7 @@ class ReportFlag(BaseModel):
             (report_id,),
         )
 
+    # Delete old flags first because an edit can remove a previous reason.
     @classmethod
     def replace_for_report(cls, report_id, flags, connection=None):
         owns_connection = connection is None

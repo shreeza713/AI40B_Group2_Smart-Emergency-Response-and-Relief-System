@@ -27,6 +27,7 @@ class AdminReportsView(MethodView):
 
         reports = []
         try:
+            # Filters come from the query string so a refresh keeps the same queue.
             reports = EmergencyReport.admin_list(
                 status=status,
                 emergency_type=emergency_type,
@@ -87,6 +88,7 @@ class AdminReportUpdateView(MethodView):
             current_app.logger.exception("Failed to update report")
             flash("Unable to update the report.", "error")
 
+        # Only allow redirects back inside the admin report pages.
         next_url = request.form.get("next", "").strip()
         if next_url.startswith("/admin/reports"):
             return redirect(next_url)
@@ -168,6 +170,7 @@ class AdminReportEditView(MethodView):
         emergency_type = request.form.get("emergency_type", "").strip()
         description = request.form.get("description", "").strip()
         next_url = request.form.get("next", "").strip()
+        # Re-check the edited text before saving and re-running the analyzer.
         valid, cleaned, error = EmergencyReport.validate_analysis_payload(
             emergency_type, description
         )

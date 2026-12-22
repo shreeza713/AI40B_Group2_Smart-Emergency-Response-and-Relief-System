@@ -32,6 +32,7 @@
     <span class="pill pill-cream">{{ recent_reports|length }} shown</span>
   </div>
 
+  <!-- Recent reports show when the automatic severity differs or the report is still under review. -->
   {% if recent_reports %}
     {% for item in recent_reports %}
     <div class="row-item">
