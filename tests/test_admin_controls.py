@@ -1,0 +1,306 @@
+"""Automated tests for admin-only user, report, and announcement controls."""
+
+import uuid
+
+import pytest
+
+from app import create_app
+from app.models.announcementmodel import AnnouncementModel
+from app.models.emergency_report import EmergencyReport
+from app.models.user import User
+from app.utils.db import get_db_connection
+
+
+@pytest.fixture()
+def app():
+    application = create_app(testing=True)
+    with application.app_context():
+        AnnouncementModel.ensure_schema()
+    yield application
+
+
+@pytest.fixture()
+def client(app):
+    return app.test_client()
+
+
+@pytest.fixture()
+def admin_env(app):
+    suffix = uuid.uuid4().hex[:8]
+    admin_email = f"ctrl_admin_{suffix}@example.com"
+    admin_pw = "CtrlAdmin@123"
+    user_email = f"ctrl_user_{suffix}@example.com"
+    user_pw = "CtrlUser@123"
+    digits = str(int(suffix, 16))[:10].ljust(10, "4")
+    title_tag = f"CTRL-{suffix}"
+
+    app.config["ADMIN_EMAIL"] = admin_email
+    app.config["ADMIN_PASSWORD"] = admin_pw
+
+    with app.app_context():
+        admin_row = User.ensure_admin_account(
+            email=admin_email,
+            full_name=f"Control Admin {suffix}",
+            password=admin_pw,
+        )
+        user_id = User.create(
+            full_name=f"Control User {suffix}",
+            email=user_email,
+            phone=f"97{digits[:8]}",
+            password=user_pw,
+            role="user",
+            is_verified=1,
+        )
+
+    yield {
+        "admin_id": admin_row["id"],
+        "admin_email": admin_email,
+        "admin_pw": admin_pw,
+        "user_id": user_id,
+        "user_email": user_email,
+        "user_pw": user_pw,
+        "title_tag": title_tag,
+    }
+
+    with app.app_context():
+        conn = get_db_connection()
+        try:
+            with conn.cursor() as cursor:
+                cursor.execute(
+                    "DELETE FROM site_announcements WHERE title LIKE %s",
+                    (f"{title_tag}%",),
+                )
+                cursor.execute(
+                    "DELETE FROM emergency_reports WHERE user_id = %s", (user_id,)
+                )
+                cursor.execute(
+                    "DELETE FROM users WHERE LOWER(TRIM(email)) IN (%s, %s)",
+                    (admin_email.lower(), user_email.lower()),
+                )
+            conn.commit()
+        finally:
+            conn.close()
+
+
+def _login_admin(client, env):
+    resp = client.post(
+        "/admin/login",
+        data={"email": env["admin_email"], "password": env["admin_pw"]},
+        follow_redirects=True,
+    )
+    assert resp.status_code == 200
+    assert b"Admin panel" in resp.data
+
+
+def _login_user(client, env):
+    resp = client.post(
+        "/login",
+        data={"identity": env["user_email"], "password": env["user_pw"]},
+        follow_redirects=True,
+    )
+    assert resp.status_code == 200
+
+
+def test_admin_control_pages_require_admin(client, admin_env):
+    for path in (
+        "/admin/users",
+        "/admin/reports",
+        "/admin/announcements",
+    ):
+        resp = client.get(path)
+        assert resp.status_code == 302
+        assert resp.headers["Location"].endswith("/admin/login")
+
+    _login_user(client, admin_env)
+    for path in (
+        "/admin/users",
+        "/admin/reports",
+        "/admin/announcements",
+    ):
+        resp = client.get(path, follow_redirects=True)
+        assert b"not authorized to access the admin dashboard" in resp.data
+
+
+def test_admin_user_management_verify_unlock_and_delete(app, client, admin_env):
+    _login_admin(client, admin_env)
+
+    page = client.get("/admin/users")
+    assert page.status_code == 200
+    assert admin_env["user_email"].encode() in page.data
+
+    # Set user to pending (unverified)
+    resp = client.post(
+        f"/admin/users/{admin_env['user_id']}/unverify", follow_redirects=True
+    )
+    assert b"User account set to pending." in resp.data
+    with app.app_context():
+        assert User.find_by_id(admin_env["user_id"])["is_verified"] == 0
+
+    # Pending user cannot sign in
+    resp_login = client.post(
+        "/login",
+        data={"identity": admin_env["user_email"], "password": admin_env["user_pw"]},
+        follow_redirects=True,
+    )
+    assert b"not verified" in resp_login.data.lower() or b"verify" in resp_login.data.lower()
+
+    # Verify again
+    resp = client.post(
+        f"/admin/users/{admin_env['user_id']}/verify", follow_redirects=True
+    )
+    assert b"User account verified." in resp.data
+
+    # Lock then unlock
+    with app.app_context():
+        User.record_failed_login(admin_env["user_id"])
+        conn = get_db_connection()
+        try:
+            with conn.cursor() as cursor:
+                cursor.execute(
+                    "UPDATE users SET locked_until = DATE_ADD(NOW(), INTERVAL 15 MINUTE) WHERE id = %s",
+                    (admin_env["user_id"],),
+                )
+            conn.commit()
+        finally:
+            conn.close()
+
+    locked = client.get("/admin/users?status=locked")
+    assert admin_env["user_email"].encode() in locked.data
+    resp = client.post(
+        f"/admin/users/{admin_env['user_id']}/unlock", follow_redirects=True
+    )
+    assert b"User account unlocked." in resp.data
+    with app.app_context():
+        assert User.find_by_id(admin_env["user_id"])["locked_until"] is None
+
+    # Admin account cannot be deleted
+    resp = client.post(
+        f"/admin/users/{admin_env['admin_id']}/delete", follow_redirects=True
+    )
+    assert b"administrator account cannot be deleted" in resp.data
+
+    # Delete blocked while the user has a report
+    with app.app_context():
+        report = EmergencyReport.create(
+            user_id=admin_env["user_id"],
+            emergency_type="Fire",
+            severity="High",
+            description="Admin control test fire report near the market area.",
+            location="Kathmandu",
+        )
+    resp = client.post(
+        f"/admin/users/{admin_env['user_id']}/delete", follow_redirects=True
+    )
+    assert b"Delete those reports first" in resp.data
+    with app.app_context():
+        assert User.find_by_id(admin_env["user_id"]) is not None
+
+    # Remove the report, then delete the user
+    with app.app_context():
+        EmergencyReport.admin_delete(report["id"])
+    resp = client.post(
+        f"/admin/users/{admin_env['user_id']}/delete", follow_redirects=True
+    )
+    assert b"User account deleted." in resp.data
+    with app.app_context():
+        assert User.find_by_id(admin_env["user_id"]) is None
+
+
+def test_admin_report_control_update_and_delete(app, client, admin_env):
+    with app.app_context():
+        report = EmergencyReport.create(
+            user_id=admin_env["user_id"],
+            emergency_type="Flood",
+            severity="Medium",
+            description="Admin control test flood report along the river bank.",
+            location="Kathmandu",
+        )
+
+    _login_admin(client, admin_env)
+    page = client.get("/admin/reports")
+    assert page.status_code == 200
+    assert report["reference_id"].encode() in page.data
+
+    resp = client.post(
+        f"/admin/reports/{report['id']}/update",
+        data={"status": "In Progress", "assigned_resources": "Rescue Team R-02"},
+        follow_redirects=True,
+    )
+    assert b"Report updated." in resp.data
+    with app.app_context():
+        saved = EmergencyReport.find_by_reference_id(report["reference_id"])
+        assert saved["status"] == "In Progress"
+        assert saved["assigned_resources"] == "Rescue Team R-02"
+
+    # Invalid status is rejected
+    resp = client.post(
+        f"/admin/reports/{report['id']}/update",
+        data={"status": "Not A Status", "assigned_resources": "X"},
+        follow_redirects=True,
+    )
+    assert b"valid report status" in resp.data
+
+    # Filter by status works
+    filtered = client.get("/admin/reports?status=In+Progress")
+    assert report["reference_id"].encode() in filtered.data
+
+    resp = client.post(
+        f"/admin/reports/{report['id']}/delete", follow_redirects=True
+    )
+    assert b"Report deleted." in resp.data
+    with app.app_context():
+        assert EmergencyReport.find_by_reference_id(report["reference_id"]) is None
+
+
+def test_admin_announcement_shows_on_all_pages_and_can_hide(client, admin_env):
+    _login_admin(client, admin_env)
+
+    title = f"{admin_env['title_tag']} Flood watch"
+    message = "Move to higher ground and keep your phone charged."
+    resp = client.post(
+        "/admin/announcements",
+        data={"title": title, "message": message, "severity": "warning"},
+        follow_redirects=True,
+    )
+    assert resp.status_code == 200
+    assert b"Announcement published on all pages." in resp.data
+    assert title.encode() in resp.data
+
+    # Admin sees the banner on the dashboard
+    dash = client.get("/admin/dashboard")
+    assert title.encode() in dash.data
+
+    # Regular user also sees the banner
+    client.post("/admin/logout", follow_redirects=True)
+    _login_user(client, admin_env)
+    user_dash = client.get("/dashboard")
+    assert title.encode() in user_dash.data
+    assert message.encode() in user_dash.data
+
+    # Admin hides the announcement
+    client.post("/admin/logout", follow_redirects=True)
+    _login_admin(client, admin_env)
+    page = client.get("/admin/announcements")
+    assert title.encode() in page.data
+
+    with client.application.app_context():
+        rows = AnnouncementModel.list_all()
+        notice = next(a for a in rows if a["title"] == title)
+    resp = client.post(
+        f"/admin/announcements/{notice['id']}/deactivate", follow_redirects=True
+    )
+    assert b"Announcement hidden from the site." in resp.data
+    assert title.encode() not in client.get("/admin/dashboard").data
+
+    # Show again, then delete
+    resp = client.post(
+        f"/admin/announcements/{notice['id']}/activate", follow_redirects=True
+    )
+    assert b"Announcement shown on the site." in resp.data
+    assert title.encode() in client.get("/admin/dashboard").data
+
+    resp = client.post(
+        f"/admin/announcements/{notice['id']}/delete", follow_redirects=True
+    )
+    assert b"Announcement deleted." in resp.data
+    assert title.encode() not in client.get("/admin/dashboard").data

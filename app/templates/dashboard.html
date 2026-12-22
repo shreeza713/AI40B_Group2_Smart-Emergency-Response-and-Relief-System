@@ -1,35 +1,35 @@
 {% extends "base.html" %}
 
-{% block title %}{{ app_name }} — Dashboard{% endblock %}
-{% block header_title %}Dashboard{% endblock %}
-{% block header_subtitle %}Operations overview · {{ region }}{% endblock %}
+{% block title %}{{ app_name }} — {{ t('dashboard.page_title') }}{% endblock %}
+{% block header_title %}{{ t('dashboard.header_title') }}{% endblock %}
+{% block header_subtitle %}{{ t('dashboard.header_subtitle', region=region) }}{% endblock %}
 
 {% block content %}
   <div class="section-heading">
-    <h2>Emergency Operations Overview</h2>
-    <p>ResponZa command workspace · {{ region }}</p>
+    <h2 data-i18n-en="{{ translate('dashboard.overview_heading', 'en') }}" data-i18n-ne="{{ translate('dashboard.overview_heading', 'ne') }}">{{ t('dashboard.overview_heading') }}</h2>
+    <p>{{ t('dashboard.overview_sub', region=region) }}</p>
   </div>
 
   <section class="metrics-row" aria-label="Operations Metrics">
     <div class="metric-card accent-coral">
       <div class="metric-value">{{ units_on_duty }}</div>
-      <div class="metric-label">Response units on duty</div>
+      <div class="metric-label" data-i18n-en="{{ translate('dashboard.metric_units', 'en') }}" data-i18n-ne="{{ translate('dashboard.metric_units', 'ne') }}">{{ t('dashboard.metric_units') }}</div>
     </div>
     <div class="metric-card accent-green">
-      <div class="metric-value">Active</div>
-      <div class="metric-label">System readiness</div>
+      <div class="metric-value" data-i18n-en="{{ translate('dashboard.metric_active', 'en') }}" data-i18n-ne="{{ translate('dashboard.metric_active', 'ne') }}">{{ t('dashboard.metric_active') }}</div>
+      <div class="metric-label" data-i18n-en="{{ translate('dashboard.metric_readiness', 'en') }}" data-i18n-ne="{{ translate('dashboard.metric_readiness', 'ne') }}">{{ t('dashboard.metric_readiness') }}</div>
     </div>
     <div class="metric-card accent-amber">
       <div class="metric-value">7</div>
-      <div class="metric-label">Workspace modules</div>
+      <div class="metric-label" data-i18n-en="{{ translate('dashboard.metric_modules', 'en') }}" data-i18n-ne="{{ translate('dashboard.metric_modules', 'ne') }}">{{ t('dashboard.metric_modules') }}</div>
     </div>
     <div class="metric-card accent-blue">
       <div class="metric-value">100%</div>
-      <div class="metric-label">Encrypted telemetry</div>
+      <div class="metric-label" data-i18n-en="{{ translate('dashboard.metric_telemetry', 'en') }}" data-i18n-ne="{{ translate('dashboard.metric_telemetry', 'ne') }}">{{ t('dashboard.metric_telemetry') }}</div>
     </div>
   </section>
 
-  <a href="{{ url_for('guides.index') }}" class="dashboard-feature-card" aria-label="Access Preparedness Guides &amp; Training">
+  <a href="{{ url_for('guides.index') }}" class="dashboard-feature-card" aria-label="{{ t('dashboard.guides_title') }}">
     <div class="dashboard-feature-card__icon" aria-hidden="true">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
         <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
@@ -39,57 +39,58 @@
       </svg>
     </div>
     <div class="dashboard-feature-card__body">
-      <span class="dashboard-feature-card__tag">USER STORY 4.4 · PREPAREDNESS &amp; TRAINING</span>
-      <h3 class="dashboard-feature-card__title">Access Preparedness Guides &amp; Training</h3>
-      <p class="dashboard-feature-card__sub">
-        Browse Earthquake, Flood, Fire, Landslide, Storm, Road Accident, and general safety guides,
-        watch training videos, view infographics, and download resources for offline use.
+      <span class="dashboard-feature-card__tag" data-i18n-en="{{ translate('dashboard.guides_tag', 'en') }}" data-i18n-ne="{{ translate('dashboard.guides_tag', 'ne') }}">{{ t('dashboard.guides_tag') }}</span>
+      <h3 class="dashboard-feature-card__title" data-i18n-en="{{ translate('dashboard.guides_title', 'en') }}" data-i18n-ne="{{ translate('dashboard.guides_title', 'ne') }}">{{ t('dashboard.guides_title') }}</h3>
+      <p class="dashboard-feature-card__sub" data-i18n-en="{{ translate('dashboard.guides_sub', 'en') }}" data-i18n-ne="{{ translate('dashboard.guides_sub', 'ne') }}">
+        {{ t('dashboard.guides_sub') }}
       </p>
     </div>
-    <span class="btn btn-navy dashboard-feature-card__cta">Open Guides &rarr;</span>
+    <span class="btn btn-navy dashboard-feature-card__cta" data-i18n-en="{{ translate('dashboard.guides_cta', 'en') }} →" data-i18n-ne="{{ translate('dashboard.guides_cta', 'ne') }} →">{{ t('dashboard.guides_cta') }} &rarr;</span>
   </a>
+
+  {% include "components/icon_instructions.html" %}
 
   <section class="panel">
     <div class="panel-header">
-      <span class="panel-title">Integrated Team Modules</span>
-      <a href="{{ url_for('auth.logout') }}" class="panel-link">Sign Out</a>
+      <span class="panel-title" data-i18n-en="{{ translate('dashboard.modules_title', 'en') }}" data-i18n-ne="{{ translate('dashboard.modules_title', 'ne') }}">{{ t('dashboard.modules_title') }}</span>
+      <a href="{{ url_for('auth.logout') }}" class="panel-link" data-i18n-en="{{ translate('dashboard.sign_out', 'en') }}" data-i18n-ne="{{ translate('dashboard.sign_out', 'ne') }}">{{ t('dashboard.sign_out') }}</a>
     </div>
     <div class="row-item">
       <div class="row-text">
-        <span class="row-title">SOS &amp; Emergency Help (Feature 1.1)</span>
+        <span class="row-title" data-i18n-en="{{ translate('dashboard.sos_title', 'en') }}" data-i18n-ne="{{ translate('dashboard.sos_title', 'ne') }}">{{ t('dashboard.sos_title') }}</span>
         <span class="row-sub">Send SOS by tap, voice, or silent mode · <code>app/routes/report.py</code></span>
       </div>
-      <a href="{{ url_for('report.sos') }}" class="btn btn-coral">Open SOS</a>
+      <a href="{{ url_for('report.sos') }}" class="btn btn-coral" data-i18n-en="{{ translate('dashboard.sos_cta', 'en') }}" data-i18n-ne="{{ translate('dashboard.sos_cta', 'ne') }}">{{ t('dashboard.sos_cta') }}</a>
     </div>
     <div class="row-item">
       <div class="row-text">
-        <span class="row-title">Safety Check-in &amp; Emergency Contacts</span>
+        <span class="row-title" data-i18n-en="{{ translate('dashboard.alerts_title', 'en') }}" data-i18n-ne="{{ translate('dashboard.alerts_title', 'ne') }}">{{ t('dashboard.alerts_title') }}</span>
         <span class="row-sub">Mark yourself safe &amp; notify contacts · <code>app/routes/alerts.py</code></span>
       </div>
-      <a href="{{ url_for('alerts.index') }}" class="btn btn-navy">Open Alerts</a>
+      <a href="{{ url_for('alerts.index') }}" class="btn btn-navy" data-i18n-en="{{ translate('dashboard.alerts_cta', 'en') }}" data-i18n-ne="{{ translate('dashboard.alerts_cta', 'ne') }}">{{ t('dashboard.alerts_cta') }}</a>
     </div>
     {% if is_admin %}
     <div class="row-item">
       <div class="row-text">
-        <span class="row-title">Admin Panel &amp; Zone Configuration</span>
+        <span class="row-title" data-i18n-en="{{ translate('dashboard.admin_title', 'en') }}" data-i18n-ne="{{ translate('dashboard.admin_title', 'ne') }}">{{ t('dashboard.admin_title') }}</span>
         <span class="row-sub">Responder approvals, zones &amp; live safe users · <code>app/routes/admin.py</code></span>
       </div>
-      <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline">Open Admin</a>
+      <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline" data-i18n-en="{{ translate('dashboard.admin_cta', 'en') }}" data-i18n-ne="{{ translate('dashboard.admin_cta', 'ne') }}">{{ t('dashboard.admin_cta') }}</a>
     </div>
     {% endif %}
     <div class="row-item">
       <div class="row-text">
-        <span class="row-title">Security &amp; Data Privacy (Story 1.2)</span>
+        <span class="row-title" data-i18n-en="{{ translate('dashboard.security_title', 'en') }}" data-i18n-ne="{{ translate('dashboard.security_title', 'ne') }}">{{ t('dashboard.security_title') }}</span>
         <span class="row-sub">Encryption, third-party consent &amp; account deletion · <code>app/routes/security.py</code></span>
       </div>
-      <a href="{{ url_for('security.index') }}" class="btn btn-outline">Open Security</a>
+      <a href="{{ url_for('security.index') }}" class="btn btn-outline" data-i18n-en="{{ translate('dashboard.security_cta', 'en') }}" data-i18n-ne="{{ translate('dashboard.security_cta', 'ne') }}">{{ t('dashboard.security_cta') }}</a>
     </div>
     <div class="row-item">
       <div class="row-text">
-        <span class="row-title">Live Emergency Request Tracking</span>
+        <span class="row-title" data-i18n-en="{{ translate('dashboard.tracking_title', 'en') }}" data-i18n-ne="{{ translate('dashboard.tracking_title', 'ne') }}">{{ t('dashboard.tracking_title') }}</span>
         <span class="row-sub">Status, ETA &amp; responder updates for an active request · <code>app/routes/tracking.py</code></span>
       </div>
-      <a href="{{ url_for('tracking.track_emergency', request_id='RZ1001') }}" class="btn btn-outline">Track RZ1001</a>
+      <a href="{{ url_for('tracking.track_emergency', request_id='RZ1001') }}" class="btn btn-outline" data-i18n-en="{{ translate('dashboard.tracking_cta', 'en') }}" data-i18n-ne="{{ translate('dashboard.tracking_cta', 'ne') }}">{{ t('dashboard.tracking_cta') }}</a>
     </div>
   </section>
 {% endblock %}

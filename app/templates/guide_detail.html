@@ -1,12 +1,13 @@
 {% extends "base.html" %}
+{% from "components/emergency_icon.html" import render_emergency_icon %}
 
 {% block title %}{{ app_name }} — {{ guide.title }}{% endblock %}
-{% block header_title %}Preparedness Guide{% endblock %}
+{% block header_title %}{{ t('guides.detail_header_title') }}{% endblock %}
 {% block header_subtitle %}{{ guide.disaster_type }} · {{ guide.resource_type }} Resource{% endblock %}
 
 {% block content %}
 <div class="guides-header-row">
-  <a href="{{ url_for('guides.index') }}" class="btn btn-outline">&larr; Back to Preparedness Guides</a>
+  <a href="{{ url_for('guides.index') }}" class="btn btn-outline">&larr; {{ t('guides.back_to_guides') }}</a>
 
   <div class="guides-detail-top-actions">
     {% if is_downloadable %}
@@ -16,18 +17,18 @@
       data-guide-title="{{ guide.title }}"
     >
       {% if guide.resource_type == 'Text' %}
-        Download PDF for Offline Use
+        {{ t('guides.download_pdf_offline') }}
       {% elif guide.resource_type == 'Infographic' %}
-        Download Infographic Image
+        {{ t('guides.download_img_offline') }}
       {% else %}
-        Download Video File
+        {{ t('guides.download_vid_offline') }}
       {% endif %}
     </a>
     {% endif %}
 
     {% if is_admin %}
     <a href="{{ url_for('guides.admin_edit', guide_id=guide.id) }}" class="btn btn-navy">
-      Edit Resource
+      {{ t('guides.edit_resource') }}
     </a>
     {% endif %}
   </div>
@@ -35,8 +36,10 @@
 
 <div id="guide-download-feedback" class="notice-bar guides-download-notice" style="display: none;" role="status"></div>
 
+{% set guide_icon = get_emergency_icon(guide.disaster_type) %}
 <section class="panel guide-detail-card">
   <div class="guide-detail-meta">
+    {{ render_emergency_icon(guide_icon, 'emergency-icon-badge--md') }}
     <span class="pill pill-cream">{{ guide.disaster_type }}</span>
     <span class="guide-format-badge guide-format-badge--{{ guide.resource_type|lower }}">
       {{ guide.resource_type }}

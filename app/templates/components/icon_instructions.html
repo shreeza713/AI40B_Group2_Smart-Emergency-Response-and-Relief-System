@@ -1,0 +1,80 @@
+{% from "components/emergency_icon.html" import render_emergency_icon %}
+{% set ui = icon_instructions_ui %}
+<section
+  class="panel icon-instructions-panel"
+  aria-labelledby="icon-instructions-heading"
+  data-icon-instructions
+>
+  <div class="panel-header icon-instructions-panel__header">
+    <div>
+      <h2
+        class="panel-title"
+        id="icon-instructions-heading"
+        data-i18n-en="Icon-Based Emergency Instructions"
+        data-i18n-ne="आइकनमा आधारित आपतकालीन निर्देशनहरू"
+      >{{ ui.heading }}</h2>
+      <p
+        class="icon-instructions-subtitle"
+        data-i18n-en="Recognizable visual life-safety steps for immediate action"
+        data-i18n-ne="तत्काल सुरक्षित कदमका लागि सजिलै चिनिने दृश्य जीवन-रक्षा निर्देशनहरू"
+      >{{ ui.subtitle }}</p>
+    </div>
+    <a
+      href="{{ url_for('guides.index') }}"
+      class="panel-link"
+      data-i18n-en="All Safety Guides →"
+      data-i18n-ne="सबै सुरक्षा गाइडहरू →"
+    >{{ ui.cta_guides }} &rarr;</a>
+  </div>
+
+  <div
+    class="icon-instructions-grid"
+    role="list"
+    aria-label="{{ ui.list_aria_label }}"
+    data-i18n-aria-en="Emergency icon-based instructions"
+    data-i18n-aria-ne="आपतकालीन आइकनमा आधारित निर्देशनहरू"
+  >
+    {% for item in emergency_icon_instructions %}
+    <article
+      class="instruction-card instruction-card--{{ item.theme }}"
+      role="listitem"
+      aria-labelledby="instruction-title-{{ item.key }}"
+      data-emergency-type="{{ item.key }}"
+    >
+      <div class="instruction-card__icon-col">
+        {{ render_emergency_icon(item, 'instruction-card__icon') }}
+        <span
+          class="instruction-card__icon-caption"
+          data-i18n-en="{{ item.en.label }}"
+          data-i18n-ne="{{ item.ne.label }}"
+        >{{ item.label }}</span>
+      </div>
+
+      <div class="instruction-card__body">
+        <span
+          class="instruction-card__badge"
+          data-i18n-en="{{ item.en.badge }}"
+          data-i18n-ne="{{ item.ne.badge }}"
+        >{{ item.badge }}</span>
+        <h3
+          class="instruction-card__title"
+          id="instruction-title-{{ item.key }}"
+          data-i18n-en="{{ item.en.title }}"
+          data-i18n-ne="{{ item.ne.title }}"
+        >{{ item.title }}</h3>
+        <p
+          class="instruction-card__desc"
+          data-i18n-en="{{ item.en.description }}"
+          data-i18n-ne="{{ item.ne.description }}"
+        >{{ item.description }}</p>
+        <a
+          href="{{ url_for(item.action_route, **item.action_params) }}"
+          class="instruction-card__link"
+          data-i18n-en="{{ item.en.action_text }} →"
+          data-i18n-ne="{{ item.ne.action_text }} →"
+        >{{ item.action_text }} &rarr;</a>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+</section>

@@ -278,8 +278,8 @@ Report incidents, mark yourself safe, and request help
         <h2>Report Without Internet</h2>
 
         <p>
-            If internet access is unavailable, use SMS to prepare
-            an emergency report.
+            Still request help during network outages. Save an offline report,
+            submit by SMS, or sync queued reports when your connection returns.
         </p>
     </div>
 
@@ -289,21 +289,26 @@ Report incidents, mark yourself safe, and request help
 
         <div class="offline-content">
 
-            <h3>Offline Reporting Assistance</h3>
+            <h3>Offline &amp; SMS Emergency Reporting</h3>
 
             <p>
-                You cannot submit an online report without an internet
-                connection. You can use your mobile messaging application
-                to prepare an SMS report instead.
+                If internet access is unavailable, save a report on your device
+                or send it by SMS. Offline reports are marked as Pending
+                Verification and sync automatically when connection returns.
+                Battery-saver mode reduces background usage during outages.
             </p>
 
-            <a href="{{ sms_link }}" class="sms-report-btn">
+            <a href="{{ url_for('offline_report.index') }}" class="sms-report-btn">
+                Open Offline Report Page
+            </a>
+
+            <a href="{{ sms_link }}" class="btn btn-outline" style="margin-left: 10px;">
                 Send Report by SMS
             </a>
 
             <small>
                 Your mobile network must support SMS.
-                Check the recipient number before sending.
+                Offline and SMS reports are verified by a moderator before dispatch.
             </small>
 
         </div>

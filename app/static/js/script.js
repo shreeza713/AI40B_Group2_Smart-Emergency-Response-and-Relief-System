@@ -29,6 +29,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
+<<<<<<< HEAD
   const profileToggle = document.getElementById("user-profile-toggle");
   const profilePanel = document.getElementById("user-profile-panel");
   const contactList = document.getElementById("trusted-contact-list");
@@ -186,16 +187,40 @@ document.addEventListener("DOMContentLoaded", () => {
 
     document.addEventListener("click", (event) => {
       if (!event.target.closest(".user-menu")) {
+=======
+  const profileToggle = document.getElementById("profile-toggle");
+  const profileDropdown = document.getElementById("profile-dropdown");
+  if (profileToggle && profileDropdown) {
+    const closeProfileMenu = () => {
+      profileDropdown.hidden = true;
+      profileToggle.setAttribute("aria-expanded", "false");
+    };
+
+    profileToggle.addEventListener("click", (event) => {
+      event.stopPropagation();
+      const isExpanded = profileToggle.getAttribute("aria-expanded") === "true";
+      profileToggle.setAttribute("aria-expanded", String(!isExpanded));
+      profileDropdown.hidden = isExpanded;
+    });
+
+    document.addEventListener("click", (event) => {
+      if (!event.target.closest(".profile-menu")) {
+>>>>>>> f1be813f0f79492eb15f0040e023fe19c9f4065a
         closeProfileMenu();
       }
     });
 
     document.addEventListener("keydown", (event) => {
+<<<<<<< HEAD
       if (event.key === "Escape" && !profilePanel.hidden) {
+=======
+      if (event.key === "Escape" && !profileDropdown.hidden) {
+>>>>>>> f1be813f0f79492eb15f0040e023fe19c9f4065a
         closeProfileMenu();
         profileToggle.focus();
       }
     });
+<<<<<<< HEAD
 
     contactForm.addEventListener("submit", (event) => {
       event.preventDefault();
@@ -225,6 +250,8 @@ document.addEventListener("DOMContentLoaded", () => {
       setStatus("Contact edit cancelled.");
     });
 
+=======
+>>>>>>> f1be813f0f79492eb15f0040e023fe19c9f4065a
   }
 
   // Immediately update "Allowed" / "Off" text when toggling consent checkboxes
@@ -260,6 +287,68 @@ document.addEventListener("DOMContentLoaded", () => {
         clearTimeout(toastTimer);
         toastTimer = setTimeout(() => toast.classList.remove("show"), 2600);
       });
+    });
+  }
+
+  // Sign-out confirmation: ask "Do you really want to sign out?" before logging out.
+  const logoutModal = document.getElementById("logout-confirm");
+  if (logoutModal) {
+    const yesBtn = document.getElementById("logout-confirm-yes");
+    const noBtn = document.getElementById("logout-confirm-no");
+    let pendingForm = null;
+    let pendingHref = null;
+
+    const openLogoutModal = (form, href) => {
+      pendingForm = form || null;
+      pendingHref = href || null;
+      logoutModal.hidden = false;
+      if (noBtn) noBtn.focus();
+    };
+
+    const closeLogoutModal = () => {
+      pendingForm = null;
+      pendingHref = null;
+      logoutModal.hidden = true;
+    };
+
+    document.querySelectorAll("form").forEach((form) => {
+      const action = (form.getAttribute("action") || "").toLowerCase();
+      if (!action.endsWith("/logout")) return;
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        openLogoutModal(form, null);
+      });
+    });
+
+    document.querySelectorAll("a[href]").forEach((link) => {
+      const href = (link.getAttribute("href") || "").toLowerCase();
+      if (!href.endsWith("/logout")) return;
+      link.addEventListener("click", (event) => {
+        event.preventDefault();
+        openLogoutModal(null, link.getAttribute("href"));
+      });
+    });
+
+    if (yesBtn) {
+      yesBtn.addEventListener("click", () => {
+        if (pendingForm) {
+          pendingForm.submit();
+        } else if (pendingHref) {
+          window.location.assign(pendingHref);
+        }
+      });
+    }
+
+    if (noBtn) noBtn.addEventListener("click", closeLogoutModal);
+
+    logoutModal.querySelectorAll("[data-logout-cancel]").forEach((el) => {
+      el.addEventListener("click", closeLogoutModal);
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && !logoutModal.hidden) {
+        closeLogoutModal();
+      }
     });
   }
 });

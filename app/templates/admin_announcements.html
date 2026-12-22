@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+
+{% block title %}{{ app_name }} — Admin Announcements{% endblock %}
+{% block header_title %}Site Announcements{% endblock %}
+{% block header_subtitle %}Admin-only site-wide messages · {{ region }}{% endblock %}
+
+{% block content %}
+  <div class="admin-top-row">
+    <div class="section-heading" style="margin-bottom: 0;">
+      <h2>Announcements</h2>
+      <p>Active announcements appear at the top of every page for all signed-in users. Only administrators see this page.</p>
+    </div>
+    <div class="action-bar">
+      <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline">Back to Admin panel</a>
+    </div>
+  </div>
+
+  <section class="panel">
+    <div class="panel-header">
+      <span class="panel-title">Publish an announcement</span>
+      <span class="pill pill-green">Site-wide</span>
+    </div>
+    <form method="post" action="{{ url_for('admin_announcements.index') }}" class="admin-announce-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+      <div class="field">
+        <label for="announcement-title">Title</label>
+        <input type="text" id="announcement-title" name="title" maxlength="160" required placeholder="e.g. Flood watch for Kathmandu" />
+      </div>
+      <div class="field">
+        <label for="announcement-message">Message</label>
+        <textarea id="announcement-message" name="message" rows="3" maxlength="2000" required placeholder="Write the message users will see."></textarea>
+      </div>
+      <div class="field">
+        <label for="announcement-severity">Level</label>
+        <select id="announcement-severity" name="severity">
+          {% for item in severity_choices %}
+            <option value="{{ item }}">{{ item|title }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-coral">Publish announcement</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="panel">
+    <div class="panel-header">
+      <span class="panel-title">All announcements ({{ announcements|length }})</span>
+      <span class="panel-link">Admin only</span>
+    </div>
+    {% if announcements %}
+      <div class="admin-table-wrap">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Title</th>
+              <th>Level</th>
+              <th>Status</th>
+              <th>Created</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for a in announcements %}
+              <tr>
+                <td>
+                  <strong>{{ a.title }}</strong>
+                  <div class="admin-table-sub">{{ a.message }}</div>
+                </td>
+                <td>
+                  <span class="pill {{ 'pill-red' if a.severity == 'critical' else ('pill-amber' if a.severity == 'warning' else 'pill-cream') }}">
+                    {{ a.severity|title }}
+                  </span>
+                </td>
+                <td>
+                  {% if a.is_active %}
+                    <span class="pill pill-green">Shown</span>
+                  {% else %}
+                    <span class="pill pill-cream">Hidden</span>
+                  {% endif %}
+                </td>
+                <td>
+                  {{ a.created_at }}
+                  <div class="admin-table-sub">by {{ a.created_by or 'Administrator' }}</div>
+                </td>
+                <td>
+                  <div class="admin-actions">
+                    {% if a.is_active %}
+                      <form method="post" action="{{ url_for('admin_announcements.action', announcement_id=a.id, action='deactivate') }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                        <button type="submit" class="btn btn-outline">Hide</button>
+                      </form>
+                    {% else %}
+                      <form method="post" action="{{ url_for('admin_announcements.action', announcement_id=a.id, action='activate') }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                        <button type="submit" class="btn btn-navy">Show</button>
+                      </form>
+                    {% endif %}
+                    <form
+                      method="post"
+                      action="{{ url_for('admin_announcements.action', announcement_id=a.id, action='delete') }}"
+                      data-admin-confirm="Delete announcement '{{ a.title }}'? This cannot be undone."
+                    >
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                      <button type="submit" class="btn btn-danger-outline">Delete</button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="row-item">
+        <div class="row-text">
+          <span class="row-title">No announcements yet</span>
+          <span class="row-sub">Publish one above to show a message on every page.</span>
+        </div>
+      </div>
+    {% endif %}
+  </section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/admin.js') }}"></script>
+{% endblock %}

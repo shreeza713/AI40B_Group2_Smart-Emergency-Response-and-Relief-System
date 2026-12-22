@@ -1,14 +1,14 @@
 
 {% extends "base.html" %}
 
-{% block title %}{{ app_name }} — Alerts{% endblock %}
-{% block header_title %}Notifications{% endblock %}
-{% block header_subtitle %}Alerts inbox &amp; safety check-in · {{ region }}{% endblock %}
+{% block title %}{{ app_name }} — {{ t('nav.alerts') }}{% endblock %}
+{% block header_title %}{{ t('pages.alerts_header') }}{% endblock %}
+{% block header_subtitle %}{{ t('pages.alerts_subtitle', region=region) }}{% endblock %}
 
 {% block content %}
 
 <div class="section-heading">
-    <h2>Notifications &amp; Safety Check-in</h2>
+    <h2 data-i18n-en="{{ translate('pages.alerts_heading', 'en') }}" data-i18n-ne="{{ translate('pages.alerts_heading', 'ne') }}">{{ t('pages.alerts_heading') }}</h2>
     <p>
         {{ notifications|length }} notification records ·
         <a href="{{ url_for('alerts.history') }}" class="panel-link">

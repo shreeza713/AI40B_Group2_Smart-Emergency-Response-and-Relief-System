@@ -5,9 +5,15 @@
   </div>
 
   <div class="topbar__actions">
+    {% include "components/language_selector.html" %}
+
     <div class="status-pill" role="status" aria-live="polite">
       <span class="status-pill__dot" aria-hidden="true"></span>
-      <span class="status-pill__text">{{ units_on_duty }} units on duty</span>
+      <span
+        class="status-pill__text"
+        data-i18n-en="{{ translate('topbar.units_on_duty', 'en', count=units_on_duty) }}"
+        data-i18n-ne="{{ translate('topbar.units_on_duty', 'ne', count=units_on_duty) }}"
+      >{{ t('topbar.units_on_duty', count=units_on_duty) }}</span>
     </div>
 
     <div class="notification-menu">
@@ -15,7 +21,7 @@
         class="notification-toggle"
         id="notification-toggle"
         type="button"
-        aria-label="Open {{ notification_count }} unread notifications"
+        aria-label="{{ t('topbar.notifications_aria', count=notification_count) }}"
         aria-expanded="false"
         aria-controls="notification-panel"
       >
@@ -35,17 +41,17 @@
         hidden
       >
         <header class="notification-panel__header">
-          <h2 id="notification-heading">Notifications ({{ notification_count }} unread)</h2>
+          <h2 id="notification-heading">{{ t('topbar.notifications_heading', count=notification_count) }}</h2>
           {% if notification_count %}
           <form action="{{ url_for('alerts.mark_all_notifications_read') }}" method="POST">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
-            <button class="notification-mark-read" type="submit">Mark all read</button>
+            <button class="notification-mark-read" type="submit">{{ t('topbar.mark_all_read') }}</button>
           </form>
           {% endif %}
           {% if notifications %}
           <form action="{{ url_for('alerts.delete_all_notifications') }}" method="POST">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
-            <button class="notification-mark-read" type="submit">Delete all</button>
+            <button class="notification-mark-read" type="submit">{{ t('topbar.delete_all') }}</button>
           </form>
           {% endif %}
         </header>
@@ -80,13 +86,14 @@
             {% endif %}
           </article>
           {% else %}
-          <p class="notification-empty">No notifications yet.</p>
+          <p class="notification-empty">{{ t('topbar.no_notifications') }}</p>
           {% endfor %}
         </div>
-        <a class="notification-panel__link" href="{{ url_for('alerts.notifications') }}">View all notifications</a>
+        <a class="notification-panel__link" href="{{ url_for('alerts.notifications') }}">{{ t('topbar.view_all_notifications') }}</a>
       </section>
     </div>
 
+<<<<<<< HEAD
     {% if is_authenticated and not is_admin %}
     <div class="user-menu">
       <button
@@ -197,5 +204,55 @@
       <button type="submit" class="topbar__logout-btn">Logout</button>
     </form>
     {% endif %}
+=======
+    <div class="profile-menu">
+      <button
+        class="user-profile"
+        id="profile-toggle"
+        type="button"
+        aria-label="Open user account menu"
+        aria-expanded="false"
+        aria-controls="profile-dropdown"
+      >
+        <div class="user-profile__avatar" aria-hidden="true">
+          {% if user_photo_url %}
+          <img src="{{ user_photo_url }}" alt="" class="user-profile__avatar-img" />
+          {% else %}
+          {{ user_initials }}
+          {% endif %}
+        </div>
+        <div class="user-profile__info">
+          <span class="user-profile__name">{{ user_name }}</span>
+          <span class="user-profile__role">{{ user_role }}</span>
+        </div>
+        <svg class="user-profile__chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <path d="M5 7.5L10 12.5L15 7.5" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </button>
+
+      <div class="profile-dropdown" id="profile-dropdown" role="menu" hidden>
+        <a class="profile-dropdown__item" role="menuitem" href="{{ url_for('admin.profile') if is_admin else url_for('user.profile') }}">
+          Profile
+        </a>
+        <a class="profile-dropdown__item" role="menuitem" href="{{ url_for('admin.settings') if is_admin else url_for('user.settings') }}">
+          Settings
+        </a>
+
+        {% if is_authenticated %}
+        <hr class="profile-dropdown__divider" />
+        <form
+          method="POST"
+          action="{{ url_for('admin.logout') if is_admin else url_for('auth.logout') }}"
+          class="profile-dropdown__logout-form"
+        >
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+          <button type="submit" class="profile-dropdown__item profile-dropdown__item--danger" role="menuitem">
+            Sign Out
+          </button>
+        </form>
+        {% endif %}
+      </div>
+    </div>
+>>>>>>> f1be813f0f79492eb15f0040e023fe19c9f4065a
   </div>
 </header>

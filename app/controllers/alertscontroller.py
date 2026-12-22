@@ -4,7 +4,9 @@
 from flask import current_app, flash, redirect, render_template, request, url_for
 from flask.views import MethodView
 
+
 from app.models.notificationmodel import NotificationModel
+
 from app.utils.auth_guards import login_required
 from app.utils.heatmap import Heatmap
 from app.utils.safety_data import SafetyData
@@ -12,8 +14,6 @@ from app.utils.safety_data import SafetyData
 
 class AlertsView(MethodView):
     """Render the disaster alerts / heatmap page and recent notifications."""
-
-    decorators = [login_required]
 
     decorators = [login_required]
 

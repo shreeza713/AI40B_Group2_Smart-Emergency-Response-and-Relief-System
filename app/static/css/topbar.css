@@ -1,0 +1,119 @@
+.profile-menu {
+  position: relative;
+}
+
+.user-profile {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  padding: 0.25rem 0.65rem 0.25rem 0.25rem;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.user-profile:hover,
+.user-profile[aria-expanded="true"] {
+  background-color: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+.user-profile__avatar {
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-weight: 600;
+  font-size: 0.875rem;
+  background-color: #2563eb;
+  color: #ffffff;
+  flex-shrink: 0;
+}
+
+.user-profile__info {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.user-profile__name {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.user-profile__role {
+  font-size: 0.75rem;
+  opacity: 0.75;
+}
+
+.user-profile__chevron {
+  width: 1rem;
+  height: 1rem;
+  transition: transform 0.15s ease;
+}
+
+.user-profile[aria-expanded="true"] .user-profile__chevron {
+  transform: rotate(180deg);
+}
+
+.profile-dropdown {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  right: 0;
+  min-width: 12rem;
+  padding: 0.35rem;
+  border-radius: 0.625rem;
+  background-color: #1e293b;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.28);
+  z-index: 50;
+}
+
+.profile-dropdown[hidden] {
+  display: none;
+}
+
+.profile-dropdown__logout-form {
+  margin: 0;
+}
+
+.profile-dropdown__item {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  padding: 0.55rem 0.75rem;
+  border: 0;
+  border-radius: 0.4rem;
+  background: transparent;
+  color: #f8fafc;
+  font-size: 0.875rem;
+  text-decoration: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.profile-dropdown__item:hover,
+.profile-dropdown__item:focus-visible {
+  background-color: rgba(255, 255, 255, 0.08);
+  outline: none;
+}
+
+.profile-dropdown__item--danger {
+  color: #f87171;
+}
+
+.profile-dropdown__item--danger:hover,
+.profile-dropdown__item--danger:focus-visible {
+  background-color: rgba(248, 113, 113, 0.14);
+}
+
+.profile-dropdown__divider {
+  margin: 0.35rem 0;
+  border: 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}

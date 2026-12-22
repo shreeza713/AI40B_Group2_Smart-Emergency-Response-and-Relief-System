@@ -1,0 +1,14 @@
+.vmap { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 18px; }
+#victim-map { height: 65vh; min-height: 360px; border-radius: 10px; }
+.vmap-legend .dot { display: inline-block; width: 10px; height: 10px; margin: 0 6px 0 12px; border-radius: 50%; }
+.dot.critical { background: #e34a26; }
+.dot.moderate { background: #d8990f; }
+.vmap-alert { display: block; width: 100%; margin-bottom: 8px; padding: 8px 10px; text-align: left; background: none; border: 0; border-left: 4px solid #d8990f; cursor: pointer; }
+.vmap-alert.critical { border-left-color: #e34a26; }
+.vmap-alert span { display: block; font-size: 12px; opacity: .7; }
+.vmap-filter { display: flex; justify-content: space-between; padding: 6px 0; }
+.vmap-marker { width: 18px; height: 18px; border: 2px solid #fff; border-radius: 50%; box-shadow: 0 1px 4px rgba(0, 0, 0, .35); }
+.vmap-marker.critical { background: #e34a26; }
+.vmap-marker.moderate { background: #d8990f; }
+.vmap-empty, .vmap-offline { padding: 12px; opacity: .75; }
+@media (max-width: 900px) { .vmap { grid-template-columns: 1fr; } }

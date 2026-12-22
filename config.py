@@ -27,6 +27,9 @@ class Config:
     ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "")
     ADMIN_PASSWORD_HASH = os.environ.get("ADMIN_PASSWORD_HASH", "")
 
+    # Emergency SMS reporting number used by offline / SMS report links
+    EMERGENCY_SMS_NUMBER = os.environ.get("EMERGENCY_SMS_NUMBER", "100")
+
     # Optional Twilio SMS settings for OTP delivery
     TWILIO_ACCOUNT_SID = os.environ.get("TWILIO_ACCOUNT_SID", "")
     TWILIO_AUTH_TOKEN = os.environ.get("TWILIO_AUTH_TOKEN", "")

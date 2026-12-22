@@ -6,11 +6,17 @@ Main Flask application setup for ResponZa.
 import os
 
 from dotenv import load_dotenv
-from flask import Flask, redirect, render_template, request, session, url_for
+from flask import Flask, jsonify, redirect, render_template, request, session, url_for
 from flask_wtf.csrf import CSRFProtect
 
 from config import Config
 from app.routes import ALL_BLUEPRINTS
+from app.utils.emergency_icons import (
+    get_emergency_icon,
+    get_icon_instructions,
+    get_icon_instructions_ui,
+)
+from app.utils.i18n import get_language, t, translate
 
 csrf = CSRFProtect()
 
@@ -41,10 +47,16 @@ def create_app(testing: bool = False) -> Flask:
         app.config["TESTING"] = True
         app.config["WTF_CSRF_ENABLED"] = False
     else:
+        from app.models.announcementmodel import AnnouncementModel
         from app.models.notificationmodel import NotificationModel
+        from app.models.user import User
+
 
         with app.app_context():
+            User.ensure_schema()
             NotificationModel.ensure_schema()
+            AnnouncementModel.ensure_schema()
+
 
     # Enable CSRF protection
     csrf.init_app(app)
@@ -52,6 +64,11 @@ def create_app(testing: bool = False) -> Flask:
     # Register all blueprints
     for blueprint in ALL_BLUEPRINTS:
         app.register_blueprint(blueprint)
+
+    # Translation and icon helpers available in every template
+    app.jinja_env.globals.update(
+        t=t, translate=translate, get_emergency_icon=get_emergency_icon
+    )
 
     # Homepage: Redirect to the active portal dashboard or user login
     @app.route("/")
@@ -63,6 +80,19 @@ def create_app(testing: bool = False) -> Flask:
             if session.get("user_role") == "user":
                 return redirect(url_for("dashboard.index"))
         return redirect(url_for("auth.login"))
+
+    @app.route("/set-language", methods=["POST"])
+    def set_language():
+        lang = request.form.get("lang")
+        if not lang:
+            payload = request.get_json(silent=True) or {}
+            lang = payload.get("lang")
+        if lang in ("en", "ne"):
+            session["lang"] = lang
+        wants_json = request.is_json or request.accept_mimetypes.best == "application/json"
+        if wants_json:
+            return jsonify({"lang": get_language()}), 200
+        return redirect(request.referrer or url_for("home"))
 
     # Shared template variables derived from the active authenticated session
     @app.context_processor
@@ -110,26 +140,74 @@ def create_app(testing: bool = False) -> Flask:
             and raw_role == "admin"
             and session.get("auth_portal") == "admin"
         )
+
+        if is_authenticated:
+            user_name = session.get("user_name") or "ResponZa User"
+
         user_name = (
             session.get("user_name") or "ResponZa User"
             if is_authenticated
             else "Guest"
         )
+
         if is_admin:
             display_role = "Administrator"
         elif is_authenticated:
             display_role = "Registered User"
         else:
             display_role = "Guest"
+
+        theme_preference = "light"
+        font_scale = "normal"
+        reduce_motion = False
+        user_photo_url = None
+        if is_authenticated:
+            try:
+                from app.models.user import User
+
+                account = User.find_by_id(session.get("user_id"))
+                if account:
+                    theme_preference = account.get("theme_preference") or "light"
+                    font_scale = account.get("font_scale") or "normal"
+                    reduce_motion = bool(account.get("reduce_motion"))
+                    photo = account.get("profile_photo")
+                    if photo:
+                        user_photo_url = url_for(
+                            "static", filename=f"uploads/avatars/{photo}"
+                        )
+                    if account.get("full_name"):
+                        user_name = account["full_name"]
+            except Exception:
+                app.logger.debug("Could not load account preferences")
+
+        active_announcements = []
+        if is_authenticated:
+            try:
+                from app.models.announcementmodel import AnnouncementModel
+
+                active_announcements = AnnouncementModel.get_active()
+            except Exception:
+                app.logger.debug("Could not load active announcements")
+
         return {
             "app_name": app.config["APP_NAME"],
             "region": "Kathmandu Valley region",
+            "current_lang": get_language(),
+            "icon_instructions_ui": get_icon_instructions_ui(get_language()),
+            "emergency_icon_instructions": get_icon_instructions(get_language()),
+            "active_announcements": active_announcements,
             "user_name": user_name,
             "user_role": display_role,
             "user_initials": _get_initials(user_name),
+            "user_photo_url": user_photo_url,
+            "theme_preference": theme_preference,
+            "font_scale": font_scale,
+            "reduce_motion": reduce_motion,
             "units_on_duty": 247,
+
             "notifications": notifications,
             "notification_count": notification_count,
+            
             "is_authenticated": is_authenticated,
             "is_admin": is_admin,
         }

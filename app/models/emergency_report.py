@@ -549,3 +549,124 @@ class EmergencyReport(BaseModel):
             "unmapped_count": len(unmapped),
             "total_matching": len(rows),
         }
+
+    # ------------------------------------------------------------------
+    # Admin report controls (used only by admin-only routes)
+    # ------------------------------------------------------------------
+    @classmethod
+    def admin_list(
+        cls,
+        status: str = "all",
+        emergency_type: str = "all",
+        search: str = "",
+    ) -> list:
+        """List emergency reports for the Admin Report Control page."""
+        where_clauses = []
+        params = []
+
+        clean_status = (status or "all").strip()
+        if clean_status and clean_status.lower() != "all":
+            where_clauses.append("er.status = %s")
+            params.append(clean_status)
+
+        clean_type = (emergency_type or "all").strip()
+        if clean_type and clean_type.lower() != "all":
+            where_clauses.append("er.emergency_type = %s")
+            params.append(clean_type)
+
+        clean_search = (search or "").strip()
+        if clean_search:
+            like = f"%{clean_search}%"
+            where_clauses.append(
+                "(er.reference_id LIKE %s OR er.location LIKE %s OR er.description LIKE %s OR COALESCE(u.full_name, '') LIKE %s)"
+            )
+            params.extend([like, like, like, like])
+
+        where_sql = f"WHERE {' AND '.join(where_clauses)}" if where_clauses else ""
+        sql = f"""
+            SELECT er.id, er.reference_id, er.emergency_type, er.severity,
+                   er.description, er.location, er.submitted_at, er.status,
+                   er.assigned_resources, er.user_id,
+                   COALESCE(u.full_name, 'Unknown user') AS reporter_name,
+                   u.email AS reporter_email
+            FROM emergency_reports er
+            LEFT JOIN users u ON u.id = er.user_id
+            {where_sql}
+            ORDER BY FIELD(er.severity, 'Critical', 'High', 'Medium', 'Low'),
+                     er.submitted_at DESC, er.id DESC
+        """
+
+        connection = get_db_connection()
+        try:
+            with connection.cursor() as cursor:
+                cursor.execute(sql, tuple(params))
+                return list(cursor.fetchall())
+        finally:
+            connection.close()
+
+    @classmethod
+    def admin_counts(cls) -> dict:
+        """Return report totals for the Admin Dashboard."""
+        connection = get_db_connection()
+        try:
+            with connection.cursor() as cursor:
+                cursor.execute(
+                    """
+                    SELECT COUNT(*) AS total_reports,
+                           COALESCE(SUM(status NOT IN ('Resolved', 'Closed')), 0) AS active_reports,
+                           COALESCE(SUM(severity = 'Critical' AND status NOT IN ('Resolved', 'Closed')), 0) AS critical_reports
+                    FROM emergency_reports
+                    """
+                )
+                row = cursor.fetchone() or {}
+                return {
+                    "total_reports": int(row.get("total_reports") or 0),
+                    "active_reports": int(row.get("active_reports") or 0),
+                    "critical_reports": int(row.get("critical_reports") or 0),
+                }
+        finally:
+            connection.close()
+
+    @classmethod
+    def admin_update(cls, report_id: int, status: str, assigned_resources: str = "") -> bool:
+        """Update a report status and assigned resources."""
+        clean_status = (status or "").strip()
+        if clean_status not in cls.STATUS_CHOICES:
+            raise ValueError("Please select a valid report status.")
+        clean_resources = (assigned_resources or "").strip() or None
+
+        connection = get_db_connection()
+        try:
+            with connection.cursor() as cursor:
+                affected = cursor.execute(
+                    """
+                    UPDATE emergency_reports
+                    SET status = %s, assigned_resources = %s
+                    WHERE id = %s
+                    """,
+                    (clean_status, clean_resources, report_id),
+                )
+            connection.commit()
+            return affected > 0
+        except Exception:
+            connection.rollback()
+            raise
+        finally:
+            connection.close()
+
+    @classmethod
+    def admin_delete(cls, report_id: int) -> bool:
+        """Delete an emergency report."""
+        connection = get_db_connection()
+        try:
+            with connection.cursor() as cursor:
+                affected = cursor.execute(
+                    "DELETE FROM emergency_reports WHERE id = %s", (report_id,)
+                )
+            connection.commit()
+            return affected > 0
+        except Exception:
+            connection.rollback()
+            raise
+        finally:
+            connection.close()

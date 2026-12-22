@@ -1,0 +1,103 @@
+{% set active_lang = current_lang|default('en') %}
+{% set selector_id = lang_selector_id|default('language-switcher') %}
+{% set active_lang_name = t('language.nepali') if active_lang == 'ne' else t('language.english') %}
+<div
+  class="lang-switcher"
+  data-lang-switcher
+  data-current-lang="{{ active_lang }}"
+  data-server-lang="{{ 'true' if session.get('lang') in ('en', 'ne') else '' }}"
+  data-lang-endpoint="{{ url_for('set_language') }}"
+  data-csrf-token="{{ csrf_token() }}"
+>
+  <button
+    type="button"
+    class="lang-switcher__toggle"
+    id="{{ selector_id }}-toggle"
+    aria-haspopup="listbox"
+    aria-expanded="false"
+    aria-controls="{{ selector_id }}-menu"
+    aria-label="{{ t('language.select_aria', language_name=active_lang_name) }}"
+  >
+    <svg
+      class="lang-switcher__globe"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.8"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <circle cx="12" cy="12" r="10"></circle>
+      <line x1="2" y1="12" x2="22" y2="12"></line>
+      <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+    </svg>
+    <span class="lang-switcher__code" data-lang-code aria-hidden="true">
+      {{ 'ने' if active_lang == 'ne' else 'EN' }}
+    </span>
+    <span class="lang-switcher__label" data-lang-label>
+      {{ 'नेपाली' if active_lang == 'ne' else 'English' }}
+    </span>
+    <svg
+      class="lang-switcher__chevron"
+      viewBox="0 0 20 20"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.8"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <polyline points="6 8 10 12 14 8"></polyline>
+    </svg>
+  </button>
+
+  <div
+    class="lang-switcher__menu"
+    id="{{ selector_id }}-menu"
+    role="listbox"
+    aria-labelledby="{{ selector_id }}-toggle"
+    aria-label="{{ t('language.available_aria') }}"
+    hidden
+  >
+    <button
+      type="button"
+      class="lang-switcher__option{% if active_lang != 'ne' %} is-selected{% endif %}"
+      role="option"
+      aria-selected="{{ 'true' if active_lang != 'ne' else 'false' }}"
+      data-lang-option="en"
+      data-lang-code-text="EN"
+      data-lang-label-text="English"
+      lang="en"
+    >
+      <span class="lang-switcher__badge" aria-hidden="true">EN</span>
+      <span class="lang-switcher__option-text">
+        <span class="lang-switcher__native">English</span>
+        <span class="lang-switcher__sub">Default · International</span>
+      </span>
+      <svg class="lang-switcher__check" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polyline points="4 10.5 8 14.5 16 6.5"></polyline>
+      </svg>
+    </button>
+
+    <button
+      type="button"
+      class="lang-switcher__option{% if active_lang == 'ne' %} is-selected{% endif %}"
+      role="option"
+      aria-selected="{{ 'true' if active_lang == 'ne' else 'false' }}"
+      data-lang-option="ne"
+      data-lang-code-text="ने"
+      data-lang-label-text="नेपाली"
+      lang="ne"
+    >
+      <span class="lang-switcher__badge" aria-hidden="true">ने</span>
+      <span class="lang-switcher__option-text">
+        <span class="lang-switcher__native">नेपाली</span>
+        <span class="lang-switcher__sub">Nepali · स्थानीय भाषा</span>
+      </span>
+      <svg class="lang-switcher__check" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polyline points="4 10.5 8 14.5 16 6.5"></polyline>
+      </svg>
+    </button>
+  </div>
+</div>
