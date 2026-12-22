@@ -1,0 +1,13 @@
+.inventory-container {
+    padding: 25px;
+    color: #263445;
+}
+
+.inventory-container h1 {
+    font-size: 28px;
+    margin-bottom: 8px;
+}
+
+.inventory-container p {
+    color: #718096;
+}
