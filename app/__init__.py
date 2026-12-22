@@ -51,9 +51,11 @@ def create_app(testing: bool = False) -> Flask:
         from app.models.notificationmodel import NotificationModel
         from app.models.trustedcontactmodel import TrustedContactModel
         from app.models.user import User
+        from app.utils.db_init import ensure_database
 
 
         with app.app_context():
+            ensure_database()
             User.ensure_schema()
             NotificationModel.ensure_schema()
             AnnouncementModel.ensure_schema()

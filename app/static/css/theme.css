@@ -26,6 +26,10 @@
   --amber-bg: #3a2e12;
   --red-bg: #3a1a1a;
   --blue-bg: #14263f;
+  --green-accent: #6fd39a;
+  --amber-accent: #f0c35a;
+  --red-accent: #ff8a7a;
+  --blue-accent: #7fb0ff;
 
   --color-header-bg: #141e2b;
   --color-border: #243244;
@@ -57,6 +61,14 @@
   --navy-hover: #52412f;
   --slate-avatar: #8a5a2b;
   --pill-cream: #f0e6d2;
+  --green-accent: #2e7d4f;
+  --green-bg: #e3f3e8;
+  --amber-accent: #a66a00;
+  --amber-bg: #f8ecd2;
+  --red-accent: #b83a30;
+  --red-bg: #f9e2dd;
+  --blue-accent: #2a5fc4;
+  --blue-bg: #e6eefb;
 
   --color-header-bg: #fffaf0;
   --color-border: #e8dcc6;
