@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+
+{% block title %}Volunteer registration · RespONZa{% endblock %}
+{% block header_title %}Volunteer registration{% endblock %}
+{% block header_subtitle %}Register your skills, availability, and service location{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/volunteer-registration.css') }}" />
+{% endblock %}
+
+{% block content %}
+<section class="volunteer-registration">
+  <header class="volunteer-registration__heading">
+    <h2>Register volunteer details</h2>
+    <p>Keep this information current so your volunteer profile reflects where and how you can help.</p>
+    {% if profile.registered %}
+    <p class="volunteer-registration__saved" role="status">Your registration is saved. You can update it below.</p>
+    {% endif %}
+  </header>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div class="volunteer-registration__alerts" role="status">
+      {% for category, message in messages %}
+      <p class="volunteer-registration__alert volunteer-registration__alert--{{ category }}">{{ message }}</p>
+      {% endfor %}
+    </div>
+    {% endif %}
+  {% endwith %}
+
+  <form class="volunteer-form" method="POST" action="{{ url_for('user.volunteer_registration') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+
+    <fieldset class="volunteer-form__section">
+      <legend>Skills</legend>
+      <p class="volunteer-form__hint">Select every skill you can provide as a volunteer.</p>
+      <div class="volunteer-skills">
+        {% for value, label in skill_options %}
+        <label class="volunteer-skill">
+          <input
+            type="checkbox"
+            name="skills"
+            value="{{ value }}"
+            {% if value in profile.skills %}checked{% endif %}
+          />
+          <span>{{ label }}</span>
+        </label>
+        {% endfor %}
+      </div>
+      <label class="volunteer-form__field" for="other_skill">
+        <span>Additional skill (optional)</span>
+        <input
+          id="other_skill"
+          name="other_skill"
+          type="text"
+          maxlength="80"
+          value="{{ profile.other_skill }}"
+          autocomplete="off"
+          placeholder="Add another skill"
+        />
+      </label>
+    </fieldset>
+
+    <div class="volunteer-form__row">
+      <label class="volunteer-form__field" for="availability">
+        <span>Current availability</span>
+        <select id="availability" name="availability" required>
+          <option value="1" {% if profile.availability %}selected{% endif %}>Available to volunteer</option>
+          <option value="0" {% if not profile.availability %}selected{% endif %}>Not currently available</option>
+        </select>
+      </label>
+
+      <label class="volunteer-form__field" for="location">
+        <span>Location or service area</span>
+        <input
+          id="location"
+          name="location"
+          type="text"
+          maxlength="255"
+          required
+          value="{{ profile.location }}"
+          autocomplete="street-address"
+          placeholder="e.g. Ward 4, Kathmandu"
+        />
+      </label>
+    </div>
+
+    <section class="volunteer-location" aria-labelledby="volunteer-location-heading">
+      <div class="volunteer-location__heading">
+        <div>
+          <h3 id="volunteer-location-heading">Optional map coordinates</h3>
+          <p>Coordinates are saved only if you enter them or choose to share your current location.</p>
+        </div>
+        <button class="volunteer-location__button" id="use-current-location" type="button">
+          Use my current location
+        </button>
+      </div>
+      <p class="volunteer-location__status" id="location-status" role="status" aria-live="polite"></p>
+      <div class="volunteer-form__row">
+        <label class="volunteer-form__field" for="latitude">
+          <span>Latitude</span>
+          <input
+            id="latitude"
+            name="latitude"
+            type="number"
+            min="-90"
+            max="90"
+            step="any"
+            value="{{ profile.latitude if profile.latitude is not none else '' }}"
+          />
+        </label>
+        <label class="volunteer-form__field" for="longitude">
+          <span>Longitude</span>
+          <input
+            id="longitude"
+            name="longitude"
+            type="number"
+            min="-180"
+            max="180"
+            step="any"
+            value="{{ profile.longitude if profile.longitude is not none else '' }}"
+          />
+        </label>
+      </div>
+    </section>
+
+    <div class="volunteer-form__actions">
+      <button class="volunteer-form__save" type="submit">Save volunteer registration</button>
+      <a class="volunteer-form__back" href="{{ url_for('user.profile') }}">Back to profile</a>
+    </div>
+  </form>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/volunteer-registration.js') }}"></script>
+{% endblock %}

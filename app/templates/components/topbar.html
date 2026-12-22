@@ -131,6 +131,9 @@
         </a>
 
         {% if is_authenticated and not is_admin %}
+        <a class="profile-dropdown__item" href="{{ url_for('user.volunteer_registration') }}">
+          Volunteer registration
+        </a>
         <hr class="profile-dropdown__divider" />
         <section class="trusted-contacts" aria-labelledby="trusted-contact-heading">
           <h2 id="trusted-contact-heading">Trusted emergency contacts</h2>

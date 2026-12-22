@@ -1,0 +1,192 @@
+"""Tests for authenticated volunteer profile registration."""
+
+import re
+
+import pytest
+
+from app import create_app
+from app.models.user import User
+from app.models.volunteerprofilemodel import VolunteerProfileModel
+
+
+@pytest.fixture()
+def app():
+    return create_app(testing=True)
+
+
+@pytest.fixture()
+def client(app):
+    return app.test_client()
+
+
+def _login(client, user_id=23, role="user"):
+    with client.session_transaction() as session:
+        session["user_id"] = user_id
+        session["user_role"] = role
+        session["auth_portal"] = role
+
+
+def _mock_user(monkeypatch, user_id=23, role="user"):
+    user = {
+        "id": user_id,
+        "role": role,
+        "full_name": "Volunteer Test",
+        "email": "volunteer@example.com",
+        "is_verified": 1,
+    }
+    monkeypatch.setattr(
+        User,
+        "find_by_id",
+        staticmethod(lambda requested_id: user if requested_id == user_id else None),
+    )
+
+
+def test_registration_requires_login(client):
+    response = client.get("/account/volunteer-registration")
+
+    assert response.status_code == 302
+    assert response.headers["Location"].endswith("/login")
+
+
+def test_registration_rejects_stale_session(client, monkeypatch):
+    _login(client)
+    monkeypatch.setattr(User, "find_by_id", staticmethod(lambda user_id: None))
+
+    response = client.get("/account/volunteer-registration")
+
+    assert response.status_code == 302
+    assert response.headers["Location"].endswith("/login")
+
+
+def test_registration_page_is_linked_and_loads_saved_profile(
+    client, monkeypatch
+):
+    _login(client)
+    _mock_user(monkeypatch)
+    requested_users = []
+    profile = {
+        "registered": True,
+        "skills": ["first_aid"],
+        "other_skill": "Translation",
+        "availability": True,
+        "location": "Ward 4, Kathmandu",
+        "latitude": 27.7,
+        "longitude": 85.3,
+    }
+    monkeypatch.setattr(
+        VolunteerProfileModel,
+        "get_for_user",
+        staticmethod(lambda user_id: requested_users.append(user_id) or profile),
+    )
+
+    response = client.get("/account/volunteer-registration")
+
+    assert response.status_code == 200
+    assert b"Volunteer registration" in response.data
+    assert b'name="skills"' in response.data
+    assert re.search(rb'value="first_aid"\s+checked', response.data)
+    assert b"Translation" in response.data
+    assert b"Ward 4, Kathmandu" in response.data
+    assert b"Use my current location" in response.data
+    assert b'href="/account/volunteer-registration"' in response.data
+    assert requested_users == [23]
+
+
+def test_registration_post_saves_only_for_signed_in_user(client, monkeypatch):
+    _login(client)
+    _mock_user(monkeypatch)
+    saved = []
+    monkeypatch.setattr(
+        VolunteerProfileModel,
+        "save_for_user",
+        staticmethod(lambda **values: saved.append(values)),
+    )
+
+    response = client.post(
+        "/account/volunteer-registration",
+        data={
+            "skills": ["medical", "first_aid"],
+            "other_skill": "Translation",
+            "availability": "1",
+            "location": " Ward 4, Kathmandu ",
+            "latitude": "27.7",
+            "longitude": "85.3",
+        },
+    )
+
+    assert response.status_code == 302
+    assert response.headers["Location"].endswith(
+        "/account/volunteer-registration"
+    )
+    assert saved == [
+        {
+            "user_id": 23,
+            "skills": ["medical", "first_aid"],
+            "other_skill": "Translation",
+            "availability": "1",
+            "location": " Ward 4, Kathmandu ",
+            "latitude": "27.7",
+            "longitude": "85.3",
+        }
+    ]
+
+
+def test_admin_cannot_register_as_volunteer(client, monkeypatch):
+    _login(client, role="admin")
+    _mock_user(monkeypatch, role="admin")
+
+    response = client.get("/account/volunteer-registration")
+
+    assert response.status_code == 302
+    assert response.headers["Location"].endswith("/admin/profile")
+
+
+@pytest.mark.parametrize(
+    ("values", "message"),
+    [
+        (
+            {
+                "skills": ["medical"],
+                "other_skill": "",
+                "availability": "1",
+                "location": "Kathmandu",
+                "latitude": "27.7",
+                "longitude": "",
+            },
+            "Enter both coordinates or leave both blank.",
+        ),
+        (
+            {
+                "skills": ["unknown"],
+                "other_skill": "",
+                "availability": "1",
+                "location": "Kathmandu",
+                "latitude": "",
+                "longitude": "",
+            },
+            "Choose skills from the list.",
+        ),
+    ],
+)
+def test_model_rejects_invalid_registration_values(values, message):
+    with pytest.raises(ValueError, match=message):
+        VolunteerProfileModel._clean_profile(**values)
+
+
+def test_model_normalizes_valid_registration_values():
+    profile = VolunteerProfileModel._clean_profile(
+        skills=["medical", "medical", "first_aid"],
+        other_skill="  Translation  ",
+        availability="1",
+        location=" Ward 4, Kathmandu ",
+        latitude="27.7",
+        longitude="85.3",
+    )
+
+    assert profile == {
+        "skills": ["medical", "first_aid", "other:Translation"],
+        "availability": True,
+        "location": "Ward 4, Kathmandu",
+        "latitude": 27.7,
+        "longitude": 85.3,
+    }

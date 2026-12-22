@@ -5,6 +5,8 @@ from app.controllers.usercontroller import (
     login_required,
     render_profile_page,
     render_settings_page,
+    handle_volunteer_registration,
+    render_volunteer_registration,
 )
 
 user_bp = Blueprint("user", __name__, url_prefix="/account")
@@ -24,5 +26,13 @@ def settings():
     if request.method == "POST":
         return handle_settings_update(request.form, redirect_endpoint="user.settings")
     return render_settings_page(force_admin_layout=False)
+
+
+@user_bp.route("/volunteer-registration", methods=["GET", "POST"])
+@login_required
+def volunteer_registration():
+    if request.method == "POST":
+        return handle_volunteer_registration(request.form)
+    return render_volunteer_registration()
 
 
