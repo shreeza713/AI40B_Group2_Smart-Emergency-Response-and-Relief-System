@@ -1,28 +1,12 @@
 import pytest
-from flask import Flask
 
-from app.controllers.accessibilitycontroller import AccessibilityController
+from app import create_app
 
 
 @pytest.fixture
 def app():
-    app = Flask(__name__)
-    app.secret_key = "test-secret-key"
-
-    app.add_url_rule(
-        "/accessibility/",
-        view_func=AccessibilityController.index,
-        endpoint="accessibility.index"
-    )
-
-    app.add_url_rule(
-        "/accessibility/save",
-        view_func=AccessibilityController.save_settings,
-        methods=["POST"],
-        endpoint="accessibility.save_settings"
-    )
-
-    return app
+    application = create_app(testing=True)
+    yield application
 
 
 @pytest.fixture
@@ -83,4 +67,3 @@ def test_settings_can_be_disabled(client):
     )
 
     assert response.status_code == 200
-    
