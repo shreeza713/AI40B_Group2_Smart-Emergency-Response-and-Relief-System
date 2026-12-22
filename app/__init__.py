@@ -48,6 +48,7 @@ def create_app(testing: bool = False) -> Flask:
         app.config["WTF_CSRF_ENABLED"] = False
     else:
         from app.models.announcementmodel import AnnouncementModel
+        from app.models.emergency_report import EmergencyReport
         from app.models.notificationmodel import NotificationModel
         from app.models.trustedcontactmodel import TrustedContactModel
         from app.models.volunteerprofilemodel import VolunteerProfileModel
@@ -56,6 +57,7 @@ def create_app(testing: bool = False) -> Flask:
 
         with app.app_context():
             User.ensure_schema()
+            EmergencyReport.ensure_schema()
             NotificationModel.ensure_schema()
             AnnouncementModel.ensure_schema()
             TrustedContactModel.ensure_schema()

@@ -50,6 +50,12 @@
       </div>
       <div class="recent-report-actions">
         <span class="severity-pill severity-pill--{{ item.severity|lower }}">{{ item.severity }}</span>
+        {% if item.auto_severity and item.auto_severity != item.severity %}
+          <span class="pill pill-cream">Auto: {{ item.auto_severity }}</span>
+        {% endif %}
+        {% if item.is_flagged %}
+          <span class="pill pill-amber">Under review</span>
+        {% endif %}
         {% if item.is_duplicate %}
           <span class="pill pill-amber">Separate / Duplicate of {{ item.duplicate_of }}</span>
         {% endif %}
