@@ -20,6 +20,12 @@ current availability, a service area, and optional coordinates. The app creates
 the supporting tables on startup; the SQL migration is
 `migrations/005_create_volunteer_profiles.sql`.
 
+The admin-only responder recommendations at `/responders/` use verified
+volunteer registrations, matching currently available volunteers by skill.
+Volunteers without coordinates remain eligible and are ranked after those with
+known distance. Equipment is not matched because it is not collected by the
+registration form.
+
 ## Trusted emergency contacts API
 
 The authenticated-user API supports:

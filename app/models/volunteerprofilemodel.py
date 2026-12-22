@@ -195,6 +195,56 @@ class VolunteerProfileModel:
             connection.close()
 
     @staticmethod
+    def list_for_dispatch() -> list[dict]:
+        """Return registered volunteer details for authorized dispatch matching."""
+        connection = get_db_connection()
+        try:
+            with connection.cursor() as cursor:
+                cursor.execute(
+                    """
+                    SELECT vp.user_id AS id, u.full_name AS name, vp.location,
+                           vp.latitude AS lat, vp.longitude AS lon,
+                           vp.availability AS available, vps.skill
+                    FROM volunteer_profiles vp
+                    JOIN users u ON u.id = vp.user_id
+                    LEFT JOIN volunteer_profile_skills vps
+                        ON vps.user_id = vp.user_id
+                    WHERE u.role = 'user' AND u.is_verified = 1
+                    ORDER BY u.full_name, vps.skill
+                    """
+                )
+                rows = cursor.fetchall()
+
+            volunteers = {}
+            for row in rows:
+                user_id = row["id"]
+                volunteer = volunteers.setdefault(
+                    user_id,
+                    {
+                        "id": user_id,
+                        "name": row["name"],
+                        "location": row["location"],
+                        "lat": float(row["lat"]) if row["lat"] is not None else None,
+                        "lon": float(row["lon"]) if row["lon"] is not None else None,
+                        "available": bool(row["available"]),
+                        "skills": [],
+                        "skill_codes": [],
+                        "equipment": [],
+                    },
+                )
+
+                skill = row["skill"]
+                if skill in _SKILL_LABELS:
+                    volunteer["skill_codes"].append(skill)
+                    volunteer["skills"].append(_SKILL_LABELS[skill])
+                elif skill and skill.startswith("other:"):
+                    volunteer["skills"].append(skill.split(":", 1)[1])
+
+            return list(volunteers.values())
+        finally:
+            connection.close()
+
+    @staticmethod
     def save_for_user(
         user_id: int,
         skills,
