@@ -8,6 +8,23 @@ A clean, student-friendly **Flask + Jinja2** project template organized with 1-t
 
 Copy `.env.example` to `.env` and set `DB_USER` and `DB_PASSWORD` to credentials
 that are valid for your local MySQL server. The configured database (`DB_NAME`)
+must exist, and the account needs permission to create the notifications and
+trusted emergency contacts tables on first startup. Do not put real passwords
+in `.env.example` or commit `.env`.
+
+## Trusted emergency contacts API
+
+The authenticated-user API supports:
+
+- `GET /api/trusted-contacts` to list the signed-in user's contacts.
+- `POST /api/trusted-contacts` with JSON fields `name`, `phone`, and
+  `relationship` to create a contact.
+- `PUT /api/trusted-contacts/<contact_id>` with the same JSON fields to update.
+- `DELETE /api/trusted-contacts/<contact_id>` to remove a contact.
+
+All operations are restricted to the verified regular user in the session.
+Mutation requests require a valid Flask-WTF CSRF token in the `X-CSRFToken`
+header. The API does not accept a user ID from the request.
 must exist, and the account needs permission to create the notifications table
 on first startup. Do not put real passwords in `.env.example` or commit `.env`.
 
@@ -17,8 +34,8 @@ on first startup. Do not put real passwords in `.env.example` or commit `.env`.
 
 The in-app notification inbox stores official alerts, safety check-in records,
 and emergency tracking updates in MySQL. App startup creates the notification
-table from `database/notifications.sql` if it does not exist, so the configured
-database user needs table-creation permission. The current demo uses the
+table if it does not exist, so the configured database user needs
+table-creation permission. The current demo uses the
 application’s configured user ID; connect this to authenticated user IDs when
 authentication is enabled.
 
