@@ -18,86 +18,126 @@
     <p>Agency-wide configuration · {{ region }}</p>
   </div>
 
-  <!-- Utsha: Admin Overview Metrics -->
   <section class="metrics-row" aria-label="Admin Overview Metrics">
-    <div class="metric-card accent-coral">
-      <div class="metric-value">312</div>
-      <div class="metric-label">Registered responders</div>
-    </div>
-    <div class="metric-card accent-green">
-      <div class="metric-value">18</div>
-      <div class="metric-label">Active zones</div>
+    <div class="metric-card accent-blue">
+      <div class="metric-value">{{ total_users }}</div>
+      <div class="metric-label">Registered users</div>
     </div>
     <div class="metric-card accent-amber">
-      <div class="metric-value">7</div>
-      <div class="metric-label">Pending approvals</div>
+      <div class="metric-value">{{ pending_users }}</div>
+      <div class="metric-label">Pending accounts</div>
     </div>
-    <div class="metric-card accent-blue">
+    <div class="metric-card accent-coral">
+      <div class="metric-value">{{ active_reports }}</div>
+      <div class="metric-label">Active emergency reports</div>
+    </div>
+    <div class="metric-card accent-green">
       <div class="metric-value">{{ total_safe }}</div>
       <div class="metric-label">Safe check-ins</div>
     </div>
   </section>
 
-  <!-- Utsha: Pending Approvals & Zone Configuration -->
-  <section class="panels-row">
-    <div class="panel">
-      <div class="panel-header">
-        <span class="panel-title">Pending responder approvals</span>
-        <a href="#" class="panel-link">Review all</a>
-      </div>
-      <div class="row-item">
-        <div class="row-text">
-          <span class="row-title">Sita Gurung</span>
-          <span class="row-sub">Applied as EMT · Zone 5</span>
-        </div>
-        <span class="pill pill-amber">Pending</span>
-      </div>
-      <div class="row-item">
-        <div class="row-text">
-          <span class="row-title">Bikash Thapa</span>
-          <span class="row-sub">Applied as Fire responder · Zone 2</span>
-        </div>
-        <span class="pill pill-amber">Pending</span>
-      </div>
-      <div class="row-item">
-        <div class="row-text">
-          <span class="row-title">Priya Shrestha</span>
-          <span class="row-sub">Recertification · Zone 3</span>
-        </div>
-        <span class="pill pill-amber">Pending</span>
-      </div>
+  <section class="panel">
+    <div class="panel-header">
+      <span class="panel-title">Admin controls</span>
+      <span class="pill pill-cream">Admin only</span>
     </div>
-
-    <div class="panel">
-      <div class="panel-header">
-        <span class="panel-title">Zone configuration</span>
-        <a href="#" class="panel-link">Manage zones</a>
-      </div>
-      <div class="row-item">
-        <div class="row-text">
-          <span class="row-title">Zone 3 — Central Kathmandu</span>
-          <span class="row-sub">42 responders · 3 stations</span>
-        </div>
-        <span class="pill pill-green">Healthy</span>
-      </div>
-      <div class="row-item">
-        <div class="row-text">
-          <span class="row-title">Zone 5 — Bhaktapur</span>
-          <span class="row-sub">18 responders · 1 station</span>
-        </div>
-        <span class="pill pill-amber">Understaffed</span>
-      </div>
-      <div class="row-item">
-        <div class="row-text">
-          <span class="row-title">Zone 2 — Lalitpur</span>
-          <span class="row-sub">36 responders · 2 stations</span>
-        </div>
-        <span class="pill pill-green">Healthy</span>
-      </div>
+    <div class="admin-control-grid">
+      <a class="admin-control-card" href="{{ url_for('admin_users.index') }}">
+        <span class="admin-control-icon">USERS</span>
+        <strong>User management</strong>
+        <span>Verify, unlock, search, and delete user accounts.</span>
+      </a>
+      <a class="admin-control-card" href="{{ url_for('admin_reports.index') }}">
+        <span class="admin-control-icon">REPORTS</span>
+        <strong>Emergency report control</strong>
+        <span>Change report status, assign units, and delete reports.</span>
+      </a>
+      <a class="admin-control-card" href="{{ url_for('admin_announcements.index') }}">
+        <span class="admin-control-icon">NOTICE</span>
+        <strong>Site announcements</strong>
+        <span>Publish, hide, or delete messages shown on every page.</span>
+      </a>
+      <a class="admin-control-card" href="{{ url_for('guides.admin_manage') }}">
+        <span class="admin-control-icon">GUIDES</span>
+        <strong>Preparedness guides</strong>
+        <span>Add, edit, and organize guides, videos, and infographics.</span>
+      </a>
+      <a class="admin-control-card" href="{{ url_for('admin.live_map') }}">
+        <span class="admin-control-icon">MAP</span>
+        <strong>Live incident map</strong>
+        <span>Monitor active incidents and locations in real time.</span>
+      </a>
+      <a class="admin-control-card" href="{{ url_for('admin_responders.index') }}">
+        <span class="admin-control-icon">RESP</span>
+        <strong>Responder recommendations</strong>
+        <span>Recommend nearby suitable responders and assign quickly.</span>
+      </a>
+      <a class="admin-control-card" href="{{ url_for('admin.settings') }}">
+        <span class="admin-control-icon">CONFIG</span>
+        <strong>Admin settings</strong>
+        <span>Change your admin theme, text size, and alert options.</span>
+      </a>
     </div>
   </section>
 
-  <!-- Sashank: Live Safe Users & Emergency Help Requests -->
+  <section class="panels-row">
+    <div class="panel">
+      <div class="panel-header">
+        <span class="panel-title">Pending user approvals ({{ pending_users }})</span>
+        <a href="{{ url_for('admin_users.index', status='pending') }}" class="panel-link">Review all</a>
+      </div>
+      {% if pending_accounts %}
+        {% for u in pending_accounts %}
+          <div class="row-item">
+            <div class="row-text">
+              <span class="row-title">{{ u.full_name or 'Unnamed user' }}</span>
+              <span class="row-sub">{{ u.email }} · Joined {{ u.created_at }}</span>
+            </div>
+            <span class="pill pill-amber">Pending</span>
+          </div>
+        {% endfor %}
+      {% else %}
+        <div class="row-item">
+          <div class="row-text"><span class="row-sub">No pending user accounts.</span></div>
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <span class="panel-title">Latest emergency reports ({{ total_reports }})</span>
+        <a href="{{ url_for('admin_reports.index') }}" class="panel-link">Manage reports</a>
+      </div>
+      {% if recent_reports %}
+        {% for r in recent_reports %}
+          <div class="row-item">
+            <div class="row-text">
+              <span class="row-title">{{ r.emergency_type }} - {{ r.location }}</span>
+              <span class="row-sub">{{ r.reference_id }} · {{ r.reporter_name }} · {{ r.submitted_at }}</span>
+              <span class="row-sub">
+                Final: {{ r.effective_severity }} · Auto: {{ r.auto_severity }} ({{ r.confidence }}%)
+                {% if r.is_urgent %} · Urgent language{% endif %}
+              </span>
+            </div>
+            <div class="analysis-badges">
+              {% if r.is_false %}
+                <span class="pill pill-red">Suspected false report</span>
+              {% elif r.is_spam %}
+                <span class="pill pill-red">Suspected spam</span>
+              {% endif %}
+              <span class="pill {{ 'pill-red' if r.effective_severity == 'Critical' else ('pill-amber' if r.effective_severity == 'High' else 'pill-cream') }}">{{ r.status }}</span>
+            </div>
+          </div>
+        {% endfor %}
+      {% else %}
+        <div class="row-item">
+          <div class="row-text"><span class="row-sub">No emergency reports recorded yet.</span></div>
+        </div>
+      {% endif %}
+    </div>
+  </section>
+
   <section class="panels-row">
     <div class="panel">
       <div class="panel-header">
@@ -145,11 +185,11 @@
   </section>
 
   <div class="action-bar">
-    <a href="{{ url_for('alerts.index') }}" class="btn btn-coral">Broadcast alert</a>
-    <a href="{{ url_for('admin.live_map') }}" class="btn btn-navy">Open Full Live Map</a>
-    <a href="{{ url_for('guides.admin_manage') }}" class="btn btn-navy">Manage Preparedness Guides</a>
-    <button type="button" class="btn btn-navy">Add responder</button>
-    <button type="button" class="btn btn-outline">Export activity log</button>
+    <a href="{{ url_for('admin_users.index') }}" class="btn btn-navy">Manage users</a>
+    <a href="{{ url_for('admin_reports.index') }}" class="btn btn-coral">Control reports</a>
+    <a href="{{ url_for('admin_announcements.index') }}" class="btn btn-navy">Announcements ({{ active_announcement_count }} active)</a>
+    <a href="{{ url_for('guides.admin_manage') }}" class="btn btn-outline">Manage Preparedness Guides</a>
+    <a href="{{ url_for('admin.live_map') }}" class="btn btn-outline">Open Full Map</a>
   </div>
 
   <!-- User Story 9.1: Live Incident Monitoring Map inside Admin Dashboard -->

@@ -126,32 +126,129 @@
       </section>
     </div>
 
-    <div class="user-profile" aria-label="Current user profile">
-      <div class="user-profile__avatar" aria-hidden="true">{{ user_initials }}</div>
-      <div class="user-profile__info">
-        <span class="user-profile__name">{{ user_name }}</span>
-        <span
-          class="user-profile__role"
-          data-i18n-en="{{ translate('topbar.role_admin' if is_admin else ('topbar.role_user' if is_authenticated else 'topbar.role_guest'), 'en') }}"
-          data-i18n-ne="{{ translate('topbar.role_admin' if is_admin else ('topbar.role_user' if is_authenticated else 'topbar.role_guest'), 'ne') }}"
-        >{{ user_role }}</span>
+    <div class="profile-menu">
+      <button
+        class="user-profile"
+        id="profile-toggle"
+        type="button"
+        aria-label="Open user account menu"
+        aria-expanded="false"
+        aria-controls="profile-dropdown"
+      >
+        <div class="user-profile__avatar" aria-hidden="true">
+          {% if user_photo_url %}
+          <img src="{{ user_photo_url }}" alt="" class="user-profile__avatar-img" />
+          {% else %}
+          {{ user_initials }}
+          {% endif %}
+        </div>
+        <div class="user-profile__info">
+          <span class="user-profile__name">{{ user_name }}</span>
+          <span class="user-profile__role">{{ user_role }}</span>
+        </div>
+        <svg class="user-profile__chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <path d="M5 7.5L10 12.5L15 7.5" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </button>
+
+      <div
+        class="profile-dropdown{% if is_authenticated and not is_admin %} profile-dropdown--contacts{% endif %}"
+        id="profile-dropdown"
+        hidden
+      >
+        <a class="profile-dropdown__item" href="{{ url_for('admin.profile') if is_admin else url_for('user.profile') }}">
+          Profile
+        </a>
+        <a class="profile-dropdown__item" href="{{ url_for('admin.settings') if is_admin else url_for('user.settings') }}">
+          Settings
+        </a>
+
+        {% if is_authenticated and not is_admin %}
+        <a class="profile-dropdown__item" href="{{ url_for('user.volunteer_registration') }}">
+          Volunteer registration
+        </a>
+        <hr class="profile-dropdown__divider" />
+        <section class="trusted-contacts" aria-labelledby="trusted-contact-heading">
+          <h2 id="trusted-contact-heading">Trusted emergency contacts</h2>
+          <p class="trusted-contacts__note">Saved only in this browser for this demo.</p>
+
+          <p
+            class="trusted-contact-status"
+            id="trusted-contact-status"
+            role="status"
+            aria-live="polite"
+          ></p>
+          <div
+            class="trusted-contact-list"
+            id="trusted-contact-list"
+            aria-live="polite"
+          ></div>
+          <p class="trusted-contact-empty" id="trusted-contact-empty" hidden>
+            No trusted contacts yet. Add someone you would want contacted in an emergency.
+          </p>
+
+          <form class="trusted-contact-form" id="trusted-contact-form">
+            <label for="trusted-contact-name">Name</label>
+            <input
+              id="trusted-contact-name"
+              name="name"
+              type="text"
+              maxlength="100"
+              autocomplete="name"
+              required
+            />
+
+            <label for="trusted-contact-phone">Phone</label>
+            <input
+              id="trusted-contact-phone"
+              name="phone"
+              type="tel"
+              maxlength="32"
+              autocomplete="tel"
+              required
+            />
+
+            <label for="trusted-contact-relationship">Relationship</label>
+            <input
+              id="trusted-contact-relationship"
+              name="relationship"
+              type="text"
+              maxlength="60"
+              placeholder="Family, friend, caregiver..."
+              required
+            />
+
+            <div class="trusted-contact-form__actions">
+              <button class="trusted-contact-save" id="trusted-contact-save" type="submit">
+                Add contact
+              </button>
+              <button
+                class="trusted-contact-cancel"
+                id="trusted-contact-cancel"
+                type="button"
+                hidden
+              >
+                Cancel edit
+              </button>
+            </div>
+          </form>
+        </section>
+        {% endif %}
+
+        {% if is_authenticated %}
+        <hr class="profile-dropdown__divider" />
+        <form
+          method="POST"
+          action="{{ url_for('admin.logout') if is_admin else url_for('auth.logout') }}"
+          class="profile-dropdown__logout-form"
+        >
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+          <button type="submit" class="profile-dropdown__item profile-dropdown__item--danger">
+            Sign Out
+          </button>
+        </form>
+        {% endif %}
       </div>
     </div>
-
-    {% if is_authenticated %}
-    <form
-      method="POST"
-      action="{{ url_for('admin.logout') if is_admin else url_for('auth.logout') }}"
-      class="topbar__logout-form"
-    >
-      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
-      <button
-        type="submit"
-        class="topbar__logout-btn"
-        data-i18n-en="{{ translate('topbar.logout', 'en') }}"
-        data-i18n-ne="{{ translate('topbar.logout', 'ne') }}"
-      >{{ t('topbar.logout') }}</button>
-    </form>
-    {% endif %}
   </div>
 </header>

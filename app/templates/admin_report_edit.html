@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block title %}{{ app_name }} | Edit Report{% endblock %}
+{% block header_title %}Edit Emergency Report{% endblock %}
+{% block header_subtitle %}Re-evaluate analysis after edits · {{ region }}{% endblock %}
+
+{% block content %}
+  <div class="admin-top-row">
+    <div class="section-heading" style="margin-bottom: 0;">
+      <h2>Edit report {{ report.reference_id }}</h2>
+      <p>Update the emergency type or description. Severity, urgency, spam or false flags, and duplicate status are checked again after saving.</p>
+    </div>
+    <div class="action-bar">
+      <a href="{{ url_for('admin_reports.index') }}" class="btn btn-outline">Back to report control</a>
+    </div>
+  </div>
+
+  <!-- Show the current analysis before editing so the admin can compare old and new values. -->
+  <section class="panel" style="margin-top: 14px;">
+    <div class="panel-header">
+      <span class="panel-title">Current analysis</span>
+      <span class="pill pill-cream">{{ report.effective_severity }}</span>
+    </div>
+    <div style="padding: 16px 18px;">
+      <div class="analysis-badges">
+        <span class="pill pill-cream">Reported: {{ report.severity }}</span>
+        <span class="pill pill-cream">Auto: {{ report.auto_severity }} ({{ report.confidence }}%)</span>
+        <span class="pill pill-cream">Urgency: {{ report.urgency_label }} ({{ report.urgency_score }})</span>
+        {% if report.is_overridden %}
+          <span class="pill pill-green">Override: {{ report.override_severity }} by {{ report.override_by }}</span>
+        {% endif %}
+        {% if report.is_urgent %}
+          <span class="pill pill-amber">Urgent language</span>
+        {% endif %}
+        {% if report.is_false %}
+          <span class="pill pill-red">Suspected false report</span>
+        {% elif report.is_spam %}
+          <span class="pill pill-red">Suspected spam</span>
+        {% else %}
+          <span class="pill pill-green">Passed checks</span>
+        {% endif %}
+      </div>
+      {% if report.flags %}
+        <ul class="analysis-reasons">
+          {% for flag in report.flags %}
+            <li>{{ flag.reason }}</li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+      {% if report.escalated %}
+        <p class="admin-table-sub">The automatic severity was escalated because the description used urgent language.</p>
+      {% endif %}
+      <p class="admin-table-sub">Location: {{ report.location }}</p>
+      <p class="admin-table-sub">Reporter: {{ report.reporter_name }}{% if report.reporter_email %} ({{ report.reporter_email }}){% endif %}</p>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-header">
+      <span class="panel-title">Report details</span>
+      <span class="pill pill-amber">Admin only</span>
+    </div>
+    <!-- Only the type and description are editable; the controller re-runs the checks. -->
+    <form method="post" action="{{ url_for('admin_reports.edit', report_id=report.id) }}" class="admin-edit-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+      <input type="hidden" name="next" value="{{ next_url }}" />
+      <div class="field">
+        <label for="edit-emergency-type">Emergency type</label>
+        <select id="edit-emergency-type" name="emergency_type" required>
+          {% for item in emergency_types %}
+            <option value="{{ item }}" {% if form_data.emergency_type == item %}selected{% endif %}>{{ item }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="edit-description">Description</label>
+        <textarea id="edit-description" name="description" minlength="15" maxlength="3000" required>{{ form_data.description }}</textarea>
+        <small>Minimum 15 characters. The report is re-evaluated when you save.</small>
+      </div>
+      <div class="action-bar">
+        <button type="submit" class="btn btn-navy">Save and re-evaluate</button>
+        <a href="{{ next_url if next_url.startswith('/admin/reports') else url_for('admin_reports.index') }}" class="btn btn-outline">Cancel</a>
+      </div>
+    </form>
+  </section>
+{% endblock %}

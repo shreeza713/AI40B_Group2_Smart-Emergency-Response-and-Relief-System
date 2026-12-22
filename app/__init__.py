@@ -27,6 +27,12 @@ from app.utils.translations import (
     resolve_language,
     translate,
 )
+from app.utils.emergency_icons import (
+    get_emergency_icon,
+    get_icon_instructions,
+    get_icon_instructions_ui,
+)
+from app.utils.i18n import get_language, t, translate
 
 csrf = CSRFProtect()
 
@@ -53,19 +59,48 @@ def create_app(testing: bool = False) -> Flask:
     )
     os.makedirs(app.config["UPLOAD_FOLDER"], exist_ok=True)
 
+    # Tests turn off CSRF and skip startup schema checks.
     if testing:
         app.config["TESTING"] = True
         app.config["WTF_CSRF_ENABLED"] = False
     else:
         from app.models.first_aid import FirstAidGuide
+        from app.models.announcementmodel import AnnouncementModel
+        from app.models.emergency_report import EmergencyReport
         from app.models.notificationmodel import NotificationModel
+        from app.models.trustedcontactmodel import TrustedContactModel
+        from app.models.volunteerprofilemodel import VolunteerProfileModel
+        from app.models.user import User
+        from app.utils.db_init import ensure_database
 
+
+        # Create tables at startup so a fresh MySQL database works on first run.
         with app.app_context():
+            ensure_database()
+            User.ensure_schema()
+            EmergencyReport.ensure_schema()
             NotificationModel.ensure_schema()
             try:
                 FirstAidGuide.ensure_schema_and_seed()
             except Exception:
                 app.logger.warning("Skipping automatic first_aid_guides seeding")
+            AnnouncementModel.ensure_schema()
+            TrustedContactModel.ensure_schema()
+            VolunteerProfileModel.ensure_schema()
+
+    # Ensure the predefined administrator account exists (idempotent).
+    try:
+        from app.models.user import User as _User
+
+        with app.app_context():
+            _User.ensure_admin_account(
+                email=app.config.get("ADMIN_EMAIL", ""),
+                password=app.config.get("ADMIN_PASSWORD", ""),
+                password_hash=app.config.get("ADMIN_PASSWORD_HASH", ""),
+            )
+    except Exception:
+        app.logger.debug("Could not ensure predefined admin account")
+
 
     # Enable CSRF protection
     csrf.init_app(app)
@@ -159,6 +194,10 @@ def create_app(testing: bool = False) -> Flask:
         _persist_user_language(lang)
         response = make_response(redirect(_safe_redirect_target(request.args.get("next"))))
         return _apply_language_cookie(response, lang)
+    # Translation and icon helpers available in every template
+    app.jinja_env.globals.update(
+        t=t, translate=translate, get_emergency_icon=get_emergency_icon
+    )
 
     # Homepage: Redirect to the active portal dashboard or user login
     @app.route("/")
@@ -177,6 +216,18 @@ def create_app(testing: bool = False) -> Flask:
     @login_required
     def hospital_resources():
         return render_template("hospital_resources.html", active_nav="hospitals")
+    @app.route("/set-language", methods=["POST"])
+    def set_language():
+        lang = request.form.get("lang")
+        if not lang:
+            payload = request.get_json(silent=True) or {}
+            lang = payload.get("lang")
+        if lang in ("en", "ne"):
+            session["lang"] = lang
+        wants_json = request.is_json or request.accept_mimetypes.best == "application/json"
+        if wants_json:
+            return jsonify({"lang": get_language()}), 200
+        return redirect(request.referrer or url_for("home"))
 
     # Shared template variables derived from the active authenticated session
     @app.context_processor
@@ -224,6 +275,10 @@ def create_app(testing: bool = False) -> Flask:
             and raw_role == "admin"
             and session.get("auth_portal") == "admin"
         )
+
+        if is_authenticated:
+            user_name = session.get("user_name") or "ResponZa User"
+
         user_name = (
             session.get("user_name") or "ResponZa User"
             if is_authenticated
@@ -234,6 +289,7 @@ def create_app(testing: bool = False) -> Flask:
             or session.get("lang")
             or request.cookies.get(LANGUAGE_COOKIE_NAME)
         )
+
         if is_admin:
             display_role = translate("topbar.role_admin", current_lang)
         elif is_authenticated:
@@ -244,12 +300,63 @@ def create_app(testing: bool = False) -> Flask:
         return {
             "app_name": app.config["APP_NAME"],
             "region": translate("topbar.region", current_lang),
+            display_role = "Guest"
+
+        theme_preference = "light"
+        font_scale = "normal"
+        reduce_motion = False
+        user_photo_url = None
+        if is_authenticated:
+            try:
+                from app.models.user import User
+
+                account = User.find_by_id(session.get("user_id"))
+                if account:
+                    saved_theme = account.get("theme_preference") or "light"
+                    # Old "high-contrast" values fall back to the light theme.
+                    theme_preference = (
+                        saved_theme if saved_theme in User.ALLOWED_THEMES else "light"
+                    )
+                    font_scale = account.get("font_scale") or "normal"
+                    reduce_motion = bool(account.get("reduce_motion"))
+                    photo = account.get("profile_photo")
+                    if photo:
+                        user_photo_url = url_for(
+                            "static", filename=f"uploads/avatars/{photo}"
+                        )
+                    if account.get("full_name"):
+                        user_name = account["full_name"]
+            except Exception:
+                app.logger.debug("Could not load account preferences")
+
+        active_announcements = []
+        if is_authenticated:
+            try:
+                from app.models.announcementmodel import AnnouncementModel
+
+                active_announcements = AnnouncementModel.get_active()
+            except Exception:
+                app.logger.debug("Could not load active announcements")
+
+        return {
+            "app_name": app.config["APP_NAME"],
+            "region": "Kathmandu Valley region",
+            "current_lang": get_language(),
+            "icon_instructions_ui": get_icon_instructions_ui(get_language()),
+            "emergency_icon_instructions": get_icon_instructions(get_language()),
+            "active_announcements": active_announcements,
             "user_name": user_name,
             "user_role": display_role,
             "user_initials": _get_initials(user_name),
+            "user_photo_url": user_photo_url,
+            "theme_preference": theme_preference,
+            "font_scale": font_scale,
+            "reduce_motion": reduce_motion,
             "units_on_duty": 247,
+
             "notifications": notifications,
             "notification_count": notification_count,
+            
             "is_authenticated": is_authenticated,
             "is_admin": is_admin,
             "current_lang": current_lang,
@@ -264,6 +371,10 @@ def create_app(testing: bool = False) -> Flask:
 
     @app.after_request
     def disable_protected_cache(response):
+        if request.endpoint == "cached_facilities.service_worker":
+            # Keep the service worker updateable; the view sets its own header.
+            return response
+        # Keep logged-in pages out of browser cache after logout.
         if request.endpoint and not request.endpoint.startswith("static"):
             response.headers["Cache-Control"] = (
                 "no-store, no-cache, must-revalidate, max-age=0"

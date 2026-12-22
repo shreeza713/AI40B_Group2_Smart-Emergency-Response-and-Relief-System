@@ -1,0 +1,252 @@
+
+{% extends "base.html" %}
+
+{% block title %}Relief Inventory | ResponZa{% endblock %}
+
+{% block content %}
+
+<link rel="stylesheet"
+href="{{ url_for('static', filename='css/inventory.css') }}">
+
+<div class="inventory-container">
+
+    <h1>Relief Supply Inventory</h1>
+    <p>Monitor supplies across multiple relief camps.</p>
+
+    <!-- SUMMARY -->
+    <div class="summary-grid">
+
+        <div class="summary-card">
+            <h3>Total Items</h3>
+            <h2>{{ total_items }}</h2>
+        </div>
+
+        <div class="summary-card">
+            <h3>Total Stock</h3>
+            <h2>{{ total_stock }}</h2>
+        </div>
+
+        <div class="summary-card">
+            <h3>Low Stock Items</h3>
+            <h2>{{ low_stock }}</h2>
+        </div>
+
+        <div class="summary-card">
+            <h3>Relief Camps</h3>
+            <h2>{{ camps|length }}</h2>
+        </div>
+
+    </div>
+
+    <!-- FLASH MESSAGES -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="message {{ category }}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endwith %}
+
+    <!-- LOW STOCK ALERTS -->
+    <div class="inventory-card">
+
+        <h2>Low Stock Alerts</h2>
+
+        {% set alerts = items|selectattr('quantity', 'le', 0)|list %}
+
+        {% for item in items %}
+            {% if item.quantity <= item.min_stock %}
+
+                <div class="alert-item">
+                    Warning: {{ item.item_name }}
+                    at {{ item.camp_name }} has only
+                    {{ item.quantity }} remaining.
+                </div>
+
+            {% endif %}
+        {% else %}
+            <p>No inventory available.</p>
+        {% endfor %}
+
+    </div>
+
+    <!-- INVENTORY TABLE -->
+    <div class="inventory-card">
+
+        <h2>Current Inventory</h2>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Item</th>
+                    <th>Category</th>
+                    <th>Camp</th>
+                    <th>Quantity</th>
+                    <th>Minimum Stock</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for item in items %}
+                <tr>
+                    <td>{{ item.item_name }}</td>
+                    <td>{{ item.category }}</td>
+                    <td>{{ item.camp_name }}</td>
+                    <td>{{ item.quantity }} {{ item.unit }}</td>
+                    <td>{{ item.min_stock }}</td>
+
+                    <td>
+                        {% if item.quantity == 0 %}
+                            <span class="empty">Out of Stock</span>
+                        {% elif item.quantity <= item.min_stock %}
+                            <span class="low">Low Stock</span>
+                        {% else %}
+                            <span class="good">Available</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+    </div>
+
+    <!-- ADD ITEM -->
+    <div class="inventory-card">
+
+        <h2>Add Relief Supply</h2>
+
+        <form method="POST"
+              action="{{ url_for('inventory.add_item') }}">
+
+            <input name="item_name"
+                   placeholder="Item Name" required>
+
+            <input name="category"
+                   placeholder="Category" required>
+
+            <select name="camp_id" required>
+                <option value="">Select Camp</option>
+
+                {% for camp in camps %}
+                    <option value="{{ camp.id }}">
+                        {{ camp.camp_name }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <input name="quantity"
+                   type="number" min="0"
+                   placeholder="Initial Quantity" required>
+
+            <input name="min_stock"
+                   type="number" min="0"
+                   placeholder="Minimum Stock" required>
+
+            <input name="unit"
+                   placeholder="Unit (packets, boxes)">
+
+            <input name="barcode"
+                   placeholder="QR / Barcode Number">
+
+            <button type="submit">Add Item</button>
+
+        </form>
+
+    </div>
+
+    <!-- CHECK IN / CHECK OUT -->
+    <div class="inventory-card">
+
+        <h2>Stock Check-in / Check-out</h2>
+
+        <form method="POST"
+              action="{{ url_for('inventory.stock_movement') }}">
+
+            <select name="item_id" required>
+                <option value="">Select Item</option>
+
+                {% for item in items %}
+                    <option value="{{ item.id }}">
+                        {{ item.item_name }} - {{ item.camp_name }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <input name="quantity"
+                   type="number" min="1"
+                   placeholder="Quantity" required>
+
+            <select name="movement_type">
+                <option value="IN">Check-in</option>
+                <option value="OUT">Check-out</option>
+            </select>
+
+            <input name="notes"
+                   placeholder="Notes">
+
+            <button type="submit">Update Stock</button>
+
+        </form>
+
+    </div>
+
+    <!-- BARCODE SEARCH -->
+    <div class="inventory-card">
+
+        <h2>QR / Barcode Search</h2>
+
+        <form method="POST"
+              action="{{ url_for('inventory.search_item') }}">
+
+            <input name="barcode"
+                   placeholder="Enter barcode" required>
+
+            <button type="submit">Search Item</button>
+
+        </form>
+
+        {% if search_item %}
+            <h3>Search Result</h3>
+            <p>Item: {{ search_item.item_name }}</p>
+            <p>Camp: {{ search_item.camp_name }}</p>
+            <p>Available: {{ search_item.quantity }}</p>
+        {% endif %}
+
+    </div>
+
+    <!-- STOCK HISTORY -->
+    <div class="inventory-card">
+
+        <h2>Stock History</h2>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Item</th>
+                    <th>Camp</th>
+                    <th>Movement</th>
+                    <th>Quantity</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for record in history %}
+                <tr>
+                    <td>{{ record.item_name }}</td>
+                    <td>{{ record.camp_name }}</td>
+                    <td>{{ record.movement_type }}</td>
+                    <td>{{ record.quantity }}</td>
+                    <td>{{ record.created_at }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+    </div>
+
+</div>
+
+{% endblock %}

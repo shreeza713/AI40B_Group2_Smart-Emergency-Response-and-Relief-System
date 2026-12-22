@@ -23,6 +23,7 @@ def _load_verified_session_user():
         return None, None
 
     db_role = user.get("role")
+    # Clear stale sessions when the role or portal no longer matches the database.
     if db_role != session_role or auth_portal != db_role:
         clear_session_preserving_language(session, request.cookies.get(LANGUAGE_COOKIE_NAME))
         return None, None
@@ -78,12 +79,30 @@ def user_required(view_func):
     return wrapped
 
 
+def api_user_required(view_func):
+    """Require a verified regular user and return JSON authentication errors."""
+
+    @wraps(view_func)
+    def wrapped(*args, **kwargs):
+        user, role = _load_verified_session_user()
+        if not user:
+            return jsonify({"error": "Authentication required."}), 401
+
+        if role != "user":
+            return jsonify({"error": "Regular user access required."}), 403
+
+        return view_func(*args, **kwargs)
+
+    return wrapped
+
+
 def admin_required(view_func):
     """Require the authenticated predefined administrator account."""
 
     @wraps(view_func)
     def wrapped(*args, **kwargs):
         user, role = _load_verified_session_user()
+        # Admin API calls return JSON errors instead of redirects.
         is_api = request.path.startswith("/admin/api/")
 
         if not user:

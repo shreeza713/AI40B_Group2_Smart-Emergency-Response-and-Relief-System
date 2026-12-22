@@ -277,10 +277,7 @@
         <span class="report-tag">FEATURE 2.4</span>
         <h2>Report Without Internet</h2>
 
-        <p>
-            If internet access is unavailable, use SMS to prepare
-            an emergency report.
-        </p>
+        <p>Save a report offline or send it by SMS when the network is down.</p>
     </div>
 
     <div class="offline-report-card">
@@ -289,22 +286,22 @@
 
         <div class="offline-content">
 
-            <h3>Offline Reporting Assistance</h3>
+            <h3>Offline &amp; SMS Reporting</h3>
 
             <p>
-                You cannot submit an online report without an internet
-                connection. You can use your mobile messaging application
-                to prepare an SMS report instead.
+                Save a report on your device or send it by SMS. Reports sync when
+                the connection returns and stay Pending Verification until approved.
             </p>
 
-            <a href="{{ sms_link }}" class="sms-report-btn">
-                Send Report by SMS
-            </a>
+            <div class="offline-content-actions">
+                <a href="{{ url_for('offline_report.index') }}" class="sms-report-btn">
+                    Open Offline Report Page
+                </a>
 
-            <small>
-                Your mobile network must support SMS.
-                Check the recipient number before sending.
-            </small>
+                <a href="{{ sms_link }}" class="btn btn-outline">
+                    Send Report by SMS
+                </a>
+            </div>
 
         </div>
 

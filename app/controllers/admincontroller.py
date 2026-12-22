@@ -14,6 +14,13 @@ from flask import (
 )
 from flask.views import MethodView
 
+from app.controllers.mapcontroller import build_map_page_context
+from app.controllers.usercontroller import (
+    handle_profile_update,
+    handle_settings_update,
+    render_profile_page,
+    render_settings_page,
+)
 from app.models.emergency_report import EmergencyReport
 from app.models.user import User
 from app.utils.auth_guards import admin_required
@@ -169,26 +176,57 @@ class AdminView(MethodView):
     def get(self):
         safety_summary = SafetyData.get_admin_safety_summary()
         map_context = _build_live_map_context()
+
+        user_counts = {
+            "total_users": 0,
+            "verified_users": 0,
+            "pending_users": 0,
+            "locked_users": 0,
+        }
+        report_counts = {
+            "total_reports": 0,
+            "active_reports": 0,
+            "critical_reports": 0,
+        }
+        pending_accounts = []
+        recent_reports = []
+        try:
+            user_counts = User.admin_get_counts()
+            report_counts = EmergencyReport.admin_counts()
+            pending_accounts = [
+                u for u in User.admin_list(status="pending") if u.get("role") != "admin"
+            ][:5]
+            recent_reports = EmergencyReport.admin_list(status="all")[:5]
+        except Exception:
+            current_app.logger.exception("Failed to load admin dashboard counts")
+
+        try:
+            from app.models.announcementmodel import AnnouncementModel
+
+            active_announcement_count = len(AnnouncementModel.get_active())
+        except Exception:
+            active_announcement_count = 0
+
         return render_template(
             "admin.html",
             active_nav="admin",
+            pending_accounts=pending_accounts,
+            recent_reports=recent_reports,
+            active_announcement_count=active_announcement_count,
             **safety_summary,
             **map_context,
+            **user_counts,
+            **report_counts,
         )
 
 
 class AdminLiveMapView(MethodView):
-    """Render the dedicated Admin Live Incident Monitoring Map view."""
+    """Render the unified Map page for administrators."""
 
     decorators = [admin_required]
 
     def get(self):
-        map_context = _build_live_map_context()
-        return render_template(
-            "admin_live_map.html",
-            active_nav="admin_map",
-            **map_context,
-        )
+        return render_template("map.html", **build_map_page_context())
 
 
 class AdminIncidentsFeedView(MethodView):
@@ -215,6 +253,34 @@ class AdminIncidentsFeedView(MethodView):
                 jsonify({"error": "Unable to load live incidents from MySQL."}),
                 503,
             )
+
+
+class AdminProfileView(MethodView):
+    """Render and update the administrator profile page."""
+
+    decorators = [admin_required]
+
+    def get(self):
+        return render_profile_page(force_admin_layout=True)
+
+    def post(self):
+        return handle_profile_update(
+            request.form, redirect_endpoint="admin.profile"
+        )
+
+
+class AdminSettingsView(MethodView):
+    """Render and update the administrator settings page."""
+
+    decorators = [admin_required]
+
+    def get(self):
+        return render_settings_page(force_admin_layout=True)
+
+    def post(self):
+        return handle_settings_update(
+            request.form, redirect_endpoint="admin.settings"
+        )
 
 
 class AdminLogoutView(MethodView):

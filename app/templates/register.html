@@ -1,10 +1,17 @@
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en"
+  data-theme="{{ theme_preference or 'light' }}"
+  data-theme-mode="{{ theme_preference or 'light' }}"
+  data-font="{{ font_scale or 'normal' }}"
+  data-reduce-motion="{{ 'true' if reduce_motion else 'false' }}"
+  data-auth="{{ '1' if is_authenticated else '0' }}"
+>
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{{ app_name }} | Register</title>
+  {% include "components/theme_boot.html" %}
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -67,6 +74,8 @@
             color: #dc3545;
         }
     </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme_extra.css') }}" />
 </head>
 
 <body>
@@ -429,5 +438,6 @@
 
 </script>
 
+  <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
 </body>
 </html>

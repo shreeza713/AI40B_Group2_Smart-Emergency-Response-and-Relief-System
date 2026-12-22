@@ -428,6 +428,7 @@ class StructuredEmergencyReportView(MethodView):
             return self._render_form(form_data=form_data, status=400)
 
         try:
+            # Ask for confirmation before saving a report that looks like an active duplicate.
             if confirm_duplicate != "1":
                 duplicate = EmergencyReport.find_potential_duplicate(
                     emergency_type=cleaned["emergency_type"],
@@ -453,6 +454,7 @@ class StructuredEmergencyReportView(MethodView):
                         status=200,
                     )
 
+            # Save runs urgency, spam, and false report checks inside the model.
             created = EmergencyReport.create(
                 user_id=session["user_id"],
                 emergency_type=cleaned["emergency_type"],
@@ -497,6 +499,7 @@ class EmergencyConfirmationView(MethodView):
             flash("Emergency report not found.", "error")
             return redirect(url_for("report.emergency"))
 
+        # Only the reporter or an admin can open this confirmation page.
         if (
             report.get("user_id") != session.get("user_id")
             and session.get("user_role") != "admin"

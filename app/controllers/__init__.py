@@ -72,8 +72,10 @@ __all__ = [
     "AlertsView",
     "AttachmentHandler",
     "DashboardView",
+
     "DeleteAllNotificationsView",
     "DeleteNotificationView",
+
     "EmergencyConfirmationView",
     "FirstAidDetailView",
     "FirstAidListView",

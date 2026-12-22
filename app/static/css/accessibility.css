@@ -1,0 +1,256 @@
+.accessibility-container {
+    max-width: 1000px;
+    margin: 30px auto;
+    padding: 20px;
+    color: var(--text-primary);
+}
+
+.accessibility-container h1 {
+    font-size: 32px;
+    margin-bottom: 10px;
+    color: var(--text-primary);
+}
+
+.intro {
+    font-size: 17px;
+    margin-bottom: 25px;
+    color: var(--text-secondary);
+}
+
+.accessibility-card {
+    background: var(--surface-bg, #ffffff);
+    border: 1px solid var(--border-subtle, #dddddd);
+    border-radius: 12px;
+    padding: 25px;
+    margin-bottom: 25px;
+    color: var(--text-primary);
+}
+
+.accessibility-card h2 {
+    font-size: 23px;
+    margin-bottom: 20px;
+    color: var(--text-primary);
+}
+
+.setting-option {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    padding: 18px 0;
+    border-bottom: 1px solid var(--row-border, #dddddd);
+}
+
+.setting-option h3 {
+    font-size: 18px;
+    margin-bottom: 5px;
+    color: var(--text-primary);
+}
+
+.setting-option p {
+    margin: 0;
+    color: var(--text-secondary, #555555);
+}
+
+.setting-option input {
+    width: 24px;
+    height: 24px;
+    cursor: pointer;
+    flex-shrink: 0;
+    accent-color: var(--coral-accent, #087c45);
+}
+
+.save-btn,
+.voice-btn,
+.stop-btn {
+    padding: 14px 22px;
+    border: none;
+    border-radius: 7px;
+    font-size: 17px;
+    font-weight: bold;
+    cursor: pointer;
+    margin: 10px 5px 0 0;
+    min-height: 48px;
+    transition: background-color 0.2s ease, opacity 0.2s ease;
+}
+
+.save-btn {
+    background: var(--green-accent, #087c45);
+    color: #ffffff;
+}
+
+.voice-btn {
+    background: var(--blue-accent, #155eef);
+    color: #ffffff;
+}
+
+.stop-btn {
+    background: var(--red-accent, #b42318);
+    color: #ffffff;
+}
+
+.save-btn:hover,
+.voice-btn:hover,
+.stop-btn:hover {
+    opacity: 0.85;
+}
+
+.emergency-card li {
+    font-size: 19px;
+    margin: 12px 0;
+    color: var(--text-primary);
+}
+
+/* Voice commands */
+
+.voice-commands {
+    margin-top: 20px;
+    padding: 15px;
+    border: 1px solid var(--border-subtle, #dddddd);
+    border-radius: 8px;
+    background: var(--row-border, #f9f9f9);
+    color: var(--text-primary);
+}
+
+.voice-commands h3 {
+    font-size: 18px;
+    margin-bottom: 8px;
+    color: var(--text-primary);
+}
+
+.voice-commands p {
+    color: var(--text-secondary);
+}
+
+.voice-commands input {
+    padding: 10px;
+    font-size: 16px;
+    border: 1px solid var(--border-subtle, #cccccc);
+    border-radius: 6px;
+    margin-right: 8px;
+    min-width: 200px;
+    min-height: 44px;
+    background: var(--surface-bg, #ffffff);
+    color: var(--text-primary, #182026);
+}
+
+.voice-commands input::placeholder {
+    color: var(--text-muted);
+}
+
+.voice-commands button {
+    min-height: 44px;
+}
+
+/* Skip link for screen readers */
+
+.skip-link {
+    position: absolute;
+    top: -40px;
+    left: 0;
+    background: #000000;
+    color: #ffffff;
+    padding: 8px 16px;
+    z-index: 10000;
+    font-weight: bold;
+    text-decoration: none;
+    border-radius: 0 0 4px 0;
+}
+
+.skip-link:focus {
+    top: 0;
+}
+
+/* Keyboard accessibility */
+
+button:focus-visible,
+input:focus-visible,
+a:focus-visible,
+[tabindex]:focus-visible {
+    outline: 4px solid var(--coral-accent, #ffbf00);
+    outline-offset: 4px;
+}
+
+/* Tap targets meet accessibility requirements (min 44x44px) */
+
+button,
+[role="button"],
+a.btn,
+input[type="submit"],
+input[type="button"] {
+    min-height: 44px;
+    min-width: 44px;
+}
+
+/* Ensure interactive elements have adequate touch targets */
+
+.sidebar__link,
+.topbar__logout-btn,
+.notification-toggle {
+    min-height: 44px;
+    min-width: 44px;
+}
+
+/* Large text mode */
+
+body.large-text {
+    font-size: 20px;
+}
+
+body.large-text p,
+body.large-text label,
+body.large-text li,
+body.large-text a {
+    font-size: 20px;
+}
+
+body.large-text h1 {
+    font-size: 38px;
+}
+
+body.large-text h2 {
+    font-size: 29px;
+}
+
+/* Large text mode - comprehensive */
+
+body.large-text .sidebar__label,
+body.large-text .topbar__title,
+body.large-text .topbar__subtitle {
+    font-size: 16px;
+}
+
+body.large-text button,
+body.large-text input,
+body.large-text select,
+body.large-text textarea {
+    font-size: 18px;
+}
+
+body.large-text .notification-card__title,
+body.large-text .notification-card__message {
+    font-size: 16px;
+}
+
+/* Mobile responsive design */
+
+@media (max-width: 600px) {
+    .accessibility-container {
+        padding: 12px;
+    }
+
+    .setting-option {
+        align-items: flex-start;
+    }
+
+    .accessibility-card {
+        padding: 18px;
+    }
+
+    .save-btn,
+    .voice-btn,
+    .stop-btn {
+        width: 100%;
+        margin: 8px 0;
+    }
+}

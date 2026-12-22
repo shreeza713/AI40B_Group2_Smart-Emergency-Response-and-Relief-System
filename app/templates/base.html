@@ -1,31 +1,90 @@
 <!DOCTYPE html>
-<html lang="{{ current_lang|default('en') }}">
+<html
+  lang="{{ current_lang|default('en') }}"
+  data-theme="{{ theme_preference or 'light' }}"
+  data-theme-mode="{{ theme_preference or 'light' }}"
+  data-font="{{ font_scale or 'normal' }}"
+  data-reduce-motion="{{ 'true' if reduce_motion else 'false' }}"
+  data-auth="{{ '1' if is_authenticated else '0' }}"
+>
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
   <title>{% block title %}{{ app_name }}{% endblock %}</title>
+
+  {% include "components/theme_boot.html" %}
+
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
   <link rel="stylesheet" href="{{ url_for('static', filename='css/sidepanel.css') }}" />
   <link rel="stylesheet" href="{{ url_for('static', filename='css/header.css') }}" />
+
+  <!-- Accessibility CSS -->
+  <link rel="stylesheet"
+        href="{{ url_for('static', filename='css/accessibility.css') }}">
+
   {% block styles %}{% endblock %}
 </head>
-<body>
-  <div class="layout">
-    {% include "components/sidebar.html" %}
 
-    <div class="workspace">
-      {% set header_title %}{% block header_title %}{{ app_name }}{% endblock %}{% endset %}
-      {% set header_subtitle %}{% block header_subtitle %}{{ t('topbar.default_subtitle') }} · {{ region }}{% endblock %}{% endset %}
-      {% include "components/topbar.html" %}
+<body class="
+    {% if session.get('large_text') %}large-text{% endif %}
+"
+     data-large-text="{{ 'true' if session.get('large_text') else 'false' }}">
 
-      <main class="content">
-        {% include "components/flash_messages.html" %}
-        {% block content %}{% endblock %}
-      </main>
+    <!-- Skip link for screen reader users -->
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+
+    <div class="layout">
+
+        {% include "components/sidebar.html" %}
+
+        <div class="workspace">
+
+            {% set header_title %}
+                {% block header_title %}{{ app_name }}{% endblock %}
+            {% endset %}
+
+            {% set header_subtitle %}
+                {% block header_subtitle %}
+                    Smart Emergency Response &amp; Relief System · {{ region }}
+                {% endblock %}
+            {% endset %}
+
+            {% include "components/topbar.html" %}
+
+            <main class="content" id="main-content" role="main" tabindex="-1">
+                {% if active_announcements %}
+                  <div class="site-announcements" role="status" aria-label="Site announcements">
+                    {% for notice in active_announcements %}
+                      <div class="site-announcement site-announcement--{{ notice.severity }}">
+                        <strong>{{ notice.title }}</strong>
+                        <span>{{ notice.message }}</span>
+                      </div>
+                    {% endfor %}
+                  </div>
+                {% endif %}
+                {% include "components/flash_messages.html" %}
+
+                {% block content %}{% endblock %}
+            </main>
+
+        </div>
+    </div>
+
+  <div class="confirm-modal" id="logout-confirm" hidden role="dialog" aria-modal="true" aria-labelledby="logout-confirm-title" aria-describedby="logout-confirm-desc">
+    <div class="confirm-modal__backdrop" data-logout-cancel></div>
+    <div class="confirm-modal__box">
+      <h2 class="confirm-modal__title" id="logout-confirm-title">Do you really want to sign out?</h2>
+      <p class="confirm-modal__text" id="logout-confirm-desc">You will need to sign in again to access your account.</p>
+      <div class="confirm-modal__actions">
+        <button type="button" class="confirm-modal__btn confirm-modal__btn--danger" id="logout-confirm-yes">Yes, sign out</button>
+        <button type="button" class="confirm-modal__btn confirm-modal__btn--ghost" id="logout-confirm-no">No, stay signed in</button>
+      </div>
     </div>
   </div>
 
   <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
   <script src="{{ url_for('static', filename='js/language.js') }}"></script>
   {% block scripts %}{% endblock %}
 </body>
