@@ -93,118 +93,6 @@
       </section>
     </div>
 
-<<<<<<< HEAD
-    {% if is_authenticated and not is_admin %}
-    <div class="user-menu">
-      <button
-        class="user-profile"
-        id="user-profile-toggle"
-        type="button"
-        aria-label="Open profile menu for {{ user_name }}"
-        aria-expanded="false"
-        aria-controls="user-profile-panel"
-      >
-        <span class="user-profile__avatar" aria-hidden="true">{{ user_initials }}</span>
-        <span class="user-profile__info">
-          <span class="user-profile__name">{{ user_name }}</span>
-          <span class="user-profile__role">{{ user_role }}</span>
-        </span>
-      </button>
-
-      <section
-        class="user-profile-panel"
-        id="user-profile-panel"
-        aria-labelledby="trusted-contact-heading"
-        hidden
-      >
-        <header class="user-profile-panel__header">
-          <h2 id="trusted-contact-heading">Trusted emergency contacts</h2>
-          <p>Saved only in this browser for this demo.</p>
-        </header>
-
-        <p
-          class="trusted-contact-status"
-          id="trusted-contact-status"
-          role="status"
-          aria-live="polite"
-        ></p>
-        <div
-          class="trusted-contact-list"
-          id="trusted-contact-list"
-          aria-live="polite"
-        ></div>
-        <p class="trusted-contact-empty" id="trusted-contact-empty" hidden>
-          No trusted contacts yet. Add someone you would want contacted in an emergency.
-        </p>
-
-        <form class="trusted-contact-form" id="trusted-contact-form">
-          <label for="trusted-contact-name">Name</label>
-          <input
-            id="trusted-contact-name"
-            name="name"
-            type="text"
-            maxlength="100"
-            autocomplete="name"
-            required
-          />
-
-          <label for="trusted-contact-phone">Phone</label>
-          <input
-            id="trusted-contact-phone"
-            name="phone"
-            type="tel"
-            maxlength="32"
-            autocomplete="tel"
-            required
-          />
-
-          <label for="trusted-contact-relationship">Relationship</label>
-          <input
-            id="trusted-contact-relationship"
-            name="relationship"
-            type="text"
-            maxlength="60"
-            placeholder="Family, friend, caregiver..."
-            required
-          />
-
-          <div class="trusted-contact-form__actions">
-            <button class="trusted-contact-save" id="trusted-contact-save" type="submit">
-              Add contact
-            </button>
-            <button
-              class="trusted-contact-cancel"
-              id="trusted-contact-cancel"
-              type="button"
-              hidden
-            >
-              Cancel edit
-            </button>
-          </div>
-        </form>
-      </section>
-    </div>
-    {% else %}
-    <div class="user-profile" aria-label="Current user profile">
-      <div class="user-profile__avatar" aria-hidden="true">{{ user_initials }}</div>
-      <div class="user-profile__info">
-        <span class="user-profile__name">{{ user_name }}</span>
-        <span class="user-profile__role">{{ user_role }}</span>
-      </div>
-    </div>
-    {% endif %}
-
-    {% if is_authenticated %}
-    <form
-      method="POST"
-      action="{{ url_for('admin.logout') if is_admin else url_for('auth.logout') }}"
-      class="topbar__logout-form"
-    >
-      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
-      <button type="submit" class="topbar__logout-btn">Logout</button>
-    </form>
-    {% endif %}
-=======
     <div class="profile-menu">
       <button
         class="user-profile"
@@ -230,13 +118,86 @@
         </svg>
       </button>
 
-      <div class="profile-dropdown" id="profile-dropdown" role="menu" hidden>
-        <a class="profile-dropdown__item" role="menuitem" href="{{ url_for('admin.profile') if is_admin else url_for('user.profile') }}">
+      <div
+        class="profile-dropdown{% if is_authenticated and not is_admin %} profile-dropdown--contacts{% endif %}"
+        id="profile-dropdown"
+        hidden
+      >
+        <a class="profile-dropdown__item" href="{{ url_for('admin.profile') if is_admin else url_for('user.profile') }}">
           Profile
         </a>
-        <a class="profile-dropdown__item" role="menuitem" href="{{ url_for('admin.settings') if is_admin else url_for('user.settings') }}">
+        <a class="profile-dropdown__item" href="{{ url_for('admin.settings') if is_admin else url_for('user.settings') }}">
           Settings
         </a>
+
+        {% if is_authenticated and not is_admin %}
+        <hr class="profile-dropdown__divider" />
+        <section class="trusted-contacts" aria-labelledby="trusted-contact-heading">
+          <h2 id="trusted-contact-heading">Trusted emergency contacts</h2>
+          <p class="trusted-contacts__note">Saved only in this browser for this demo.</p>
+
+          <p
+            class="trusted-contact-status"
+            id="trusted-contact-status"
+            role="status"
+            aria-live="polite"
+          ></p>
+          <div
+            class="trusted-contact-list"
+            id="trusted-contact-list"
+            aria-live="polite"
+          ></div>
+          <p class="trusted-contact-empty" id="trusted-contact-empty" hidden>
+            No trusted contacts yet. Add someone you would want contacted in an emergency.
+          </p>
+
+          <form class="trusted-contact-form" id="trusted-contact-form">
+            <label for="trusted-contact-name">Name</label>
+            <input
+              id="trusted-contact-name"
+              name="name"
+              type="text"
+              maxlength="100"
+              autocomplete="name"
+              required
+            />
+
+            <label for="trusted-contact-phone">Phone</label>
+            <input
+              id="trusted-contact-phone"
+              name="phone"
+              type="tel"
+              maxlength="32"
+              autocomplete="tel"
+              required
+            />
+
+            <label for="trusted-contact-relationship">Relationship</label>
+            <input
+              id="trusted-contact-relationship"
+              name="relationship"
+              type="text"
+              maxlength="60"
+              placeholder="Family, friend, caregiver..."
+              required
+            />
+
+            <div class="trusted-contact-form__actions">
+              <button class="trusted-contact-save" id="trusted-contact-save" type="submit">
+                Add contact
+              </button>
+              <button
+                class="trusted-contact-cancel"
+                id="trusted-contact-cancel"
+                type="button"
+                hidden
+              >
+                Cancel edit
+              </button>
+            </div>
+          </form>
+        </section>
+        {% endif %}
 
         {% if is_authenticated %}
         <hr class="profile-dropdown__divider" />
@@ -246,13 +207,12 @@
           class="profile-dropdown__logout-form"
         >
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
-          <button type="submit" class="profile-dropdown__item profile-dropdown__item--danger" role="menuitem">
+          <button type="submit" class="profile-dropdown__item profile-dropdown__item--danger">
             Sign Out
           </button>
         </form>
         {% endif %}
       </div>
     </div>
->>>>>>> f1be813f0f79492eb15f0040e023fe19c9f4065a
   </div>
 </header>

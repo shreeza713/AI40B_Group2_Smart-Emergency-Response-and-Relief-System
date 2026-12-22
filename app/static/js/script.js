@@ -29,22 +29,41 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-<<<<<<< HEAD
-  const profileToggle = document.getElementById("user-profile-toggle");
-  const profilePanel = document.getElementById("user-profile-panel");
+  const profileToggle = document.getElementById("profile-toggle");
+  const profileDropdown = document.getElementById("profile-dropdown");
+  if (profileToggle && profileDropdown) {
+    const closeProfileMenu = () => {
+      profileDropdown.hidden = true;
+      profileToggle.setAttribute("aria-expanded", "false");
+    };
+
+    profileToggle.addEventListener("click", (event) => {
+      event.stopPropagation();
+      const isExpanded = profileToggle.getAttribute("aria-expanded") === "true";
+      profileToggle.setAttribute("aria-expanded", String(!isExpanded));
+      profileDropdown.hidden = isExpanded;
+    });
+
+    document.addEventListener("click", (event) => {
+      if (!event.target.closest(".profile-menu")) {
+        closeProfileMenu();
+      }
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && !profileDropdown.hidden) {
+        closeProfileMenu();
+        profileToggle.focus();
+      }
+    });
+  }
+
   const contactList = document.getElementById("trusted-contact-list");
   const contactEmpty = document.getElementById("trusted-contact-empty");
   const contactStatus = document.getElementById("trusted-contact-status");
   const contactForm = document.getElementById("trusted-contact-form");
 
-  if (
-    profileToggle &&
-    profilePanel &&
-    contactList &&
-    contactEmpty &&
-    contactStatus &&
-    contactForm
-  ) {
+  if (contactList && contactEmpty && contactStatus && contactForm) {
     const storageKey = "responza.trustedEmergencyContacts.v1";
     const nameInput = document.getElementById("trusted-contact-name");
     const phoneInput = document.getElementById("trusted-contact-phone");
@@ -174,54 +193,6 @@ document.addEventListener("DOMContentLoaded", () => {
       renderContacts();
     }
 
-    const closeProfileMenu = () => {
-      profilePanel.hidden = true;
-      profileToggle.setAttribute("aria-expanded", "false");
-    };
-
-    profileToggle.addEventListener("click", () => {
-      const isExpanded = profileToggle.getAttribute("aria-expanded") === "true";
-      profileToggle.setAttribute("aria-expanded", String(!isExpanded));
-      profilePanel.hidden = isExpanded;
-    });
-
-    document.addEventListener("click", (event) => {
-      if (!event.target.closest(".user-menu")) {
-=======
-  const profileToggle = document.getElementById("profile-toggle");
-  const profileDropdown = document.getElementById("profile-dropdown");
-  if (profileToggle && profileDropdown) {
-    const closeProfileMenu = () => {
-      profileDropdown.hidden = true;
-      profileToggle.setAttribute("aria-expanded", "false");
-    };
-
-    profileToggle.addEventListener("click", (event) => {
-      event.stopPropagation();
-      const isExpanded = profileToggle.getAttribute("aria-expanded") === "true";
-      profileToggle.setAttribute("aria-expanded", String(!isExpanded));
-      profileDropdown.hidden = isExpanded;
-    });
-
-    document.addEventListener("click", (event) => {
-      if (!event.target.closest(".profile-menu")) {
->>>>>>> f1be813f0f79492eb15f0040e023fe19c9f4065a
-        closeProfileMenu();
-      }
-    });
-
-    document.addEventListener("keydown", (event) => {
-<<<<<<< HEAD
-      if (event.key === "Escape" && !profilePanel.hidden) {
-=======
-      if (event.key === "Escape" && !profileDropdown.hidden) {
->>>>>>> f1be813f0f79492eb15f0040e023fe19c9f4065a
-        closeProfileMenu();
-        profileToggle.focus();
-      }
-    });
-<<<<<<< HEAD
-
     contactForm.addEventListener("submit", (event) => {
       event.preventDefault();
       const contact = {
@@ -249,9 +220,6 @@ document.addEventListener("DOMContentLoaded", () => {
       resetContactForm();
       setStatus("Contact edit cancelled.");
     });
-
-=======
->>>>>>> f1be813f0f79492eb15f0040e023fe19c9f4065a
   }
 
   // Immediately update "Allowed" / "Off" text when toggling consent checkboxes
