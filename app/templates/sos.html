@@ -1,14 +1,14 @@
 {% extends "base.html" %}
 
-{% block title %}{{ app_name }} — Send an SOS{% endblock %}
-{% block header_title %}Report incident{% endblock %}
+{% block title %}{{ app_name }} — {{ t('pages.sos_heading') }}{% endblock %}
+{% block header_title %}{{ t('pages.sos_header') }}{% endblock %}
 {% block header_subtitle %}SOS alert · {{ region }}{% endblock %}
 
 {% block content %}
-  <a class="back-link" href="{{ url_for('report.index') }}">&larr; Back to Report</a>
+  <a class="back-link" href="{{ url_for('report.index') }}">&larr; {{ t('common.back') }}</a>
   <div class="section-heading">
-    <h2>Send an SOS</h2>
-    <p>Choose the emergency type, then send by tap, voice or silently.</p>
+    <h2 data-i18n-en="{{ translate('pages.sos_heading', 'en') }}" data-i18n-ne="{{ translate('pages.sos_heading', 'ne') }}">{{ t('pages.sos_heading') }}</h2>
+    <p data-i18n-en="{{ translate('pages.sos_sub', 'en') }}" data-i18n-ne="{{ translate('pages.sos_sub', 'ne') }}">{{ t('pages.sos_sub') }}</p>
   </div>
 
   <form method="POST" action="{{ url_for('report.sos') }}" class="sos-layout">
