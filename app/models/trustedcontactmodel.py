@@ -39,10 +39,19 @@ class TrustedContactModel:
             connection.close()
 
     @staticmethod
-    def _clean_contact(name: str, phone: str, relationship: str) -> tuple[str, str, str]:
-        clean_name = (name or "").strip()
-        clean_phone = (phone or "").strip()
-        clean_relationship = (relationship or "").strip()
+    def _clean_contact(
+        name: str,
+        phone: str,
+        relationship: str,
+    ) -> tuple[str, str, str]:
+        if not all(
+            isinstance(value, str) for value in (name, phone, relationship)
+        ):
+            raise ValueError("Name, phone, and relationship must be text.")
+
+        clean_name = name.strip()
+        clean_phone = phone.strip()
+        clean_relationship = relationship.strip()
 
         if not clean_name or not clean_phone or not clean_relationship:
             raise ValueError("Name, phone, and relationship are required.")
@@ -63,7 +72,7 @@ class TrustedContactModel:
             with connection.cursor() as cursor:
                 cursor.execute(
                     """
-                    SELECT id, user_id, name, phone, relationship,
+                    SELECT id, name, phone, relationship,
                            created_at, updated_at
                     FROM trusted_emergency_contacts
                     WHERE user_id = %s
@@ -135,8 +144,18 @@ class TrustedContactModel:
                         user_id,
                     ),
                 )
+                if updated == 0:
+                    cursor.execute(
+                        """
+                        SELECT id
+                        FROM trusted_emergency_contacts
+                        WHERE id = %s AND user_id = %s
+                        """,
+                        (contact_id, user_id),
+                    )
+                    updated = cursor.fetchone() is not None
             connection.commit()
-            return updated > 0
+            return bool(updated)
         except Exception:
             connection.rollback()
             raise
