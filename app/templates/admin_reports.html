@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}{{ app_name }} — Admin Reports{% endblock %}
+{% block title %}{{ app_name }} | Admin Reports{% endblock %}
 {% block header_title %}Emergency Report Control{% endblock %}
 {% block header_subtitle %}Admin-only control of all emergency reports · {{ region }}{% endblock %}
 
@@ -8,7 +8,7 @@
   <div class="admin-top-row">
     <div class="section-heading" style="margin-bottom: 0;">
       <h2>Emergency reports</h2>
-      <p>Change the status, add assigned resources, or delete a report. Only administrators see this page.</p>
+      <p>Reports are checked for urgency keywords and spam or false wording. Genuine reports are listed first; suspected reports are flagged and sorted last.</p>
     </div>
     <div class="action-bar">
       <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline">Back to Admin panel</a>
@@ -27,11 +27,15 @@
     </div>
     <div class="metric-card accent-coral">
       <div class="metric-value">{{ critical_reports }}</div>
-      <div class="metric-label">Active critical reports</div>
+      <div class="metric-label">Active critical (genuine)</div>
     </div>
-    <div class="metric-card accent-green">
-      <div class="metric-value">{{ reports|length }}</div>
-      <div class="metric-label">Reports shown</div>
+    <div class="metric-card accent-amber">
+      <div class="metric-value">{{ suspected_reports }}</div>
+      <div class="metric-label">Suspected spam or false</div>
+    </div>
+    <div class="metric-card accent-blue">
+      <div class="metric-value">{{ urgent_reports }}</div>
+      <div class="metric-label">Urgent language</div>
     </div>
   </section>
 
@@ -80,8 +84,8 @@
 
   <section class="panel">
     <div class="panel-header">
-      <span class="panel-title">Reports ({{ reports|length }})</span>
-      <span class="panel-link">Admin only</span>
+      <span class="panel-title">Priority queue ({{ reports|length }})</span>
+      <span class="panel-link">Genuine reports first</span>
     </div>
     {% if reports %}
       <div class="admin-table-wrap">
@@ -90,7 +94,8 @@
             <tr>
               <th>Report</th>
               <th>Reporter</th>
-              <th>Severity</th>
+              <th>Severity and override</th>
+              <th>Automated checks</th>
               <th>Status and resources</th>
               <th>Actions</th>
             </tr>
@@ -108,9 +113,65 @@
                   <div class="admin-table-sub">{{ r.reporter_email or 'No email' }}</div>
                 </td>
                 <td>
-                  <span class="pill {{ 'pill-red' if r.severity == 'Critical' else ('pill-amber' if r.severity == 'High' else 'pill-cream') }}">
-                    {{ r.severity }}
-                  </span>
+                  <div class="analysis-badges">
+                    <span class="pill {{ 'pill-red' if r.effective_severity == 'Critical' else ('pill-amber' if r.effective_severity == 'High' else ('pill-cream' if r.effective_severity == 'Medium' else 'pill-green')) }}">
+                      Final: {{ r.effective_severity }}
+                    </span>
+                    {% if r.is_overridden %}
+                      <span class="pill pill-green">Override</span>
+                    {% endif %}
+                    {% if r.escalated %}
+                      <span class="pill pill-red">Escalated</span>
+                    {% endif %}
+                  </div>
+                  <div class="admin-table-sub">
+                    Auto: {{ r.auto_severity }} ({{ r.confidence }}% confidence)
+                    {% if r.auto_severity != r.severity %}
+                      · Reported: {{ r.severity }}
+                    {% endif %}
+                  </div>
+                  {% if r.is_overridden %}
+                    <div class="admin-table-sub">Override by {{ r.override_by }}</div>
+                  {% endif %}
+                  <form method="post" action="{{ url_for('admin_reports.override_severity', report_id=r.id) }}" class="admin-inline-form" style="margin-top: 6px;">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                    <input type="hidden" name="next" value="{{ request.full_path }}" />
+                    <select name="severity" aria-label="Severity override for {{ r.reference_id }}">
+                      <option value="auto" {% if not r.is_overridden %}selected{% endif %}>Auto ({{ r.auto_severity }})</option>
+                      {% for level in severity_levels %}
+                        <option value="{{ level }}" {% if r.override_severity == level %}selected{% endif %}>{{ level }}</option>
+                      {% endfor %}
+                    </select>
+                    <button type="submit" class="btn btn-navy">Save</button>
+                  </form>
+                </td>
+                <td>
+                  <div class="analysis-badges">
+                    {% if r.is_urgent %}
+                      <span class="pill pill-amber">Urgent language</span>
+                    {% endif %}
+                    {% if r.is_false %}
+                      <span class="pill pill-red">Suspected false report</span>
+                    {% elif r.is_spam %}
+                      <span class="pill pill-red">Suspected spam</span>
+                    {% else %}
+                      <span class="pill pill-green">Passed checks</span>
+                    {% endif %}
+                    {% if r.is_duplicate %}
+                      <span class="pill pill-amber">Duplicate of {{ r.duplicate_of }}</span>
+                    {% endif %}
+                  </div>
+                  <div class="admin-table-sub">Urgency score: {{ r.urgency_score }} ({{ r.urgency_label }})</div>
+                  {% if r.escalated %}
+                    <div class="admin-table-sub">Escalated from urgent language</div>
+                  {% endif %}
+                  {% if r.flags %}
+                    <ul class="analysis-reasons">
+                      {% for flag in r.flags %}
+                        <li>{{ flag.reason }}</li>
+                      {% endfor %}
+                    </ul>
+                  {% endif %}
                 </td>
                 <td>
                   <form method="post" action="{{ url_for('admin_reports.update', report_id=r.id) }}" class="admin-inline-form">
@@ -132,15 +193,18 @@
                   </form>
                 </td>
                 <td>
-                  <form
-                    method="post"
-                    action="{{ url_for('admin_reports.delete', report_id=r.id) }}"
-                    data-admin-confirm="Delete report {{ r.reference_id }}? This cannot be undone."
-                  >
-                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
-                    <input type="hidden" name="next" value="{{ request.full_path }}" />
-                    <button type="submit" class="btn btn-danger-outline">Delete</button>
-                  </form>
+                  <div class="admin-actions">
+                    <a href="{{ url_for('admin_reports.edit', report_id=r.id, next=request.full_path) }}" class="btn btn-outline">Edit</a>
+                    <form
+                      method="post"
+                      action="{{ url_for('admin_reports.delete', report_id=r.id) }}"
+                      data-admin-confirm="Delete report {{ r.reference_id }}? This cannot be undone."
+                    >
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                      <input type="hidden" name="next" value="{{ request.full_path }}" />
+                      <button type="submit" class="btn btn-danger-outline">Delete</button>
+                    </form>
+                  </div>
                 </td>
               </tr>
             {% endfor %}
