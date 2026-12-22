@@ -49,8 +49,11 @@ def create_app(testing: bool = False) -> Flask:
         app.config["WTF_CSRF_ENABLED"] = False
     else:
         from app.models.announcementmodel import AnnouncementModel
+        from app.models.donationmodel import DonationModel
         from app.models.emergency_report import EmergencyReport
+        from app.models.feedbackmodel import FeedbackModel
         from app.models.notificationmodel import NotificationModel
+        from app.models.role import RoleModel
         from app.models.trustedcontactmodel import TrustedContactModel
         from app.models.volunteerprofilemodel import VolunteerProfileModel
         from app.models.user import User
@@ -61,11 +64,14 @@ def create_app(testing: bool = False) -> Flask:
         with app.app_context():
             ensure_database()
             User.ensure_schema()
+            RoleModel.ensure_schema()
             EmergencyReport.ensure_schema()
             NotificationModel.ensure_schema()
             AnnouncementModel.ensure_schema()
             TrustedContactModel.ensure_schema()
             VolunteerProfileModel.ensure_schema()
+            DonationModel.ensure_schema()
+            FeedbackModel.ensure_schema()
 
     # Ensure the predefined administrator account exists (idempotent).
     try:
@@ -184,8 +190,12 @@ def create_app(testing: bool = False) -> Flask:
         font_scale = "normal"
         reduce_motion = False
         user_photo_url = None
+        account_role = "admin" if is_admin else ("user" if is_authenticated else "")
+        user_role_keys = []
+        user_role_features = []
         if is_authenticated:
             try:
+                from app.models.role import RoleModel
                 from app.models.user import User
 
                 account = User.find_by_id(session.get("user_id"))
@@ -204,8 +214,31 @@ def create_app(testing: bool = False) -> Flask:
                         )
                     if account.get("full_name"):
                         user_name = account["full_name"]
+                    account_role = (account.get("role") or account_role or "user").lower()
+                    try:
+                        user_role_keys = RoleModel.get_user_roles(
+                            account.get("id"), account_role
+                        )
+                        user_role_features = RoleModel.features_for(
+                            account_role, user_role_keys
+                        )
+                        if not is_admin:
+                            labels = RoleModel.get_role_labels(user_role_keys)
+                            if labels:
+                                display_role = ", ".join(labels[:2])
+                                if len(labels) > 2:
+                                    display_role += f" +{len(labels) - 2}"
+                    except Exception:
+                        app.logger.debug("Could not load user roles")
+                        user_role_keys = ["public"] if not is_admin else []
+                        user_role_features = RoleModel.features_for(account_role, user_role_keys)
             except Exception:
                 app.logger.debug("Could not load account preferences")
+
+        user_feature_keys = {feature["key"] for feature in user_role_features}
+
+        def has_feature(feature_key: str) -> bool:
+            return feature_key in user_feature_keys
 
         active_announcements = []
         if is_authenticated:
@@ -237,6 +270,11 @@ def create_app(testing: bool = False) -> Flask:
             
             "is_authenticated": is_authenticated,
             "is_admin": is_admin,
+            "account_role": account_role,
+            "user_role_keys": user_role_keys,
+            "user_role_features": user_role_features,
+            "user_feature_keys": user_feature_keys,
+            "has_feature": has_feature,
         }
 
     @app.after_request

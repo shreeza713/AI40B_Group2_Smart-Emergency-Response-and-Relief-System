@@ -15,9 +15,11 @@ from app.routes.base import RouteGroup
 from app.routes.dashboard import dashboard_bp
 from app.routes.guides import guides_bp
 from app.routes.incidents import incidents_bp
+from app.routes.inventory import inventory_bp
 from app.routes.map import map_bp
 from app.routes.offlinereport import offline_report_bp
 from app.routes.report import report_bp
+from app.routes.roles import roles_bp
 from app.routes.security import security_bp
 from app.routes.tracking import tracking_bp
 from app.routes.trustedcontacts import trusted_contacts_bp
@@ -34,6 +36,7 @@ ALL_BLUEPRINTS = [
     offline_report_bp,
     map_bp,
     incidents_bp,
+    inventory_bp,
     alerts_bp,
     admin_bp,
     admin_users_bp,
@@ -47,5 +50,6 @@ ALL_BLUEPRINTS = [
     responders_bp,
     accessibility_bp,
     victim_location_bp,
+    roles_bp,
     user_bp,
 ]

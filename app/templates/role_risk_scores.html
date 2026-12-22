@@ -1,0 +1,237 @@
+{% extends base_template | default("base.html") %}
+
+{% block title %}{{ app_name }} — Predictive Risk Scores{% endblock %}
+{% block header_title %}Predictive Risk Scores{% endblock %}
+{% block header_subtitle %}Regional disaster risk from incident history and live weather · Story 8.5 · {{ region }}{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/predictive-risk.css') }}" />
+{% endblock %}
+
+{% block content %}
+<div class="risk-page">
+
+  <section class="risk-hero" aria-labelledby="risk-title">
+    <div class="risk-hero__body">
+      <span class="risk-hero__eyebrow">Relief Planner · Story 8.5</span>
+      <h2 class="risk-hero__title" id="risk-title">See where a disaster may hit next</h2>
+      <p class="risk-hero__text">
+        Each score combines historical incident data with live weather data.
+        Use it to pre-position resources before a disaster occurs.
+      </p>
+    </div>
+    <div class="risk-hero__meta">
+      <span class="risk-live">
+        <span class="risk-live__dot" aria-hidden="true"></span>
+        Auto-updates as new data arrives
+      </span>
+      <span class="risk-updated" id="risk-updated" data-updated="{{ updated_at }}">
+        Last updated: {{ updated_at }}
+      </span>
+    </div>
+  </section>
+
+  <section class="risk-stats" aria-label="Risk summary">
+    <article class="risk-stat risk-stat--top">
+      <span class="risk-stat__label">Highest risk region</span>
+      <span class="risk-stat__value risk-stat__value--text">{{ top_region.name if top_region else "—" }}</span>
+      <span class="risk-stat__hint">Score {{ top_region.score if top_region else 0 }} / 100</span>
+    </article>
+    <article class="risk-stat risk-stat--avg">
+      <span class="risk-stat__label">Average risk score</span>
+      <span class="risk-stat__value">{{ average_score }}</span>
+      <span class="risk-stat__hint">Across {{ regions|length }} regions</span>
+    </article>
+    <article class="risk-stat risk-stat--high">
+      <span class="risk-stat__label">High risk regions</span>
+      <span class="risk-stat__value">{{ high_regions|length }}</span>
+      <span class="risk-stat__hint">Need action now</span>
+    </article>
+    <article class="risk-stat risk-stat--weather">
+      <span class="risk-stat__label">Weather data</span>
+      <span class="risk-stat__value risk-stat__value--text">{{ "Live feed" if weather_is_live else "Offline" }}</span>
+      <span class="risk-stat__hint">{{ "Open-Meteo live weather" if weather_is_live else "Score uses incident history only" }}</span>
+    </article>
+  </section>
+
+  <div class="risk-grid">
+
+    <section class="risk-card risk-map-card" aria-labelledby="risk-map-title">
+      <div class="risk-card__head">
+        <div>
+          <h3 class="risk-card__title" id="risk-map-title">Regional risk map</h3>
+          <p class="risk-card__sub">Select a region on the map to see its details.</p>
+        </div>
+        <ul class="risk-legend" aria-label="Risk level legend">
+          <li><span class="risk-dot risk-dot--high"></span>High</li>
+          <li><span class="risk-dot risk-dot--medium"></span>Medium</li>
+          <li><span class="risk-dot risk-dot--low"></span>Low</li>
+        </ul>
+      </div>
+
+      <div class="risk-map-wrap">
+        <svg class="risk-map" viewBox="0 0 400 240" role="img" aria-label="Map of regional risk scores across Nepal">
+          <defs>
+            <pattern id="risk-grid-pattern" width="20" height="20" patternUnits="userSpaceOnUse">
+              <path d="M 20 0 L 0 0 0 20" fill="none" stroke="currentColor" stroke-width="0.4" opacity="0.18" />
+            </pattern>
+          </defs>
+          <rect x="0" y="0" width="400" height="240" fill="url(#risk-grid-pattern)" />
+          <path
+            class="risk-map__outline"
+            d="M 40 96 L 78 66 L 128 54 L 178 44 L 236 40 L 286 54 L 326 76 L 350 112 L 342 154 L 318 184 L 280 200 L 242 190 L 206 174 L 172 168 L 136 158 L 98 146 L 64 126 Z"
+          />
+          {% for item in regions %}
+          <a
+            class="risk-pin risk-pin--{{ item.level|lower }}"
+            href="#region-{{ item.key }}"
+            data-region="{{ item.key }}"
+            aria-label="{{ item.name }}: {{ item.score }} out of 100, {{ item.level }} risk"
+          >
+            <circle class="risk-pin__halo" cx="{{ item.x }}" cy="{{ item.y }}" r="{{ 12 + (item.score / 100) * 14 }}"></circle>
+            <circle class="risk-pin__core" cx="{{ item.x }}" cy="{{ item.y }}" r="7"></circle>
+            <text class="risk-pin__score" x="{{ item.x }}" y="{{ item.y + 3.5 }}" text-anchor="middle">{{ item.score }}</text>
+            <text class="risk-pin__name" x="{{ item.x }}" y="{{ item.y + 26 }}" text-anchor="middle">{{ item.name }}</text>
+          </a>
+          {% endfor %}
+        </svg>
+      </div>
+
+      <div class="risk-map-note">
+        <span>Score = historical incidents (up to 60) + live weather (up to 40).</span>
+        <span>Map points use public region centers.</span>
+      </div>
+    </section>
+
+    <aside class="risk-side">
+
+      <section class="risk-card" aria-labelledby="risk-rank-title">
+        <div class="risk-card__head">
+          <div>
+            <h3 class="risk-card__title" id="risk-rank-title">Risk by region</h3>
+            <p class="risk-card__sub">Highest score first.</p>
+          </div>
+        </div>
+        <ul class="risk-rank-list">
+          {% for item in regions %}
+          <li class="risk-rank-item">
+            <div class="risk-rank-item__top">
+              <a class="risk-rank-item__name" href="#region-{{ item.key }}">{{ item.name }}</a>
+              <span class="risk-badge risk-badge--{{ item.level|lower }}">{{ item.score }}</span>
+            </div>
+            <div class="risk-bar" role="presentation">
+              <span class="risk-bar__fill risk-bar__fill--{{ item.level|lower }}" style="width: {{ item.score }}%"></span>
+            </div>
+            <div class="risk-rank-item__meta">
+              <span>{{ item.level }} risk</span>
+              <span>{{ item.incidents }} incident{{ "" if item.incidents == 1 else "s" }} · {{ item.weather_label }}</span>
+            </div>
+          </li>
+          {% else %}
+          <li class="risk-empty">No regions are available right now.</li>
+          {% endfor %}
+        </ul>
+      </section>
+
+      <section class="risk-card risk-preport" aria-labelledby="risk-prep-title">
+        <div class="risk-card__head">
+          <div>
+            <h3 class="risk-card__title" id="risk-prep-title">Pre-position resources</h3>
+            <p class="risk-card__sub">Move stock before the disaster occurs.</p>
+          </div>
+        </div>
+        <div class="risk-prep-body">
+          {% if high_regions or medium_regions %}
+            {% for item in high_regions %}
+            <div class="risk-prep-row risk-prep-row--high">
+              <strong>{{ item.name }}</strong>
+              <span>{{ item.resources|join(", ") }}</span>
+            </div>
+            {% endfor %}
+            {% for item in medium_regions %}
+            <div class="risk-prep-row risk-prep-row--medium">
+              <strong>{{ item.name }}</strong>
+              <span>{{ item.resources|join(", ") }}</span>
+            </div>
+            {% endfor %}
+          {% else %}
+            <p class="risk-empty">No high or medium risk regions. Keep normal stock levels.</p>
+          {% endif %}
+        </div>
+      </section>
+
+    </aside>
+
+  </div>
+
+  <section class="risk-card" aria-labelledby="risk-table-title">
+    <div class="risk-card__head">
+      <div>
+        <h3 class="risk-card__title" id="risk-table-title">Score details and actions</h3>
+        <p class="risk-card__sub">How each score is built and what to do next.</p>
+      </div>
+    </div>
+    <div class="risk-table-wrap">
+      <table class="risk-table">
+        <thead>
+          <tr>
+            <th>Region</th>
+            <th>Historical incidents</th>
+            <th>Live weather</th>
+            <th>Score</th>
+            <th>Risk level</th>
+            <th>Recommended action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in regions %}
+          <tr id="region-{{ item.key }}">
+            <td><span class="risk-table__strong">{{ item.name }}</span></td>
+            <td>
+              <span class="risk-table__strong">{{ item.incidents }}</span>
+              <span class="risk-table__muted">reports · +{{ item.historical_score }} pts</span>
+            </td>
+            <td>
+              <span class="risk-table__strong">{{ item.weather_label }}</span>
+              <span class="risk-table__muted">{{ item.rain }} mm rain · {{ item.wind }} km/h wind · +{{ item.weather_score }} pts</span>
+            </td>
+            <td><span class="risk-badge risk-badge--{{ item.level|lower }}">{{ item.score }}</span></td>
+            <td><span class="risk-badge risk-badge--{{ item.level|lower }}">{{ item.level }}</span></td>
+            <td><span class="risk-table__action">{{ item.action }}</span></td>
+          </tr>
+          {% else %}
+          <tr><td colspan="6" class="risk-empty">No risk data is available right now.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <p class="risk-disclaimer">
+    This score is a planning guide only. It uses saved emergency reports and a live weather snapshot.
+    Always follow official alerts and instructions from local authorities.
+  </p>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  (function () {
+    var stamp = document.getElementById("risk-updated");
+    var reduceMotion = document.documentElement.getAttribute("data-reduce-motion") === "true";
+    if (reduceMotion) {
+      return;
+    }
+    // Refresh the page as new incident and weather data arrives.
+    window.setInterval(function () {
+      if (!document.hidden) {
+        window.location.reload();
+      }
+    }, 120000);
+    if (stamp) {
+      stamp.setAttribute("title", "This page refreshes every 2 minutes.");
+    }
+  })();
+</script>
+{% endblock %}

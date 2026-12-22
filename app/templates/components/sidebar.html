@@ -71,6 +71,110 @@
       </li>
 
       <li class="sidebar__item">
+        <a href="{{ url_for('roles.workspace') }}" class="sidebar__link{% if active_nav == 'workspace' %} is-active{% endif %}"{% if active_nav == 'workspace' %} aria-current="page"{% endif %}>
+          <svg class="sidebar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M12 1v3M12 20v3M4.22 4.22l2.12 2.12M17.66 17.66l2.12 2.12M1 12h3M20 12h3M4.22 19.78l2.12-2.12M17.66 6.34l2.12-2.12"></path>
+          </svg>
+          <span class="sidebar__label">My Features</span>
+        </a>
+      </li>
+
+      {% if has_feature('volunteer_registration') %}
+      <li class="sidebar__item">
+        <a href="{{ url_for('user.volunteer_registration') }}" class="sidebar__link{% if active_nav == 'volunteer' %} is-active{% endif %}">
+          <svg class="sidebar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+          </svg>
+          <span class="sidebar__label">Volunteer</span>
+        </a>
+      </li>
+      {% endif %}
+
+      {% if has_feature('shelters') %}
+      <li class="sidebar__item">
+        <a href="{{ url_for('roles.shelters') }}" class="sidebar__link{% if active_nav == 'shelters' %} is-active{% endif %}">
+          <svg class="sidebar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+            <polyline points="9 22 9 12 15 12 15 22"></polyline>
+          </svg>
+          <span class="sidebar__label">Shelters</span>
+        </a>
+      </li>
+      {% endif %}
+
+      {% if has_feature('donations') %}
+      <li class="sidebar__item">
+        <a href="{{ url_for('roles.donations') }}" class="sidebar__link{% if active_nav == 'donations' %} is-active{% endif %}">
+          <svg class="sidebar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+          </svg>
+          <span class="sidebar__label">Donations</span>
+        </a>
+      </li>
+      {% endif %}
+
+      {% if has_feature('feedback') %}
+      <li class="sidebar__item">
+        <a href="{{ url_for('roles.feedback') }}" class="sidebar__link{% if active_nav == 'feedback' %} is-active{% endif %}">
+          <svg class="sidebar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+          </svg>
+          <span class="sidebar__label">Feedback</span>
+        </a>
+      </li>
+      {% endif %}
+
+      {% if has_feature('inventory') %}
+      <li class="sidebar__item">
+        <a href="{{ url_for('inventory.index') }}" class="sidebar__link{% if active_nav == 'inventory' %} is-active{% endif %}">
+          <svg class="sidebar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+          </svg>
+          <span class="sidebar__label">Inventory</span>
+        </a>
+      </li>
+      {% endif %}
+
+      {% if has_feature('responder_tasks') %}
+      <li class="sidebar__item">
+        <a href="{{ url_for('roles.assignments') }}" class="sidebar__link{% if active_nav == 'assignments' %} is-active{% endif %}">
+          <svg class="sidebar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 11l3 3L22 4"></path>
+            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+          </svg>
+          <span class="sidebar__label">Assignments</span>
+        </a>
+      </li>
+      {% endif %}
+
+      {% if has_feature('predictive_risk') %}
+      <li class="sidebar__item">
+        <a href="{{ url_for('roles.risk_scores') }}" class="sidebar__link{% if active_nav == 'risk_scores' %} is-active{% endif %}"{% if active_nav == 'risk_scores' %} aria-current="page"{% endif %}>
+          <svg class="sidebar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+            <line x1="12" y1="9" x2="12" y2="13"></line>
+            <line x1="12" y1="17" x2="12.01" y2="17"></line>
+          </svg>
+          <span class="sidebar__label">Risk Scores</span>
+        </a>
+      </li>
+      {% endif %}
+
+      {% if has_feature('analytics_export') %}
+      <li class="sidebar__item">
+        <a href="{{ url_for('roles.analytics') }}" class="sidebar__link{% if active_nav == 'analytics' %} is-active{% endif %}">
+          <svg class="sidebar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="20" x2="18" y2="10"></line>
+            <line x1="12" y1="20" x2="12" y2="4"></line>
+            <line x1="6" y1="20" x2="6" y2="14"></line>
+          </svg>
+          <span class="sidebar__label">Analytics</span>
+        </a>
+      </li>
+      {% endif %}
+
+      <li class="sidebar__item">
         <a href="{{ url_for('guides.index') }}" class="sidebar__link{% if active_nav == 'guides' %} is-active{% endif %}"{% if active_nav == 'guides' %} aria-current="page"{% endif %}>
           <svg class="sidebar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>

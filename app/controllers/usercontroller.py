@@ -5,6 +5,7 @@ from functools import wraps
 from flask import current_app, flash, redirect, render_template, request, session, url_for
 from werkzeug.utils import secure_filename
 
+from app.models.role import RoleModel
 from app.models.user import User
 from app.models.volunteerprofilemodel import (
     VOLUNTEER_SKILL_OPTIONS,
@@ -54,8 +55,9 @@ def render_profile_page(force_admin_layout: bool = False):
     role = (user.get("role") or "user").lower()
     is_admin = role == "admin"
 
-    # The app has a single shared layout, so both roles use base.html.
-    base_template = "base.html"
+    # The admin portal uses its own layout and sidebar.
+    base_template = "admin_base.html" if is_admin else "base.html"
+    role_keys = RoleModel.get_user_roles(user.get("id"), role)
 
     return render_template(
         "account/profile.html",
@@ -67,6 +69,9 @@ def render_profile_page(force_admin_layout: bool = False):
         is_authenticated=bool(session.get("user_id")),
         is_admin=is_admin,
         base_template=base_template,
+        role_keys=role_keys,
+        role_labels=RoleModel.get_role_labels(role_keys),
+        role_catalog=RoleModel.get_role_catalog(),
     )
 
 
@@ -160,6 +165,8 @@ def handle_profile_update(form_data, redirect_endpoint: str = "user.profile"):
         department=department,
     )
 
+    _save_roles_from_form(form_data, user_id, (current_user.get("role") or "user").lower())
+
     if new_photo:
         User.update_profile_photo(user_id, new_photo)
         if old_photo and old_photo != new_photo:
@@ -176,11 +183,27 @@ def handle_profile_update(form_data, redirect_endpoint: str = "user.profile"):
     )
     return redirect(url_for(redirect_endpoint))
 
+def _save_roles_from_form(form_data, user_id, account_role: str = "user"):
+    """Save selected role checkboxes when a profile or settings form is posted."""
+    if account_role == "admin":
+        return None
+    if not form_data.get("roles_present"):
+        return None
+    raw_roles = form_data.getlist("roles") if hasattr(form_data, "getlist") else []
+    try:
+        return RoleModel.set_user_roles(user_id, raw_roles)
+    except Exception:
+        current_app.logger.exception("Could not save selected roles")
+        return None
+
+
 def render_settings_page(force_admin_layout: bool = False):
     user = get_current_user() or {}
     full_name = user.get("full_name") or ""
     role = (user.get("role") or "user").lower()
     is_admin = role == "admin"
+    base_template = "admin_base.html" if is_admin else "base.html"
+    role_keys = RoleModel.get_user_roles(user.get("id"), role)
 
     return render_template(
         "account/settings.html",
@@ -192,7 +215,11 @@ def render_settings_page(force_admin_layout: bool = False):
         email_alerts=bool(user.get("email_alerts", True)),
         is_authenticated=bool(session.get("user_id")),
         is_admin=is_admin,
+        base_template=base_template,
         active_nav="settings",
+        role_keys=role_keys,
+        role_labels=RoleModel.get_role_labels(role_keys),
+        role_catalog=RoleModel.get_role_catalog(),
         redirect_endpoint=(
             "admin.settings" if (force_admin_layout or is_admin) else "user.settings"
         ),
@@ -222,6 +249,10 @@ def handle_settings_update(form_data, redirect_endpoint: str = "user.settings"):
         sms_alerts=sms_alerts,
         font_scale=font_scale,
         reduce_motion=reduce_motion,
+    )
+    current_user = User.find_by_id(user_id) or {}
+    _save_roles_from_form(
+        form_data, user_id, (current_user.get("role") or "user").lower()
     )
     flash("Settings saved.", "success")
     return redirect(url_for(redirect_endpoint))

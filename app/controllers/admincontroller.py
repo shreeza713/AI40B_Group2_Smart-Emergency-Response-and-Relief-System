@@ -211,7 +211,11 @@ class AdminLiveMapView(MethodView):
     decorators = [admin_required]
 
     def get(self):
-        return render_template("map.html", **build_map_page_context())
+        return render_template(
+            "map.html",
+            base_template="admin_base.html",
+            **build_map_page_context(),
+        )
 
 
 class AdminIncidentsFeedView(MethodView):

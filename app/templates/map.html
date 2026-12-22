@@ -1,4 +1,4 @@
-{% extends "base.html" %}
+{% extends base_template | default("base.html") %}
 
 {% block title %}{{ app_name }} — {{ t('pages.map_header') }}{% endblock %}
 {% block header_title %}{{ t('pages.map_header') }}{% endblock %}

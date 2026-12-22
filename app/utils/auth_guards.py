@@ -4,6 +4,7 @@ from functools import wraps
 
 from flask import current_app, flash, jsonify, redirect, request, session, url_for
 
+from app.models.role import RoleModel
 from app.models.user import User
 
 
@@ -93,6 +94,42 @@ def api_user_required(view_func):
         return view_func(*args, **kwargs)
 
     return wrapped
+
+
+def _feature_access_denied(feature_key):
+    """Return (user, role, role_keys, allowed) for a feature check."""
+    user, role = _load_verified_session_user()
+    if not user:
+        return None, None, [], False
+    if (role or "").lower() == "admin":
+        return user, role, list(RoleModel.get_user_roles(user.get("id"), role)), True
+
+    role_keys = RoleModel.get_user_roles(user.get("id"), role)
+    allowed = RoleModel.can_access(role, role_keys, feature_key)
+    return user, role, role_keys, allowed
+
+
+def role_feature_required(feature_key):
+    """Require a regular user role feature. Admins always have access."""
+
+    def decorator(view_func):
+        @wraps(view_func)
+        def wrapped(*args, **kwargs):
+            user, role, _role_keys, allowed = _feature_access_denied(feature_key)
+            if not user:
+                flash("Please sign in to continue.", "error")
+                return redirect(url_for("auth.login"))
+            if not allowed:
+                flash(
+                    f"Your selected roles do not include the {feature_key.replace('_', ' ')} feature.",
+                    "error",
+                )
+                return redirect(url_for("dashboard.index"))
+            return view_func(*args, **kwargs)
+
+        return wrapped
+
+    return decorator
 
 
 def admin_required(view_func):
