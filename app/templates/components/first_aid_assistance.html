@@ -1,0 +1,75 @@
+<section class="panel first-aid-assist-panel" aria-labelledby="first-aid-assist-heading">
+  <div class="panel-header">
+    <div>
+      <h2
+        class="panel-title"
+        id="first-aid-assist-heading"
+        data-i18n-en="{{ translate('first_aid.assist_heading', 'en') }}"
+        data-i18n-ne="{{ translate('first_aid.assist_heading', 'ne') }}"
+      >{{ t('first_aid.assist_heading') }}</h2>
+      <p
+        class="first-aid-assist-sub"
+        data-i18n-en="{{ translate('first_aid.assist_desc', 'en') }}"
+        data-i18n-ne="{{ translate('first_aid.assist_desc', 'ne') }}"
+      >{{ t('first_aid.assist_desc') }}</p>
+    </div>
+    <span class="pill pill-red">102 / 100</span>
+  </div>
+
+  <div class="first-aid-assist-body">
+    <div class="first-aid-assist-actions">
+      <form method="POST" action="{{ url_for('report.request_help') }}" class="first-aid-help-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+        <input type="hidden" name="emergency_type" value="Medical Emergency" />
+        <button
+          type="submit"
+          class="btn btn-coral"
+          data-i18n-en="{{ translate('first_aid.request_medical_btn', 'en') }}"
+          data-i18n-ne="{{ translate('first_aid.request_medical_btn', 'ne') }}"
+        >{{ t('first_aid.request_medical_btn') }}</button>
+      </form>
+
+      <a
+        href="{{ url_for('report.sos') }}"
+        class="btn btn-navy"
+        data-i18n-en="{{ translate('first_aid.send_sos_btn', 'en') }}"
+        data-i18n-ne="{{ translate('first_aid.send_sos_btn', 'ne') }}"
+      >{{ t('first_aid.send_sos_btn') }}</a>
+
+      <a
+        href="{{ url_for('report.emergency') }}"
+        class="btn btn-outline"
+        data-i18n-en="{{ translate('first_aid.report_emergency_btn', 'en') }}"
+        data-i18n-ne="{{ translate('first_aid.report_emergency_btn', 'ne') }}"
+      >{{ t('first_aid.report_emergency_btn') }}</a>
+
+      <a
+        href="{{ url_for('map.index') }}"
+        class="btn btn-outline"
+        data-i18n-en="{{ translate('first_aid.nearby_hospitals_btn', 'en') }}"
+        data-i18n-ne="{{ translate('first_aid.nearby_hospitals_btn', 'ne') }}"
+      >{{ t('first_aid.nearby_hospitals_btn') }}</a>
+    </div>
+
+    <div class="first-aid-contacts-wrap">
+      <h3
+        class="first-aid-contacts-heading"
+        data-i18n-en="{{ translate('first_aid.contacts_heading', 'en') }}"
+        data-i18n-ne="{{ translate('first_aid.contacts_heading', 'ne') }}"
+      >{{ t('first_aid.contacts_heading') }}</h3>
+      <div class="first-aid-contacts-grid" role="list">
+        {% for svc in services %}
+        <div class="first-aid-contact-chip" role="listitem">
+          <div class="first-aid-contact-chip__info">
+            <strong>{{ svc.name }}</strong>
+            <span>{{ svc.description }}</span>
+          </div>
+          <a href="tel:{{ svc.number }}" class="pill pill-red first-aid-contact-chip__num" aria-label="Call {{ svc.name }} at {{ svc.number }}">
+            {{ svc.number }}
+          </a>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
