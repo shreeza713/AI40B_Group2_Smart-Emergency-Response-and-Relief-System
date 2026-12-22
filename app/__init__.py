@@ -57,6 +57,19 @@ def create_app(testing: bool = False) -> Flask:
             NotificationModel.ensure_schema()
             AnnouncementModel.ensure_schema()
 
+    # Ensure the predefined administrator account exists (idempotent).
+    try:
+        from app.models.user import User as _User
+
+        with app.app_context():
+            _User.ensure_admin_account(
+                email=app.config.get("ADMIN_EMAIL", ""),
+                password=app.config.get("ADMIN_PASSWORD", ""),
+                password_hash=app.config.get("ADMIN_PASSWORD_HASH", ""),
+            )
+    except Exception:
+        app.logger.debug("Could not ensure predefined admin account")
+
 
     # Enable CSRF protection
     csrf.init_app(app)

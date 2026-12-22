@@ -5,6 +5,7 @@ Register all route blueprints here.
 
 from app.routes.admin import admin_bp
 from app.routes.adminannouncements import admin_announcements_bp
+from app.routes.adminresponders import admin_responders_bp
 from app.routes.adminreports import admin_reports_bp
 from app.routes.adminusers import admin_users_bp
 from app.routes.alerts import alerts_bp
@@ -37,6 +38,7 @@ ALL_BLUEPRINTS = [
     admin_users_bp,
     admin_reports_bp,
     admin_announcements_bp,
+    admin_responders_bp,
     guides_bp,
     security_bp,
     tracking_bp,
