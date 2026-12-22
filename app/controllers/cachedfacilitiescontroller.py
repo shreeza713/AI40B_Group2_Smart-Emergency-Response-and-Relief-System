@@ -12,12 +12,8 @@ from flask import (
 )
 from flask.views import MethodView
 
+from app.models.cachedfacility import CachedFacilityModel
 from app.utils.auth_guards import _load_verified_session_user, login_required
-from app.utils.cachedfacilities import (
-    build_bundle,
-    list_regions,
-    nearest_facilities,
-)
 
 
 def _api_login_required(view_func):
@@ -54,7 +50,7 @@ class OfflineRegionsView(MethodView):
 
     def get(self):
         try:
-            regions = list_regions()
+            regions = CachedFacilityModel.list_regions()
         except Exception:
             current_app.logger.exception("Could not list offline map regions")
             return jsonify(error="Unable to load map regions."), 500
@@ -69,7 +65,7 @@ class OfflineBundleView(MethodView):
     def get(self):
         region_id = (request.args.get("region") or "").strip()
         try:
-            bundle = build_bundle(region_id)
+            bundle = CachedFacilityModel.build_bundle(region_id)
         except Exception:
             current_app.logger.exception("Could not build offline map bundle")
             return jsonify(error="Unable to load this region."), 500
@@ -96,7 +92,7 @@ class OfflineNearestView(MethodView):
             return jsonify(error="Latitude or longitude is out of range."), 400
 
         region_id = (request.args.get("region") or "").strip() or None
-        if region_id and build_bundle(region_id) is None:
+        if region_id and CachedFacilityModel.build_bundle(region_id) is None:
             return jsonify(error="Region not found."), 404
 
         try:
@@ -106,7 +102,9 @@ class OfflineNearestView(MethodView):
         limit = min(max(limit, 1), 20)
 
         try:
-            facilities = nearest_facilities(lat, lng, region_id, limit)
+            facilities = CachedFacilityModel.nearest_facilities(
+                lat, lng, region_id, limit
+            )
         except Exception:
             current_app.logger.exception("Could not find nearest cached facilities")
             return jsonify(error="Unable to find nearby facilities."), 500
