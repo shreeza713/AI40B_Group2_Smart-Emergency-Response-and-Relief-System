@@ -49,6 +49,7 @@
       <th>Emergency Type</th>
       <td>{{ report.emergency_type }}</td>
     </tr>
+    <!-- Show both the reported severity and the automatic result so the user sees how the report was read. -->
     <tr>
       <th>Reported Severity</th>
       <td>
@@ -78,6 +79,7 @@
     <tr>
       <th>Report Review</th>
       <td>
+        <!-- Flagged reports wait for dispatcher review before resources are assigned. -->
         {% if report.is_flagged %}
           Flagged for dispatcher review before resources are assigned.
         {% else %}
