@@ -1,8 +1,8 @@
-{% extends "base.html" %}
+{% extends "admin_base.html" %}
 
 {% block title %}{{ app_name }} — Admin Live Incident Map{% endblock %}
-{% block header_title %}Live Incident Map{% endblock %}
-{% block header_subtitle %}Real-time GPS incident monitoring · {{ region }}{% endblock %}
+{% block header_title %}{{ t('admin.live_map_title') }}{% endblock %}
+{% block header_subtitle %}{{ t('admin.live_map_sub', region=region) }}{% endblock %}
 
 {% block styles %}
 <link
@@ -15,10 +15,10 @@
 {% block content %}
 <div class="guides-header-row">
   <div class="section-heading" style="margin-bottom: 0;">
-    <h2>Monitor All Active Incidents</h2>
-    <p>Live MySQL incident tracking by GPS coordinates, emergency type, severity, status, and region.</p>
+    <h2 data-i18n-en="{{ translate('admin.monitor_active', 'en') }}" data-i18n-ne="{{ translate('admin.monitor_active', 'ne') }}">{{ t('admin.monitor_active') }}</h2>
+    <p data-i18n-en="{{ translate('admin.monitor_active_desc', 'en') }}" data-i18n-ne="{{ translate('admin.monitor_active_desc', 'ne') }}">{{ t('admin.monitor_active_desc') }}</p>
   </div>
-  <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline">&larr; Back to Admin Dashboard</a>
+  <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline">&larr; <span data-i18n-en="{{ translate('admin.back_admin', 'en') }}" data-i18n-ne="{{ translate('admin.back_admin', 'ne') }}">{{ t('admin.back_admin') }}</span></a>
 </div>
 
 {% include "components/admin_live_map.html" %}

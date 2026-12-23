@@ -9,6 +9,7 @@ from app.utils.db import get_db_connection
 class BaseModel(ABC):
     """Common database operations for all models."""
 
+    # Each model only needs to set its table name to reuse these CRUD helpers.
     @property
     @abstractmethod
     def table(self):
@@ -50,6 +51,7 @@ class BaseModel(ABC):
             connection.commit()
             return True
         except Exception:
+            # Roll back a failed delete before closing the connection.
             connection.rollback()
             raise
         finally:

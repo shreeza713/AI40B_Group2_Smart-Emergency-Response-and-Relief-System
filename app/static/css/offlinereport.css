@@ -1,5 +1,6 @@
 /* =========================================================
    Feature 2.4: Offline emergency reporting
+   Uses shared theme variables so every theme applies.
    ========================================================= */
 
 .offline-status {
@@ -8,44 +9,87 @@
   gap: 10px;
   padding: 12px 16px;
   border-radius: 10px;
-  border: 1px solid #bbf7d0;
-  background: #f0fdf4;
-  color: #166534;
+  border: 1px solid var(--green-accent);
+  background: var(--green-bg);
+  color: var(--green-accent);
   font-size: 14px;
   font-weight: 600;
   margin-bottom: 18px;
 }
 
 .offline-status--offline {
-  border-color: #fed7aa;
-  background: #fff7ed;
-  color: #9a3412;
+  border-color: var(--amber-accent);
+  background: var(--amber-bg);
+  color: var(--amber-accent);
 }
 
 .offline-status__dot {
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background: #16a34a;
+  background: var(--green-accent);
 }
 
 .offline-status--offline .offline-status__dot {
-  background: #ea580c;
+  background: var(--amber-accent);
+}
+
+#offline-report-app .section-heading {
+  margin-bottom: 10px;
+}
+
+#offline-report-app .section-heading h2 {
+  font-size: 20px;
+  margin: 6px 0 4px;
+}
+
+#offline-report-app .section-heading p {
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.offline-status {
+  padding: 8px 12px;
+  margin-bottom: 12px;
+  font-size: 13px;
 }
 
 .offline-capabilities {
-  margin-bottom: 22px;
+  margin-bottom: 14px;
+  gap: 12px;
+}
+
+.offline-capabilities .feature-card {
+  padding: 12px 14px;
+  gap: 6px;
+}
+
+.offline-capabilities .feature-card h3 {
+  font-size: 14px;
+}
+
+.offline-capabilities .feature-card p {
+  font-size: 12px;
+  line-height: 1.5;
 }
 
 .offline-panel {
-  margin-top: 22px;
+  margin-top: 12px;
+  padding: 14px 16px;
+  background: var(--surface-bg);
+  color: var(--text-primary);
+  border: 1px solid var(--border-subtle);
+}
+
+.offline-panel .panel-header {
+  margin-bottom: 8px;
 }
 
 .offline-panel-note {
-  color: #64748b;
-  font-size: 14px;
-  line-height: 1.7;
-  margin-bottom: 16px;
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.5;
+  margin-bottom: 10px;
 }
 
 .offline-form-actions {
@@ -58,12 +102,12 @@
 .offline-form-message {
   margin-top: 12px;
   font-size: 13px;
-  color: #166534;
+  color: var(--green-accent);
   min-height: 18px;
 }
 
 .offline-form-message.is-error {
-  color: #b91c1c;
+  color: var(--red-accent);
 }
 
 .sms-record-form,
@@ -79,7 +123,7 @@
   align-items: center;
   gap: 10px;
   font-size: 14px;
-  color: #334155;
+  color: var(--text-secondary);
 }
 
 .sms-record-form .field {
@@ -92,28 +136,30 @@
 .sms-record-form input {
   width: 100%;
   padding: 12px;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--border-subtle);
   border-radius: 8px;
+  background: var(--surface-bg);
+  color: var(--text-primary);
   font-family: inherit;
   font-size: 14px;
   box-sizing: border-box;
 }
 
 .sms-record-form small {
-  color: #64748b;
+  color: var(--text-muted);
   font-size: 12px;
 }
 
 .queued-reports {
   margin-bottom: 16px;
   padding: 14px;
-  border: 1px dashed #fdba74;
+  border: 1px dashed var(--amber-accent);
   border-radius: 10px;
-  background: #fffaf3;
+  background: var(--amber-bg);
 }
 
 .queued-reports h4 {
-  color: #9a3412;
+  color: var(--amber-accent);
   font-size: 14px;
   margin-bottom: 10px;
 }
@@ -129,7 +175,7 @@
 
 .offline-report-list li {
   font-size: 13px;
-  color: #334155;
+  color: var(--text-secondary);
 }
 
 .offline-report-item .row-sub {
@@ -143,6 +189,28 @@
 
 body.battery-saver-on .offline-status__dot {
   animation: none;
+}
+
+/* Keep the solid buttons readable on dark themes */
+html:not([data-theme="light"]) .sms-report-btn,
+html:not([data-theme="light"]) .report-submit-btn,
+html:not([data-theme="light"]) .hazard-btn {
+  background-color: var(--green-bg);
+  color: var(--green-accent);
+  border: 1px solid var(--green-accent);
+}
+
+html:not([data-theme="light"]) .report-submit-btn,
+html:not([data-theme="light"]) .hazard-btn {
+  background-color: var(--red-bg);
+  color: var(--red-accent);
+  border-color: var(--red-accent);
+}
+
+html:not([data-theme="light"]) .hazard-btn {
+  background-color: var(--amber-bg);
+  color: var(--amber-accent);
+  border-color: var(--amber-accent);
 }
 
 @media (max-width: 768px) {

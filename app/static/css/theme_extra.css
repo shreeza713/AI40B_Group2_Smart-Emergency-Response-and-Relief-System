@@ -1,0 +1,870 @@
+/* =========================================================
+   Page-level theme coverage
+   Every page uses these rules so each theme applies everywhere.
+   ========================================================= */
+
+html:not([data-theme="light"]) :where(
+  .guide-card,
+  .guides-filter-panel,
+  .guide-detail-card,
+  .guide-video-link-box,
+  .guide-infographic-frame,
+  .admin-guides-table th,
+  .dashboard-feature-card,
+  .kpi-card,
+  .status-pill,
+  .map-card,
+  .panel-card,
+  .map-legend,
+  .eta-box,
+  .map-navigation-card,
+  .nearby-card,
+  .nearby-card__distance,
+  .live-map-inspector,
+  .live-map-inspector__empty,
+  .live-map-inspector__details,
+  .live-queue-item,
+  .offline-report-card,
+  .moderation-notice,
+  .duplicate-alert,
+  .ref-copy-box,
+  .accessibility-card,
+  .profile-alert,
+  .role-badge,
+  .profile-stat-card,
+  .profile-card,
+  .thumb-chip,
+  .file-drop,
+  .summary-box,
+  .policy-box,
+  .location-map-box,
+  .notification-card,
+  .topbar,
+  .confirm-modal__box
+) {
+  background-color: var(--surface-bg);
+  color: var(--text-primary);
+  border-color: var(--border-subtle);
+}
+
+/* Flash and status bars */
+html:not([data-theme="light"]) .notice-bar {
+  background-color: var(--green-bg);
+  color: var(--green-accent);
+  border-color: var(--green-accent);
+}
+
+html:not([data-theme="light"]) .error-bar {
+  background-color: var(--red-bg);
+  color: var(--red-accent);
+  border-color: var(--red-accent);
+}
+
+html:not([data-theme="light"]) :where(.offline-status) {
+  background-color: var(--green-bg);
+  color: var(--green-accent);
+  border-color: var(--green-accent);
+}
+
+html:not([data-theme="light"]) :where(.offline-status--offline, .queued-reports, .duplicate-alert) {
+  background-color: var(--amber-bg);
+  border-color: var(--amber-accent);
+}
+
+html:not([data-theme="light"]) :where(
+  .offline-status--offline,
+  .queued-reports h4,
+  .duplicate-alert__header,
+  .duplicate-alert__prompt,
+  .moderation-notice strong,
+  .offline-content h3,
+  .gps-status--error,
+  .gps-status--success,
+  .live-map-empty-banner
+) {
+  color: var(--amber-accent);
+}
+
+html:not([data-theme="light"]) :where(.queued-reports, .offline-report-card) {
+  border-color: var(--amber-accent);
+}
+
+html:not([data-theme="light"]) .moderation-notice {
+  background-color: var(--amber-bg);
+  border-left-color: var(--amber-accent);
+}
+
+html:not([data-theme="light"]) :where(
+  .moderation-notice p,
+  .duplicate-alert__meta,
+  .offline-content p,
+  .offline-content small,
+  .report-feature-card small,
+  .report-section-heading p,
+  .offline-panel-note,
+  .sms-record-form small,
+  .gps-status--idle,
+  .battery-saver-form .checkbox-group,
+  .offline-report-list li,
+  .queue-chat__empty,
+  .incident-chat__message-meta,
+  .page-info p,
+  .profile-info small,
+  .incident-heading p,
+  .stat-card p,
+  .timeline-item p,
+  .unit-item p,
+  .eta-label,
+  .route-steps,
+  .alert-item span,
+  .guide-card__desc,
+  .guide-detail-desc,
+  .guide-date,
+  .guide-media-note,
+  .admin-table-sub,
+  .alerts-page-subtitle,
+  .nearby-intro,
+  .map-offline-fallback,
+  .profile-page__subtitle,
+  .profile-stat-card__label,
+  .profile-card__header span,
+  .profile-summary__email,
+  .profile-meta-row dt,
+  .notification-card__message,
+  .notification-card__meta,
+  .notification-empty,
+  .confirm-modal__text,
+  .form-heading p,
+  .otp-information,
+  .terms-option label,
+  .form-group label,
+  .field-local,
+  .field__hint
+) {
+  color: var(--text-secondary);
+}
+
+html:not([data-theme="light"]) :where(
+  .guides-category-section__head h3,
+  .guide-card__title,
+  .guide-detail-title,
+  .guide-text-heading,
+  .guide-text-paragraph,
+  .guide-steps-list,
+  .report-feature-card h3,
+  .report-feature-card label,
+  .field-label-text,
+  .alerts-page-title,
+  .kpi-value,
+  .alerts-page .zone-label,
+  .queue-chat > summary,
+  .queue-chat__recipient label,
+  .incident-chat__message-meta strong,
+  .incident-chat__message p,
+  .queue-chat__composer label,
+  .page-info h3,
+  .incident-heading h1,
+  .stat-card h2,
+  .panel-heading h3,
+  .timeline-item strong,
+  .unit-item strong,
+  .accessibility-container h1,
+  .accessibility-card h2,
+  .profile-page,
+  .profile-stat-card__value,
+  .profile-card__header h3,
+  .profile-summary__name,
+  .field__label,
+  .form-heading h2,
+  .login-card h2,
+  .notification-panel__header h2,
+  .notification-card__title
+) {
+  color: var(--text-primary);
+}
+
+html:not([data-theme="light"]) :where(
+  .guide-card,
+  .admin-guides-table th,
+  .admin-guides-table td,
+  .guide-divider,
+  .timeline-item,
+  .unit-item,
+  .panel-heading,
+  .profile-summary,
+  .profile-card,
+  .profile-stat-card,
+  .inspector-row,
+  .queue-chat,
+  .queue-chat__recipient,
+  .queue-chat__messages,
+  .incident-chat__message,
+  .top-bar,
+  .warning-item,
+  .live-map-inspector__details,
+  .live-queue-item,
+  .kpi-card,
+  .map-card,
+  .panel-card,
+  .nearby-panel,
+  .map-navigation-card,
+  .offline-report-card,
+  .duplicate-alert,
+  .guide-video-link-box,
+  .guide-infographic-frame,
+  .notification-panel,
+  .notification-panel__header,
+  .notification-panel__link,
+  .notification-toggle,
+  .topbar__logout-btn
+) {
+  border-color: var(--border-subtle);
+}
+
+html:not([data-theme="light"]) .guide-card {
+  border-top-color: var(--navy-accent);
+}
+
+html:not([data-theme="light"]) :where(
+  .timeline-item,
+  .unit-item,
+  .inspector-row,
+  .profile-summary,
+  .guide-divider,
+  .queue-chat__recipient,
+  .queue-chat__messages,
+  .incident-chat__message,
+  .notification-card
+) {
+  border-color: var(--row-border);
+}
+
+html:not([data-theme="light"]) :where(
+  .guide-card__title,
+  .guide-detail-title,
+  .guide-text-heading,
+  .guides-category-section__head h3,
+  .report-feature-card h3
+) {
+  color: var(--text-primary);
+}
+
+/* Inputs, buttons and small controls on every page */
+html:not([data-theme="light"]) :where(
+  .btn-outline,
+  .btn-light,
+  .btn-ghost,
+  .secondary-auth-button,
+  .topbar__logout-btn,
+  .notification-toggle,
+  .step-pill,
+  .map-route-mode,
+  .mode-option,
+  .omap-facility button,
+  .file-drop,
+  .thumb-chip
+) {
+  background-color: var(--surface-bg);
+  color: var(--text-primary);
+  border-color: var(--border-subtle);
+}
+
+html:not([data-theme="light"]) :where(
+  .btn-outline:hover,
+  .btn-light:hover,
+  .btn-ghost:hover,
+  .secondary-auth-button:hover,
+  .notification-toggle:hover,
+  .notification-toggle[aria-expanded="true"],
+  .topbar__logout-btn:hover,
+  .file-drop:hover,
+  .file-drop:focus-within,
+  .omap-facility button:hover
+) {
+  background-color: var(--row-border);
+}
+
+html:not([data-theme="light"]) :where(
+  .guides-cat-pill,
+  .filter-chip,
+  .badge-neutral,
+  .badge-safe,
+  .verified-badge,
+  .verified-header-tag,
+  .report-tag,
+  .live-map-count-pill,
+  .step-pill,
+  .mode-option,
+  .area-select,
+  .guide-format-badge,
+  .gps-status--loading
+) {
+  background-color: var(--pill-cream);
+  color: var(--text-secondary);
+  border-color: var(--border-subtle);
+}
+
+html:not([data-theme="light"]) .guides-cat-pill:hover {
+  background-color: var(--row-border);
+}
+
+html:not([data-theme="light"]) :where(
+  .guides-cat-pill.is-active,
+  .filter-chip.active,
+  .step-pill.active,
+  .mode-option.selected,
+  .segmented__option input:checked + span
+) {
+  background-color: var(--sidebar-active);
+  color: var(--sidebar-text-active);
+  border-color: var(--sidebar-active);
+}
+
+html:not([data-theme="light"]) :where(
+  .btn-primary,
+  .btn-play,
+  .btn-secondary-sm,
+  .filter-chip.active
+) {
+  color: #ffffff;
+}
+
+html:not([data-theme="light"]) .btn-secondary-sm {
+  background-color: var(--navy-accent);
+  border-color: var(--navy-accent);
+}
+
+html:not([data-theme="light"]) .btn-play {
+  background-color: var(--sidebar-active);
+}
+
+html:not([data-theme="light"]) .filter-chip,
+html:not([data-theme="light"]) .warning-item,
+html:not([data-theme="light"]) .area-select {
+  background-color: var(--surface-bg);
+  color: var(--text-primary);
+}
+
+/* Severity and format badges */
+html:not([data-theme="light"]) .severity-low .severity-option__badge,
+html:not([data-theme="light"]) .severity-pill--low,
+html:not([data-theme="light"]) .guide-format-badge--infographic,
+html:not([data-theme="light"]) .gps-status--success,
+html:not([data-theme="light"]) .profile-alert--success,
+html:not([data-theme="light"]) .verified-header-tag {
+  background-color: var(--green-bg);
+  color: var(--green-accent);
+  border-color: var(--green-accent);
+}
+
+html:not([data-theme="light"]) .severity-medium .severity-option__badge,
+html:not([data-theme="light"]) .severity-pill--medium,
+html:not([data-theme="light"]) .guide-format-badge--video,
+html:not([data-theme="light"]) .gps-status--error,
+html:not([data-theme="light"]) .role-badge--admin,
+html:not([data-theme="light"]) .map-route-eta--warning {
+  background-color: var(--amber-bg);
+  color: var(--amber-accent);
+  border-color: var(--amber-accent);
+}
+
+html:not([data-theme="light"]) .severity-high .severity-option__badge,
+html:not([data-theme="light"]) .severity-pill--high {
+  background-color: var(--amber-bg);
+  color: var(--coral-accent);
+  border-color: var(--coral-accent);
+}
+
+html:not([data-theme="light"]) .severity-critical .severity-option__badge,
+html:not([data-theme="light"]) .severity-pill--critical,
+html:not([data-theme="light"]) .profile-alert--error,
+html:not([data-theme="light"]) .map-blocked-list li,
+html:not([data-theme="light"]) .map-route-eta--warning {
+  background-color: var(--red-bg);
+  color: var(--red-accent);
+  border-color: var(--red-accent);
+}
+
+html:not([data-theme="light"]) .severity-option input[type="radio"]:checked + .severity-option__badge {
+  border-color: var(--text-primary);
+}
+
+html:not([data-theme="light"]) :where(
+  .guide-format-badge--text,
+  .verified-badge,
+  .live-map-count-pill,
+  .report-tag,
+  .badge-safe,
+  .role-badge--user
+) {
+  background-color: var(--blue-bg);
+  color: var(--blue-accent);
+  border-color: var(--blue-accent);
+}
+
+html:not([data-theme="light"]) :where(.gps-status--idle, .gps-status) {
+  background-color: var(--row-border);
+  color: var(--text-secondary);
+  border-color: var(--border-subtle);
+}
+
+/* Guides table */
+html:not([data-theme="light"]) .admin-guides-table th {
+  background-color: var(--row-border);
+  color: var(--text-secondary);
+}
+
+html:not([data-theme="light"]) .admin-guides-table td {
+  color: var(--text-primary);
+}
+
+html:not([data-theme="light"]) .guide-existing-file-note {
+  color: var(--green-accent) !important;
+}
+
+/* Heatmap and alerts */
+html:not([data-theme="light"]) :where(.alerts-page, .alerts-page-title, .kpi-value) {
+  color: var(--text-primary);
+}
+
+html:not([data-theme="light"]) .alerts-page {
+  background-color: var(--canvas-bg);
+}
+
+html:not([data-theme="light"]) .live-status-pill {
+  background-color: var(--pill-cream);
+  color: var(--text-primary);
+}
+
+html:not([data-theme="light"]) .heatmap-stage {
+  background: var(--surface-bg);
+  border-color: var(--border-subtle);
+}
+
+html:not([data-theme="light"]) :where(.map-region-label, .zone-label) {
+  background-color: var(--surface-bg);
+  color: var(--text-primary);
+  border-color: var(--border-subtle);
+}
+
+html:not([data-theme="light"]) .zone-core {
+  border-color: var(--surface-bg);
+}
+
+html:not([data-theme="light"]) :where(.sev-pill.critical) {
+  background-color: var(--red-bg);
+  color: var(--red-accent);
+}
+
+html:not([data-theme="light"]) :where(.sev-pill.warning) {
+  background-color: var(--amber-bg);
+  color: var(--amber-accent);
+}
+
+html:not([data-theme="light"]) :where(.sev-pill.advisory) {
+  background-color: var(--amber-bg);
+  color: var(--amber-accent);
+}
+
+html:not([data-theme="light"]) :where(.sev-pill.safe) {
+  background-color: var(--green-bg);
+  color: var(--green-accent);
+}
+
+/* Map pages */
+html:not([data-theme="light"]) .map-offline-fallback code {
+  background-color: var(--row-border);
+  color: var(--text-primary);
+}
+
+html:not([data-theme="light"]) .map-route-eta {
+  background-color: var(--green-bg);
+  border-color: var(--green-accent);
+  color: var(--green-accent);
+}
+
+html:not([data-theme="light"]) .map-route-eta--warning {
+  background-color: var(--amber-bg);
+  border-color: var(--amber-accent);
+  color: var(--amber-accent);
+}
+
+html:not([data-theme="light"]) .map-blocked-list li {
+  background-color: var(--red-bg);
+  border-left-color: var(--red-accent);
+}
+
+html:not([data-theme="light"]) .legend-dot--nearby {
+  border-color: var(--surface-bg);
+}
+
+html:not([data-theme="light"]) .live-map-canvas {
+  background-color: var(--canvas-bg);
+  border-color: var(--border-subtle);
+}
+
+html:not([data-theme="light"]) .live-queue-item:hover,
+html:not([data-theme="light"]) .live-queue-item.is-selected {
+  background-color: var(--row-border);
+  border-color: var(--blue-accent);
+}
+
+html:not([data-theme="light"]) .live-popup__desc {
+  color: var(--text-secondary);
+  border-top-color: var(--border-subtle);
+}
+
+html:not([data-theme="light"]) .confidence-bar {
+  background-color: var(--row-border);
+}
+
+html:not([data-theme="light"]) .offline_map .omap-cached-item,
+html:not([data-theme="light"]) .omap-cached-item {
+  border-bottom-color: var(--row-border);
+}
+
+html:not([data-theme="light"]) .omap-facility {
+  background-color: var(--row-border);
+}
+
+html:not([data-theme="light"]) .omap-guidance {
+  background-color: var(--blue-bg);
+  color: var(--text-primary);
+}
+
+html:not([data-theme="light"]) .omap-marker {
+  border-color: var(--surface-bg);
+}
+
+html:not([data-theme="light"]) .vmap-marker {
+  border-color: var(--surface-bg);
+}
+
+/* Nearby panel */
+html:not([data-theme="light"]) .nearby-panel .panel-header {
+  background: var(--surface-bg);
+}
+
+html:not([data-theme="light"]) .nearby-card {
+  background-color: var(--surface-bg);
+}
+
+html:not([data-theme="light"]) .nearby-privacy {
+  background-color: var(--row-border);
+  border-top-color: var(--border-subtle);
+}
+
+/* Chat and incidents */
+html:not([data-theme="light"]) .queue-chat {
+  background-color: var(--surface-bg);
+}
+
+html:not([data-theme="light"]) .queue-chat[open] {
+  background-color: var(--surface-bg);
+}
+
+html:not([data-theme="light"]) .queue-chat__messages {
+  background-color: var(--row-border);
+}
+
+html:not([data-theme="light"]) .incident-chat__message {
+  background-color: var(--surface-bg);
+}
+
+html:not([data-theme="light"]) .queue-chat__recipient select,
+html:not([data-theme="light"]) .queue-chat__compose-row textarea {
+  background-color: var(--surface-bg);
+  color: var(--text-primary);
+  border-color: var(--border-subtle);
+}
+
+/* Dashboard, media and legacy pages */
+html:not([data-theme="light"]) .dashboard-feature-card {
+  background-color: var(--surface-bg);
+  border-color: var(--border-subtle);
+}
+
+html:not([data-theme="light"]) .dashboard-feature-card:hover {
+  border-color: var(--blue-accent);
+}
+
+html:not([data-theme="light"]) .dashboard-feature-card__icon {
+  background-color: var(--sidebar-bg);
+  color: var(--sidebar-text-active);
+}
+
+html:not([data-theme="light"]) .dashboard-feature-card__tag {
+  color: var(--blue-accent);
+}
+
+html:not([data-theme="light"]) .location-map-box {
+  background: var(--row-border);
+}
+
+html:not([data-theme="light"]) .summary-box,
+html:not([data-theme="light"]) .policy-box {
+  background-color: var(--surface-bg);
+}
+
+html:not([data-theme="light"]) .progress-track {
+  background-color: var(--row-border);
+}
+
+html:not([data-theme="light"]) .thumb-video-tag {
+  background-color: var(--sidebar-bg);
+  color: var(--sidebar-text-active);
+}
+
+html:not([data-theme="light"]) .top-bar {
+  background-color: var(--surface-bg);
+}
+
+html:not([data-theme="light"]) .duty-status {
+  background-color: var(--row-border);
+  color: var(--text-primary);
+}
+
+html:not([data-theme="light"]) .stat-card {
+  background-color: var(--surface-bg);
+  border-color: var(--border-subtle);
+}
+
+/* Header, notifications and profile menu */
+html:not([data-theme="light"]) .notification-toggle {
+  background-color: var(--surface-bg);
+  color: var(--text-primary);
+}
+
+html:not([data-theme="light"]) .notification-panel {
+  background-color: var(--surface-bg);
+}
+
+html:not([data-theme="light"]) .notification-card__link:hover {
+  background-color: var(--row-border);
+}
+
+html:not([data-theme="light"]) .notification-card.severity-critical .notification-card__link:hover {
+  background-color: var(--red-bg);
+}
+
+html:not([data-theme="light"]) .notification-panel__link,
+html:not([data-theme="light"]) .notification-mark-read {
+  color: var(--blue-accent);
+}
+
+html:not([data-theme="light"]) .notification-panel__link:hover {
+  background-color: var(--row-border);
+}
+
+html:not([data-theme="light"]) .topbar__logout-btn {
+  background-color: var(--surface-bg);
+  color: var(--text-primary);
+}
+
+html:not([data-theme="light"]) .confirm-modal__box {
+  background-color: var(--surface-bg);
+  color: var(--text-primary);
+}
+
+/* Profile page */
+html:not([data-theme="light"]) .role-badge--admin {
+  background-color: var(--amber-bg);
+  color: var(--amber-accent);
+  border-color: var(--amber-accent);
+}
+
+html:not([data-theme="light"]) .role-badge--user {
+  background-color: var(--pill-cream);
+  color: var(--text-primary);
+}
+
+html:not([data-theme="light"]) .profile-alert--success {
+  background-color: var(--green-bg);
+  border-color: var(--green-accent);
+  color: var(--green-accent);
+}
+
+html:not([data-theme="light"]) .profile-alert--error {
+  background-color: var(--red-bg);
+  border-color: var(--red-accent);
+  color: var(--red-accent);
+}
+
+html:not([data-theme="light"]) .profile-summary__avatar,
+html:not([data-theme="light"]) .profile-photo-preview {
+  background-color: var(--sidebar-active);
+  color: var(--sidebar-text-active);
+}
+
+html:not([data-theme="light"]) .field input:disabled {
+  background-color: var(--row-border);
+  color: var(--text-muted);
+}
+
+html:not([data-theme="light"]) .profile-photo-editor {
+  background-color: var(--row-border);
+}
+
+html:not([data-theme="light"]) .profile-photo-status {
+  color: var(--green-accent);
+}
+
+html:not([data-theme="light"]) .profile-photo-status.is-error {
+  color: var(--red-accent);
+}
+
+/* Auth pages: user login, register, OTP, password reset and admin login */
+html:not([data-theme="light"]) :where(.login-page, .admin-form-panel) {
+  background-color: var(--canvas-bg);
+}
+
+html:not([data-theme="light"]) .login-panel::before {
+  background-color: var(--canvas-bg);
+}
+
+html:not([data-theme="light"]) :where(.brand-panel, .brand-panel::before, .admin-brand-panel) {
+  background-color: var(--sidebar-bg);
+}
+
+html:not([data-theme="light"]) .login-card {
+  background-color: var(--surface-bg);
+  border-color: var(--border-subtle);
+}
+
+html:not([data-theme="light"]) .login-card h2,
+html:not([data-theme="light"]) .form-heading h2,
+html:not([data-theme="light"]) .form-group label {
+  color: var(--text-primary);
+}
+
+html:not([data-theme="light"]) .form-group input {
+  background-color: var(--surface-bg);
+  color: var(--text-primary);
+  border-color: var(--border-subtle);
+}
+
+html:not([data-theme="light"]) .form-group input:focus {
+  background-color: var(--surface-bg);
+}
+
+html:not([data-theme="light"]) :where(.login-options a, .forgot-password, .register-text a) {
+  color: var(--blue-accent);
+}
+
+html:not([data-theme="light"]) :where(.brand-name span, .stat span, .brand-description p) {
+  color: var(--sidebar-text);
+}
+
+html:not([data-theme="light"]) :where(.admin-tag, .emergency-message) {
+  background-color: var(--amber-bg);
+  border-left-color: var(--amber-accent);
+  color: var(--amber-accent);
+}
+
+html:not([data-theme="light"]) :where(.back-link a, .security-note, .form-group input::placeholder) {
+  color: var(--text-muted);
+}
+
+html:not([data-theme="light"]) .password-criteria {
+  background-color: var(--row-border) !important;
+}
+
+html:not([data-theme="light"]) .password-criteria p {
+  color: var(--text-primary) !important;
+}
+
+html:not([data-theme="light"]) .password-criteria li {
+  color: var(--red-accent);
+}
+
+html:not([data-theme="light"]) .password-criteria li.valid,
+html:not([data-theme="light"]) .password-match.match {
+  color: var(--green-accent);
+}
+
+html:not([data-theme="light"]) .password-match.no-match {
+  color: var(--red-accent);
+}
+
+/* Large text and reduce motion on public pages */
+html[data-font="large"] .login-page,
+html[data-font="large"] .admin-auth-page {
+  zoom: 1.1;
+}
+
+/* Appearance switcher shown on the user login page */
+.auth-appearance {
+  position: fixed;
+  top: 14px;
+  right: 16px;
+  z-index: 60;
+  font-family: Arial, sans-serif;
+}
+
+.auth-appearance > summary {
+  cursor: pointer;
+  list-style: none;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--surface-bg, #ffffff);
+  color: var(--text-primary, #142238);
+  border: 1px solid var(--border-subtle, #87909d);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.auth-appearance > summary::-webkit-details-marker {
+  display: none;
+}
+
+.auth-appearance__panel {
+  margin-top: 8px;
+  width: 250px;
+  padding: 14px;
+  border-radius: 12px;
+  background: var(--surface-bg, #ffffff);
+  color: var(--text-primary, #142238);
+  border: 1px solid var(--border-subtle, #e2e8f0);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.auth-appearance__label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-secondary, #64748b);
+}
+
+.auth-appearance__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.auth-appearance__row button {
+  padding: 6px 10px;
+  font-size: 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border-subtle, #cbd5e1);
+  background: var(--surface-bg, #ffffff);
+  color: var(--text-primary, #142238);
+  cursor: pointer;
+}
+
+.auth-appearance__row button[aria-pressed="true"] {
+  background: var(--navy-accent, #111d2b);
+  color: #ffffff;
+  border-color: var(--navy-accent, #111d2b);
+}
+
+.auth-appearance__motion {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--text-primary, #142238);
+}

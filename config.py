@@ -34,8 +34,8 @@ class Config:
     ADMIN_EMAIL = os.environ.get(
         "ADMIN_EMAIL", "adminresponza@gmail.com"
     ).strip().lower()
-    ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "")
-    ADMIN_PASSWORD_HASH = os.environ.get("ADMIN_PASSWORD_HASH", "")
+    ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "Admin@123").strip()
+    ADMIN_PASSWORD_HASH = os.environ.get("ADMIN_PASSWORD_HASH", "").strip()
 
     # Emergency SMS reporting number used by offline / SMS report links
     EMERGENCY_SMS_NUMBER = os.environ.get("EMERGENCY_SMS_NUMBER", "100")

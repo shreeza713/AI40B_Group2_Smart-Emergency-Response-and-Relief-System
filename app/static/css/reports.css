@@ -1,9 +1,7 @@
 /* =========================================================
    Report feature, moderator notice, offline reporting
+   Uses shared theme variables so every theme applies.
    ========================================================= */
-
-   REPORT FEATURE SECTION
-================================= */
 
 .report-section {
     margin-top: 32px;
@@ -14,21 +12,21 @@
 }
 
 .report-section-heading h2 {
-    color: #172b4d;
+    color: var(--text-primary);
     font-size: 23px;
     margin: 10px 0;
 }
 
 .report-section-heading p {
-    color: #64748b;
+    color: var(--text-muted);
     font-size: 14px;
     line-height: 1.6;
 }
 
 .report-tag {
     display: inline-block;
-    background: #e8f0ff;
-    color: #2455a4;
+    background: var(--blue-bg);
+    color: var(--blue-accent);
     padding: 6px 11px;
     border-radius: 20px;
     font-size: 11px;
@@ -36,15 +34,16 @@
 }
 
 .report-feature-card {
-    background: #ffffff;
-    border: 1px solid #e2e8f0;
+    background: var(--surface-bg);
+    border: 1px solid var(--border-subtle);
     border-radius: 14px;
     padding: 25px;
     box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04);
+    color: var(--text-primary);
 }
 
 .report-feature-card h3 {
-    color: #172b4d;
+    color: var(--text-primary);
     font-size: 19px;
     margin-bottom: 20px;
 }
@@ -68,7 +67,7 @@
 .report-feature-card label {
     font-size: 14px;
     font-weight: 600;
-    color: #334155;
+    color: var(--text-secondary);
 }
 
 .report-feature-card input,
@@ -76,13 +75,18 @@
 .report-feature-card textarea {
     width: 100%;
     padding: 12px;
-    border: 1px solid #cbd5e1;
+    border: 1px solid var(--border-subtle);
     border-radius: 8px;
-    background: #ffffff;
-    color: #172b4d;
+    background: var(--surface-bg);
+    color: var(--text-primary);
     font-family: inherit;
     font-size: 14px;
     box-sizing: border-box;
+}
+
+.report-feature-card input::placeholder,
+.report-feature-card textarea::placeholder {
+    color: var(--text-muted);
 }
 
 .report-feature-card textarea {
@@ -94,12 +98,12 @@
 .report-feature-card select:focus,
 .report-feature-card textarea:focus {
     outline: none;
-    border-color: #2563eb;
-    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.10);
+    border-color: var(--blue-accent);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.16);
 }
 
 .report-feature-card small {
-    color: #64748b;
+    color: var(--text-muted);
     font-size: 12px;
     line-height: 1.6;
 }
@@ -109,7 +113,7 @@
     padding: 13px 22px;
     border: none;
     border-radius: 8px;
-    background: #dc3545;
+    background: var(--red-accent);
     color: #ffffff;
     font-size: 14px;
     font-weight: 700;
@@ -117,19 +121,19 @@
 }
 
 .report-submit-btn:hover {
-    background: #b91c1c;
+    opacity: 0.88;
 }
 
 .hazard-card {
-    border-top: 4px solid #f59e0b;
+    border-top: 4px solid var(--amber-accent);
 }
 
 .hazard-btn {
-    background: #b7791f;
+    background: var(--amber-accent);
 }
 
 .hazard-btn:hover {
-    background: #975a16;
+    opacity: 0.88;
 }
 
 /* MODERATOR NOTICE */
@@ -137,17 +141,17 @@
 .moderation-notice {
     margin-top: 20px;
     padding: 15px;
-    background: #fff7ed;
-    border-left: 4px solid #f59e0b;
+    background: var(--amber-bg);
+    border-left: 4px solid var(--amber-accent);
     border-radius: 7px;
 }
 
 .moderation-notice strong {
-    color: #92400e;
+    color: var(--amber-accent);
 }
 
 .moderation-notice p {
-    color: #78350f;
+    color: var(--text-secondary);
     font-size: 13px;
     line-height: 1.6;
     margin-top: 7px;
@@ -157,49 +161,82 @@
 
 .offline-report-card {
     display: flex;
-    align-items: flex-start;
-    gap: 20px;
-    padding: 25px;
-    border: 1px solid #fed7aa;
-    border-radius: 14px;
-    background: #fffaf3;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    border: 1px solid var(--amber-accent);
+    border-radius: 10px;
+    background: var(--amber-bg);
+    color: var(--text-primary);
 }
 
 .offline-icon {
-    font-size: 35px;
+    font-size: 22px;
+    line-height: 1;
+}
+
+.offline-content {
+    min-width: 0;
 }
 
 .offline-content h3 {
-    color: #92400e;
-    margin-bottom: 10px;
+    color: var(--amber-accent);
+    font-size: 16px;
+    margin-bottom: 4px;
 }
 
 .offline-content p {
-    color: #64748b;
-    font-size: 14px;
-    line-height: 1.7;
-    margin-bottom: 16px;
+    color: var(--text-secondary);
+    font-size: 13px;
+    line-height: 1.5;
+    margin-bottom: 8px;
+}
+
+.offline-content-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.offline-content-actions .btn {
+    padding: 8px 14px;
+    font-size: 13px;
 }
 
 .sms-report-btn {
     display: inline-block;
-    padding: 12px 20px;
+    padding: 8px 14px;
     border-radius: 8px;
-    background: #15803d;
+    background: var(--green-accent);
     color: #ffffff;
-    font-size: 14px;
+    font-size: 13px;
     font-weight: 700;
     text-decoration: none;
 }
 
 .sms-report-btn:hover {
-    background: #166534;
+    opacity: 0.88;
 }
 
 .offline-content small {
     display: block;
     margin-top: 12px;
-    color: #64748b;
+    color: var(--text-muted);
+}
+
+/* Compact offline section on the report page */
+.report-section:has(.offline-report-card) {
+    margin-top: 18px;
+}
+
+.report-section:has(.offline-report-card) .report-section-heading {
+    margin-bottom: 10px;
+}
+
+.report-section:has(.offline-report-card) .report-section-heading h2 {
+    font-size: 18px;
+    margin: 6px 0 2px;
 }
 
 /* MOBILE RESPONSIVENESS */
@@ -226,4 +263,3 @@
         width: 100%;
     }
 }
-

@@ -1,8 +1,26 @@
 
-from flask import Blueprint, render_template, request, redirect, url_for, flash
+from flask import Blueprint, render_template, request, redirect, url_for, flash, session
 from app.utils.db import get_db_connection
+from app.utils.auth_guards import _load_verified_session_user
+from app.models.role import RoleModel
 
 inventory_bp = Blueprint("inventory", __name__)
+
+
+@inventory_bp.before_request
+def _require_inventory_access():
+    """Allow relief camp coordinators and administrators to use inventory."""
+    user, role = _load_verified_session_user()
+    if not user:
+        flash("Please sign in to continue.", "error")
+        return redirect(url_for("auth.login"))
+    if (role or "").lower() == "admin":
+        return None
+    role_keys = RoleModel.get_user_roles(user.get("id"), role)
+    if not RoleModel.can_access(role, role_keys, "inventory"):
+        flash("Your selected roles do not include the relief inventory feature.", "error")
+        return redirect(url_for("dashboard.index"))
+    return None
 
 
 # INVENTORY DASHBOARD
@@ -10,7 +28,7 @@ inventory_bp = Blueprint("inventory", __name__)
 def index():
 
     conn = get_db_connection()
-    cursor = conn.cursor(dictionary=True)
+    cursor = conn.cursor()
 
     cursor.execute("""
         SELECT i.*, c.camp_name
@@ -58,6 +76,10 @@ def index():
 
     return render_template(
         "inventory.html",
+        active_nav="inventory",
+        base_template=(
+            "admin_base.html" if session.get("user_role") == "admin" else "base.html"
+        ),
         items=items,
         camps=camps,
         history=history,
@@ -129,7 +151,7 @@ def add_item():
 def stock_movement():
 
     conn = get_db_connection()
-    cursor = conn.cursor(dictionary=True)
+    cursor = conn.cursor()
 
     try:
         item_id = int(request.form["item_id"])
@@ -214,7 +236,7 @@ def search_item():
         barcode = request.form.get("barcode", "").strip()
 
         conn = get_db_connection()
-        cursor = conn.cursor(dictionary=True)
+        cursor = conn.cursor()
 
         cursor.execute("""
             SELECT i.*, c.camp_name
@@ -231,4 +253,11 @@ def search_item():
         if not item:
             flash("Item not found.", "error")
 
-    return render_template("inventory.html", search_item=item)
+    return render_template(
+        "inventory.html",
+        active_nav="inventory",
+        base_template=(
+            "admin_base.html" if session.get("user_role") == "admin" else "base.html"
+        ),
+        search_item=item,
+    )

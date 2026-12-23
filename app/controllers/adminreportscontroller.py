@@ -36,6 +36,7 @@ class AdminReportsView(MethodView):
 
         reports = []
         try:
+            # Filters come from the query string so a refresh keeps the same queue.
             reports = EmergencyReport.admin_list(
                 status=status,
                 emergency_type=emergency_type,
@@ -49,6 +50,9 @@ class AdminReportsView(MethodView):
             "total_reports": 0,
             "active_reports": 0,
             "critical_reports": 0,
+            "suspected_reports": 0,
+            "urgent_reports": 0,
+            "escalated_reports": 0,
         }
         try:
             counts = EmergencyReport.admin_counts()
@@ -60,6 +64,7 @@ class AdminReportsView(MethodView):
             active_nav="admin_reports",
             reports=reports,
             emergency_types=EmergencyReport.EMERGENCY_TYPES,
+            severity_levels=EmergencyReport.SEVERITY_LEVELS,
             status_choices=EmergencyReport.STATUS_CHOICES,
             selected_status=status,
             selected_type=emergency_type,
@@ -92,6 +97,7 @@ class AdminReportUpdateView(MethodView):
             current_app.logger.exception("Failed to update report")
             flash("Unable to update the report.", "error")
 
+        # Only allow redirects back inside the admin report pages.
         next_url = request.form.get("next", "").strip()
         if next_url.startswith("/admin/reports"):
             return redirect(next_url)

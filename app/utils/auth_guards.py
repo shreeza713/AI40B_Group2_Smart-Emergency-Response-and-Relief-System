@@ -4,7 +4,9 @@ from functools import wraps
 
 from flask import current_app, flash, jsonify, redirect, request, session, url_for
 
+from app.models.role import RoleModel
 from app.models.user import User
+from app.utils.translations import LANGUAGE_COOKIE_NAME, clear_session_preserving_language
 
 
 def _load_verified_session_user():
@@ -18,18 +20,19 @@ def _load_verified_session_user():
 
     user = User.find_by_id(user_id)
     if not user or not user.get("is_verified"):
-        session.clear()
+        clear_session_preserving_language(session, request.cookies.get(LANGUAGE_COOKIE_NAME))
         return None, None
 
     db_role = user.get("role")
+    # Clear stale sessions when the role or portal no longer matches the database.
     if db_role != session_role or auth_portal != db_role:
-        session.clear()
+        clear_session_preserving_language(session, request.cookies.get(LANGUAGE_COOKIE_NAME))
         return None, None
 
     if db_role == "admin":
         admin_email = (current_app.config.get("ADMIN_EMAIL") or "").strip().lower()
         if (user.get("email") or "").strip().lower() != admin_email:
-            session.clear()
+            clear_session_preserving_language(session, request.cookies.get(LANGUAGE_COOKIE_NAME))
             return None, None
 
     # Keep session display fields synchronized with the database record.
@@ -68,7 +71,7 @@ def user_required(view_func):
             return redirect(url_for("admin.dashboard"))
 
         if role != "user":
-            session.clear()
+            clear_session_preserving_language(session, request.cookies.get(LANGUAGE_COOKIE_NAME))
             flash("You are not authorized to access this dashboard.", "error")
             return redirect(url_for("auth.login"))
 
@@ -94,12 +97,49 @@ def api_user_required(view_func):
     return wrapped
 
 
+def _feature_access_denied(feature_key):
+    """Return (user, role, role_keys, allowed) for a feature check."""
+    user, role = _load_verified_session_user()
+    if not user:
+        return None, None, [], False
+    if (role or "").lower() == "admin":
+        return user, role, list(RoleModel.get_user_roles(user.get("id"), role)), True
+
+    role_keys = RoleModel.get_user_roles(user.get("id"), role)
+    allowed = RoleModel.can_access(role, role_keys, feature_key)
+    return user, role, role_keys, allowed
+
+
+def role_feature_required(feature_key):
+    """Require a regular user role feature. Admins always have access."""
+
+    def decorator(view_func):
+        @wraps(view_func)
+        def wrapped(*args, **kwargs):
+            user, role, _role_keys, allowed = _feature_access_denied(feature_key)
+            if not user:
+                flash("Please sign in to continue.", "error")
+                return redirect(url_for("auth.login"))
+            if not allowed:
+                flash(
+                    f"Your selected roles do not include the {feature_key.replace('_', ' ')} feature.",
+                    "error",
+                )
+                return redirect(url_for("dashboard.index"))
+            return view_func(*args, **kwargs)
+
+        return wrapped
+
+    return decorator
+
+
 def admin_required(view_func):
     """Require the authenticated predefined administrator account."""
 
     @wraps(view_func)
     def wrapped(*args, **kwargs):
         user, role = _load_verified_session_user()
+        # Admin API calls return JSON errors instead of redirects.
         is_api = request.path.startswith("/admin/api/")
 
         if not user:

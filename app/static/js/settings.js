@@ -1,4 +1,4 @@
-// Live preview for theme, text size, and reduce-motion settings.
+// Live preview and save for theme, text size, and reduce-motion settings.
 
 document.addEventListener("DOMContentLoaded", () => {
   const form = document.getElementById("settings-form");
@@ -24,4 +24,15 @@ document.addEventListener("DOMContentLoaded", () => {
       api.applyReduceMotion(reduceMotion.checked, false);
     });
   }
+
+  // Keep the device copy in step with the saved account preference.
+  form.addEventListener("submit", () => {
+    const themeChecked = form.querySelector('input[name="theme_preference"]:checked');
+    if (themeChecked && api.applyTheme) api.applyTheme(themeChecked.value, true);
+    const fontChecked = form.querySelector('input[name="font_scale"]:checked');
+    if (fontChecked && api.applyFont) api.applyFont(fontChecked.value, true);
+    if (reduceMotion && api.applyReduceMotion) {
+      api.applyReduceMotion(reduceMotion.checked, true);
+    }
+  });
 });

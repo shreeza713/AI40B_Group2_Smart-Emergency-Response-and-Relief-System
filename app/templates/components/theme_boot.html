@@ -1,0 +1,44 @@
+<script>
+  // Apply the saved or previewed theme before paint to avoid a flash.
+  (function () {
+    var root = document.documentElement;
+    var isAuth = root.getAttribute("data-auth") === "1";
+    var THEME_KEY = "responza-theme";
+    var FONT_KEY = "responza-font";
+    var MOTION_KEY = "responza-reduce-motion";
+    var VALID = ["light", "dark", "system", "warm", "ocean"];
+
+    function read(key) {
+      try { return localStorage.getItem(key); } catch (e) { return null; }
+    }
+    function write(key, value) {
+      try { localStorage.setItem(key, value); } catch (e) {}
+    }
+
+    var mode;
+    if (isAuth) {
+      // The account preference in the database is the source of truth.
+      mode = root.getAttribute("data-theme-mode") || root.getAttribute("data-theme") || "light";
+      write(THEME_KEY, mode);
+      write(FONT_KEY, root.getAttribute("data-font") === "large" ? "large" : "normal");
+      write(MOTION_KEY, root.getAttribute("data-reduce-motion") === "true" ? "1" : "0");
+    } else {
+      // Guests (login and other public pages) use the last theme saved on this device.
+      mode = read(THEME_KEY) || root.getAttribute("data-theme-mode") || root.getAttribute("data-theme") || "light";
+      var storedFont = read(FONT_KEY);
+      if (storedFont) root.setAttribute("data-font", storedFont === "large" ? "large" : "normal");
+      var storedMotion = read(MOTION_KEY);
+      if (storedMotion !== null) root.setAttribute("data-reduce-motion", storedMotion === "1" ? "true" : "false");
+    }
+
+    if (VALID.indexOf(mode) === -1) mode = "light";
+    root.setAttribute("data-theme-mode", mode);
+
+    var resolved = mode;
+    if (mode === "system") {
+      resolved = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    }
+    root.setAttribute("data-theme", resolved);
+    root.setAttribute("data-resolved-theme", resolved);
+  })();
+</script>

@@ -1,14 +1,24 @@
 
 <!DOCTYPE html>
-<html lang="en">
+<html
+  lang="{{ current_lang|default('en') }}"
+  data-theme="{{ theme_preference or 'light' }}"
+  data-theme-mode="{{ theme_preference or 'light' }}"
+  data-font="{{ font_scale or 'normal' }}"
+  data-reduce-motion="{{ 'true' if reduce_motion else 'false' }}"
+  data-auth="{{ '1' if is_authenticated else '0' }}"
+>
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>{{ app_name }} | Admin Login</title>
+  {% include "components/theme_boot.html" %}
 
     <link rel="stylesheet"
           href="{{ url_for('static', filename='css/admin_login.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme_extra.css') }}" />
 </head>
 
 <body>
@@ -28,7 +38,7 @@
 
             <div class="brand-name">
                 <h1>RespONZa</h1>
-                <span>EMERGENCY CONSOLE</span>
+                <span data-i18n-en="{{ translate('admin.emergency_console', 'en') }}" data-i18n-ne="{{ translate('admin.emergency_console', 'ne') }}">{{ t('admin.emergency_console') }}</span>
             </div>
 
         </div>
@@ -36,22 +46,21 @@
 
         <div class="brand-content">
 
-            <p class="welcome-label">ADMINISTRATION PORTAL</p>
+            <p class="welcome-label" data-i18n-en="{{ translate('admin.portal', 'en') }}" data-i18n-ne="{{ translate('admin.portal', 'ne') }}">{{ t('admin.portal') }}</p>
 
-            <h2>Every second gets a squad moving.</h2>
+            <h2 data-i18n-en="{{ translate('admin.tagline', 'en') }}" data-i18n-ne="{{ translate('admin.tagline', 'ne') }}">{{ t('admin.tagline') }}</h2>
 
-            <p class="brand-description">
-                Coordinate emergency response, monitor incidents,
-                and manage relief operations from one central platform.
+            <p class="brand-description" data-i18n-en="{{ translate('admin.login_desc', 'en') }}" data-i18n-ne="{{ translate('admin.login_desc', 'ne') }}">
+                {{ t('admin.login_desc') }}
             </p>
 
             <div class="response-stat">
                 <div class="stat-number">
-                    3.2 <span>min</span>
+                    3.2 <span data-i18n-en="{{ translate('admin.min', 'en') }}" data-i18n-ne="{{ translate('admin.min', 'ne') }}">{{ t('admin.min') }}</span>
                 </div>
 
-                <div class="stat-label">
-                    AVG. RESPONSE TIME
+                <div class="stat-label" data-i18n-en="{{ translate('admin.avg_response', 'en') }}" data-i18n-ne="{{ translate('admin.avg_response', 'ne') }}">
+                    {{ t('admin.avg_response') }}
                 </div>
             </div>
 
@@ -59,7 +68,7 @@
 
 
         <div class="brand-footer">
-            <span>RESPONZA EMERGENCY RESPONSE SYSTEM</span>
+            <span data-i18n-en="{{ translate('admin.footer_system', 'en') }}" data-i18n-ne="{{ translate('admin.footer_system', 'ne') }}">{{ t('admin.footer_system') }}</span>
             <span>© 2026</span>
         </div>
 
@@ -68,19 +77,23 @@
 
     <!-- RIGHT LOGIN PANEL -->
     <section class="admin-form-panel">
+        <div class="auth-lang-bar">
+            {% set lang_selector_id = 'admin-login-language-switcher' %}
+            {% include "components/language_selector.html" %}
+        </div>
 
         <div class="form-wrapper">
 
             <div class="form-heading">
 
-                <span class="admin-tag">
-                    SECURE ADMIN ACCESS
+                <span class="admin-tag" data-i18n-en="{{ translate('admin.secure_access', 'en') }}" data-i18n-ne="{{ translate('admin.secure_access', 'ne') }}">
+                    {{ t('admin.secure_access') }}
                 </span>
 
-                <h2>Admin Login</h2>
+                <h2 data-i18n-en="{{ translate('admin.login_title', 'en') }}" data-i18n-ne="{{ translate('admin.login_title', 'ne') }}">{{ t('admin.login_title') }}</h2>
 
-                <p>
-                    Welcome back. Sign in to access the administration portal.
+                <p data-i18n-en="{{ translate('admin.login_subtitle', 'en') }}" data-i18n-ne="{{ translate('admin.login_subtitle', 'ne') }}">
+                    {{ t('admin.login_subtitle') }}
                 </p>
 
             </div>
@@ -100,13 +113,15 @@
 
                 <div class="form-group">
 
-                    <label for="email">Email Address</label>
+                    <label for="email" data-i18n-en="{{ translate('admin.email', 'en') }}" data-i18n-ne="{{ translate('admin.email', 'ne') }}">{{ t('admin.email') }}</label>
 
                     <input
                         type="email"
                         id="email"
                         name="email"
-                        placeholder="Enter your admin email"
+                        placeholder="{{ t('admin.email_placeholder') }}"
+                        data-i18n-placeholder-en="{{ translate('admin.email_placeholder', 'en') }}"
+                        data-i18n-placeholder-ne="{{ translate('admin.email_placeholder', 'ne') }}"
                         required
                         autocomplete="username"
                     >
@@ -116,13 +131,15 @@
 
                 <div class="form-group">
 
-                    <label for="password">Password</label>
+                    <label for="password" data-i18n-en="{{ translate('admin.password', 'en') }}" data-i18n-ne="{{ translate('admin.password', 'ne') }}">{{ t('admin.password') }}</label>
 
                     <input
                         type="password"
                         id="password"
                         name="password"
-                        placeholder="Enter your password"
+                        placeholder="{{ t('admin.password_placeholder') }}"
+                        data-i18n-placeholder-en="{{ translate('admin.password_placeholder', 'en') }}"
+                        data-i18n-placeholder-ne="{{ translate('admin.password_placeholder', 'ne') }}"
                         required
                         autocomplete="current-password"
                     >
@@ -132,7 +149,7 @@
 
                 <button type="submit" class="login-button">
 
-                    <span>Sign In to Admin Portal</span>
+                    <span data-i18n-en="{{ translate('admin.sign_in', 'en') }}" data-i18n-ne="{{ translate('admin.sign_in', 'ne') }}">{{ t('admin.sign_in') }}</span>
 
                     <span class="button-arrow">→</span>
 
@@ -143,7 +160,7 @@
 
             <div class="back-link">
                 <a href="{{ url_for('auth.login') }}">
-                    ← Back to User Login
+                    ← <span data-i18n-en="{{ translate('admin.back_to_user', 'en') }}" data-i18n-ne="{{ translate('admin.back_to_user', 'ne') }}">{{ t('admin.back_to_user') }}</span>
                 </a>
             </div>
 
@@ -152,7 +169,7 @@
 
                 <span class="security-dot"></span>
 
-                <span>Protected administrator access</span>
+                <span data-i18n-en="{{ translate('admin.protected_note', 'en') }}" data-i18n-ne="{{ translate('admin.protected_note', 'ne') }}">{{ t('admin.protected_note') }}</span>
 
             </div>
 
@@ -162,5 +179,7 @@
 
 </main>
 
+<script src="{{ url_for('static', filename='js/language.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
 </body>
 </html>

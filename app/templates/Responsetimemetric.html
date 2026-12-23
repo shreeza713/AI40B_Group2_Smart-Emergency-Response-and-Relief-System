@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Response times{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{{ url_for('static', filename='metrics.css') }}">{% endblock %}
+
+{% block content %}
+<h1>Response times</h1>
+<form id="filters">
+  <label>From <input type="date" name="start" value="{{ filters.start }}"></label>
+  <label>To <input type="date" name="end" value="{{ filters.end }}"></label>
+  <label>Region
+    <select name="region_id"><option value="">All regions</option>
+      {% for r in regions %}<option value="{{ r.id }}">{{ r.name }}</option>{% endfor %}
+    </select></label>
+  <label>Incident type
+    <select name="type_id"><option value="">All types</option>
+      {% for t in types %}<option value="{{ t.id }}">{{ t.name }}</option>{% endfor %}
+    </select></label>
+  <label>Group by
+    <select name="group"><option value="day">Day</option><option value="week">Week</option><option value="month">Month</option></select></label>
+  <button type="reset">Clear filters</button>
+</form>
+
+<section aria-live="polite">
+  <p>Average response time (mm:ss)</p>
+  <output id="average">--:--</output>
+  <p id="status">Loading</p>
+</section>
+
+<div class="chart"><canvas id="trend" aria-label="Average response time trend" role="img"></canvas></div>
+
+<button data-format="csv">Export CSV</button>
+<button data-format="pdf">Export PDF</button>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='metrics.js') }}"></script>
+{% endblock %}
