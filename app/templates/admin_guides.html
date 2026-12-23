@@ -1,14 +1,14 @@
 {% extends "admin_base.html" %}
 
 {% block title %}{{ app_name }} — Admin Preparedness Resources{% endblock %}
-{% block header_title %}Preparedness Resource Management{% endblock %}
-{% block header_subtitle %}Add, edit, and organize disaster preparedness guides · {{ region }}{% endblock %}
+{% block header_title %}{{ t('admin.guides_admin_title') }}{% endblock %}
+{% block header_subtitle %}{{ t('admin.guides_admin_sub', region=region) }}{% endblock %}
 
 {% block content %}
 <div class="guides-header-row">
   <div class="section-heading" style="margin-bottom: 0;">
-    <h2>Manage Preparedness Guides &amp; Training</h2>
-    <p>Create, update, and categorize text guides, training videos, and infographics.</p>
+    <h2 data-i18n-en="{{ translate('admin.guides_admin_title', 'en') }}" data-i18n-ne="{{ translate('admin.guides_admin_title', 'ne') }}">{{ t('admin.guides_admin_title') }}</h2>
+    <p data-i18n-en="{{ translate('admin.guides_admin_sub', 'en', region=region) }}" data-i18n-ne="{{ translate('admin.guides_admin_sub', 'ne', region=region) }}">{{ t('admin.guides_admin_sub', region=region) }}</p>
   </div>
   <div class="guides-detail-top-actions">
     <a href="{{ url_for('guides.index') }}" class="btn btn-outline">View User Guides</a>
