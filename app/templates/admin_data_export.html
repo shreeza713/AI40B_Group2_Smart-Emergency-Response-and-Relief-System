@@ -19,5 +19,156 @@
     <div class="panel-header">
       <span class="panel-title">Data Export</span>
     </div>
+
+    <form
+      id="data-export-form"
+      method="GET"
+      action="{{ url_for('admin_reports.data_export') }}"
+      class="data-export-form"
+    >
+      <fieldset class="data-export-section">
+        <legend>Date range</legend>
+        <div class="date-preset-actions" aria-label="Date range presets">
+          <button type="button" class="btn btn-outline date-preset" data-preset="7">Last 7 days</button>
+          <button type="button" class="btn btn-outline date-preset" data-preset="30">Last 30 days</button>
+          <button type="button" class="btn btn-outline date-preset" data-preset="all">All time</button>
+        </div>
+
+        <div class="data-export-grid">
+          <div class="field">
+            <label for="export-from-date">From date</label>
+            <input type="date" id="export-from-date" name="from_date" />
+          </div>
+          <div class="field">
+            <label for="export-to-date">To date</label>
+            <input type="date" id="export-to-date" name="to_date" />
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset class="data-export-section">
+        <legend>Incident filters</legend>
+        <div class="data-export-grid">
+          <div class="field">
+            <label for="export-emergency-type">Emergency type</label>
+            <select id="export-emergency-type" name="emergency_type">
+              <option value="all" selected>All</option>
+              <option value="Fire">Fire</option>
+              <option value="Medical Emergency">Medical Emergency</option>
+              <option value="Road Accident">Road Accident</option>
+              <option value="Flood">Flood</option>
+              <option value="Landslide">Landslide</option>
+              <option value="Earthquake">Earthquake</option>
+              <option value="Building Collapse">Building Collapse</option>
+              <option value="Rescue Required">Rescue Required</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="export-severity">Severity</label>
+            <select id="export-severity" name="severity">
+              <option value="all" selected>All</option>
+              <option value="Low">Low</option>
+              <option value="Medium">Medium</option>
+              <option value="High">High</option>
+              <option value="Critical">Critical</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="export-status">Status</label>
+            <select id="export-status" name="status">
+              <option value="all" selected>All</option>
+              <option value="Submitted">Submitted</option>
+              <option value="Pending">Pending</option>
+              <option value="Active">Active</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Resolved">Resolved</option>
+              <option value="Closed">Closed</option>
+            </select>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset class="data-export-section">
+        <legend>Export format</legend>
+        <div class="export-format-options">
+          <label class="export-format-option" for="export-format-csv">
+            <input type="radio" id="export-format-csv" name="format" value="csv" checked />
+            <span>CSV</span>
+          </label>
+          <label class="export-format-option" for="export-format-json">
+            <input type="radio" id="export-format-json" name="format" value="json" />
+            <span>JSON</span>
+          </label>
+        </div>
+      </fieldset>
+
+      <div class="anonymization-notice" role="note">
+        <strong>Privacy notice</strong>
+        <p>
+          Personal information and exact location data are removed from exported incident records.
+          Handle the exported file as anonymized research data and protect it according to your
+          organization's data-sharing policies.
+        </p>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-navy">Download anonymized data</button>
+      </div>
+    </form>
   </section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  (function () {
+    const fromDate = document.getElementById("export-from-date");
+    const toDate = document.getElementById("export-to-date");
+    const presetButtons = document.querySelectorAll("[data-preset]");
+
+    const today = new Date();
+    const todayIso = [
+      today.getFullYear(),
+      String(today.getMonth() + 1).padStart(2, "0"),
+      String(today.getDate()).padStart(2, "0"),
+    ].join("-");
+
+    fromDate.max = todayIso;
+    toDate.max = todayIso;
+
+    presetButtons.forEach(function (button) {
+      button.addEventListener("click", function () {
+        const preset = button.dataset.preset;
+
+        if (preset === "all") {
+          fromDate.value = "";
+          toDate.value = "";
+          return;
+        }
+
+        const days = Number(preset);
+        const start = new Date(today);
+        start.setDate(start.getDate() - (days - 1));
+        const startIso = [
+          start.getFullYear(),
+          String(start.getMonth() + 1).padStart(2, "0"),
+          String(start.getDate()).padStart(2, "0"),
+        ].join("-");
+
+        fromDate.value = startIso;
+        toDate.value = todayIso;
+      });
+    });
+
+    fromDate.addEventListener("change", function () {
+      toDate.min = fromDate.value || "";
+    });
+
+    toDate.addEventListener("change", function () {
+      fromDate.max = toDate.value || todayIso;
+    });
+  })();
+</script>
 {% endblock %}

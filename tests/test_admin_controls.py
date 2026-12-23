@@ -105,6 +105,7 @@ def test_admin_control_pages_require_admin(client, admin_env):
     for path in (
         "/admin/users",
         "/admin/reports",
+        "/admin/reports/export",
         "/admin/announcements",
     ):
         resp = client.get(path)
@@ -115,10 +116,30 @@ def test_admin_control_pages_require_admin(client, admin_env):
     for path in (
         "/admin/users",
         "/admin/reports",
+        "/admin/reports/export",
         "/admin/announcements",
     ):
         resp = client.get(path, follow_redirects=True)
         assert b"not authorized to access the admin dashboard" in resp.data
+
+
+def test_admin_data_export_page_has_filters_and_privacy_notice(client, admin_env):
+    _login_admin(client, admin_env)
+
+    page = client.get("/admin/reports/export")
+
+    assert page.status_code == 200
+    assert b"From date" in page.data
+    assert b"To date" in page.data
+    assert b"Last 7 days" in page.data
+    assert b"Last 30 days" in page.data
+    assert b"All time" in page.data
+    assert b"Emergency type" in page.data
+    assert b"Severity" in page.data
+    assert b"Status" in page.data
+    assert b"CSV" in page.data
+    assert b"JSON" in page.data
+    assert b"Personal information and exact location data are removed" in page.data
 
 
 def test_admin_user_management_verify_unlock_and_delete(app, client, admin_env):
