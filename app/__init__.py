@@ -1,4 +1,3 @@
-
 """
 Main Flask application setup for ResponZa.
 """
@@ -10,7 +9,9 @@ from flask import Flask, jsonify, redirect, render_template, request, session, u
 from flask_wtf.csrf import CSRFProtect
 
 from config import Config
+from app.models import db
 from app.routes import ALL_BLUEPRINTS
+from app.routes.metrics_routes import MetricsRoutes
 from app.utils.emergency_icons import (
     get_emergency_icon,
     get_icon_instructions,
@@ -38,16 +39,27 @@ def create_app(testing: bool = False) -> Flask:
 
     app.config.from_object(Config)
 
+    # Metrics settings (SQLAlchemy)
+    if not app.config.get("SQLALCHEMY_DATABASE_URI"):
+        app.config["SQLALCHEMY_DATABASE_URI"] = os.environ.get(
+            "DATABASE_URL", "sqlite:///metrics.db"
+        )
+    app.config.setdefault("ALLOW_ANONYMOUS", False)
+
     app.config["UPLOAD_FOLDER"] = os.path.join(
         app.root_path, "static", "uploads"
     )
     os.makedirs(app.config["UPLOAD_FOLDER"], exist_ok=True)
 
-    # Tests turn off CSRF and skip startup schema checks.
+    # Tests turn off CSRF and use a temporary metrics database.
     if testing:
         app.config["TESTING"] = True
         app.config["WTF_CSRF_ENABLED"] = False
-    else:
+        app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///:memory:"
+
+    db.init_app(app)
+
+    if not testing:
         from app.models.announcementmodel import AnnouncementModel
         from app.models.emergency_report import EmergencyReport
         from app.models.notificationmodel import NotificationModel
@@ -55,7 +67,6 @@ def create_app(testing: bool = False) -> Flask:
         from app.models.volunteerprofilemodel import VolunteerProfileModel
         from app.models.user import User
         from app.utils.db_init import ensure_database
-
 
         # Create tables at startup so a fresh MySQL database works on first run.
         with app.app_context():
@@ -66,6 +77,14 @@ def create_app(testing: bool = False) -> Flask:
             AnnouncementModel.ensure_schema()
             TrustedContactModel.ensure_schema()
             VolunteerProfileModel.ensure_schema()
+
+    # Create SQLAlchemy (metrics) tables and default reference data.
+    with app.app_context():
+        db.create_all()
+        if not testing:
+            from app.models.Responsetimemetric import seed_reference_data
+
+            seed_reference_data()
 
     # Ensure the predefined administrator account exists (idempotent).
     try:
@@ -80,13 +99,13 @@ def create_app(testing: bool = False) -> Flask:
     except Exception:
         app.logger.debug("Could not ensure predefined admin account")
 
-
     # Enable CSRF protection
     csrf.init_app(app)
 
     # Register all blueprints
     for blueprint in ALL_BLUEPRINTS:
         app.register_blueprint(blueprint)
+    app.register_blueprint(MetricsRoutes().blueprint)
 
     # Translation and icon helpers available in every template
     app.jinja_env.globals.update(
@@ -124,7 +143,6 @@ def create_app(testing: bool = False) -> Flask:
         from app.utils.safety_data import SafetyData
         from app.models.notificationmodel import NotificationModel
 
-        user_name = "Marco Reyes"
         if app.testing:
             notifications = [
                 {
@@ -163,9 +181,6 @@ def create_app(testing: bool = False) -> Flask:
             and raw_role == "admin"
             and session.get("auth_portal") == "admin"
         )
-
-        if is_authenticated:
-            user_name = session.get("user_name") or "ResponZa User"
 
         user_name = (
             session.get("user_name") or "ResponZa User"
@@ -231,10 +246,8 @@ def create_app(testing: bool = False) -> Flask:
             "font_scale": font_scale,
             "reduce_motion": reduce_motion,
             "units_on_duty": 247,
-
             "notifications": notifications,
             "notification_count": notification_count,
-            
             "is_authenticated": is_authenticated,
             "is_admin": is_admin,
         }
