@@ -113,10 +113,12 @@ class RoleDonationsView(MethodView):
         except Exception:
             donations = []
             summary = {"donation_count": 0, "cash_total": 0.0, "in_kind_units": 0}
+        is_admin_view = (session.get("user_role") or "").lower() == "admin"
         return {
-            "active_nav": "workspace",
+            "active_nav": "admin_donations" if is_admin_view else "workspace",
             "donations": donations,
             "summary": summary,
+            "is_admin_view": is_admin_view,
             "base_template": _base_template(),
         }
 

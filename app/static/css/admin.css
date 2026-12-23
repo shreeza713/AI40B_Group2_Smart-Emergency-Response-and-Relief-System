@@ -1,4 +1,56 @@
-/* Admin-only control pages: users, reports, announcements, dashboard cards. */
+/* Admin-only control pages: users, reports, announcements, dashboard. */
+
+.admin-dashboard {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.admin-kpi-row .metric-card {
+  flex: 1 1 160px;
+}
+
+.admin-dash-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.admin-dash-main {
+  flex: none;
+}
+
+.admin-dash-side {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.admin-dash-side .panel,
+.admin-dash-main.panel {
+  flex: none;
+}
+
+.admin-dashboard .row-item {
+  align-items: flex-start;
+}
+
+.admin-dashboard .analysis-badges {
+  justify-content: flex-end;
+  margin-bottom: 0;
+}
+
+.admin-dashboard .row-sub {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 960px) {
+  .admin-dash-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 
 .admin-top-row {
   display: flex;

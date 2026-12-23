@@ -130,10 +130,13 @@ class DonationModel:
             with connection.cursor() as cursor:
                 cursor.execute(
                     """
-                    SELECT id, donor_name, donation_type, amount, item_name,
-                           quantity, note, receipt_no, created_at
-                    FROM donations
-                    ORDER BY created_at DESC, id DESC
+                    SELECT d.id, d.user_id, d.donor_name, d.donation_type, d.amount,
+                           d.item_name, d.quantity, d.note, d.receipt_no, d.created_at,
+                           COALESCE(u.full_name, 'Unknown user') AS account_name,
+                           u.email AS account_email
+                    FROM donations d
+                    LEFT JOIN users u ON u.id = d.user_id
+                    ORDER BY d.created_at DESC, d.id DESC
                     LIMIT %s
                     """,
                     (limit,),
