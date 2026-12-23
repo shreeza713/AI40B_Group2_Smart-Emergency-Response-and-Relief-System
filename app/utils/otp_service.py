@@ -4,6 +4,9 @@ import secrets
 
 from flask import current_app
 
+from app.utils.email_service import is_configured as email_is_configured
+from app.utils.email_service import send_otp_email
+
 
 def generate_otp_code(length: int = 6) -> str:
     """Generate a cryptographically random numeric OTP."""
@@ -11,8 +14,15 @@ def generate_otp_code(length: int = 6) -> str:
     return f"{secrets.randbelow(upper):0{length}d}"
 
 
-def send_otp(phone: str | None, email: str | None, otp_code: str) -> dict:
-    """Deliver an OTP via Twilio SMS when configured, else return local dev metadata."""
+def send_otp(
+    phone: str | None, email: str | None, otp_code: str, purpose: str = "verify"
+) -> dict:
+    """Deliver an OTP by Brevo email, then Twilio SMS, else return dev metadata."""
+    if email and email_is_configured():
+        result = send_otp_email(email, otp_code, purpose=purpose)
+        if result.get("delivered"):
+            return {"delivered": True, "channel": "email"}
+
     sid = current_app.config.get("TWILIO_ACCOUNT_SID", "")
     token = current_app.config.get("TWILIO_AUTH_TOKEN", "")
     sms_from = current_app.config.get("TWILIO_SMS_FROM", "")

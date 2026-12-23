@@ -113,6 +113,11 @@
   flex: 2 1 240px;
 }
 
+.admin-filter-search input,
+.admin-filter-search select {
+  min-width: 0;
+}
+
 .admin-filter-actions {
   display: flex;
   gap: 8px;
@@ -222,6 +227,7 @@
   width: 100%;
   border-collapse: collapse;
   font-size: 12.5px;
+  flex: 1 1 auto;
 }
 
 .admin-table th {
@@ -258,6 +264,20 @@
 
 .admin-actions form {
   margin: 0;
+}
+
+/* The panel body sits below the filter row. Empty results keep the panel full height. */
+.admin-panel-body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.admin-panel-body > .row-item {
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
 }
 
 /* Inline forms let the admin update status or severity without leaving the queue. */

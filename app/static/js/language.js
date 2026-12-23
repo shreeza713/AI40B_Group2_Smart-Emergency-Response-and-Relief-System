@@ -130,11 +130,21 @@ document.addEventListener("DOMContentLoaded", () => {
     const options = Array.from(switcher.querySelectorAll("[data-lang-option]"));
     if (!toggle || !menu) return;
 
-    if (savedLang && (savedLang === "en" || savedLang === "ne") && !switcher.dataset.serverLang) {
-      applySelectionToSwitcher(switcher, savedLang);
-      applyTranslationsToPage(savedLang);
-      if (savedLang !== "en") {
-        persistServerLanguage(switcher, savedLang);
+    // The server language wins. Fall back to the saved client preference.
+    const serverLang = switcher.dataset.currentLang;
+    const hasServerLang = Boolean(switcher.dataset.serverLang);
+    let initialLang = null;
+    if (hasServerLang && (serverLang === "en" || serverLang === "ne")) {
+      initialLang = serverLang;
+    } else if (savedLang === "en" || savedLang === "ne") {
+      initialLang = savedLang;
+    }
+
+    if (initialLang) {
+      switchers.forEach((item) => applySelectionToSwitcher(item, initialLang));
+      applyTranslationsToPage(initialLang);
+      if (!hasServerLang && initialLang !== "en") {
+        persistServerLanguage(switcher, initialLang);
       }
     }
 

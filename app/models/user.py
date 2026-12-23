@@ -397,6 +397,33 @@ class User(BaseModel):
             connection.close()
 
     @staticmethod
+    def update_password(user_id: int, new_password: str) -> bool:
+        """Store a new password hash and clear failed-login counters."""
+        if not user_id or not new_password:
+            return False
+        password_hash = User.hash_password(new_password)
+        connection = get_db_connection()
+        try:
+            with connection.cursor() as cursor:
+                cursor.execute(
+                    """
+                    UPDATE users
+                    SET password_hash = %s,
+                        failed_login_attempts = 0,
+                        locked_until = NULL
+                    WHERE id = %s
+                    """,
+                    (password_hash, user_id),
+                )
+            connection.commit()
+            return True
+        except Exception:
+            connection.rollback()
+            raise
+        finally:
+            connection.close()
+
+    @staticmethod
     def set_otp(
         user_id: int,
         otp_code: str,
