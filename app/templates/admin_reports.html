@@ -89,140 +89,142 @@
       <span class="panel-title">Priority queue ({{ reports|length }})</span>
       <span class="panel-link">Genuine reports first</span>
     </div>
-    {% if reports %}
-      <div class="admin-table-wrap">
-        <table class="admin-table">
-          <thead>
-            <tr>
-              <th>Report</th>
-              <th>Reporter</th>
-              <th>Severity and override</th>
-              <th>Automated checks</th>
-              <th>Status and resources</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {% for r in reports %}
+    <div class="admin-panel-body">
+      {% if reports %}
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead>
               <tr>
-                <td>
-                  <strong>{{ r.reference_id }}</strong>
-                  <div class="admin-table-sub">{{ r.emergency_type }} · {{ r.location }}</div>
-                  <div class="admin-table-sub">{{ r.submitted_at }}</div>
-                </td>
-                <td>
-                  {{ r.reporter_name }}
-                  <div class="admin-table-sub">{{ r.reporter_email or 'No email' }}</div>
-                </td>
-                <td>
-                  <div class="analysis-badges">
-                    <span class="pill {{ 'pill-red' if r.effective_severity == 'Critical' else ('pill-amber' if r.effective_severity == 'High' else ('pill-cream' if r.effective_severity == 'Medium' else 'pill-green')) }}">
-                      Final: {{ r.effective_severity }}
-                    </span>
+                <th>Report</th>
+                <th>Reporter</th>
+                <th>Severity and override</th>
+                <th>Automated checks</th>
+                <th>Status and resources</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for r in reports %}
+                <tr>
+                  <td>
+                    <strong>{{ r.reference_id }}</strong>
+                    <div class="admin-table-sub">{{ r.emergency_type }} · {{ r.location }}</div>
+                    <div class="admin-table-sub">{{ r.submitted_at }}</div>
+                  </td>
+                  <td>
+                    {{ r.reporter_name }}
+                    <div class="admin-table-sub">{{ r.reporter_email or 'No email' }}</div>
+                  </td>
+                  <td>
+                    <div class="analysis-badges">
+                      <span class="pill {{ 'pill-red' if r.effective_severity == 'Critical' else ('pill-amber' if r.effective_severity == 'High' else ('pill-cream' if r.effective_severity == 'Medium' else 'pill-green')) }}">
+                        Final: {{ r.effective_severity }}
+                      </span>
+                      {% if r.is_overridden %}
+                        <span class="pill pill-green">Override</span>
+                      {% endif %}
+                      {% if r.escalated %}
+                        <span class="pill pill-red">Escalated</span>
+                      {% endif %}
+                    </div>
+                    <div class="admin-table-sub">
+                      Auto: {{ r.auto_severity }} ({{ r.confidence }}% confidence)
+                      {% if r.auto_severity != r.severity %}
+                        · Reported: {{ r.severity }}
+                      {% endif %}
+                    </div>
                     {% if r.is_overridden %}
-                      <span class="pill pill-green">Override</span>
+                      <div class="admin-table-sub">Override by {{ r.override_by }}</div>
                     {% endif %}
-                    {% if r.escalated %}
-                      <span class="pill pill-red">Escalated</span>
-                    {% endif %}
-                  </div>
-                  <div class="admin-table-sub">
-                    Auto: {{ r.auto_severity }} ({{ r.confidence }}% confidence)
-                    {% if r.auto_severity != r.severity %}
-                      · Reported: {{ r.severity }}
-                    {% endif %}
-                  </div>
-                  {% if r.is_overridden %}
-                    <div class="admin-table-sub">Override by {{ r.override_by }}</div>
-                  {% endif %}
-                  <!-- The override stays inline so a dispatcher can change priority from the queue. -->
-                  <form method="post" action="{{ url_for('admin_reports.override_severity', report_id=r.id) }}" class="admin-inline-form" style="margin-top: 6px;">
-                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
-                    <input type="hidden" name="next" value="{{ request.full_path }}" />
-                    <select name="severity" aria-label="Severity override for {{ r.reference_id }}">
-                      <option value="auto" {% if not r.is_overridden %}selected{% endif %}>Auto ({{ r.auto_severity }})</option>
-                      {% for level in severity_levels %}
-                        <option value="{{ level }}" {% if r.override_severity == level %}selected{% endif %}>{{ level }}</option>
-                      {% endfor %}
-                    </select>
-                    <button type="submit" class="btn btn-navy">Save</button>
-                  </form>
-                </td>
-                <td>
-                  <!-- Show the reasons behind each flag so the dispatcher can review quickly. -->
-                  <div class="analysis-badges">
-                    {% if r.is_urgent %}
-                      <span class="pill pill-amber">Urgent language</span>
-                    {% endif %}
-                    {% if r.is_false %}
-                      <span class="pill pill-red">Suspected false report</span>
-                    {% elif r.is_spam %}
-                      <span class="pill pill-red">Suspected spam</span>
-                    {% else %}
-                      <span class="pill pill-green">Passed checks</span>
-                    {% endif %}
-                    {% if r.is_duplicate %}
-                      <span class="pill pill-amber">Duplicate of {{ r.duplicate_of }}</span>
-                    {% endif %}
-                  </div>
-                  <div class="admin-table-sub">Urgency score: {{ r.urgency_score }} ({{ r.urgency_label }})</div>
-                  {% if r.escalated %}
-                    <div class="admin-table-sub">Escalated from urgent language</div>
-                  {% endif %}
-                  {% if r.flags %}
-                    <ul class="analysis-reasons">
-                      {% for flag in r.flags %}
-                        <li>{{ flag.reason }}</li>
-                      {% endfor %}
-                    </ul>
-                  {% endif %}
-                </td>
-                <td>
-                  <form method="post" action="{{ url_for('admin_reports.update', report_id=r.id) }}" class="admin-inline-form">
-                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
-                    <input type="hidden" name="next" value="{{ request.full_path }}" />
-                    <select name="status" aria-label="Status for {{ r.reference_id }}">
-                      {% for item in status_choices %}
-                        <option value="{{ item }}" {% if r.status == item %}selected{% endif %}>{{ item }}</option>
-                      {% endfor %}
-                    </select>
-                    <input
-                      type="text"
-                      name="assigned_resources"
-                      value="{{ r.assigned_resources or '' }}"
-                      placeholder="Assigned units"
-                      aria-label="Assigned resources for {{ r.reference_id }}"
-                    />
-                    <button type="submit" class="btn btn-navy">Save</button>
-                  </form>
-                </td>
-                <td>
-                  <div class="admin-actions">
-                    <a href="{{ url_for('admin_reports.edit', report_id=r.id, next=request.full_path) }}" class="btn btn-outline">Edit</a>
-                    <form
-                      method="post"
-                      action="{{ url_for('admin_reports.delete', report_id=r.id) }}"
-                      data-admin-confirm="Delete report {{ r.reference_id }}? This cannot be undone."
-                    >
+                    <!-- The override stays inline so a dispatcher can change priority from the queue. -->
+                    <form method="post" action="{{ url_for('admin_reports.override_severity', report_id=r.id) }}" class="admin-inline-form" style="margin-top: 6px;">
                       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
                       <input type="hidden" name="next" value="{{ request.full_path }}" />
-                      <button type="submit" class="btn btn-danger-outline">Delete</button>
+                      <select name="severity" aria-label="Severity override for {{ r.reference_id }}">
+                        <option value="auto" {% if not r.is_overridden %}selected{% endif %}>Auto ({{ r.auto_severity }})</option>
+                        {% for level in severity_levels %}
+                          <option value="{{ level }}" {% if r.override_severity == level %}selected{% endif %}>{{ level }}</option>
+                        {% endfor %}
+                      </select>
+                      <button type="submit" class="btn btn-navy">Save</button>
                     </form>
-                  </div>
-                </td>
-              </tr>
-            {% endfor %}
-          </tbody>
-        </table>
-      </div>
-    {% else %}
-      <div class="row-item">
-        <div class="row-text">
-          <span class="row-title">No reports found</span>
-          <span class="row-sub">Change the search or filters to see more reports.</span>
+                  </td>
+                  <td>
+                    <!-- Show the reasons behind each flag so the dispatcher can review quickly. -->
+                    <div class="analysis-badges">
+                      {% if r.is_urgent %}
+                        <span class="pill pill-amber">Urgent language</span>
+                      {% endif %}
+                      {% if r.is_false %}
+                        <span class="pill pill-red">Suspected false report</span>
+                      {% elif r.is_spam %}
+                        <span class="pill pill-red">Suspected spam</span>
+                      {% else %}
+                        <span class="pill pill-green">Passed checks</span>
+                      {% endif %}
+                      {% if r.is_duplicate %}
+                        <span class="pill pill-amber">Duplicate of {{ r.duplicate_of }}</span>
+                      {% endif %}
+                    </div>
+                    <div class="admin-table-sub">Urgency score: {{ r.urgency_score }} ({{ r.urgency_label }})</div>
+                    {% if r.escalated %}
+                      <div class="admin-table-sub">Escalated from urgent language</div>
+                    {% endif %}
+                    {% if r.flags %}
+                      <ul class="analysis-reasons">
+                        {% for flag in r.flags %}
+                          <li>{{ flag.reason }}</li>
+                        {% endfor %}
+                      </ul>
+                    {% endif %}
+                  </td>
+                  <td>
+                    <form method="post" action="{{ url_for('admin_reports.update', report_id=r.id) }}" class="admin-inline-form">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                      <input type="hidden" name="next" value="{{ request.full_path }}" />
+                      <select name="status" aria-label="Status for {{ r.reference_id }}">
+                        {% for item in status_choices %}
+                          <option value="{{ item }}" {% if r.status == item %}selected{% endif %}>{{ item }}</option>
+                        {% endfor %}
+                      </select>
+                      <input
+                        type="text"
+                        name="assigned_resources"
+                        value="{{ r.assigned_resources or '' }}"
+                        placeholder="Assigned units"
+                        aria-label="Assigned resources for {{ r.reference_id }}"
+                      />
+                      <button type="submit" class="btn btn-navy">Save</button>
+                    </form>
+                  </td>
+                  <td>
+                    <div class="admin-actions">
+                      <a href="{{ url_for('admin_reports.edit', report_id=r.id, next=request.full_path) }}" class="btn btn-outline">Edit</a>
+                      <form
+                        method="post"
+                        action="{{ url_for('admin_reports.delete', report_id=r.id) }}"
+                        data-admin-confirm="Delete report {{ r.reference_id }}? This cannot be undone."
+                      >
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                        <input type="hidden" name="next" value="{{ request.full_path }}" />
+                        <button type="submit" class="btn btn-danger-outline">Delete</button>
+                      </form>
+                    </div>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
         </div>
-      </div>
-    {% endif %}
+      {% else %}
+        <div class="row-item">
+          <div class="row-text">
+            <span class="row-title">No reports found</span>
+            <span class="row-sub">Change the search or filters to see more reports.</span>
+          </div>
+        </div>
+      {% endif %}
+    </div>
   </section>
 {% endblock %}
 
