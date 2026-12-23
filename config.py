@@ -13,6 +13,11 @@ class Config:
     WTF_CSRF_ENABLED = True
     MAX_CONTENT_LENGTH = 40 * 1024 * 1024
 
+    ANONYMIZED_EXPORT_SALT = os.environ.get(
+        "ANONYMIZED_EXPORT_SALT",
+        "change-this-anonymized-export-salt",
+    )
+
     # MySQL database settings (used by app/utils/db.py)
     DB_HOST = os.environ.get("DB_HOST", "localhost")
     DB_PORT = int(os.environ.get("DB_PORT", "3306"))

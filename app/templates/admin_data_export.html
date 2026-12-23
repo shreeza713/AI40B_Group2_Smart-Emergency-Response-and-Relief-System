@@ -23,7 +23,7 @@
     <form
       id="data-export-form"
       method="GET"
-      action="{{ url_for('admin_reports.data_export') }}"
+      action="{{ url_for('admin_reports.data_export_download') }}"
       class="data-export-form"
     >
       <fieldset class="data-export-section">
@@ -115,8 +115,11 @@
       </div>
 
       <div class="form-actions">
-        <button type="submit" class="btn btn-navy">Download anonymized data</button>
+        <button type="submit" class="btn btn-navy" id="data-export-submit">
+          Download anonymized CSV
+        </button>
       </div>
+      <p id="data-export-status" class="data-export-status" role="status" aria-live="polite"></p>
     </form>
   </section>
 {% endblock %}
@@ -124,9 +127,15 @@
 {% block scripts %}
 <script>
   (function () {
+    const form = document.getElementById("data-export-form");
     const fromDate = document.getElementById("export-from-date");
     const toDate = document.getElementById("export-to-date");
     const presetButtons = document.querySelectorAll("[data-preset]");
+    const formatInputs = document.querySelectorAll('input[name="format"]');
+    const submitButton = document.getElementById("data-export-submit");
+    const status = document.getElementById("data-export-status");
+    const previewUrl = "{{ url_for('admin_reports.data_export_preview') }}";
+    const downloadUrl = "{{ url_for('admin_reports.data_export_download') }}";
 
     const today = new Date();
     const todayIso = [
@@ -168,6 +177,98 @@
 
     toDate.addEventListener("change", function () {
       fromDate.max = toDate.value || todayIso;
+    });
+
+    function updateSubmitLabel() {
+      const selectedFormat = document.querySelector('input[name="format"]:checked');
+      submitButton.textContent =
+        "Download anonymized " + (selectedFormat && selectedFormat.value === "json" ? "JSON" : "CSV");
+    }
+
+    formatInputs.forEach(function (input) {
+      input.addEventListener("change", updateSubmitLabel);
+    });
+
+    form.addEventListener("submit", async function (event) {
+      event.preventDefault();
+
+      if (fromDate.value && toDate.value && fromDate.value > toDate.value) {
+        status.textContent = "The from date cannot be after the to date.";
+        status.className = "data-export-status is-error";
+        toDate.focus();
+        return;
+      }
+
+      const params = new URLSearchParams(new FormData(form));
+      submitButton.disabled = true;
+      submitButton.textContent = "Preparing export...";
+      status.className = "data-export-status";
+      status.textContent = "Preparing export...";
+
+      try {
+        const previewResponse = await fetch(previewUrl + "?" + params.toString(), {
+          headers: { "X-Requested-With": "XMLHttpRequest" },
+        });
+        const preview = await previewResponse.json();
+
+        if (!previewResponse.ok) {
+          throw new Error(preview.error || "Download failed.");
+        }
+
+        if (!preview.count) {
+          status.className = "data-export-status";
+          status.textContent = "No matching incident records found.";
+          return;
+        }
+
+        status.textContent = preview.count + " matching incident record" +
+          (preview.count === 1 ? " found." : "s found.");
+
+        const severity = document.getElementById("export-severity").value;
+        if (preview.count > 100 || severity === "Critical") {
+          const confirmed = window.confirm(
+            "This export contains " + preview.count +
+            " records. Confirm that you will handle this anonymized research data securely?"
+          );
+          if (!confirmed) {
+            status.textContent = "Export cancelled.";
+            return;
+          }
+        }
+
+        submitButton.textContent = "Preparing export...";
+        const downloadResponse = await fetch(downloadUrl + "?" + params.toString(), {
+          headers: { "X-Requested-With": "XMLHttpRequest" },
+        });
+
+        if (!downloadResponse.ok) {
+          const result = await downloadResponse.json().catch(function () {
+            return { error: "Download failed." };
+          });
+          throw new Error(result.error || "Download failed.");
+        }
+
+        const blob = await downloadResponse.blob();
+        const disposition = downloadResponse.headers.get("Content-Disposition") || "";
+        const filenameMatch = disposition.match(/filename="([^"]+)"/);
+        const filename = filenameMatch ? filenameMatch[1] : "anonymized-incidents";
+        const objectUrl = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = objectUrl;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(objectUrl);
+
+        status.textContent = "Export downloaded successfully.";
+      } catch (error) {
+        status.className = "data-export-status is-error";
+        status.textContent = error.message || "Download failed.";
+      } finally {
+        submitButton.disabled = false;
+        updateSubmitLabel();
+      }
     });
   })();
 </script>
