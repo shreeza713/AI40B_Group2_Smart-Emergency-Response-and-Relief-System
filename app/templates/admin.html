@@ -15,42 +15,42 @@
 {% block content %}
 <div class="admin-dashboard">
   <div class="section-heading">
-    <h2>Overview</h2>
-    <p>Priority information for {{ region }}. Critical reports appear first.</p>
+    <h2 data-i18n-en="{{ translate('admin.overview', 'en') }}" data-i18n-ne="{{ translate('admin.overview', 'ne') }}">{{ t('admin.overview') }}</h2>
+    <p data-i18n-en="{{ translate('admin.overview_sub', 'en', region=region) }}" data-i18n-ne="{{ translate('admin.overview_sub', 'ne', region=region) }}">{{ t('admin.overview_sub', region=region) }}</p>
   </div>
 
   <section class="metrics-row admin-kpi-row" aria-label="Admin overview metrics">
     <div class="metric-card accent-blue">
       <div class="metric-value">{{ total_reports }}</div>
-      <div class="metric-label">All reports</div>
+      <div class="metric-label" data-i18n-en="{{ translate('admin.all_reports', 'en') }}" data-i18n-ne="{{ translate('admin.all_reports', 'ne') }}">{{ t('admin.all_reports') }}</div>
     </div>
     <div class="metric-card accent-coral">
       <div class="metric-value">{{ critical_reports }}</div>
-      <div class="metric-label">Active critical reports</div>
+      <div class="metric-label" data-i18n-en="{{ translate('admin.critical_active', 'en') }}" data-i18n-ne="{{ translate('admin.critical_active', 'ne') }}">{{ t('admin.critical_active') }}</div>
     </div>
     <div class="metric-card accent-amber">
       <div class="metric-value">{{ active_reports }}</div>
-      <div class="metric-label">Active reports</div>
+      <div class="metric-label" data-i18n-en="{{ translate('admin.active_reports', 'en') }}" data-i18n-ne="{{ translate('admin.active_reports', 'ne') }}">{{ t('admin.active_reports') }}</div>
     </div>
     <div class="metric-card accent-blue">
       <div class="metric-value">{{ total_users }}</div>
-      <div class="metric-label">Registered users</div>
+      <div class="metric-label" data-i18n-en="{{ translate('admin.registered_users', 'en') }}" data-i18n-ne="{{ translate('admin.registered_users', 'ne') }}">{{ t('admin.registered_users') }}</div>
     </div>
     <div class="metric-card accent-amber">
       <div class="metric-value">{{ pending_users }}</div>
-      <div class="metric-label">Pending approvals</div>
+      <div class="metric-label" data-i18n-en="{{ translate('admin.pending_approvals', 'en') }}" data-i18n-ne="{{ translate('admin.pending_approvals', 'ne') }}">{{ t('admin.pending_approvals') }}</div>
     </div>
     <div class="metric-card accent-green">
       <div class="metric-value">{{ total_safe }}</div>
-      <div class="metric-label">Safe check-ins</div>
+      <div class="metric-label" data-i18n-en="{{ translate('admin.safe_checkins', 'en') }}" data-i18n-ne="{{ translate('admin.safe_checkins', 'ne') }}">{{ t('admin.safe_checkins') }}</div>
     </div>
   </section>
 
   <div class="admin-dash-grid">
     <section class="panel admin-dash-main">
       <div class="panel-header">
-        <span class="panel-title">Priority reports ({{ total_reports }})</span>
-        <a href="{{ url_for('admin_reports.index') }}" class="panel-link">Manage reports</a>
+        <span class="panel-title" data-i18n-en="{{ translate('admin.priority_reports', 'en', count=total_reports) }}" data-i18n-ne="{{ translate('admin.priority_reports', 'ne', count=total_reports) }}">{{ t('admin.priority_reports', count=total_reports) }}</span>
+        <a href="{{ url_for('admin_reports.index') }}" class="panel-link" data-i18n-en="{{ translate('admin.manage_reports', 'en') }}" data-i18n-ne="{{ translate('admin.manage_reports', 'ne') }}">{{ t('admin.manage_reports') }}</a>
       </div>
       {% if recent_reports %}
         {% for r in recent_reports %}
@@ -75,7 +75,7 @@
         {% endfor %}
       {% else %}
         <div class="row-item">
-          <div class="row-text"><span class="row-sub">No emergency reports recorded yet.</span></div>
+          <div class="row-text"><span class="row-sub" data-i18n-en="{{ translate('admin.no_reports', 'en') }}" data-i18n-ne="{{ translate('admin.no_reports', 'ne') }}">{{ t('admin.no_reports') }}</span></div>
         </div>
       {% endif %}
     </section>
@@ -83,8 +83,8 @@
     <div class="admin-dash-side">
       <section class="panel">
         <div class="panel-header">
-          <span class="panel-title">Pending approvals ({{ pending_users }})</span>
-          <a href="{{ url_for('admin_users.index', status='pending') }}" class="panel-link">Review all</a>
+          <span class="panel-title" data-i18n-en="{{ translate('admin.pending_title', 'en', count=pending_users) }}" data-i18n-ne="{{ translate('admin.pending_title', 'ne', count=pending_users) }}">{{ t('admin.pending_title', count=pending_users) }}</span>
+          <a href="{{ url_for('admin_users.index', status='pending') }}" class="panel-link" data-i18n-en="{{ translate('admin.review_all', 'en') }}" data-i18n-ne="{{ translate('admin.review_all', 'ne') }}">{{ t('admin.review_all') }}</a>
         </div>
         {% if pending_accounts %}
           {% for u in pending_accounts %}
@@ -98,15 +98,15 @@
           {% endfor %}
         {% else %}
           <div class="row-item">
-            <div class="row-text"><span class="row-sub">No pending user accounts.</span></div>
+            <div class="row-text"><span class="row-sub" data-i18n-en="{{ translate('admin.no_pending', 'en') }}" data-i18n-ne="{{ translate('admin.no_pending', 'ne') }}">{{ t('admin.no_pending') }}</span></div>
           </div>
         {% endif %}
       </section>
 
       <section class="panel">
         <div class="panel-header">
-          <span class="panel-title">Site announcements ({{ active_announcement_count }} active)</span>
-          <a href="{{ url_for('admin_announcements.index') }}" class="panel-link">Manage</a>
+          <span class="panel-title" data-i18n-en="{{ translate('admin.announcements_title', 'en', count=active_announcement_count) }}" data-i18n-ne="{{ translate('admin.announcements_title', 'ne', count=active_announcement_count) }}">{{ t('admin.announcements_title', count=active_announcement_count) }}</span>
+          <a href="{{ url_for('admin_announcements.index') }}" class="panel-link" data-i18n-en="{{ translate('admin.manage', 'en') }}" data-i18n-ne="{{ translate('admin.manage', 'ne') }}">{{ t('admin.manage') }}</a>
         </div>
         {% if active_announcements %}
           {% for notice in active_announcements %}
@@ -120,7 +120,7 @@
           {% endfor %}
         {% else %}
           <div class="row-item">
-            <div class="row-text"><span class="row-sub">No active announcements.</span></div>
+            <div class="row-text"><span class="row-sub" data-i18n-en="{{ translate('admin.no_active_announcements', 'en') }}" data-i18n-ne="{{ translate('admin.no_active_announcements', 'ne') }}">{{ t('admin.no_active_announcements') }}</span></div>
           </div>
         {% endif %}
       </section>
@@ -130,8 +130,8 @@
   <div class="panels-row">
     <section class="panel">
       <div class="panel-header">
-        <span class="panel-title">Safe users ({{ total_safe }})</span>
-        <span class="pill pill-green">Live</span>
+        <span class="panel-title" data-i18n-en="{{ translate('admin.safe_users', 'en', count=total_safe) }}" data-i18n-ne="{{ translate('admin.safe_users', 'ne', count=total_safe) }}">{{ t('admin.safe_users', count=total_safe) }}</span>
+        <span class="pill pill-green" data-i18n-en="{{ translate('admin.live', 'en') }}" data-i18n-ne="{{ translate('admin.live', 'ne') }}">{{ t('admin.live') }}</span>
       </div>
       {% if safe_users %}
         {% for u in safe_users %}
@@ -145,15 +145,15 @@
         {% endfor %}
       {% else %}
         <div class="row-item">
-          <div class="row-text"><span class="row-sub">No safe check-ins recorded yet.</span></div>
+          <div class="row-text"><span class="row-sub" data-i18n-en="{{ translate('admin.no_safe_users', 'en') }}" data-i18n-ne="{{ translate('admin.no_safe_users', 'ne') }}">{{ t('admin.no_safe_users') }}</span></div>
         </div>
       {% endif %}
     </section>
 
     <section class="panel">
       <div class="panel-header">
-        <span class="panel-title">Emergency help requests ({{ help_requests|length }})</span>
-        <span class="pill pill-amber">Queue</span>
+        <span class="panel-title" data-i18n-en="{{ translate('admin.help_requests', 'en', count=help_requests|length) }}" data-i18n-ne="{{ translate('admin.help_requests', 'ne', count=help_requests|length) }}">{{ t('admin.help_requests', count=help_requests|length) }}</span>
+        <span class="pill pill-amber" data-i18n-en="{{ translate('admin.queue', 'en') }}" data-i18n-ne="{{ translate('admin.queue', 'ne') }}">{{ t('admin.queue') }}</span>
       </div>
       {% if help_requests %}
         {% for req in help_requests %}
@@ -167,7 +167,7 @@
         {% endfor %}
       {% else %}
         <div class="row-item">
-          <div class="row-text"><span class="row-sub">No pending help requests.</span></div>
+          <div class="row-text"><span class="row-sub" data-i18n-en="{{ translate('admin.no_help_requests', 'en') }}" data-i18n-ne="{{ translate('admin.no_help_requests', 'ne') }}">{{ t('admin.no_help_requests') }}</span></div>
         </div>
       {% endif %}
     </section>

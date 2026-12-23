@@ -113,6 +113,7 @@ class EmergencyReport(BaseModel):
     def ensure_schema(cls):
         schema_path = (
             Path(__file__).resolve().parents[2]
+            / "database"
             / "migrations"
             / "001_create_emergency_reports.sql"
         )

@@ -1,3 +1,22 @@
+/* Main stylesheet. It loads the smaller CSS parts.
+   Edit the part you need, then save. Keep the @import lines at the top. */
+
+@import url("base.css");
+@import url("topbar.css");
+@import url("dashboard.css");
+@import url("sos.css");
+@import url("reports.css");
+@import url("incident.css");
+@import url("emergency-report.css");
+@import url("guides.css");
+@import url("user-dashboard.css");
+@import url("dashboard-home.css");
+@import url("admin-live-map.css");
+@import url("admin.css");
+@import url("offlinereport.css");
+@import url("theme.css");
+@import url("theme_extra.css");
+@import url("role.css");
 
 .report-section {
     margin-top: 32px;
@@ -2301,22 +2320,3 @@
     width: 100%;
   }
 }
-/* Main stylesheet. It loads the smaller CSS parts.
-   Edit the part you need, then save. Keep the @import lines at the top. */
-
-@import url("base.css");
-@import url("topbar.css");
-@import url("dashboard.css");
-@import url("sos.css");
-@import url("reports.css");
-@import url("incident.css");
-@import url("emergency-report.css");
-@import url("guides.css");
-@import url("user-dashboard.css");
-@import url("dashboard-home.css");
-@import url("admin-live-map.css");
-@import url("admin.css");
-@import url("offlinereport.css");
-@import url("theme.css");
-@import url("theme_extra.css");
-@import url("role.css");

@@ -74,7 +74,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const persistServerLanguage = (switcher, lang) => {
     const endpoint = switcher.dataset.langEndpoint;
-    if (!endpoint || typeof window.fetch !== "function") return;
+    if (!endpoint || typeof window.fetch !== "function") {
+      return Promise.resolve(false);
+    }
     const headers = {
       "Content-Type": "application/json",
       "X-Requested-With": "XMLHttpRequest",
@@ -82,16 +84,15 @@ document.addEventListener("DOMContentLoaded", () => {
     if (switcher.dataset.csrfToken) {
       headers["X-CSRFToken"] = switcher.dataset.csrfToken;
     }
-    window
+    return window
       .fetch(endpoint, {
         method: "POST",
         headers,
         body: JSON.stringify({ lang }),
         credentials: "same-origin",
       })
-      .catch(() => {
-        // Client-side translation remains active even offline
-      });
+      .then((response) => response.ok)
+      .catch(() => false);
   };
 
   const closeMenu = (switcher, returnFocus = false) => {
@@ -177,7 +178,11 @@ document.addEventListener("DOMContentLoaded", () => {
         } catch {
           // Ignore storage restrictions
         }
-        persistServerLanguage(switcher, chosenLang);
+        persistServerLanguage(switcher, chosenLang).then((saved) => {
+          if (saved) {
+            window.location.reload();
+          }
+        });
         closeMenu(switcher, true);
       });
 
