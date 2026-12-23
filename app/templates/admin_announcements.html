@@ -1,4 +1,4 @@
-{% extends "base.html" %}
+{% extends "admin_base.html" %}
 
 {% block title %}{{ app_name }} — Admin Announcements{% endblock %}
 {% block header_title %}Site Announcements{% endblock %}
@@ -11,7 +11,7 @@
       <p>Active announcements appear at the top of every page for all signed-in users. Only administrators see this page.</p>
     </div>
     <div class="action-bar">
-      <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline">Back to Admin panel</a>
+      <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline">Back to Dashboard</a>
     </div>
   </div>
 

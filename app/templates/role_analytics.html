@@ -1,0 +1,79 @@
+{% extends base_template | default("base.html") %}
+
+{% block title %}{{ app_name }} — Response Analytics{% endblock %}
+{% block header_title %}Response Analytics{% endblock %}
+{% block header_subtitle %}Incident trends and anonymized export · Stories 8.5, 9.2, 9.3 · {{ region }}{% endblock %}
+
+{% block content %}
+<div class="section-heading">
+  <h2>Response metrics and trends</h2>
+  <p>Filter by type and status. The export removes personal information.</p>
+</div>
+
+<section class="metrics-row" aria-label="Analytics totals">
+  <div class="metric-card accent-blue">
+    <div class="metric-value">{{ total }}</div>
+    <div class="metric-label">Matching incidents</div>
+  </div>
+  {% for severity, count in severity_counts[:3] %}
+  <div class="metric-card accent-amber">
+    <div class="metric-value">{{ count }}</div>
+    <div class="metric-label">{{ severity }} severity</div>
+  </div>
+  {% endfor %}
+</section>
+
+<section class="panel">
+  <div class="panel-header">
+    <span class="panel-title">Filter incidents</span>
+    <span class="pill pill-cream">Anonymized export</span>
+  </div>
+  <form method="GET" action="{{ url_for('roles.analytics') }}" class="form-grid">
+    <label>Emergency type
+      <select name="type">
+        <option value="all" {% if selected_type == "all" %}selected{% endif %}>All types</option>
+        {% for item in emergency_types %}
+        <option value="{{ item }}" {% if selected_type == item %}selected{% endif %}>{{ item }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Status
+      <select name="status">
+        <option value="all" {% if selected_status == "all" %}selected{% endif %}>All statuses</option>
+        {% for item in status_choices %}
+        <option value="{{ item }}" {% if selected_status == item %}selected{% endif %}>{{ item }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <div style="display:flex; gap:10px; align-items:flex-end;">
+      <button type="submit" class="btn btn-navy">Apply filter</button>
+      <a class="btn btn-outline" href="{{ url_for('roles.analytics_export', type=selected_type, status=selected_status) }}">Download CSV</a>
+    </div>
+  </form>
+</section>
+
+<section class="panels-row">
+  <div class="panel">
+    <div class="panel-header"><span class="panel-title">By emergency type</span></div>
+    {% for label, count in type_counts %}
+      <div class="row-item">
+        <div class="row-text"><span class="row-title">{{ label }}</span></div>
+        <span class="pill pill-cream">{{ count }}</span>
+      </div>
+    {% else %}
+      <p class="row-sub">No data for this filter.</p>
+    {% endfor %}
+  </div>
+  <div class="panel">
+    <div class="panel-header"><span class="panel-title">By status</span></div>
+    {% for label, count in status_counts %}
+      <div class="row-item">
+        <div class="row-text"><span class="row-title">{{ label }}</span></div>
+        <span class="pill pill-cream">{{ count }}</span>
+      </div>
+    {% else %}
+      <p class="row-sub">No data for this filter.</p>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

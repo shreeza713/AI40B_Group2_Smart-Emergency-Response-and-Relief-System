@@ -1,8 +1,8 @@
-{% extends "base.html" %}
+{% extends "admin_base.html" %}
 
-{% block title %}{{ app_name }} — Admin panel{% endblock %}
-{% block header_title %}Admin panel{% endblock %}
-{% block header_subtitle %}System configuration{% endblock %}
+{% block title %}{{ app_name }} — Dashboard{% endblock %}
+{% block header_title %}Dashboard{% endblock %}
+{% block header_subtitle %}Admin panel · Dispatcher view · {{ region }}{% endblock %}
 
 {% block styles %}
 <link
@@ -13,23 +13,32 @@
 {% endblock %}
 
 {% block content %}
+<div class="admin-dashboard">
   <div class="section-heading">
-    <h2>Admin panel</h2>
-    <p>Agency-wide configuration · {{ region }}</p>
+    <h2>Overview</h2>
+    <p>Priority information for {{ region }}. Critical reports appear first.</p>
   </div>
 
-  <section class="metrics-row" aria-label="Admin Overview Metrics">
+  <section class="metrics-row admin-kpi-row" aria-label="Admin overview metrics">
+    <div class="metric-card accent-blue">
+      <div class="metric-value">{{ total_reports }}</div>
+      <div class="metric-label">All reports</div>
+    </div>
+    <div class="metric-card accent-coral">
+      <div class="metric-value">{{ critical_reports }}</div>
+      <div class="metric-label">Active critical reports</div>
+    </div>
+    <div class="metric-card accent-amber">
+      <div class="metric-value">{{ active_reports }}</div>
+      <div class="metric-label">Active reports</div>
+    </div>
     <div class="metric-card accent-blue">
       <div class="metric-value">{{ total_users }}</div>
       <div class="metric-label">Registered users</div>
     </div>
     <div class="metric-card accent-amber">
       <div class="metric-value">{{ pending_users }}</div>
-      <div class="metric-label">Pending accounts</div>
-    </div>
-    <div class="metric-card accent-coral">
-      <div class="metric-value">{{ active_reports }}</div>
-      <div class="metric-label">Active emergency reports</div>
+      <div class="metric-label">Pending approvals</div>
     </div>
     <div class="metric-card accent-green">
       <div class="metric-value">{{ total_safe }}</div>
@@ -37,96 +46,30 @@
     </div>
   </section>
 
-  <section class="panel">
-    <div class="panel-header">
-      <span class="panel-title">Admin controls</span>
-      <span class="pill pill-cream">Admin only</span>
-    </div>
-    <div class="admin-control-grid">
-      <a class="admin-control-card" href="{{ url_for('admin_users.index') }}">
-        <span class="admin-control-icon">USERS</span>
-        <strong>User management</strong>
-        <span>Verify, unlock, search, and delete user accounts.</span>
-      </a>
-      <a class="admin-control-card" href="{{ url_for('admin_reports.index') }}">
-        <span class="admin-control-icon">REPORTS</span>
-        <strong>Emergency report control</strong>
-        <span>Change report status, assign units, and delete reports.</span>
-      </a>
-      <a class="admin-control-card" href="{{ url_for('admin_announcements.index') }}">
-        <span class="admin-control-icon">NOTICE</span>
-        <strong>Site announcements</strong>
-        <span>Publish, hide, or delete messages shown on every page.</span>
-      </a>
-      <a class="admin-control-card" href="{{ url_for('guides.admin_manage') }}">
-        <span class="admin-control-icon">GUIDES</span>
-        <strong>Preparedness guides</strong>
-        <span>Add, edit, and organize guides, videos, and infographics.</span>
-      </a>
-      <a class="admin-control-card" href="{{ url_for('admin.live_map') }}">
-        <span class="admin-control-icon">MAP</span>
-        <strong>Live incident map</strong>
-        <span>Monitor active incidents and locations in real time.</span>
-      </a>
-      <a class="admin-control-card" href="{{ url_for('admin_responders.index') }}">
-        <span class="admin-control-icon">RESP</span>
-        <strong>Responder recommendations</strong>
-        <span>Recommend nearby suitable responders and assign quickly.</span>
-      </a>
-      <a class="admin-control-card" href="{{ url_for('admin.settings') }}">
-        <span class="admin-control-icon">CONFIG</span>
-        <strong>Admin settings</strong>
-        <span>Change your admin theme, text size, and alert options.</span>
-      </a>
-    </div>
-  </section>
-
-  <section class="panels-row">
-    <div class="panel">
+  <div class="admin-dash-grid">
+    <section class="panel admin-dash-main">
       <div class="panel-header">
-        <span class="panel-title">Pending user approvals ({{ pending_users }})</span>
-        <a href="{{ url_for('admin_users.index', status='pending') }}" class="panel-link">Review all</a>
-      </div>
-      {% if pending_accounts %}
-        {% for u in pending_accounts %}
-          <div class="row-item">
-            <div class="row-text">
-              <span class="row-title">{{ u.full_name or 'Unnamed user' }}</span>
-              <span class="row-sub">{{ u.email }} · Joined {{ u.created_at }}</span>
-            </div>
-            <span class="pill pill-amber">Pending</span>
-          </div>
-        {% endfor %}
-      {% else %}
-        <div class="row-item">
-          <div class="row-text"><span class="row-sub">No pending user accounts.</span></div>
-        </div>
-      {% endif %}
-    </div>
-
-    <div class="panel">
-      <div class="panel-header">
-        <span class="panel-title">Latest emergency reports ({{ total_reports }})</span>
+        <span class="panel-title">Priority reports ({{ total_reports }})</span>
         <a href="{{ url_for('admin_reports.index') }}" class="panel-link">Manage reports</a>
       </div>
       {% if recent_reports %}
         {% for r in recent_reports %}
           <div class="row-item">
             <div class="row-text">
-              <span class="row-title">{{ r.emergency_type }} - {{ r.location }}</span>
-              <span class="row-sub">{{ r.reference_id }} · {{ r.reporter_name }} · {{ r.submitted_at }}</span>
-              <span class="row-sub">
-                Final: {{ r.effective_severity }} · Auto: {{ r.auto_severity }} ({{ r.confidence }}%)
-                {% if r.is_urgent %} · Urgent language{% endif %}
-              </span>
+              <span class="row-title">{{ r.emergency_type }} · {{ r.location }}</span>
+              <span class="row-sub">{{ r.reference_id }} · {{ r.submitted_at }}</span>
+              <span class="row-sub">Reported by {{ r.reporter_name }}{% if r.reporter_email %} ({{ r.reporter_email }}){% endif %}</span>
             </div>
             <div class="analysis-badges">
+              <span class="pill {{ 'pill-red' if r.effective_severity == 'Critical' else ('pill-amber' if r.effective_severity == 'High' else ('pill-cream' if r.effective_severity == 'Medium' else 'pill-green')) }}">
+                {{ r.effective_severity }}
+              </span>
               {% if r.is_false %}
-                <span class="pill pill-red">Suspected false report</span>
+                <span class="pill pill-red">Suspected false</span>
               {% elif r.is_spam %}
                 <span class="pill pill-red">Suspected spam</span>
               {% endif %}
-              <span class="pill {{ 'pill-red' if r.effective_severity == 'Critical' else ('pill-amber' if r.effective_severity == 'High' else 'pill-cream') }}">{{ r.status }}</span>
+              <span class="pill pill-cream">{{ r.status }}</span>
             </div>
           </div>
         {% endfor %}
@@ -135,13 +78,59 @@
           <div class="row-text"><span class="row-sub">No emergency reports recorded yet.</span></div>
         </div>
       {% endif %}
-    </div>
-  </section>
+    </section>
 
-  <section class="panels-row">
-    <div class="panel">
+    <div class="admin-dash-side">
+      <section class="panel">
+        <div class="panel-header">
+          <span class="panel-title">Pending approvals ({{ pending_users }})</span>
+          <a href="{{ url_for('admin_users.index', status='pending') }}" class="panel-link">Review all</a>
+        </div>
+        {% if pending_accounts %}
+          {% for u in pending_accounts %}
+            <div class="row-item">
+              <div class="row-text">
+                <span class="row-title">{{ u.full_name or 'Unnamed user' }}</span>
+                <span class="row-sub">{{ u.email }} · {{ u.created_at }}</span>
+              </div>
+              <span class="pill pill-amber">Pending</span>
+            </div>
+          {% endfor %}
+        {% else %}
+          <div class="row-item">
+            <div class="row-text"><span class="row-sub">No pending user accounts.</span></div>
+          </div>
+        {% endif %}
+      </section>
+
+      <section class="panel">
+        <div class="panel-header">
+          <span class="panel-title">Site announcements ({{ active_announcement_count }} active)</span>
+          <a href="{{ url_for('admin_announcements.index') }}" class="panel-link">Manage</a>
+        </div>
+        {% if active_announcements %}
+          {% for notice in active_announcements %}
+            <div class="row-item">
+              <div class="row-text">
+                <span class="row-title">{{ notice.title }}</span>
+                <span class="row-sub">{{ notice.message }}</span>
+              </div>
+              <span class="pill {{ 'pill-red' if notice.severity == 'critical' else ('pill-amber' if notice.severity == 'warning' else 'pill-green') }}">{{ notice.severity|capitalize }}</span>
+            </div>
+          {% endfor %}
+        {% else %}
+          <div class="row-item">
+            <div class="row-text"><span class="row-sub">No active announcements.</span></div>
+          </div>
+        {% endif %}
+      </section>
+    </div>
+  </div>
+
+  <div class="panels-row">
+    <section class="panel">
       <div class="panel-header">
-        <span class="panel-title">Safe Users ({{ total_safe }})</span>
+        <span class="panel-title">Safe users ({{ total_safe }})</span>
         <span class="pill pill-green">Live</span>
       </div>
       {% if safe_users %}
@@ -159,11 +148,11 @@
           <div class="row-text"><span class="row-sub">No safe check-ins recorded yet.</span></div>
         </div>
       {% endif %}
-    </div>
+    </section>
 
-    <div class="panel">
+    <section class="panel">
       <div class="panel-header">
-        <span class="panel-title">Emergency Help Requests ({{ help_requests|length }})</span>
+        <span class="panel-title">Emergency help requests ({{ help_requests|length }})</span>
         <span class="pill pill-amber">Queue</span>
       </div>
       {% if help_requests %}
@@ -181,19 +170,12 @@
           <div class="row-text"><span class="row-sub">No pending help requests.</span></div>
         </div>
       {% endif %}
-    </div>
-  </section>
-
-  <div class="action-bar">
-    <a href="{{ url_for('admin_users.index') }}" class="btn btn-navy">Manage users</a>
-    <a href="{{ url_for('admin_reports.index') }}" class="btn btn-coral">Control reports</a>
-    <a href="{{ url_for('admin_announcements.index') }}" class="btn btn-navy">Announcements ({{ active_announcement_count }} active)</a>
-    <a href="{{ url_for('guides.admin_manage') }}" class="btn btn-outline">Manage Preparedness Guides</a>
-    <a href="{{ url_for('admin.live_map') }}" class="btn btn-outline">Open Full Map</a>
+    </section>
   </div>
 
-  <!-- User Story 9.1: Live Incident Monitoring Map inside Admin Dashboard -->
+  <!-- Live Incident Monitoring Map -->
   {% include "components/admin_live_map.html" %}
+</div>
 {% endblock %}
 
 {% block scripts %}

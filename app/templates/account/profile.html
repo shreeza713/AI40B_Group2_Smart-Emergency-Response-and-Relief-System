@@ -185,6 +185,23 @@
           </label>
         </div>
 
+        {% if not is_admin %}
+        <div class="profile-roles-block">
+          <h4 class="field__label">Roles &amp; features</h4>
+          <p class="row-sub">Choose one or more roles. Your sidebar and role pages change after you save.</p>
+          <input type="hidden" name="roles_present" value="1" />
+          <div class="role-choice-grid">
+            {% for role in role_catalog %}
+            <label class="role-choice-card">
+              <input type="checkbox" name="roles" value="{{ role.key }}" {% if role.key in role_keys %}checked{% endif %} />
+              <span class="role-choice-card__title">{{ role.name }}</span>
+              <span class="role-choice-card__desc">{{ role.description }}</span>
+            </label>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+
         <div class="profile-form__actions">
           <button type="submit" class="btn-primary">Save changes</button>
           <a

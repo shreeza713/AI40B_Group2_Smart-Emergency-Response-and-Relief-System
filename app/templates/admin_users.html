@@ -1,4 +1,4 @@
-{% extends "base.html" %}
+{% extends "admin_base.html" %}
 
 {% block title %}{{ app_name }} — Admin Users{% endblock %}
 {% block header_title %}User Management{% endblock %}
@@ -11,7 +11,7 @@
       <p>Verify, unlock, or delete user accounts. Only administrators see this page.</p>
     </div>
     <div class="action-bar">
-      <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline">Back to Admin panel</a>
+      <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline">Back to Dashboard</a>
       <a href="{{ url_for('admin_reports.index') }}" class="btn btn-navy">Report control</a>
     </div>
   </div>

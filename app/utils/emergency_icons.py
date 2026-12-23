@@ -423,3 +423,13 @@ def get_icon_instructions_ui(lang: str = "en") -> dict[str, str]:
     """Return localized UI strings for the icon-based instructions component."""
     active_lang = normalize_language(lang)
     return ICON_INSTRUCTIONS_SECTION_TEXT[active_lang]
+
+
+def get_emergency_icon(name: str | None = None, lang: str = "en") -> dict:
+    """Compatibility wrapper: return localized icon metadata for a category."""
+    return get_icon_for_category(name, lang)
+
+
+def get_icon_instructions(lang: str = "en") -> list[dict]:
+    """Compatibility wrapper: return localized emergency instruction cards."""
+    return get_emergency_icon_instructions(lang)

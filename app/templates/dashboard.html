@@ -1,202 +1,282 @@
 {% extends "base.html" %}
 
-{% block title %}{{ app_name }} — {{ t('dashboard.page_title') }}{% endblock %}
-{% block header_title %}{{ t('dashboard.header_title') }}{% endblock %}
+{% block title %}Dashboard — {{ app_name }}{% endblock %}
+{% block header_title %}Dashboard{% endblock %}
 {% block header_subtitle %}{{ t('dashboard.header_subtitle', region=region) }}{% endblock %}
 
 {% block content %}
-<div class="ud-page">
+<div class="dh">
 
-  <section class="ud-hero" aria-labelledby="ud-hero-title">
-    <div class="ud-hero__body">
-      <span class="ud-hero__eyebrow" data-i18n-en="{{ translate('dashboard.hero_eyebrow', 'en', region=region) }}" data-i18n-ne="{{ translate('dashboard.hero_eyebrow', 'ne', region=region) }}">{{ t('dashboard.hero_eyebrow', region=region) }}</span>
-      <h2 class="ud-hero__title" id="ud-hero-title" data-i18n-en="{{ translate('dashboard.overview_heading', 'en') }}" data-i18n-ne="{{ translate('dashboard.overview_heading', 'ne') }}">{{ t('dashboard.overview_heading') }}</h2>
-      <p class="ud-hero__welcome" data-i18n-en="{{ translate('dashboard.hero_welcome', 'en', name=user_name) }}" data-i18n-ne="{{ translate('dashboard.hero_welcome', 'ne', name=user_name) }}">{{ t('dashboard.hero_welcome', name=user_name) }}</p>
-      <p class="ud-hero__text" data-i18n-en="{{ translate('dashboard.hero_text', 'en') }}" data-i18n-ne="{{ translate('dashboard.hero_text', 'ne') }}">{{ t('dashboard.hero_text') }}</p>
-      <div class="ud-hero__actions">
-        <a class="ud-btn ud-btn--coral" href="{{ url_for('report.emergency') }}" data-i18n-en="{{ translate('dashboard.cta_report', 'en') }}" data-i18n-ne="{{ translate('dashboard.cta_report', 'ne') }}">{{ t('dashboard.cta_report') }}</a>
-        <a class="ud-btn ud-btn--light" href="{{ url_for('alerts.index') }}" data-i18n-en="{{ translate('dashboard.cta_safe', 'en') }}" data-i18n-ne="{{ translate('dashboard.cta_safe', 'ne') }}">{{ t('dashboard.cta_safe') }}</a>
-        <a class="ud-btn ud-btn--outline" href="{{ url_for('report.sos') }}" data-i18n-en="{{ translate('dashboard.sos_cta', 'en') }}" data-i18n-ne="{{ translate('dashboard.sos_cta', 'ne') }}">{{ t('dashboard.sos_cta') }}</a>
-      </div>
+  <section class="dh-head" aria-labelledby="dh-title">
+    <div class="dh-head__body">
+      <span class="dh-head__eyebrow" data-i18n-en="{{ translate('dashboard.hero_eyebrow', 'en', region=region) }}" data-i18n-ne="{{ translate('dashboard.hero_eyebrow', 'ne', region=region) }}">{{ t('dashboard.hero_eyebrow', region=region) }}</span>
+      <h1 class="dh-head__title" id="dh-title" data-i18n-en="{{ translate('dashboard.overview_heading', 'en') }}" data-i18n-ne="{{ translate('dashboard.overview_heading', 'ne') }}">{{ t('dashboard.overview_heading') }}</h1>
+      <p class="dh-head__welcome" data-i18n-en="{{ translate('dashboard.hero_welcome', 'en', name=user_name) }}" data-i18n-ne="{{ translate('dashboard.hero_welcome', 'ne', name=user_name) }}">{{ t('dashboard.hero_welcome', name=user_name) }}</p>
+      <p class="dh-head__text" data-i18n-en="{{ translate('dashboard.hero_text', 'en') }}" data-i18n-ne="{{ translate('dashboard.hero_text', 'ne') }}">{{ t('dashboard.hero_text') }}</p>
     </div>
-
-    <aside class="ud-hero__status" aria-label="{{ t('dashboard.status_title') }}">
-      <div class="ud-status__head">
-        <span class="ud-status__dot" aria-hidden="true"></span>
-        <span data-i18n-en="{{ translate('dashboard.status_title', 'en') }}" data-i18n-ne="{{ translate('dashboard.status_title', 'ne') }}">{{ t('dashboard.status_title') }}</span>
-      </div>
-      <dl class="ud-status__list">
-        <div class="ud-status__row">
-          <dt data-i18n-en="{{ translate('dashboard.status_region', 'en') }}" data-i18n-ne="{{ translate('dashboard.status_region', 'ne') }}">{{ t('dashboard.status_region') }}</dt>
-          <dd>{{ region }}</dd>
-        </div>
-        <div class="ud-status__row">
-          <dt data-i18n-en="{{ translate('dashboard.status_safe', 'en') }}" data-i18n-ne="{{ translate('dashboard.status_safe', 'ne') }}">{{ t('dashboard.status_safe') }}</dt>
-          <dd>
-            {% if last_safe_checkin %}
-              <span class="pill pill-green" data-i18n-en="{{ translate('dashboard.status_safe_done', 'en') }}" data-i18n-ne="{{ translate('dashboard.status_safe_done', 'ne') }}">{{ t('dashboard.status_safe_done') }}</span>
-            {% else %}
-              <span class="pill pill-cream" data-i18n-en="{{ translate('dashboard.status_safe_pending', 'en') }}" data-i18n-ne="{{ translate('dashboard.status_safe_pending', 'ne') }}">{{ t('dashboard.status_safe_pending') }}</span>
-            {% endif %}
-          </dd>
-        </div>
-        <div class="ud-status__row">
-          <dt data-i18n-en="{{ translate('dashboard.status_notifications', 'en') }}" data-i18n-ne="{{ translate('dashboard.status_notifications', 'ne') }}">{{ t('dashboard.status_notifications') }}</dt>
-          <dd>{{ notification_count }}</dd>
-        </div>
-      </dl>
-    </aside>
-  </section>
-
-  <section class="ud-metrics" aria-label="Dashboard metrics">
-    <div class="ud-metric ud-metric--blue">
-      <span class="ud-metric__label" data-i18n-en="{{ translate('dashboard.metric_my_active', 'en') }}" data-i18n-ne="{{ translate('dashboard.metric_my_active', 'ne') }}">{{ t('dashboard.metric_my_active') }}</span>
-      <span class="ud-metric__value">{{ active_report_count }}</span>
-      <span class="ud-metric__hint" data-i18n-en="{{ translate('dashboard.metric_my_total', 'en') }}" data-i18n-ne="{{ translate('dashboard.metric_my_total', 'ne') }}">{{ t('dashboard.metric_my_total') }}: {{ total_report_count }}</span>
-    </div>
-    <div class="ud-metric ud-metric--green">
-      <span class="ud-metric__label" data-i18n-en="{{ translate('dashboard.metric_safe', 'en') }}" data-i18n-ne="{{ translate('dashboard.metric_safe', 'ne') }}">{{ t('dashboard.metric_safe') }}</span>
-      <span class="ud-metric__value">{{ safe_checkin_count }}</span>
-      <span class="ud-metric__hint">{{ region }}</span>
-    </div>
-    <div class="ud-metric ud-metric--coral">
-      <span class="ud-metric__label" data-i18n-en="{{ translate('dashboard.metric_units', 'en') }}" data-i18n-ne="{{ translate('dashboard.metric_units', 'ne') }}">{{ t('dashboard.metric_units') }}</span>
-      <span class="ud-metric__value">{{ units_on_duty }}</span>
-      <span class="ud-metric__hint">{{ t('dashboard.status_title') }}</span>
-    </div>
-    <div class="ud-metric ud-metric--amber">
-      <span class="ud-metric__label" data-i18n-en="{{ translate('dashboard.metric_guides', 'en') }}" data-i18n-ne="{{ translate('dashboard.metric_guides', 'ne') }}">{{ t('dashboard.metric_guides') }}</span>
-      <span class="ud-metric__value">{{ guides_count }}</span>
-      <span class="ud-metric__hint">{{ t('dashboard.guides_cta') }}</span>
+    <div class="dh-head__actions">
+      <a class="dh-btn dh-btn--primary" href="{{ url_for('report.emergency') }}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+        <span data-i18n-en="{{ translate('dashboard.cta_report', 'en') }}" data-i18n-ne="{{ translate('dashboard.cta_report', 'ne') }}">{{ t('dashboard.cta_report') }}</span>
+      </a>
+      <a class="dh-btn dh-btn--danger" href="{{ url_for('report.sos') }}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+        <span data-i18n-en="{{ translate('dashboard.sos_cta', 'en') }}" data-i18n-ne="{{ translate('dashboard.sos_cta', 'ne') }}">{{ t('dashboard.sos_cta') }}</span>
+      </a>
+      <a class="dh-btn dh-btn--ghost" href="{{ url_for('alerts.index') }}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+        <span data-i18n-en="{{ translate('dashboard.cta_safe', 'en') }}" data-i18n-ne="{{ translate('dashboard.cta_safe', 'ne') }}">{{ t('dashboard.cta_safe') }}</span>
+      </a>
     </div>
   </section>
 
-  <div class="ud-columns">
+  <section class="dh-stats" aria-label="Dashboard metrics">
+    <article class="dh-stat dh-stat--blue">
+      <div class="dh-stat__top">
+        <span class="dh-stat__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+        </span>
+        <span class="dh-stat__label" data-i18n-en="{{ translate('dashboard.metric_my_active', 'en') }}" data-i18n-ne="{{ translate('dashboard.metric_my_active', 'ne') }}">{{ t('dashboard.metric_my_active') }}</span>
+      </div>
+      <span class="dh-stat__value">{{ active_report_count }}</span>
+      <span class="dh-stat__hint" data-i18n-en="{{ translate('dashboard.metric_my_total', 'en') }}" data-i18n-ne="{{ translate('dashboard.metric_my_total', 'ne') }}">{{ t('dashboard.metric_my_total') }}: {{ total_report_count }}</span>
+    </article>
 
-    <section class="panel ud-panel ud-quick" aria-labelledby="ud-quick-title">
-      <div class="panel-header">
-        <div class="ud-panel__heading">
-          <span class="panel-title" id="ud-quick-title" data-i18n-en="{{ translate('dashboard.quick_title', 'en') }}" data-i18n-ne="{{ translate('dashboard.quick_title', 'ne') }}">{{ t('dashboard.quick_title') }}</span>
-          <span class="row-sub" data-i18n-en="{{ translate('dashboard.quick_sub', 'en') }}" data-i18n-ne="{{ translate('dashboard.quick_sub', 'ne') }}">{{ t('dashboard.quick_sub') }}</span>
+    <article class="dh-stat dh-stat--green">
+      <div class="dh-stat__top">
+        <span class="dh-stat__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><polyline points="9 12 11 14 15 10"></polyline></svg>
+        </span>
+        <span class="dh-stat__label" data-i18n-en="{{ translate('dashboard.metric_safe', 'en') }}" data-i18n-ne="{{ translate('dashboard.metric_safe', 'ne') }}">{{ t('dashboard.metric_safe') }}</span>
+      </div>
+      <span class="dh-stat__value">{{ safe_checkin_count }}</span>
+      <span class="dh-stat__hint">{{ region }}</span>
+    </article>
+
+    <article class="dh-stat dh-stat--coral">
+      <div class="dh-stat__top">
+        <span class="dh-stat__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+        </span>
+        <span class="dh-stat__label" data-i18n-en="{{ translate('dashboard.status_notifications', 'en') }}" data-i18n-ne="{{ translate('dashboard.status_notifications', 'ne') }}">{{ t('dashboard.status_notifications') }}</span>
+      </div>
+      <span class="dh-stat__value">{{ notification_count }}</span>
+      <span class="dh-stat__hint" data-i18n-en="{{ translate('dashboard.status_title', 'en') }}" data-i18n-ne="{{ translate('dashboard.status_title', 'ne') }}">{{ t('dashboard.status_title') }}</span>
+    </article>
+
+    <article class="dh-stat dh-stat--amber">
+      <div class="dh-stat__top">
+        <span class="dh-stat__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+        </span>
+        <span class="dh-stat__label" data-i18n-en="{{ translate('dashboard.metric_guides', 'en') }}" data-i18n-ne="{{ translate('dashboard.metric_guides', 'ne') }}">{{ t('dashboard.metric_guides') }}</span>
+      </div>
+      <span class="dh-stat__value">{{ guides_count }}</span>
+      <span class="dh-stat__hint" data-i18n-en="{{ translate('dashboard.guides_cta', 'en') }}" data-i18n-ne="{{ translate('dashboard.guides_cta', 'ne') }}">{{ t('dashboard.guides_cta') }}</span>
+    </article>
+  </section>
+
+  <div class="dh-grid">
+
+    <div class="dh-main">
+
+      <section class="dh-card" aria-labelledby="dh-quick-title">
+        <div class="dh-card__head">
+          <div>
+            <h2 class="dh-card__title" id="dh-quick-title" data-i18n-en="{{ translate('dashboard.quick_title', 'en') }}" data-i18n-ne="{{ translate('dashboard.quick_title', 'ne') }}">{{ t('dashboard.quick_title') }}</h2>
+            <p class="dh-card__sub" data-i18n-en="{{ translate('dashboard.quick_sub', 'en') }}" data-i18n-ne="{{ translate('dashboard.quick_sub', 'ne') }}">{{ t('dashboard.quick_sub') }}</p>
+          </div>
         </div>
-      </div>
+        <div class="dh-quick-grid">
+          <a class="dh-quick" href="{{ url_for('report.emergency') }}">
+            <span class="dh-quick__icon dh-quick__icon--red" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg></span>
+            <span class="dh-quick__body">
+              <strong data-i18n-en="{{ translate('dashboard.q_report_title', 'en') }}" data-i18n-ne="{{ translate('dashboard.q_report_title', 'ne') }}">{{ t('dashboard.q_report_title') }}</strong>
+              <small data-i18n-en="{{ translate('dashboard.q_report_sub', 'en') }}" data-i18n-ne="{{ translate('dashboard.q_report_sub', 'ne') }}">{{ t('dashboard.q_report_sub') }}</small>
+            </span>
+            <svg class="dh-quick__arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </a>
 
-      <div class="ud-quick-grid">
-        <a class="ud-quick-tile ud-quick-tile--coral" href="{{ url_for('report.emergency') }}">
-          <span class="ud-quick-tile__icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+          <a class="dh-quick" href="{{ url_for('report.sos') }}">
+            <span class="dh-quick__icon dh-quick__icon--red" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg></span>
+            <span class="dh-quick__body">
+              <strong data-i18n-en="{{ translate('dashboard.q_sos_title', 'en') }}" data-i18n-ne="{{ translate('dashboard.q_sos_title', 'ne') }}">{{ t('dashboard.q_sos_title') }}</strong>
+              <small data-i18n-en="{{ translate('dashboard.q_sos_sub', 'en') }}" data-i18n-ne="{{ translate('dashboard.q_sos_sub', 'ne') }}">{{ t('dashboard.q_sos_sub') }}</small>
+            </span>
+            <svg class="dh-quick__arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </a>
+
+          <a class="dh-quick" href="{{ url_for('map.index') }}">
+            <span class="dh-quick__icon dh-quick__icon--blue" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"></polygon><line x1="8" y1="2" x2="8" y2="18"></line><line x1="16" y1="6" x2="16" y2="22"></line></svg></span>
+            <span class="dh-quick__body">
+              <strong data-i18n-en="{{ translate('dashboard.q_map_title', 'en') }}" data-i18n-ne="{{ translate('dashboard.q_map_title', 'ne') }}">{{ t('dashboard.q_map_title') }}</strong>
+              <small data-i18n-en="{{ translate('dashboard.q_map_sub', 'en') }}" data-i18n-ne="{{ translate('dashboard.q_map_sub', 'ne') }}">{{ t('dashboard.q_map_sub') }}</small>
+            </span>
+            <svg class="dh-quick__arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </a>
+
+          <a class="dh-quick" href="{{ url_for('incidents.index') }}">
+            <span class="dh-quick__icon dh-quick__icon--blue" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg></span>
+            <span class="dh-quick__body">
+              <strong data-i18n-en="{{ translate('dashboard.q_incidents_title', 'en') }}" data-i18n-ne="{{ translate('dashboard.q_incidents_title', 'ne') }}">{{ t('dashboard.q_incidents_title') }}</strong>
+              <small data-i18n-en="{{ translate('dashboard.q_incidents_sub', 'en') }}" data-i18n-ne="{{ translate('dashboard.q_incidents_sub', 'ne') }}">{{ t('dashboard.q_incidents_sub') }}</small>
+            </span>
+            <svg class="dh-quick__arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </a>
+
+          <a class="dh-quick" href="{{ url_for('alerts.index') }}">
+            <span class="dh-quick__icon dh-quick__icon--amber" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg></span>
+            <span class="dh-quick__body">
+              <strong data-i18n-en="{{ translate('dashboard.q_alerts_title', 'en') }}" data-i18n-ne="{{ translate('dashboard.q_alerts_title', 'ne') }}">{{ t('dashboard.q_alerts_title') }}</strong>
+              <small data-i18n-en="{{ translate('dashboard.q_alerts_sub', 'en') }}" data-i18n-ne="{{ translate('dashboard.q_alerts_sub', 'ne') }}">{{ t('dashboard.q_alerts_sub') }}</small>
+            </span>
+            <svg class="dh-quick__arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </a>
+
+          <a class="dh-quick" href="{{ url_for('guides.index') }}">
+            <span class="dh-quick__icon dh-quick__icon--green" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg></span>
+            <span class="dh-quick__body">
+              <strong data-i18n-en="{{ translate('dashboard.q_guides_title', 'en') }}" data-i18n-ne="{{ translate('dashboard.q_guides_title', 'ne') }}">{{ t('dashboard.q_guides_title') }}</strong>
+              <small data-i18n-en="{{ translate('dashboard.q_guides_sub', 'en') }}" data-i18n-ne="{{ translate('dashboard.q_guides_sub', 'ne') }}">{{ t('dashboard.q_guides_sub') }}</small>
+            </span>
+            <svg class="dh-quick__arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </a>
+
+          <a class="dh-quick" href="{{ url_for('tracking.track_emergency', request_id='RZ1001') }}">
+            <span class="dh-quick__icon dh-quick__icon--blue" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg></span>
+            <span class="dh-quick__body">
+              <strong data-i18n-en="{{ translate('dashboard.q_track_title', 'en') }}" data-i18n-ne="{{ translate('dashboard.q_track_title', 'ne') }}">{{ t('dashboard.q_track_title') }}</strong>
+              <small data-i18n-en="{{ translate('dashboard.q_track_sub', 'en') }}" data-i18n-ne="{{ translate('dashboard.q_track_sub', 'ne') }}">{{ t('dashboard.q_track_sub') }}</small>
+            </span>
+            <svg class="dh-quick__arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </a>
+
+          <a class="dh-quick" href="{{ url_for('security.index') }}">
+            <span class="dh-quick__icon dh-quick__icon--navy" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg></span>
+            <span class="dh-quick__body">
+              <strong data-i18n-en="{{ translate('dashboard.q_security_title', 'en') }}" data-i18n-ne="{{ translate('dashboard.q_security_title', 'ne') }}">{{ t('dashboard.q_security_title') }}</strong>
+              <small data-i18n-en="{{ translate('dashboard.q_security_sub', 'en') }}" data-i18n-ne="{{ translate('dashboard.q_security_sub', 'ne') }}">{{ t('dashboard.q_security_sub') }}</small>
+            </span>
+            <svg class="dh-quick__arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </a>
+        </div>
+      </section>
+
+      <section class="dh-card" aria-labelledby="dh-reports-title">
+        <div class="dh-card__head">
+          <h2 class="dh-card__title" id="dh-reports-title" data-i18n-en="{{ translate('dashboard.reports_title', 'en') }}" data-i18n-ne="{{ translate('dashboard.reports_title', 'ne') }}">{{ t('dashboard.reports_title') }}</h2>
+          <a href="{{ url_for('report.emergency') }}" class="dh-card__link" data-i18n-en="{{ translate('dashboard.reports_link', 'en') }}" data-i18n-ne="{{ translate('dashboard.reports_link', 'ne') }}">{{ t('dashboard.reports_link') }}</a>
+        </div>
+
+        {% if recent_reports %}
+        <div class="dh-table-wrap">
+          <table class="dh-table">
+            <thead>
+              <tr>
+                <th>Type</th>
+                <th>Reference &amp; location</th>
+                <th>Severity</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for report in recent_reports %}
+              <tr>
+                <td><span class="dh-table__strong">{{ report.emergency_type }}</span></td>
+                <td><span class="dh-table__muted">{{ report.reference_id }} · {{ report.location }}</span></td>
+                <td><span class="pill {{ 'pill-red' if report.severity == 'Critical' else 'pill-amber' if report.severity in ('High', 'Medium') else 'pill-cream' }}">{{ report.severity }}</span></td>
+                <td><span class="pill pill-cream">{{ report.status }}</span></td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <div class="dh-empty">
+          <span class="dh-empty__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
           </span>
-          <strong class="ud-quick-tile__title" data-i18n-en="{{ translate('dashboard.q_report_title', 'en') }}" data-i18n-ne="{{ translate('dashboard.q_report_title', 'ne') }}">{{ t('dashboard.q_report_title') }}</strong>
-          <span class="ud-quick-tile__sub" data-i18n-en="{{ translate('dashboard.q_report_sub', 'en') }}" data-i18n-ne="{{ translate('dashboard.q_report_sub', 'ne') }}">{{ t('dashboard.q_report_sub') }}</span>
-        </a>
+          <span class="dh-empty__title" data-i18n-en="{{ translate('dashboard.reports_empty_title', 'en') }}" data-i18n-ne="{{ translate('dashboard.reports_empty_title', 'ne') }}">{{ t('dashboard.reports_empty_title') }}</span>
+          <span class="dh-empty__sub" data-i18n-en="{{ translate('dashboard.reports_empty_sub', 'en') }}" data-i18n-ne="{{ translate('dashboard.reports_empty_sub', 'ne') }}">{{ t('dashboard.reports_empty_sub') }}</span>
+        </div>
+        {% endif %}
+      </section>
 
-        <a class="ud-quick-tile ud-quick-tile--coral" href="{{ url_for('report.sos') }}">
-          <span class="ud-quick-tile__icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
-          </span>
-          <strong class="ud-quick-tile__title" data-i18n-en="{{ translate('dashboard.q_sos_title', 'en') }}" data-i18n-ne="{{ translate('dashboard.q_sos_title', 'ne') }}">{{ t('dashboard.q_sos_title') }}</strong>
-          <span class="ud-quick-tile__sub" data-i18n-en="{{ translate('dashboard.q_sos_sub', 'en') }}" data-i18n-ne="{{ translate('dashboard.q_sos_sub', 'ne') }}">{{ t('dashboard.q_sos_sub') }}</span>
-        </a>
+    </div>
 
-        <a class="ud-quick-tile ud-quick-tile--blue" href="{{ url_for('map.index') }}">
-          <span class="ud-quick-tile__icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"></polygon><line x1="8" y1="2" x2="8" y2="18"></line><line x1="16" y1="6" x2="16" y2="22"></line></svg>
-          </span>
-          <strong class="ud-quick-tile__title" data-i18n-en="{{ translate('dashboard.q_map_title', 'en') }}" data-i18n-ne="{{ translate('dashboard.q_map_title', 'ne') }}">{{ t('dashboard.q_map_title') }}</strong>
-          <span class="ud-quick-tile__sub" data-i18n-en="{{ translate('dashboard.q_map_sub', 'en') }}" data-i18n-ne="{{ translate('dashboard.q_map_sub', 'ne') }}">{{ t('dashboard.q_map_sub') }}</span>
-        </a>
+    <aside class="dh-side">
 
-        <a class="ud-quick-tile ud-quick-tile--blue" href="{{ url_for('incidents.index') }}">
-          <span class="ud-quick-tile__icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
-          </span>
-          <strong class="ud-quick-tile__title" data-i18n-en="{{ translate('dashboard.q_incidents_title', 'en') }}" data-i18n-ne="{{ translate('dashboard.q_incidents_title', 'ne') }}">{{ t('dashboard.q_incidents_title') }}</strong>
-          <span class="ud-quick-tile__sub" data-i18n-en="{{ translate('dashboard.q_incidents_sub', 'en') }}" data-i18n-ne="{{ translate('dashboard.q_incidents_sub', 'ne') }}">{{ t('dashboard.q_incidents_sub') }}</span>
-        </a>
+      <section class="dh-card dh-status" aria-label="{{ t('dashboard.status_title') }}">
+        <div class="dh-status__head">
+          <h2 class="dh-card__title" data-i18n-en="{{ translate('dashboard.status_title', 'en') }}" data-i18n-ne="{{ translate('dashboard.status_title', 'ne') }}">{{ t('dashboard.status_title') }}</h2>
+          <span class="dh-status__dot" aria-hidden="true"></span>
+        </div>
+        <dl class="dh-status__list">
+          <div class="dh-status__row">
+            <dt data-i18n-en="{{ translate('dashboard.status_region', 'en') }}" data-i18n-ne="{{ translate('dashboard.status_region', 'ne') }}">{{ t('dashboard.status_region') }}</dt>
+            <dd>{{ region }}</dd>
+          </div>
+          <div class="dh-status__row">
+            <dt data-i18n-en="{{ translate('dashboard.status_safe', 'en') }}" data-i18n-ne="{{ translate('dashboard.status_safe', 'ne') }}">{{ t('dashboard.status_safe') }}</dt>
+            <dd>
+              {% if last_safe_checkin %}
+                <span class="pill pill-green" data-i18n-en="{{ translate('dashboard.status_safe_done', 'en') }}" data-i18n-ne="{{ translate('dashboard.status_safe_done', 'ne') }}">{{ t('dashboard.status_safe_done') }}</span>
+              {% else %}
+                <span class="pill pill-cream" data-i18n-en="{{ translate('dashboard.status_safe_pending', 'en') }}" data-i18n-ne="{{ translate('dashboard.status_safe_pending', 'ne') }}">{{ t('dashboard.status_safe_pending') }}</span>
+              {% endif %}
+            </dd>
+          </div>
+          <div class="dh-status__row">
+            <dt data-i18n-en="{{ translate('dashboard.status_notifications', 'en') }}" data-i18n-ne="{{ translate('dashboard.status_notifications', 'ne') }}">{{ t('dashboard.status_notifications') }}</dt>
+            <dd>{{ notification_count }}</dd>
+          </div>
+        </dl>
+      </section>
 
-        <a class="ud-quick-tile ud-quick-tile--amber" href="{{ url_for('alerts.index') }}">
-          <span class="ud-quick-tile__icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
-          </span>
-          <strong class="ud-quick-tile__title" data-i18n-en="{{ translate('dashboard.q_alerts_title', 'en') }}" data-i18n-ne="{{ translate('dashboard.q_alerts_title', 'ne') }}">{{ t('dashboard.q_alerts_title') }}</strong>
-          <span class="ud-quick-tile__sub" data-i18n-en="{{ translate('dashboard.q_alerts_sub', 'en') }}" data-i18n-ne="{{ translate('dashboard.q_alerts_sub', 'ne') }}">{{ t('dashboard.q_alerts_sub') }}</span>
-        </a>
-
-        <a class="ud-quick-tile ud-quick-tile--green" href="{{ url_for('guides.index') }}">
-          <span class="ud-quick-tile__icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-          </span>
-          <strong class="ud-quick-tile__title" data-i18n-en="{{ translate('dashboard.q_guides_title', 'en') }}" data-i18n-ne="{{ translate('dashboard.q_guides_title', 'ne') }}">{{ t('dashboard.q_guides_title') }}</strong>
-          <span class="ud-quick-tile__sub" data-i18n-en="{{ translate('dashboard.q_guides_sub', 'en') }}" data-i18n-ne="{{ translate('dashboard.q_guides_sub', 'ne') }}">{{ t('dashboard.q_guides_sub') }}</span>
-        </a>
-
-        <a class="ud-quick-tile ud-quick-tile--blue" href="{{ url_for('tracking.track_emergency', request_id='RZ1001') }}">
-          <span class="ud-quick-tile__icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
-          </span>
-          <strong class="ud-quick-tile__title" data-i18n-en="{{ translate('dashboard.q_track_title', 'en') }}" data-i18n-ne="{{ translate('dashboard.q_track_title', 'ne') }}">{{ t('dashboard.q_track_title') }}</strong>
-          <span class="ud-quick-tile__sub" data-i18n-en="{{ translate('dashboard.q_track_sub', 'en') }}" data-i18n-ne="{{ translate('dashboard.q_track_sub', 'ne') }}">{{ t('dashboard.q_track_sub') }}</span>
-        </a>
-
-        <a class="ud-quick-tile ud-quick-tile--navy" href="{{ url_for('security.index') }}">
-          <span class="ud-quick-tile__icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
-          </span>
-          <strong class="ud-quick-tile__title" data-i18n-en="{{ translate('dashboard.q_security_title', 'en') }}" data-i18n-ne="{{ translate('dashboard.q_security_title', 'ne') }}">{{ t('dashboard.q_security_title') }}</strong>
-          <span class="ud-quick-tile__sub" data-i18n-en="{{ translate('dashboard.q_security_sub', 'en') }}" data-i18n-ne="{{ translate('dashboard.q_security_sub', 'ne') }}">{{ t('dashboard.q_security_sub') }}</span>
-        </a>
-      </div>
-    </section>
-
-    <section class="panel ud-panel ud-reports" aria-labelledby="ud-reports-title">
-      <div class="panel-header">
-        <span class="panel-title" id="ud-reports-title" data-i18n-en="{{ translate('dashboard.reports_title', 'en') }}" data-i18n-ne="{{ translate('dashboard.reports_title', 'ne') }}">{{ t('dashboard.reports_title') }}</span>
-        <a href="{{ url_for('report.emergency') }}" class="panel-link" data-i18n-en="{{ translate('dashboard.reports_link', 'en') }}" data-i18n-ne="{{ translate('dashboard.reports_link', 'ne') }}">{{ t('dashboard.reports_link') }}</a>
-      </div>
-
-      {% if recent_reports %}
-        <ul class="ud-report-list">
-          {% for report in recent_reports %}
-            <li class="ud-report-item">
-              <div class="ud-report-item__main">
-                <span class="ud-report-item__type">{{ report.emergency_type }}</span>
-                <span class="ud-report-item__meta">{{ report.reference_id }} · {{ report.location }}</span>
-              </div>
-              <div class="ud-report-item__tags">
-                <span class="pill {{ 'pill-red' if report.severity == 'Critical' else 'pill-amber' if report.severity in ('High', 'Medium') else 'pill-cream' }}">{{ report.severity }}</span>
-                <span class="pill pill-cream">{{ report.status }}</span>
-              </div>
-            </li>
+      {% if user_role_features %}
+      <section class="dh-card" aria-label="Role features">
+        <div class="dh-card__head">
+          <h2 class="dh-card__title">Your role features</h2>
+          <a class="dh-card__link" href="{{ url_for('roles.workspace') }}">Open My Features</a>
+        </div>
+        <ul class="dh-feature-list">
+          {% for feature in user_role_features[:6] %}
+          <li>
+            <a class="dh-feature-link" href="{{ url_for(feature.endpoint) }}">
+              <span class="dh-feature-link__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M12 1v3M12 20v3M4.22 4.22l2.12 2.12M17.66 17.66l2.12 2.12M1 12h3M20 12h3M4.22 19.78l2.12-2.12M17.66 6.34l2.12-2.12"></path></svg>
+              </span>
+              <span class="dh-feature-link__body">
+                <strong>{{ feature.label }}</strong>
+                <small>{{ feature.description }}</small>
+              </span>
+            </a>
+          </li>
           {% endfor %}
         </ul>
-      {% else %}
-        <div class="ud-empty">
-          <span class="ud-empty__title" data-i18n-en="{{ translate('dashboard.reports_empty_title', 'en') }}" data-i18n-ne="{{ translate('dashboard.reports_empty_title', 'ne') }}">{{ t('dashboard.reports_empty_title') }}</span>
-          <span class="row-sub" data-i18n-en="{{ translate('dashboard.reports_empty_sub', 'en') }}" data-i18n-ne="{{ translate('dashboard.reports_empty_sub', 'ne') }}">{{ t('dashboard.reports_empty_sub') }}</span>
-        </div>
+      </section>
       {% endif %}
-    </section>
+
+      <a href="{{ url_for('guides.index') }}" class="dh-guide" aria-label="{{ t('dashboard.guides_title') }}">
+        <div class="dh-guide__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+            <path d="M9.5 7.5h5"></path>
+            <path d="M9.5 11.5h5"></path>
+          </svg>
+        </div>
+        <div class="dh-guide__body">
+          <span class="dh-guide__tag" data-i18n-en="{{ translate('dashboard.guides_tag', 'en') }}" data-i18n-ne="{{ translate('dashboard.guides_tag', 'ne') }}">{{ t('dashboard.guides_tag') }}</span>
+          <h2 class="dh-guide__title" data-i18n-en="{{ translate('dashboard.guides_title', 'en') }}" data-i18n-ne="{{ translate('dashboard.guides_title', 'ne') }}">{{ t('dashboard.guides_title') }}</h2>
+          <p class="dh-guide__sub" data-i18n-en="{{ translate('dashboard.guides_sub', 'en') }}" data-i18n-ne="{{ translate('dashboard.guides_sub', 'ne') }}">{{ t('dashboard.guides_sub') }}</p>
+          <span class="dh-guide__cta" data-i18n-en="{{ translate('dashboard.guides_cta', 'en') }} →" data-i18n-ne="{{ translate('dashboard.guides_cta', 'ne') }} →">{{ t('dashboard.guides_cta') }} &rarr;</span>
+        </div>
+      </a>
+
+    </aside>
 
   </div>
-
-  <a href="{{ url_for('guides.index') }}" class="dashboard-feature-card" aria-label="{{ t('dashboard.guides_title') }}">
-    <div class="dashboard-feature-card__icon" aria-hidden="true">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
-        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
-        <path d="M9.5 7.5h5"></path>
-        <path d="M9.5 11.5h5"></path>
-      </svg>
-    </div>
-    <div class="dashboard-feature-card__body">
-      <span class="dashboard-feature-card__tag" data-i18n-en="{{ translate('dashboard.guides_tag', 'en') }}" data-i18n-ne="{{ translate('dashboard.guides_tag', 'ne') }}">{{ t('dashboard.guides_tag') }}</span>
-      <h3 class="dashboard-feature-card__title" data-i18n-en="{{ translate('dashboard.guides_title', 'en') }}" data-i18n-ne="{{ translate('dashboard.guides_title', 'ne') }}">{{ t('dashboard.guides_title') }}</h3>
-      <p class="dashboard-feature-card__sub" data-i18n-en="{{ translate('dashboard.guides_sub', 'en') }}" data-i18n-ne="{{ translate('dashboard.guides_sub', 'ne') }}">
-        {{ t('dashboard.guides_sub') }}
-      </p>
-    </div>
-    <span class="btn btn-navy dashboard-feature-card__cta" data-i18n-en="{{ translate('dashboard.guides_cta', 'en') }} →" data-i18n-ne="{{ translate('dashboard.guides_cta', 'ne') }} →">{{ t('dashboard.guides_cta') }} &rarr;</span>
-  </a>
 
   <a href="{{ url_for('first_aid.index') }}" class="dashboard-feature-card dashboard-feature-card--first-aid" aria-label="{{ t('dashboard.first_aid_title') }}">
     <div class="dashboard-feature-card__icon dashboard-feature-card__icon--coral" aria-hidden="true">
