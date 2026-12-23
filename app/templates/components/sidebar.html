@@ -127,6 +127,16 @@
         </a>
       </li>
       <li class="sidebar__item">
+        <a href="{{ url_for('admin_reports.data_export') }}" class="sidebar__link{% if active_nav == 'admin_data_export' %} is-active{% endif %}"{% if active_nav == 'admin_data_export' %} aria-current="page"{% endif %}>
+          <svg class="sidebar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          <span class="sidebar__label">Data Export</span>
+        </a>
+      </li>
+      <li class="sidebar__item">
         <a href="{{ url_for('admin_announcements.index') }}" class="sidebar__link{% if active_nav == 'admin_announcements' %} is-active{% endif %}"{% if active_nav == 'admin_announcements' %} aria-current="page"{% endif %}>
           <svg class="sidebar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>

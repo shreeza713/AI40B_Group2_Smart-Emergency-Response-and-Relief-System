@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block title %}{{ app_name }} — Data Export{% endblock %}
+{% block header_title %}Data Export{% endblock %}
+{% block header_subtitle %}Anonymized incident data for research and NGO use · {{ region }}{% endblock %}
+
+{% block content %}
+  <div class="admin-top-row">
+    <div class="section-heading" style="margin-bottom: 0;">
+      <h2>Export anonymized incident data</h2>
+      <p>Prepare anonymized incident records for research and NGO use.</p>
+    </div>
+    <div class="action-bar">
+      <a href="{{ url_for('admin_reports.index') }}" class="btn btn-outline">Back to Report Control</a>
+    </div>
+  </div>
+
+  <section class="panel" style="margin-top: 14px;">
+    <div class="panel-header">
+      <span class="panel-title">Data Export</span>
+    </div>
+  </section>
+{% endblock %}

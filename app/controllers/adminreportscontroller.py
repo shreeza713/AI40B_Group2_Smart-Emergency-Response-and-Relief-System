@@ -101,3 +101,15 @@ class AdminReportDeleteView(MethodView):
         if next_url.startswith("/admin/reports"):
             return redirect(next_url)
         return redirect(url_for("admin_reports.index"))
+
+
+class AdminDataExportView(MethodView):
+    """Render the administrator Data Export page."""
+
+    decorators = [admin_required]
+
+    def get(self):
+        return render_template(
+            "admin_data_export.html",
+            active_nav="admin_data_export",
+        )
