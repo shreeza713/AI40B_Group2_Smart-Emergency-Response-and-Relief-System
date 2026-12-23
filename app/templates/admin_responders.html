@@ -1,8 +1,8 @@
 {% extends "admin_base.html" %}
 
 {% block title %}Responder Recommendations{% endblock %}
-{% block header_title %}Responder Recommendations{% endblock %}
-{% block header_subtitle %}Match nearby suitable volunteers to the active incident · {{ region }}{% endblock %}
+{% block header_title %}{{ t('admin.responders_title') }}{% endblock %}
+{% block header_subtitle %}{{ t('admin.responders_sub', region=region) }}{% endblock %}
 
 {% block styles %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/responders.css') }}" />
@@ -12,16 +12,16 @@
 <div class="responder-page">
   <div class="responder-top">
     <div class="section-heading">
-      <h2>Active incident</h2>
-      <p>Find the nearest available responder with the required skills.</p>
+      <h2 data-i18n-en="{{ translate('admin.active_incident', 'en') }}" data-i18n-ne="{{ translate('admin.active_incident', 'ne') }}">{{ t('admin.active_incident') }}</h2>
+      <p data-i18n-en="{{ translate('admin.active_incident_desc', 'en') }}" data-i18n-ne="{{ translate('admin.active_incident_desc', 'ne') }}">{{ t('admin.active_incident_desc') }}</p>
     </div>
-    <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline">Back to Dashboard</a>
+    <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline" data-i18n-en="{{ translate('admin.back_dashboard', 'en') }}" data-i18n-ne="{{ translate('admin.back_dashboard', 'ne') }}">{{ t('admin.back_dashboard') }}</a>
   </div>
 
   <section class="panel incident-panel">
     <div class="panel-header">
-      <span class="panel-title">Emergency details</span>
-      <span class="pill pill-red">Needs responders</span>
+      <span class="panel-title" data-i18n-en="{{ translate('admin.emergency_details', 'en') }}" data-i18n-ne="{{ translate('admin.emergency_details', 'ne') }}">{{ t('admin.emergency_details') }}</span>
+      <span class="pill pill-red" data-i18n-en="{{ translate('admin.needs_responders', 'en') }}" data-i18n-ne="{{ translate('admin.needs_responders', 'ne') }}">{{ t('admin.needs_responders') }}</span>
     </div>
     <dl class="incident-details">
       <div>

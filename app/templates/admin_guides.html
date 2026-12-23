@@ -71,7 +71,7 @@
 <section class="panel">
   <div class="panel-header">
     <span class="panel-title">All Preparedness Resources ({{ resources|length }})</span>
-    <a href="{{ url_for('admin.dashboard') }}" class="panel-link">Back to Admin Panel</a>
+    <a href="{{ url_for('admin.dashboard') }}" class="panel-link" data-i18n-en="{{ translate('admin.back_admin_panel', 'en') }}" data-i18n-ne="{{ translate('admin.back_admin_panel', 'ne') }}">{{ t('admin.back_admin_panel') }}</a>
   </div>
 
   {% if resources %}
