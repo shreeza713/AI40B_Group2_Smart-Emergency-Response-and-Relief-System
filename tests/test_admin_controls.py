@@ -158,6 +158,7 @@ def test_admin_data_export_page_has_filters_and_privacy_notice(client, admin_env
 
 
 def test_admin_anonymized_export_download(app, client, admin_env):
+    app.config["ANONYMIZED_EXPORT_MIN_INTERVAL_SECONDS"] = 0
     with app.app_context():
         report = EmergencyReport.create(
             user_id=admin_env["user_id"],
@@ -191,6 +192,8 @@ def test_admin_anonymized_export_download(app, client, admin_env):
     assert download.headers["Content-Type"].startswith("text/csv")
     assert "attachment" in download.headers["Content-Disposition"]
     assert "anonymized-incidents-" in download.headers["Content-Disposition"]
+    assert "no-store" in download.headers["Cache-Control"]
+    assert download.headers["Pragma"] == "no-cache"
 
     csv_text = download.get_data(as_text=True)
     assert "anonymous_id" in csv_text
@@ -204,6 +207,26 @@ def test_admin_anonymized_export_download(app, client, admin_env):
     assert ",id," not in csv_text
     assert ",user_id," not in csv_text
 
+    json_download = client.get(
+        "/admin/reports/export/download",
+        query_string={
+            "emergency_type": "Flood",
+            "severity": "High",
+            "format": "json",
+        },
+    )
+    assert json_download.status_code == 200
+    json_records = json_download.get_json()
+    assert json_records
+    assert set(json_records[0]) == {
+        "anonymous_id",
+        "emergency_type",
+        "severity",
+        "submitted_month",
+        "status",
+        "is_duplicate",
+    }
+
     invalid_range = client.get(
         "/admin/reports/export/download",
         query_string={
@@ -213,6 +236,24 @@ def test_admin_anonymized_export_download(app, client, admin_env):
     )
     assert invalid_range.status_code == 400
     assert b"from date cannot be after" in invalid_range.data
+
+
+def test_admin_anonymized_export_rejects_invalid_filters(client, admin_env):
+    _login_admin(client, admin_env)
+
+    response = client.get(
+        "/admin/reports/export/download",
+        query_string={"severity": "Extreme"},
+    )
+    assert response.status_code == 400
+    assert b"valid severity" in response.data
+
+    response = client.get(
+        "/admin/reports/export/download",
+        query_string={"format": "xlsx"},
+    )
+    assert response.status_code == 400
+    assert b"CSV or JSON" in response.data
 
 
 def test_admin_user_management_verify_unlock_and_delete(app, client, admin_env):

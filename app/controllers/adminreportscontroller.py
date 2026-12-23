@@ -2,8 +2,9 @@
 
 import csv
 from io import StringIO
-from datetime import date
+from datetime import date, datetime, timezone
 import json
+import time
 
 from flask import (
     current_app,
@@ -14,6 +15,7 @@ from flask import (
     request,
     Response,
     session,
+    stream_with_context,
     url_for,
 )
 from flask.views import MethodView
@@ -140,13 +142,31 @@ class AdminAnonymizedExportPreviewView(MethodView):
         if error:
             return jsonify({"error": error}), 400
 
+        limited, retry_after = _apply_export_rate_limit(
+            "last_anonymized_export_preview",
+            current_app.config.get("ANONYMIZED_EXPORT_PREVIEW_MIN_INTERVAL_SECONDS", 3),
+        )
+        if limited:
+            response = jsonify({"error": "Please wait before refreshing the export preview."})
+            response.status_code = 429
+            response.headers["Retry-After"] = str(retry_after)
+            return response
+
         try:
             count = EmergencyReport.admin_anonymized_export_count(**filters)
         except Exception:
             current_app.logger.exception("Failed to count anonymized incident exports")
             return jsonify({"error": "Unable to prepare the export preview."}), 500
 
-        return jsonify({"count": count})
+        return jsonify(
+            {
+                "count": count,
+                "max_records": current_app.config.get(
+                    "ANONYMIZED_EXPORT_MAX_RECORDS",
+                    50000,
+                ),
+            }
+        )
 
 
 class AdminAnonymizedExportView(MethodView):
@@ -160,80 +180,98 @@ class AdminAnonymizedExportView(MethodView):
             return jsonify({"error": error}), 400
 
         export_format = (request.args.get("format") or "csv").strip().lower()
-
-        try:
-            records = EmergencyReport.admin_anonymized_export(
-                **filters,
-                export_salt=current_app.config.get(
-                    "ANONYMIZED_EXPORT_SALT",
-                    "",
-                ),
-            )
-        except Exception:
-            current_app.logger.exception("Failed to prepare anonymized incident export")
-            return jsonify({"error": "Download failed. Please try again."}), 500
-
-        if not records:
-            return jsonify({"error": "No matching incident records found."}), 404
-
-        filename = f"anonymized-incidents-{date.today().isoformat()}.{export_format}"
-        administrator_id = session.get("user_id")
-
-        if export_format == "json":
-            body = json.dumps(records, ensure_ascii=False, indent=2)
-            response = Response(
-                body,
-                mimetype="application/json",
-                headers={
-                    "Content-Disposition": f'attachment; filename="{filename}"',
-                    "Cache-Control": "no-store",
-                },
-            )
-            current_app.logger.info(
-                "Anonymized incident export: administrator_id=%s format=%s records=%s",
-                administrator_id,
-                export_format,
-                len(records),
-            )
+        limited, retry_after = _apply_export_rate_limit(
+            "last_anonymized_export_download",
+            current_app.config.get("ANONYMIZED_EXPORT_MIN_INTERVAL_SECONDS", 30),
+        )
+        if limited:
+            response = jsonify({"error": "Please wait before requesting another export."})
+            response.status_code = 429
+            response.headers["Retry-After"] = str(retry_after)
+            _log_export_event(export_format, filters, 0, False, "rate_limited")
             return response
 
-        output = StringIO(newline="")
-        fieldnames = [
-            "anonymous_id",
-            "emergency_type",
-            "severity",
-            "submitted_month",
-            "status",
-            "is_duplicate",
-        ]
-        writer = csv.DictWriter(output, fieldnames=fieldnames)
-        writer.writeheader()
-        for record in records:
-            writer.writerow(
-                {
-                    key: _csv_safe(value)
-                    for key, value in record.items()
-                }
-            )
+        try:
+            matching_count = EmergencyReport.admin_anonymized_export_count(**filters)
+        except Exception:
+            current_app.logger.exception("Failed to count anonymized incident export")
+            _log_export_event(export_format, filters, 0, False, "count_failed")
+            return jsonify({"error": "Download failed. Please try again."}), 500
 
+        if not matching_count:
+            _log_export_event(export_format, filters, 0, False, "no_matching_records")
+            return jsonify({"error": "No matching incident records found."}), 404
+
+        maximum = current_app.config.get("ANONYMIZED_EXPORT_MAX_RECORDS", 50000)
+        if matching_count > maximum:
+            _log_export_event(export_format, filters, matching_count, False, "limit_exceeded")
+            return jsonify(
+                {
+                    "error": (
+                        f"Export contains {matching_count} records, above the "
+                        f"maximum of {maximum}. Add filters and try again."
+                    )
+                }
+            ), 413
+
+        try:
+            records = iter(EmergencyReport.admin_anonymized_export(**filters))
+            first_record = next(records, None)
+        except Exception:
+            current_app.logger.exception("Failed to start anonymized incident export")
+            _log_export_event(export_format, filters, matching_count, False, "query_failed")
+            return jsonify({"error": "Download failed. Please try again."}), 500
+
+        if first_record is None:
+            _log_export_event(export_format, filters, 0, False, "no_matching_records")
+            return jsonify({"error": "No matching incident records found."}), 404
+
+        filename = f"anonymized-incidents-{datetime.now(timezone.utc):%Y-%m-%d}.{export_format}"
+        headers = {
+            "Content-Disposition": f'attachment; filename="{filename}"',
+            "Cache-Control": "no-store, private, max-age=0",
+            "Pragma": "no-cache",
+            "X-Content-Type-Options": "nosniff",
+        }
+        audit_state = {"logged": False}
         response = Response(
-            "\ufeff" + output.getvalue(),
-            mimetype="text/csv; charset=utf-8",
-            headers={
-                "Content-Disposition": f'attachment; filename="{filename}"',
-                "Cache-Control": "no-store",
-            },
+            stream_with_context(
+                _stream_export(
+                    records,
+                    first_record,
+                    export_format,
+                    filters,
+                    audit_state,
+                )
+            ),
+            content_type=(
+                "text/csv; charset=utf-8"
+                if export_format == "csv"
+                else "application/json; charset=utf-8"
+            ),
+            headers=headers,
         )
-        current_app.logger.info(
-            "Anonymized incident export: administrator_id=%s format=%s records=%s",
-            administrator_id,
-            export_format,
-            len(records),
+        response.call_on_close(records.close)
+        response.call_on_close(
+            lambda: _log_unconsumed_export(export_format, filters, audit_state)
         )
         return response
 
 
 def _parse_export_filters(args):
+    allowed_keys = {
+        "from_date",
+        "to_date",
+        "emergency_type",
+        "severity",
+        "status",
+        "format",
+    }
+    if set(args.keys()) - allowed_keys:
+        return None, "Unsupported export filter."
+    if any(len(args.getlist(key)) != 1 for key in args.keys()):
+        return None, "Each export filter must be supplied only once."
+
     from_date = (args.get("from_date") or "").strip()
     to_date = (args.get("to_date") or "").strip()
     emergency_type = (args.get("emergency_type") or "all").strip()
@@ -247,8 +285,17 @@ def _parse_export_filters(args):
     except ValueError:
         return None, "Please enter valid from and to dates."
 
+    if (from_date and parsed_from.isoformat() != from_date) or (
+        to_date and parsed_to.isoformat() != to_date
+    ):
+        return None, "Please enter dates in YYYY-MM-DD format."
+
     if parsed_from and parsed_to and parsed_from > parsed_to:
         return None, "The from date cannot be after the to date."
+    if (parsed_from and parsed_from > date.today()) or (
+        parsed_to and parsed_to > date.today()
+    ):
+        return None, "Dates cannot be in the future."
 
     if emergency_type != "all" and emergency_type not in EmergencyReport.EMERGENCY_TYPES:
         return None, "Please select a valid emergency type."
@@ -266,6 +313,98 @@ def _parse_export_filters(args):
         "severity": severity,
         "status": status,
     }, None
+
+
+def _apply_export_rate_limit(session_key, interval_seconds):
+    now = time.time()
+    last_request = session.get(session_key)
+    if last_request is not None:
+        remaining = interval_seconds - (now - last_request)
+        if remaining > 0:
+            return True, max(1, int(remaining))
+    session[session_key] = now
+    return False, 0
+
+
+def _stream_export(records, first_record, export_format, filters, audit_state):
+    fieldnames = (
+        "anonymous_id",
+        "emergency_type",
+        "severity",
+        "submitted_month",
+        "status",
+        "is_duplicate",
+    )
+    exported_count = 0
+    completed = False
+
+    try:
+        if export_format == "csv":
+            yield "\ufeff" + _csv_row(fieldnames)
+            for record in _records_with_first(records, first_record):
+                row = _csv_row(
+                    [_csv_safe(record.get(key, "")) for key in fieldnames],
+                )
+                exported_count += 1
+                yield row
+        else:
+            yield "["
+            for record in _records_with_first(records, first_record):
+                if exported_count:
+                    yield ","
+                serialized = json.dumps(
+                    record,
+                    ensure_ascii=False,
+                    separators=(",", ":"),
+                )
+                exported_count += 1
+                yield serialized
+            yield "]"
+        completed = True
+    except Exception:
+        current_app.logger.exception("Anonymized incident export stream failed")
+        raise
+    finally:
+        records.close()
+        _log_export_event(
+            export_format,
+            filters,
+            exported_count,
+            completed,
+            "completed" if completed else "stream_failed",
+        )
+        audit_state["logged"] = True
+
+
+def _records_with_first(records, first_record):
+    yield first_record
+    yield from records
+
+
+def _csv_row(values):
+    output = StringIO(newline="")
+    csv.writer(output).writerow(values)
+    return output.getvalue()
+
+
+def _log_export_event(export_format, filters, record_count, succeeded, outcome):
+    current_app.logger.info(
+        "Anonymized incident export audit: administrator_id=%s utc_time=%s "
+        "format=%s filters=%s records=%s succeeded=%s outcome=%s",
+        session.get("user_id"),
+        datetime.now(timezone.utc).isoformat(),
+        export_format,
+        filters,
+        record_count,
+        succeeded,
+        outcome,
+    )
+
+
+def _log_unconsumed_export(export_format, filters, audit_state):
+    if not audit_state["logged"]:
+        _log_export_event(export_format, filters, 0, False, "stream_not_consumed")
+        audit_state["logged"] = True
 
 
 def _csv_safe(value):

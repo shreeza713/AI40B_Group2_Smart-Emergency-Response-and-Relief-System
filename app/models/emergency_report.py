@@ -5,8 +5,6 @@ from difflib import SequenceMatcher
 import math
 import re
 import secrets
-import hmac
-import hashlib
 
 import pymysql
 
@@ -687,56 +685,52 @@ class EmergencyReport(BaseModel):
         emergency_type="all",
         severity="all",
         status="all",
-        export_salt="",
-    ) -> list:
-        """Return approved, non-identifying incident fields for export."""
+    ):
+        """Stream approved, non-identifying incident fields for export."""
         where_sql, params = cls._build_anonymized_export_filters(
             from_date, to_date, emergency_type, severity, status
         )
         connection = get_db_connection()
         try:
-            with connection.cursor() as cursor:
+            with connection.cursor(pymysql.cursors.SSDictCursor) as cursor:
                 cursor.execute(
                     f"""
-                    SELECT id, reference_id, emergency_type, severity,
-                           submitted_at, status, is_duplicate
+                    SELECT emergency_type, severity, submitted_at,
+                           status, is_duplicate
                     FROM emergency_reports
                     {where_sql}
-                    ORDER BY submitted_at ASC, id ASC
+                    ORDER BY submitted_at ASC
                     """,
                     tuple(params),
                 )
-                rows = list(cursor.fetchall())
+
+                used_ids = set()
+                while True:
+                    row = cursor.fetchone()
+                    if row is None:
+                        break
+
+                    submitted = row.get("submitted_at")
+                    if hasattr(submitted, "strftime"):
+                        submitted_month = submitted.strftime("%Y-%m")
+                    else:
+                        submitted_month = str(submitted or "")[:7]
+
+                    anonymous_id = "INC-" + secrets.token_hex(8).upper()
+                    while anonymous_id in used_ids:
+                        anonymous_id = "INC-" + secrets.token_hex(8).upper()
+                    used_ids.add(anonymous_id)
+
+                    yield {
+                        "anonymous_id": anonymous_id,
+                        "emergency_type": row.get("emergency_type") or "",
+                        "severity": row.get("severity") or "",
+                        "submitted_month": submitted_month,
+                        "status": row.get("status") or "",
+                        "is_duplicate": bool(row.get("is_duplicate")),
+                    }
         finally:
             connection.close()
-
-        records = []
-        for row in rows:
-            submitted = row.get("submitted_at")
-            if hasattr(submitted, "strftime"):
-                submitted_month = submitted.strftime("%Y-%m")
-            else:
-                submitted_month = str(submitted or "")[:7]
-
-            pseudonym_source = f"{row.get('id')}:{row.get('reference_id')}"
-            digest = hmac.new(
-                str(export_salt).encode("utf-8"),
-                pseudonym_source.encode("utf-8"),
-                hashlib.sha256,
-            ).hexdigest()
-            anonymous_id = "INC-" + digest[:12].upper()
-
-            records.append(
-                {
-                    "anonymous_id": anonymous_id,
-                    "emergency_type": row.get("emergency_type") or "",
-                    "severity": row.get("severity") or "",
-                    "submitted_month": submitted_month,
-                    "status": row.get("status") or "",
-                    "is_duplicate": bool(row.get("is_duplicate")),
-                }
-            )
-        return records
 
     @classmethod
     def admin_update(cls, report_id: int, status: str, assigned_resources: str = "") -> bool:
