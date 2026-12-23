@@ -16,10 +16,16 @@ from app.models.metricsmodel import (
     Region,
     ResponseTimeMetric,
 )
+# Uncomment only if you have app/models/incident.py
+# from app.models.incident import Incident
+
+# So code that expects "BaseModel" also works
+BaseModel = MetricsBaseModel
 
 __all__ = [
     "Database",
     "db",
+    "BaseModel",
     "MetricsBaseModel",
     "CachedFacilityModel",
     "EmergencyReport",
