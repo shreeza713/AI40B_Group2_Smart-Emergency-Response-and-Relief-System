@@ -278,6 +278,75 @@
 
   </div>
 
+  <a href="{{ url_for('first_aid.index') }}" class="dashboard-feature-card dashboard-feature-card--first-aid" aria-label="{{ t('dashboard.first_aid_title') }}">
+    <div class="dashboard-feature-card__icon dashboard-feature-card__icon--coral" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="6" width="18" height="14" rx="2.5"></rect>
+        <path d="M9 6V4.5A1.5 1.5 0 0 1 10.5 3h3A1.5 1.5 0 0 1 15 4.5V6"></path>
+        <path d="M12 9.5v7"></path>
+        <path d="M8.5 13h7"></path>
+      </svg>
+    </div>
+    <div class="dashboard-feature-card__body">
+      <span class="dashboard-feature-card__tag" data-i18n-en="{{ translate('dashboard.first_aid_tag', 'en') }}" data-i18n-ne="{{ translate('dashboard.first_aid_tag', 'ne') }}">{{ t('dashboard.first_aid_tag') }}</span>
+      <h3 class="dashboard-feature-card__title" data-i18n-en="{{ translate('dashboard.first_aid_title', 'en') }}" data-i18n-ne="{{ translate('dashboard.first_aid_title', 'ne') }}">{{ t('dashboard.first_aid_title') }}</h3>
+      <p class="dashboard-feature-card__sub" data-i18n-en="{{ translate('dashboard.first_aid_sub', 'en') }}" data-i18n-ne="{{ translate('dashboard.first_aid_sub', 'ne') }}">
+        {{ t('dashboard.first_aid_sub') }}
+      </p>
+    </div>
+    <span class="btn btn-coral dashboard-feature-card__cta" data-i18n-en="{{ translate('dashboard.first_aid_cta', 'en') }} →" data-i18n-ne="{{ translate('dashboard.first_aid_cta', 'ne') }} →">{{ t('dashboard.first_aid_cta') }} &rarr;</span>
+  </a>
+
   {% include "components/icon_instructions.html" %}
-</div>
+
+  <section class="panel">
+    <div class="panel-header">
+      <span class="panel-title" data-i18n-en="{{ translate('dashboard.modules_title', 'en') }}" data-i18n-ne="{{ translate('dashboard.modules_title', 'ne') }}">{{ t('dashboard.modules_title') }}</span>
+      <a href="{{ url_for('auth.logout') }}" class="panel-link" data-i18n-en="{{ translate('dashboard.sign_out', 'en') }}" data-i18n-ne="{{ translate('dashboard.sign_out', 'ne') }}">{{ t('dashboard.sign_out') }}</a>
+    </div>
+    <div class="row-item">
+      <div class="row-text">
+        <span class="row-title" data-i18n-en="{{ translate('dashboard.sos_title', 'en') }}" data-i18n-ne="{{ translate('dashboard.sos_title', 'ne') }}">{{ t('dashboard.sos_title') }}</span>
+        <span class="row-sub">Send SOS by tap, voice, or silent mode · <code>app/routes/report.py</code></span>
+      </div>
+      <a href="{{ url_for('report.sos') }}" class="btn btn-coral" data-i18n-en="{{ translate('dashboard.sos_cta', 'en') }}" data-i18n-ne="{{ translate('dashboard.sos_cta', 'ne') }}">{{ t('dashboard.sos_cta') }}</a>
+    </div>
+    <div class="row-item">
+      <div class="row-text">
+        <span class="row-title" data-i18n-en="{{ translate('dashboard.alerts_title', 'en') }}" data-i18n-ne="{{ translate('dashboard.alerts_title', 'ne') }}">{{ t('dashboard.alerts_title') }}</span>
+        <span class="row-sub">Mark yourself safe &amp; notify contacts · <code>app/routes/alerts.py</code></span>
+      </div>
+      <a href="{{ url_for('alerts.index') }}" class="btn btn-navy" data-i18n-en="{{ translate('dashboard.alerts_cta', 'en') }}" data-i18n-ne="{{ translate('dashboard.alerts_cta', 'ne') }}">{{ t('dashboard.alerts_cta') }}</a>
+    </div>
+    {% if is_admin %}
+    <div class="row-item">
+      <div class="row-text">
+        <span class="row-title" data-i18n-en="{{ translate('dashboard.admin_title', 'en') }}" data-i18n-ne="{{ translate('dashboard.admin_title', 'ne') }}">{{ t('dashboard.admin_title') }}</span>
+        <span class="row-sub">Responder approvals, zones &amp; live safe users · <code>app/routes/admin.py</code></span>
+      </div>
+      <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline" data-i18n-en="{{ translate('dashboard.admin_cta', 'en') }}" data-i18n-ne="{{ translate('dashboard.admin_cta', 'ne') }}">{{ t('dashboard.admin_cta') }}</a>
+    </div>
+    {% endif %}
+    <div class="row-item">
+      <div class="row-text">
+        <span class="row-title" data-i18n-en="{{ translate('dashboard.security_title', 'en') }}" data-i18n-ne="{{ translate('dashboard.security_title', 'ne') }}">{{ t('dashboard.security_title') }}</span>
+        <span class="row-sub">Encryption, third-party consent &amp; account deletion · <code>app/routes/security.py</code></span>
+      </div>
+      <a href="{{ url_for('security.index') }}" class="btn btn-outline" data-i18n-en="{{ translate('dashboard.security_cta', 'en') }}" data-i18n-ne="{{ translate('dashboard.security_cta', 'ne') }}">{{ t('dashboard.security_cta') }}</a>
+    </div>
+    <div class="row-item">
+      <div class="row-text">
+        <span class="row-title" data-i18n-en="{{ translate('dashboard.tracking_title', 'en') }}" data-i18n-ne="{{ translate('dashboard.tracking_title', 'ne') }}">{{ t('dashboard.tracking_title') }}</span>
+        <span class="row-sub">Status, ETA &amp; responder updates for an active request · <code>app/routes/tracking.py</code></span>
+      </div>
+      <a href="{{ url_for('tracking.track_emergency', request_id='RZ1001') }}" class="btn btn-outline" data-i18n-en="{{ translate('dashboard.tracking_cta', 'en') }}" data-i18n-ne="{{ translate('dashboard.tracking_cta', 'ne') }}">{{ t('dashboard.tracking_cta') }}</a>
+    </div>
+    <div class="row-item">
+      <div class="row-text">
+        <span class="row-title">Hospital &amp; Resource Availability (US 6.3)</span>
+        <span class="row-sub">Live hospital bed occupancy, ambulance fleet status &amp; blood stock · <code>/hospitals</code></span>
+      </div>
+      <a href="{{ url_for('hospital_resources') }}" class="btn btn-navy">Open Hospitals</a>
+    </div>
+  </section>
 {% endblock %}
