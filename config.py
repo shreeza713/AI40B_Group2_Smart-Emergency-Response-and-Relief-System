@@ -13,6 +13,16 @@ class Config:
     WTF_CSRF_ENABLED = True
     MAX_CONTENT_LENGTH = 40 * 1024 * 1024
 
+    ANONYMIZED_EXPORT_MAX_RECORDS = int(
+        os.environ.get("ANONYMIZED_EXPORT_MAX_RECORDS", "50000")
+    )
+    ANONYMIZED_EXPORT_MIN_INTERVAL_SECONDS = int(
+        os.environ.get("ANONYMIZED_EXPORT_MIN_INTERVAL_SECONDS", "30")
+    )
+    ANONYMIZED_EXPORT_PREVIEW_MIN_INTERVAL_SECONDS = int(
+        os.environ.get("ANONYMIZED_EXPORT_PREVIEW_MIN_INTERVAL_SECONDS", "3")
+    )
+
     # MySQL database settings (used by app/utils/db.py)
     DB_HOST = os.environ.get("DB_HOST", "localhost")
     DB_PORT = int(os.environ.get("DB_PORT", "3306"))

@@ -11,8 +11,9 @@
       <p data-i18n-en="{{ translate('admin.reports_desc', 'en') }}" data-i18n-ne="{{ translate('admin.reports_desc', 'ne') }}">{{ t('admin.reports_desc') }}</p>
     </div>
     <div class="action-bar">
-      <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline" data-i18n-en="{{ translate('admin.back_dashboard', 'en') }}" data-i18n-ne="{{ translate('admin.back_dashboard', 'ne') }}">{{ t('admin.back_dashboard') }}</a>
-      <a href="{{ url_for('admin_users.index') }}" class="btn btn-navy" data-i18n-en="{{ translate('admin.user_mgmt_btn', 'en') }}" data-i18n-ne="{{ translate('admin.user_mgmt_btn', 'ne') }}">{{ t('admin.user_mgmt_btn') }}</a>
+      <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline">Back to Admin panel</a>
+      <a href="{{ url_for('admin_users.index') }}" class="btn btn-navy">User management</a>
+      <a href="{{ url_for('admin_reports.data_export') }}" class="btn btn-outline">Data Export</a>
     </div>
   </div>
 

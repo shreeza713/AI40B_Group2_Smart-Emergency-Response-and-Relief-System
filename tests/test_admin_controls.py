@@ -105,6 +105,9 @@ def test_admin_control_pages_require_admin(client, admin_env):
     for path in (
         "/admin/users",
         "/admin/reports",
+        "/admin/reports/export",
+        "/admin/reports/export/preview",
+        "/admin/reports/export/download",
         "/admin/announcements",
     ):
         resp = client.get(path)
@@ -115,10 +118,142 @@ def test_admin_control_pages_require_admin(client, admin_env):
     for path in (
         "/admin/users",
         "/admin/reports",
+        "/admin/reports/export",
+        "/admin/reports/export/preview",
+        "/admin/reports/export/download",
         "/admin/announcements",
     ):
         resp = client.get(path, follow_redirects=True)
         assert b"not authorized to access the admin dashboard" in resp.data
+
+
+def test_admin_data_export_page_has_filters_and_privacy_notice(client, admin_env):
+    _login_admin(client, admin_env)
+
+    page = client.get("/admin/reports/export")
+
+    assert page.status_code == 200
+    assert b"From date" in page.data
+    assert b"To date" in page.data
+    assert b"Last 7 days" in page.data
+    assert b"Last 30 days" in page.data
+    assert b"All time" in page.data
+    assert b"Emergency type" in page.data
+    assert b"Severity" in page.data
+    assert b"Status" in page.data
+    assert b"CSV" in page.data
+    assert b"JSON" in page.data
+    assert b"Personal information and exact location data are removed" in page.data
+    assert b"Download anonymized CSV" in page.data
+    assert b"Preparing export..." in page.data
+    assert b"No matching incident records found." in page.data
+    assert b'data-export-status' in page.data
+
+    preview = client.get("/admin/reports/export/preview")
+    assert preview.status_code == 200
+    assert b'"count"' in preview.data
+
+    download = client.get("/admin/reports/export/download")
+    assert download.status_code in (200, 404)
+
+
+def test_admin_anonymized_export_download(app, client, admin_env):
+    app.config["ANONYMIZED_EXPORT_MIN_INTERVAL_SECONDS"] = 0
+    with app.app_context():
+        report = EmergencyReport.create(
+            user_id=admin_env["user_id"],
+            emergency_type="Flood",
+            severity="High",
+            description="Sensitive witness and address details must not be exported.",
+            location="Sensitive exact district location",
+        )
+
+    _login_admin(client, admin_env)
+
+    preview = client.get(
+        "/admin/reports/export/preview",
+        query_string={
+            "emergency_type": "Flood",
+            "severity": "High",
+        },
+    )
+    assert preview.status_code == 200
+    assert preview.get_json()["count"] >= 1
+
+    download = client.get(
+        "/admin/reports/export/download",
+        query_string={
+            "emergency_type": "Flood",
+            "severity": "High",
+            "format": "csv",
+        },
+    )
+    assert download.status_code == 200
+    assert download.headers["Content-Type"].startswith("text/csv")
+    assert "attachment" in download.headers["Content-Disposition"]
+    assert "anonymized-incidents-" in download.headers["Content-Disposition"]
+    assert "no-store" in download.headers["Cache-Control"]
+    assert download.headers["Pragma"] == "no-cache"
+
+    csv_text = download.get_data(as_text=True)
+    assert "anonymous_id" in csv_text
+    assert "emergency_type" in csv_text
+    assert "submitted_month" in csv_text
+    assert "Flood" in csv_text
+    assert report["reference_id"] not in csv_text
+    assert "Sensitive exact district location" not in csv_text
+    assert "Sensitive witness and address details" not in csv_text
+    assert admin_env["user_email"] not in csv_text
+    assert ",id," not in csv_text
+    assert ",user_id," not in csv_text
+
+    json_download = client.get(
+        "/admin/reports/export/download",
+        query_string={
+            "emergency_type": "Flood",
+            "severity": "High",
+            "format": "json",
+        },
+    )
+    assert json_download.status_code == 200
+    json_records = json_download.get_json()
+    assert json_records
+    assert set(json_records[0]) == {
+        "anonymous_id",
+        "emergency_type",
+        "severity",
+        "submitted_month",
+        "status",
+        "is_duplicate",
+    }
+
+    invalid_range = client.get(
+        "/admin/reports/export/download",
+        query_string={
+            "from_date": "2026-12-31",
+            "to_date": "2026-12-01",
+        },
+    )
+    assert invalid_range.status_code == 400
+    assert b"from date cannot be after" in invalid_range.data
+
+
+def test_admin_anonymized_export_rejects_invalid_filters(client, admin_env):
+    _login_admin(client, admin_env)
+
+    response = client.get(
+        "/admin/reports/export/download",
+        query_string={"severity": "Extreme"},
+    )
+    assert response.status_code == 400
+    assert b"valid severity" in response.data
+
+    response = client.get(
+        "/admin/reports/export/download",
+        query_string={"format": "xlsx"},
+    )
+    assert response.status_code == 400
+    assert b"CSV or JSON" in response.data
 
 
 def test_admin_user_management_verify_unlock_and_delete(app, client, admin_env):
