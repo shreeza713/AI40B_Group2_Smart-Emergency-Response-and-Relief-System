@@ -19,7 +19,6 @@
 </head>
 
 <body>
-  {% include "components/appearance_switcher.html" %}
 
 <main class="login-page">
 
@@ -79,6 +78,7 @@
     <!-- RIGHT LOGIN PANEL -->
     <section class="login-panel">
         <div class="auth-lang-bar">
+            {% include "components/appearance_switcher.html" %}
             {% set lang_selector_id = 'login-language-switcher' %}
             {% include "components/language_selector.html" %}
         </div>
