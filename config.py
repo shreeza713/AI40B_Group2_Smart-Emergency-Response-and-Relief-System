@@ -35,6 +35,11 @@ class Config:
     TWILIO_AUTH_TOKEN = os.environ.get("TWILIO_AUTH_TOKEN", "")
     TWILIO_SMS_FROM = os.environ.get("TWILIO_SMS_FROM", "")
 
+    # Brevo email API settings for OTP and password reset emails
+    BREVO_API_KEY = os.environ.get("BREVO_API_KEY", "").strip()
+    BREVO_SENDER_EMAIL = os.environ.get("BREVO_SENDER_EMAIL", "").strip()
+    BREVO_SENDER_NAME = os.environ.get("BREVO_SENDER_NAME", "RespONZa Alerts").strip()
+
     # Duplicate emergency report detection settings
     DUPLICATE_REPORT_WINDOW_MINUTES = int(
         os.environ.get("DUPLICATE_REPORT_WINDOW_MINUTES", "60")

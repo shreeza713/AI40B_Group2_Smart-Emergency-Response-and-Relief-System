@@ -799,6 +799,19 @@ html[data-font="large"] .admin-auth-page {
   gap: 8px;
 }
 
+/* The language toggle shows only its globe icon on the auth bar */
+.auth-lang-bar .lang-switcher__toggle {
+  width: 38px;
+  padding: 0;
+  justify-content: center;
+}
+
+.auth-lang-bar .lang-switcher__code,
+.auth-lang-bar .lang-switcher__label,
+.auth-lang-bar .lang-switcher__chevron {
+  display: none;
+}
+
 .auth-appearance {
   position: relative;
   display: inline-flex;
