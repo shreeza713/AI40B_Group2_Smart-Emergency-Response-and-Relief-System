@@ -302,7 +302,10 @@
   <section class="panel">
     <div class="panel-header">
       <span class="panel-title" data-i18n-en="{{ translate('dashboard.modules_title', 'en') }}" data-i18n-ne="{{ translate('dashboard.modules_title', 'ne') }}">{{ t('dashboard.modules_title') }}</span>
-      <a href="{{ url_for('auth.logout') }}" class="panel-link" data-i18n-en="{{ translate('dashboard.sign_out', 'en') }}" data-i18n-ne="{{ translate('dashboard.sign_out', 'ne') }}">{{ t('dashboard.sign_out') }}</a>
+      <form method="POST" action="{{ url_for('auth.logout') }}" class="panel-link-form" style="display:inline;">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+        <button type="submit" class="panel-link" data-i18n-en="{{ translate('dashboard.sign_out', 'en') }}" data-i18n-ne="{{ translate('dashboard.sign_out', 'ne') }}">{{ t('dashboard.sign_out') }}</button>
+      </form>
     </div>
     <div class="row-item">
       <div class="row-text">
