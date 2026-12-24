@@ -213,4 +213,36 @@ class TestRespondersController:
             "Assignment declined!", "success"
         )
 
-  
+    # Test 10: Invalid assignment decision
+    @patch("app.controllers.responderscontroller.flash")
+    @patch("app.controllers.responderscontroller.redirect")
+    @patch("app.controllers.responderscontroller.url_for")
+    def test_invalid_decision(
+        self, mock_url, mock_redirect, mock_flash
+    ):
+
+        RespondersController.respond(1)
+
+        mock_flash.assert_called_once_with(
+            "Invalid decision.", "error"
+        )
+
+    # Test 11: Assignment update failure
+    @patch("app.controllers.responderscontroller.AssignmentModel.update")
+    @patch("app.controllers.responderscontroller.flash")
+    @patch("app.controllers.responderscontroller.redirect")
+    @patch("app.controllers.responderscontroller.url_for")
+    def test_assignment_update_failure(
+        self, mock_url, mock_redirect,
+        mock_flash, mock_update
+    ):
+
+        mock_update.return_value = False
+
+        RespondersController.respond(1)
+
+        mock_flash.assert_called_once_with(
+            "Unable to update assignment.", "error"
+        )
+
+
