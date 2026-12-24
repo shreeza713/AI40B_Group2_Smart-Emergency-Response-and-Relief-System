@@ -257,7 +257,7 @@ class AdminAnonymizedExportView(MethodView):
             ),
             headers=headers,
         )
-        response.call_on_close(records.close)
+        response.call_on_close(lambda: _close_iterator(records))
         response.call_on_close(
             lambda: _log_unconsumed_export(export_format, filters, audit_state)
         )
@@ -371,7 +371,7 @@ def _stream_export(records, first_record, export_format, filters, audit_state):
         current_app.logger.exception("Anonymized incident export stream failed")
         raise
     finally:
-        records.close()
+        _close_iterator(records)
         _log_export_event(
             export_format,
             filters,
@@ -385,6 +385,12 @@ def _stream_export(records, first_record, export_format, filters, audit_state):
 def _records_with_first(records, first_record):
     yield first_record
     yield from records
+
+
+def _close_iterator(records):
+    close = getattr(records, "close", None)
+    if close is not None:
+        close()
 
 
 def _csv_row(values):
