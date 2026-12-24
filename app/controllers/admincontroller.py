@@ -291,10 +291,8 @@ class AdminLogoutView(MethodView):
     """Log out the current administrator session."""
 
     def get(self):
-        clear_session_preserving_language(
-            session, request.cookies.get(LANGUAGE_COOKIE_NAME)
-        )
-        flash("You have been logged out of the admin portal.", "success")
+        # Typing /admin/logout in the URL bar must not log the user out.
+        # Logout is only performed via the manual Sign Out button (POST).
         return redirect(url_for("admin.login"))
 
     def post(self):
