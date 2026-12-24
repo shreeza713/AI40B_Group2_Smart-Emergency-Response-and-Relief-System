@@ -312,10 +312,8 @@ class LogoutView(MethodView):
     """Log out the current user session."""
 
     def get(self):
-        clear_session_preserving_language(
-            session, request.cookies.get(LANGUAGE_COOKIE_NAME)
-        )
-        flash("You have been logged out.", "success")
+        # Typing /logout in the URL bar must not log the user out.
+        # Logout is only performed via the manual Sign Out button (POST).
         return redirect(url_for("auth.login"))
 
     def post(self):
