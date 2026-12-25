@@ -1,15 +1,26 @@
-"""Incident type model used by the response-time metrics feature."""
+"""Incident type lookup model for response-time metrics."""
 
-from .metricsbase import BaseModel, db
+from app.models.metricsbase import MetricsBaseModel
+from app.utils.db import Database
 
 
-class IncidentType(BaseModel):
-    __tablename__ = "incident_types"
+class IncidentType(MetricsBaseModel):
+    table_name = "incident_types"
 
-    name = db.Column(db.String(80), unique=True, nullable=False)
+    @classmethod
+    def create(cls, name):
+        cleaned = (name or "").strip()
+        if not cleaned:
+            raise ValueError("Incident type name is required.")
 
-    metrics = db.relationship(
-        "ResponseTimeMetric",
-        back_populates="incident_type",
-        cascade="all, delete-orphan",
-    )
+        existing = Database.fetch_one(
+            "SELECT id FROM incident_types WHERE name = %s",
+            (cleaned,),
+        )
+        if existing:
+            return existing["id"]
+
+        return Database.insert(
+            "INSERT INTO incident_types (name) VALUES (%s)",
+            (cleaned,),
+        )
