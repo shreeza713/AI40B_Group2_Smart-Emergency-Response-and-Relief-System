@@ -6,6 +6,7 @@ from app.controllers.authcontroller import (
     LogoutView,
     RegisterView,
     ResendOtpView,
+    ResetPasswordView,
     VerifyOtpView,
 )
 from app.routes.base import RouteGroup
@@ -20,6 +21,7 @@ class AuthRoutes(RouteGroup):
         ("/resend-otp", ResendOtpView, "resend_otp"),
         ("/logout", LogoutView, "logout"),
         ("/forgot-password", ForgotPasswordView, "forgot_password"),
+        ("/reset-password", ResetPasswordView, "reset_password"),
     )
 
 

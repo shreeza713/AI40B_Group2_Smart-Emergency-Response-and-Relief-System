@@ -4,6 +4,9 @@ import secrets
 
 from flask import current_app
 
+from app.utils.email_service import is_configured as email_is_configured
+from app.utils.email_service import send_otp_email
+
 
 def generate_otp_code(length: int = 6) -> str:
     """Generate a cryptographically random numeric OTP."""
@@ -11,8 +14,22 @@ def generate_otp_code(length: int = 6) -> str:
     return f"{secrets.randbelow(upper):0{length}d}"
 
 
-def send_otp(phone: str | None, email: str | None, otp_code: str) -> dict:
-    """Deliver an OTP via Twilio SMS when configured, else return local dev metadata."""
+def send_otp(
+    phone: str | None,
+    email: str | None,
+    otp_code: str,
+    purpose: str = "verify",
+    minutes: int = 10,
+) -> dict:
+    """Deliver an OTP by Brevo email, then Twilio SMS, else return dev metadata."""
+    if email and email_is_configured():
+        result = send_otp_email(email, otp_code, purpose=purpose, minutes=minutes)
+        if result.get("delivered"):
+            return {"delivered": True, "channel": "email", "error": None}
+        email_error = result.get("error")
+    else:
+        email_error = "Email is not configured"
+
     sid = current_app.config.get("TWILIO_ACCOUNT_SID", "")
     token = current_app.config.get("TWILIO_AUTH_TOKEN", "")
     sms_from = current_app.config.get("TWILIO_SMS_FROM", "")
@@ -34,4 +51,9 @@ def send_otp(phone: str | None, email: str | None, otp_code: str) -> dict:
     current_app.logger.info(
         "RespONZa OTP for %s: %s", email or phone or "user", otp_code
     )
-    return {"delivered": False, "channel": "local", "dev_otp": otp_code}
+    return {
+        "delivered": False,
+        "channel": "local",
+        "dev_otp": otp_code,
+        "error": email_error,
+    }

@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}Dashboard — {{ app_name }}{% endblock %}
+{% block title %}{{ t('dashboard.page_title') }} — {{ app_name }}{% endblock %}
 {% block header_title %}Dashboard{% endblock %}
 {% block header_subtitle %}{{ t('dashboard.header_subtitle', region=region) }}{% endblock %}
 
@@ -173,10 +173,10 @@
           <table class="dh-table">
             <thead>
               <tr>
-                <th>Type</th>
-                <th>Reference &amp; location</th>
-                <th>Severity</th>
-                <th>Status</th>
+                <th>{{ t('dashboard.th_type') }}</th>
+                <th>{{ t('dashboard.th_reference') }}</th>
+                <th>{{ t('dashboard.th_severity') }}</th>
+                <th>{{ t('dashboard.th_status') }}</th>
               </tr>
             </thead>
             <tbody>
@@ -236,8 +236,8 @@
       {% if user_role_features %}
       <section class="dh-card" aria-label="Role features">
         <div class="dh-card__head">
-          <h2 class="dh-card__title">Your role features</h2>
-          <a class="dh-card__link" href="{{ url_for('roles.workspace') }}">Open My Features</a>
+          <h2 class="dh-card__title">{{ t('dashboard.role_features_title') }}</h2>
+          <a class="dh-card__link" href="{{ url_for('roles.workspace') }}">{{ t('dashboard.role_features_link') }}</a>
         </div>
         <ul class="dh-feature-list">
           {% for feature in user_role_features[:6] %}
@@ -247,8 +247,8 @@
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M12 1v3M12 20v3M4.22 4.22l2.12 2.12M17.66 17.66l2.12 2.12M1 12h3M20 12h3M4.22 19.78l2.12-2.12M17.66 6.34l2.12-2.12"></path></svg>
               </span>
               <span class="dh-feature-link__body">
-                <strong>{{ feature.label }}</strong>
-                <small>{{ feature.description }}</small>
+                <strong>{{ t('features.label_' ~ feature.key) }}</strong>
+                <small>{{ t('features.desc_' ~ feature.key) }}</small>
               </span>
             </a>
           </li>
@@ -302,7 +302,10 @@
   <section class="panel">
     <div class="panel-header">
       <span class="panel-title" data-i18n-en="{{ translate('dashboard.modules_title', 'en') }}" data-i18n-ne="{{ translate('dashboard.modules_title', 'ne') }}">{{ t('dashboard.modules_title') }}</span>
-      <a href="{{ url_for('auth.logout') }}" class="panel-link" data-i18n-en="{{ translate('dashboard.sign_out', 'en') }}" data-i18n-ne="{{ translate('dashboard.sign_out', 'ne') }}">{{ t('dashboard.sign_out') }}</a>
+      <form method="POST" action="{{ url_for('auth.logout') }}" class="panel-link-form" style="display:inline;">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+        <button type="submit" class="panel-link" data-i18n-en="{{ translate('dashboard.sign_out', 'en') }}" data-i18n-ne="{{ translate('dashboard.sign_out', 'ne') }}">{{ t('dashboard.sign_out') }}</button>
+      </form>
     </div>
     <div class="row-item">
       <div class="row-text">

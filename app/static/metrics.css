@@ -1,0 +1,3 @@
+#filters { display: flex; flex-wrap: wrap; gap: .75rem; }
+#average { font-size: 2rem; font-weight: 700; }
+.chart { position: relative; height: 20rem; margin-bottom: 1rem; }

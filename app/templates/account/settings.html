@@ -175,8 +175,8 @@
           {% for role in role_catalog %}
           <label class="role-choice-card">
             <input type="checkbox" name="roles" value="{{ role.key }}" {% if role.key in role_keys %}checked{% endif %} />
-            <span class="role-choice-card__title">{{ role.name }}</span>
-            <span class="role-choice-card__desc">{{ role.description }}</span>
+            <span class="role-choice-card__title">{{ t('roles.name_' ~ role.key) }}</span>
+            <span class="role-choice-card__desc">{{ t('roles.desc_' ~ role.key) }}</span>
             <span class="role-choice-card__story">Story {{ role.story }}</span>
           </label>
           {% endfor %}

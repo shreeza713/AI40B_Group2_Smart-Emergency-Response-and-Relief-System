@@ -159,21 +159,32 @@ class User(BaseModel):
 
         cleaned_email = cleaned.lower()
         cleaned_phone = User.normalize_phone(cleaned)
+        # Also try a local 10-digit number when the user types +977 / 977.
+        phone_candidates = [cleaned_phone]
+        for prefix in ("+977", "977"):
+            if cleaned_phone.startswith(prefix):
+                local = cleaned_phone[len(prefix):]
+                if local and local not in phone_candidates:
+                    phone_candidates.append(local)
         connection = get_db_connection()
 
         try:
             with connection.cursor() as cursor:
-                cursor.execute(
-                    """
-                    SELECT *
-                    FROM users
-                    WHERE (email IS NOT NULL AND LOWER(TRIM(email)) = %s)
-                       OR (phone IS NOT NULL AND REPLACE(REPLACE(TRIM(phone), ' ', ''), '-', '') = %s)
-                    LIMIT 1
-                    """,
-                    (cleaned_email, cleaned_phone),
-                )
-                return cursor.fetchone()
+                for candidate in phone_candidates:
+                    cursor.execute(
+                        """
+                        SELECT *
+                        FROM users
+                        WHERE (email IS NOT NULL AND LOWER(TRIM(email)) = %s)
+                           OR (phone IS NOT NULL AND REPLACE(REPLACE(TRIM(phone), ' ', ''), '-', '') = %s)
+                        LIMIT 1
+                        """,
+                        (cleaned_email, candidate),
+                    )
+                    row = cursor.fetchone()
+                    if row:
+                        return row
+                return None
         finally:
             connection.close()
 
@@ -390,6 +401,33 @@ class User(BaseModel):
                     (filename or None, user_id),
                 )
             connection.commit()
+        except Exception:
+            connection.rollback()
+            raise
+        finally:
+            connection.close()
+
+    @staticmethod
+    def update_password(user_id: int, new_password: str) -> bool:
+        """Store a new password hash and clear failed-login counters."""
+        if not user_id or not new_password:
+            return False
+        password_hash = User.hash_password(new_password)
+        connection = get_db_connection()
+        try:
+            with connection.cursor() as cursor:
+                cursor.execute(
+                    """
+                    UPDATE users
+                    SET password_hash = %s,
+                        failed_login_attempts = 0,
+                        locked_until = NULL
+                    WHERE id = %s
+                    """,
+                    (password_hash, user_id),
+                )
+            connection.commit()
+            return True
         except Exception:
             connection.rollback()
             raise
