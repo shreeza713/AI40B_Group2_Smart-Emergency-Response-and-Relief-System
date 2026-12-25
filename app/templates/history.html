@@ -1,21 +1,21 @@
 {% extends "base.html" %}
 
-{% block title %}{{ app_name }} — Safety History{% endblock %}
-{% block header_title %}Safety History{% endblock %}
-{% block header_subtitle %}Previous safety check-in records · {{ region }}{% endblock %}
+{% block title %}{{ app_name }} — {{ t('history.page_title') }}{% endblock %}
+{% block header_title %}{{ t('history.header_title') }}{% endblock %}
+{% block header_subtitle %}{{ t('history.header_subtitle', region=region) }}{% endblock %}
 
 {% block content %}
-  <a href="{{ url_for('alerts.index') }}" class="back-link">&larr; Back to Alerts</a>
+  <a href="{{ url_for('alerts.index') }}" class="back-link">&larr; {{ t('history.back') }}</a>
 
   <div class="section-heading">
-    <h2>My Safety History</h2>
-    <p>Previous safety check-in records.</p>
+    <h2>{{ t('history.heading') }}</h2>
+    <p>{{ t('history.sub') }}</p>
   </div>
 
   <section class="panel">
     <div class="panel-header">
-      <span class="panel-title">Check-in Records</span>
-      <span class="pill pill-green">{{ checkins|length }} Recorded</span>
+      <span class="panel-title">{{ t('history.records_title') }}</span>
+      <span class="pill pill-green">{{ t('history.recorded', count=checkins|length) }}</span>
     </div>
 
     {% if checkins %}
@@ -31,7 +31,7 @@
     {% else %}
       <div class="row-item">
         <div class="row-text">
-          <span class="row-sub">No check-in history available.</span>
+          <span class="row-sub">{{ t('history.empty') }}</span>
         </div>
       </div>
     {% endif %}
