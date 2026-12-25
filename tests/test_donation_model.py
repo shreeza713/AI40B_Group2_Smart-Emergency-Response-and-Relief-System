@@ -1,3 +1,5 @@
+import pytest
+
 from app.models import donationmodel
 
 
@@ -63,3 +65,46 @@ def test_create_generates_receipt_from_inserted_id_without_max_id_race(monkeypat
     assert connection.committed
     assert not connection.rolled_back
     assert connection.closed
+
+
+@pytest.mark.parametrize(
+    ("overrides", "message"),
+    [
+        ({"donor_name": " "}, "Donor name is required."),
+        (
+            {"donation_type": "Unknown"},
+            "Choose either Cash or In-kind as the donation type.",
+        ),
+        ({"amount": "0"}, "Cash amount must be more than zero."),
+        ({"amount": "nan"}, "Enter a valid cash amount."),
+        (
+            {"donation_type": "In-kind", "item_name": ""},
+            "Enter the in-kind item type.",
+        ),
+        (
+            {"donation_type": "In-kind", "item_name": "Blankets", "quantity": "0"},
+            "In-kind quantity must be more than zero.",
+        ),
+        ({"note": "n" * 256}, "Note must be 255 characters or fewer."),
+    ],
+)
+def test_create_rejects_invalid_donation_input_before_database_access(
+    monkeypatch, overrides, message
+):
+    def unexpected_connection():
+        raise AssertionError("Invalid input must be rejected before database access.")
+
+    monkeypatch.setattr(donationmodel, "get_db_connection", unexpected_connection)
+    values = {
+        "user_id": 7,
+        "donor_name": "Sam Donor",
+        "donation_type": "Cash",
+        "amount": "125.50",
+        "item_name": "Blankets",
+        "quantity": "2",
+        "note": "",
+    }
+    values.update(overrides)
+
+    with pytest.raises(ValueError, match=message):
+        donationmodel.DonationModel.create(**values)
