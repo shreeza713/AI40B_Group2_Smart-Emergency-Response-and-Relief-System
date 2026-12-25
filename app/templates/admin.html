@@ -46,6 +46,57 @@
     </div>
   </section>
 
+  <section class="panel">
+    <div class="panel-header">
+      <span class="panel-title">Admin controls</span>
+      <span class="pill pill-cream">Admin only</span>
+    </div>
+    <div class="admin-control-grid">
+      <a class="admin-control-card" href="{{ url_for('admin_users.index') }}">
+        <span class="admin-control-icon">USERS</span>
+        <strong>User management</strong>
+        <span>Verify, unlock, search, and delete user accounts.</span>
+      </a>
+      <a class="admin-control-card" href="{{ url_for('admin_reports.index') }}">
+        <span class="admin-control-icon">REPORTS</span>
+        <strong>Emergency report control</strong>
+        <span>Change report status, assign units, and delete reports.</span>
+      </a>
+      <a class="admin-control-card" href="{{ url_for('admin_announcements.index') }}">
+        <span class="admin-control-icon">NOTICE</span>
+        <strong>Site announcements</strong>
+        <span>Publish, hide, or delete messages shown on every page.</span>
+      </a>
+      <a class="admin-control-card" href="{{ url_for('guides.admin_manage') }}">
+        <span class="admin-control-icon">GUIDES</span>
+        <strong>Preparedness guides</strong>
+        <span>Add, edit, and organize guides, videos, and infographics.</span>
+      </a>
+      <a class="admin-control-card" href="{{ url_for('admin.live_map') }}">
+        <span class="admin-control-icon">MAP</span>
+        <strong>Live incident map</strong>
+        <span>Monitor active incidents and locations in real time.</span>
+      </a>
+      <a class="admin-control-card" href="{{ url_for('admin_responders.index') }}">
+        <span class="admin-control-icon">RESP</span>
+        <strong>Responder recommendations</strong>
+        <span>Recommend nearby suitable responders and assign quickly.</span>
+      </a>
+      <a class="admin-control-card" href="{{ url_for('admin_shelters.index') }}">
+        <span class="admin-control-icon">SHELTER</span>
+        <strong>Shelter capacities</strong>
+        <span>View occupancy, update capacity, and assign shelter managers.</span>
+      </a>
+      <a class="admin-control-card" href="{{ url_for('admin.settings') }}">
+        <span class="admin-control-icon">CONFIG</span>
+        <strong>Admin settings</strong>
+        <span>Change your admin theme, text size, and alert options.</span>
+      </a>
+    </div>
+  </section>
+
+  <section class="panels-row">
+    <div class="panel">
   <div class="admin-dash-grid">
     <section class="panel admin-dash-main">
       <div class="panel-header">

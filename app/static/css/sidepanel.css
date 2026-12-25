@@ -96,6 +96,7 @@ body {
   scrollbar-color: rgba(255, 255, 255, 0.26) transparent;
   padding: 2px 2px 18px;
   -webkit-overflow-scrolling: touch;
+  -ms-overflow-style: -ms-autohiding-scrollbar;
 }
 
 .sidebar__nav::-webkit-scrollbar {

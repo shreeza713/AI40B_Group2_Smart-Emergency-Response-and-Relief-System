@@ -200,6 +200,13 @@
       </li>
 
       <li class="sidebar__item">
+        <a href="{{ url_for('shelters.index') }}" class="sidebar__link{% if active_nav == 'shelters' %} is-active{% endif %}"{% if active_nav == 'shelters' %} aria-current="page"{% endif %}>
+          <svg class="sidebar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 10.5L12 3l9 7.5"></path>
+            <path d="M5 9.5V21h14V9.5"></path>
+            <path d="M9 21v-6h6v6"></path>
+          </svg>
+          <span class="sidebar__label">Shelters</span>
         <a href="{{ url_for('first_aid.index') }}" class="sidebar__link{% if active_nav == 'first_aid' %} is-active{% endif %}"{% if active_nav == 'first_aid' %} aria-current="page"{% endif %}>
           <svg class="sidebar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <rect x="3" y="6" width="18" height="14" rx="2.5"></rect>
@@ -256,6 +263,16 @@
         </a>
       </li>
       <li class="sidebar__item">
+        <a href="{{ url_for('admin_reports.data_export') }}" class="sidebar__link{% if active_nav == 'admin_data_export' %} is-active{% endif %}"{% if active_nav == 'admin_data_export' %} aria-current="page"{% endif %}>
+          <svg class="sidebar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          <span class="sidebar__label">Data Export</span>
+        </a>
+      </li>
+      <li class="sidebar__item">
         <a href="{{ url_for('admin_announcements.index') }}" class="sidebar__link{% if active_nav == 'admin_announcements' %} is-active{% endif %}"{% if active_nav == 'admin_announcements' %} aria-current="page"{% endif %}>
           <svg class="sidebar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
@@ -274,6 +291,17 @@
             <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
           </svg>
           <span class="sidebar__label" data-i18n-en="{{ translate('nav.responders', 'en') }}" data-i18n-ne="{{ translate('nav.responders', 'ne') }}">{{ t('nav.responders') }}</span>
+        </a>
+      </li>
+
+      <li class="sidebar__item">
+        <a href="{{ url_for('admin_shelters.index') }}" class="sidebar__link{% if active_nav == 'admin_shelters' %} is-active{% endif %}"{% if active_nav == 'admin_shelters' %} aria-current="page"{% endif %}>
+          <svg class="sidebar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 10.5L12 3l9 7.5"></path>
+            <path d="M5 9.5V21h14V9.5"></path>
+            <path d="M9 21v-6h6v6"></path>
+          </svg>
+          <span class="sidebar__label">Shelter Capacities</span>
         </a>
       </li>
 
