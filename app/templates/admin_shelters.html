@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+
+{% block title %}{{ app_name }} | Shelter capacities{% endblock %}
+{% block header_title %}Shelter capacities{% endblock %}
+{% block header_subtitle %}Admin view of shelter capacity, occupancy, and managers{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/shelters.css') }}" />
+{% endblock %}
+
+{% block content %}
+<div class="shelter-page">
+  <div class="shelter-top-row">
+    <div class="section-heading" style="margin-bottom: 0;">
+      <h2>Shelter capacity control</h2>
+      <p>View live occupancy, update capacity, and assign one regular user as shelter manager.</p>
+    </div>
+    <div class="action-bar">
+      <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline">Back to Admin panel</a>
+    </div>
+  </div>
+
+  <section class="shelter-metrics" aria-label="Shelter capacity summary">
+    <div class="shelter-metric">
+      <span class="shelter-metric__label">Shelters</span>
+      <strong class="shelter-metric__value">{{ summary.shelter_count }}</strong>
+    </div>
+    <div class="shelter-metric">
+      <span class="shelter-metric__label">Total beds</span>
+      <strong class="shelter-metric__value">{{ summary.total_capacity }}</strong>
+    </div>
+    <div class="shelter-metric">
+      <span class="shelter-metric__label">People inside</span>
+      <strong class="shelter-metric__value">{{ summary.total_occupancy }}</strong>
+    </div>
+    <div class="shelter-metric">
+      <span class="shelter-metric__label">Open beds</span>
+      <strong class="shelter-metric__value">{{ summary.available_beds }}</strong>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-header">
+      <span class="panel-title">Shelters ({{ shelters|length }})</span>
+      <span class="pill pill-cream">Admin only</span>
+    </div>
+
+    {% if load_error %}
+      <div class="row-item">
+        <div class="row-text">
+          <span class="row-title">Shelter capacities could not be loaded</span>
+          <span class="row-sub">Refresh the page or check the MySQL connection.</span>
+        </div>
+      </div>
+    {% elif shelters %}
+      <div class="admin-table-wrap">
+        <table class="admin-table shelter-admin-table">
+          <thead>
+            <tr>
+              <th>Shelter</th>
+              <th>Occupancy</th>
+              <th>Capacity</th>
+              <th>Open beds</th>
+              <th>Status</th>
+              <th>Manager</th>
+              <th>Assign manager</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for shelter in shelters %}
+            <tr>
+              <td>
+                <strong>{{ shelter.camp_name }}</strong>
+                <div class="admin-table-sub">{{ shelter.location or 'Address not set' }}</div>
+              </td>
+              <td>
+                {{ shelter.occupancy }} inside
+                <div class="admin-table-sub">{{ shelter.occupancy_percent }}% used</div>
+              </td>
+              <td>
+                <form
+                  method="POST"
+                  action="{{ url_for('admin_shelters.capacity', shelter_id=shelter.id) }}"
+                  class="admin-inline-form"
+                >
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                  <input
+                    type="number"
+                    name="capacity"
+                    min="1"
+                    max="100000"
+                    value="{{ shelter.capacity }}"
+                    aria-label="Capacity for {{ shelter.camp_name }}"
+                    required
+                  />
+                  <button type="submit" class="btn btn-outline">Save</button>
+                </form>
+              </td>
+              <td>{{ shelter.available_beds }}</td>
+              <td>
+                <span class="pill {{ 'pill-red' if shelter.status == 'full' else 'pill-green' }}">
+                  {{ 'Full' if shelter.status == 'full' else 'Open' }}
+                </span>
+              </td>
+              <td>
+                {% if shelter.manager_user_id %}
+                  <strong>{{ shelter.manager_name }}</strong>
+                  <div class="admin-table-sub">{{ shelter.manager_email }}</div>
+                {% else %}
+                  <span class="admin-table-sub">Not assigned</span>
+                {% endif %}
+              </td>
+              <td>
+                <form
+                  method="POST"
+                  action="{{ url_for('admin_shelters.manager', shelter_id=shelter.id) }}"
+                  class="admin-inline-form"
+                >
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                  <input
+                    type="email"
+                    name="manager_email"
+                    value="{{ shelter.manager_email or '' }}"
+                    placeholder="user@example.com"
+                    aria-label="Manager email for {{ shelter.camp_name }}"
+                  />
+                  <button type="submit" class="btn btn-navy">Assign</button>
+                </form>
+                <div class="admin-table-sub">Leave blank to remove the manager.</div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="row-item">
+        <div class="row-text">
+          <span class="row-title">No shelters found</span>
+          <span class="row-sub">Shelter records are created from the relief camp list.</span>
+        </div>
+      </div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}
