@@ -1,5 +1,7 @@
 """Cash and in-kind donation records (User Story 7.2)."""
 
+from uuid import uuid4
+
 from app.utils.db import get_db_connection
 
 
@@ -81,11 +83,7 @@ class DonationModel:
         connection = get_db_connection()
         try:
             with connection.cursor() as cursor:
-                cursor.execute(
-                    "SELECT COALESCE(MAX(id), 0) + 1 AS next_id FROM donations"
-                )
-                next_id = int((cursor.fetchone() or {}).get("next_id") or 1)
-                receipt_no = f"DON-{next_id:05d}"
+                receipt_no = f"DON-PENDING-{uuid4().hex}"
                 cursor.execute(
                     """
                     INSERT INTO donations (
@@ -106,6 +104,11 @@ class DonationModel:
                     ),
                 )
                 donation_id = cursor.lastrowid
+                receipt_no = f"DON-{int(donation_id):05d}"
+                cursor.execute(
+                    "UPDATE donations SET receipt_no = %s WHERE id = %s",
+                    (receipt_no, donation_id),
+                )
             connection.commit()
         except Exception:
             connection.rollback()
