@@ -1,5 +1,7 @@
 """Automated tests for admin-only user, report, and announcement controls."""
 
+import csv
+from io import StringIO
 import uuid
 
 import pytest
@@ -105,6 +107,9 @@ def test_admin_control_pages_require_admin(client, admin_env):
     for path in (
         "/admin/users",
         "/admin/reports",
+        "/admin/reports/export",
+        "/admin/reports/export/preview",
+        "/admin/reports/export/download",
         "/admin/announcements",
     ):
         resp = client.get(path)
@@ -115,10 +120,269 @@ def test_admin_control_pages_require_admin(client, admin_env):
     for path in (
         "/admin/users",
         "/admin/reports",
+        "/admin/reports/export",
+        "/admin/reports/export/preview",
+        "/admin/reports/export/download",
         "/admin/announcements",
     ):
         resp = client.get(path, follow_redirects=True)
         assert b"not authorized to access the admin dashboard" in resp.data
+
+
+def test_admin_data_export_page_has_filters_and_privacy_notice(client, admin_env):
+    _login_admin(client, admin_env)
+
+    report_control = client.get("/admin/reports")
+    assert b'href="/admin/reports/export"' in report_control.data
+    assert b">Data Export</a>" in report_control.data
+
+    page = client.get("/admin/reports/export")
+
+    assert page.status_code == 200
+    assert b'href="/admin/reports/"' in page.data
+    assert b"Back to Report Control" in page.data
+    assert b"From date" in page.data
+    assert b"To date" in page.data
+    assert b"Last 7 days" in page.data
+    assert b"Last 30 days" in page.data
+    assert b"All time" in page.data
+    assert b"Emergency type" in page.data
+    assert b"Severity" in page.data
+    assert b"Status" in page.data
+    assert b"CSV" in page.data
+    assert b"JSON" in page.data
+    assert b"Personal information and exact location data are removed" in page.data
+    assert b"Download anonymized CSV" in page.data
+    assert b"Preparing export..." in page.data
+    assert b"No matching incident records found." in page.data
+    assert b'id="data-export-status"' in page.data
+    assert b'role="status" aria-live="polite"' in page.data
+    assert b'id="export-from-date" name="from_date"' in page.data
+    assert b'id="export-to-date" name="to_date"' in page.data
+    assert b'id="export-emergency-type" name="emergency_type"' in page.data
+    assert b'id="export-severity" name="severity"' in page.data
+    assert b'id="export-status" name="status"' in page.data
+    assert b'id="export-format-csv" name="format" value="csv"' in page.data
+    assert b'id="export-format-json" name="format" value="json"' in page.data
+    assert b"The from date cannot be after the to date." in page.data
+    assert b"toDate.focus()" in page.data
+
+    preview = client.get("/admin/reports/export/preview")
+    assert preview.status_code == 200
+    assert b'"count"' in preview.data
+
+    download = client.get("/admin/reports/export/download")
+    assert download.status_code in (200, 404)
+
+
+def test_admin_anonymized_export_download(app, client, admin_env):
+    app.config["ANONYMIZED_EXPORT_MIN_INTERVAL_SECONDS"] = 0
+    with app.app_context():
+        report = EmergencyReport.create(
+            user_id=admin_env["user_id"],
+            emergency_type="Flood",
+            severity="High",
+            description="Sensitive witness and address details must not be exported.",
+            location="Sensitive exact district location",
+        )
+
+    _login_admin(client, admin_env)
+
+    preview = client.get(
+        "/admin/reports/export/preview",
+        query_string={
+            "emergency_type": "Flood",
+            "severity": "High",
+        },
+    )
+    assert preview.status_code == 200
+    assert preview.get_json()["count"] >= 1
+
+    download = client.get(
+        "/admin/reports/export/download",
+        query_string={
+            "emergency_type": "Flood",
+            "severity": "High",
+            "format": "csv",
+        },
+    )
+    assert download.status_code == 200
+    assert download.headers["Content-Type"].startswith("text/csv")
+    assert "attachment" in download.headers["Content-Disposition"]
+    assert "anonymized-incidents-" in download.headers["Content-Disposition"]
+    assert "no-store" in download.headers["Cache-Control"]
+    assert download.headers["Pragma"] == "no-cache"
+
+    csv_text = download.get_data(as_text=True)
+    assert "anonymous_id" in csv_text
+    assert "emergency_type" in csv_text
+    assert "submitted_month" in csv_text
+    assert "Flood" in csv_text
+    assert report["reference_id"] not in csv_text
+    assert "Sensitive exact district location" not in csv_text
+    assert "Sensitive witness and address details" not in csv_text
+    assert admin_env["user_email"] not in csv_text
+    assert ",id," not in csv_text
+    assert ",user_id," not in csv_text
+
+    json_download = client.get(
+        "/admin/reports/export/download",
+        query_string={
+            "emergency_type": "Flood",
+            "severity": "High",
+            "format": "json",
+        },
+    )
+    assert json_download.status_code == 200
+    json_records = json_download.get_json()
+    assert json_records
+    assert set(json_records[0]) == {
+        "anonymous_id",
+        "emergency_type",
+        "severity",
+        "submitted_month",
+        "status",
+        "is_duplicate",
+    }
+
+    invalid_range = client.get(
+        "/admin/reports/export/download",
+        query_string={
+            "from_date": "2026-12-31",
+            "to_date": "2026-12-01",
+        },
+    )
+    assert invalid_range.status_code == 400
+    assert b"from date cannot be after" in invalid_range.data
+
+
+def test_admin_export_filters_only_return_matching_records_and_do_not_mutate(app, client, admin_env):
+    app.config["ANONYMIZED_EXPORT_MIN_INTERVAL_SECONDS"] = 0
+    with app.app_context():
+        matching = EmergencyReport.create(
+            user_id=admin_env["user_id"],
+            emergency_type="Fire",
+            severity="Critical",
+            description="A matching fire incident description for export testing.",
+            location="Private street address",
+        )
+        nonmatching = EmergencyReport.create(
+            user_id=admin_env["user_id"],
+            emergency_type="Flood",
+            severity="Low",
+            description="A different flood incident description for filter testing.",
+            location="Private river address",
+        )
+
+    _login_admin(client, admin_env)
+    response = client.get(
+        "/admin/reports/export/download",
+        query_string={
+            "emergency_type": "Fire",
+            "severity": "Critical",
+            "format": "csv",
+        },
+    )
+    assert response.status_code == 200
+
+    rows = list(csv.DictReader(StringIO(response.get_data(as_text=True).lstrip("\ufeff"))))
+    assert rows
+    assert all(row["emergency_type"] == "Fire" for row in rows)
+    assert all(row["severity"] == "Critical" for row in rows)
+    assert all(row["anonymous_id"].startswith("INC-") for row in rows)
+    assert matching["reference_id"] not in response.get_data(as_text=True)
+    assert nonmatching["reference_id"] not in response.get_data(as_text=True)
+    assert "Private street address" not in response.get_data(as_text=True)
+    assert "matching fire incident description" not in response.get_data(as_text=True)
+
+    with app.app_context():
+        saved_matching = EmergencyReport.find_by_reference_id(matching["reference_id"])
+        saved_nonmatching = EmergencyReport.find_by_reference_id(nonmatching["reference_id"])
+        assert saved_matching["status"] == "Submitted"
+        assert saved_nonmatching["status"] == "Submitted"
+
+
+def test_admin_export_empty_result_and_database_failure_are_safe(
+    app, client, admin_env, monkeypatch
+):
+    _login_admin(client, admin_env)
+    app.config["ANONYMIZED_EXPORT_MIN_INTERVAL_SECONDS"] = 0
+
+    monkeypatch.setattr(
+        EmergencyReport,
+        "admin_anonymized_export_count",
+        classmethod(lambda cls, **filters: 0),
+    )
+    empty = client.get("/admin/reports/export/download")
+    assert empty.status_code == 404
+    assert empty.get_json()["error"] == "No matching incident records found."
+
+    def fail_count(cls, **filters):
+        raise RuntimeError("sensitive database failure details")
+
+    monkeypatch.setattr(
+        EmergencyReport,
+        "admin_anonymized_export_count",
+        classmethod(fail_count),
+    )
+    failure = client.get("/admin/reports/export/download")
+    assert failure.status_code == 500
+    assert b"Download failed. Please try again." in failure.data
+    assert b"sensitive database failure details" not in failure.data
+
+
+def test_admin_export_csv_escapes_formula_values(client, admin_env, monkeypatch, app):
+    app.config["ANONYMIZED_EXPORT_MIN_INTERVAL_SECONDS"] = 0
+    _login_admin(client, admin_env)
+    monkeypatch.setattr(
+        EmergencyReport,
+        "admin_anonymized_export_count",
+        classmethod(lambda cls, **filters: 1),
+    )
+    monkeypatch.setattr(
+        EmergencyReport,
+        "admin_anonymized_export",
+        classmethod(
+            lambda cls, **filters: iter(
+                [
+                    {
+                        "anonymous_id": "=1+1",
+                        "emergency_type": "+Fire",
+                        "severity": "-High",
+                        "submitted_month": "@2026-12",
+                        "status": "Submitted",
+                        "is_duplicate": False,
+                    }
+                ]
+            )
+        ),
+    )
+
+    response = client.get("/admin/reports/export/download")
+    assert response.status_code == 200
+    contents = response.get_data(as_text=True)
+    assert "'=1+1" in contents
+    assert "'+Fire" in contents
+    assert "'-High" in contents
+    assert "'@2026-12" in contents
+
+
+def test_admin_anonymized_export_rejects_invalid_filters(client, admin_env):
+    _login_admin(client, admin_env)
+
+    response = client.get(
+        "/admin/reports/export/download",
+        query_string={"severity": "Extreme"},
+    )
+    assert response.status_code == 400
+    assert b"valid severity" in response.data
+
+    response = client.get(
+        "/admin/reports/export/download",
+        query_string={"format": "xlsx"},
+    )
+    assert response.status_code == 400
+    assert b"CSV or JSON" in response.data
 
 
 def test_admin_user_management_verify_unlock_and_delete(app, client, admin_env):

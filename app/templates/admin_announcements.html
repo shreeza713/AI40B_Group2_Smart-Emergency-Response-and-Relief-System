@@ -1,23 +1,23 @@
-{% extends "base.html" %}
+{% extends "admin_base.html" %}
 
 {% block title %}{{ app_name }} — Admin Announcements{% endblock %}
-{% block header_title %}Site Announcements{% endblock %}
-{% block header_subtitle %}Admin-only site-wide messages · {{ region }}{% endblock %}
+{% block header_title %}{{ t('admin.announcements_header') }}{% endblock %}
+{% block header_subtitle %}{{ t('admin.announcements_sub', region=region) }}{% endblock %}
 
 {% block content %}
   <div class="admin-top-row">
     <div class="section-heading" style="margin-bottom: 0;">
-      <h2>Announcements</h2>
-      <p>Active announcements appear at the top of every page for all signed-in users. Only administrators see this page.</p>
+      <h2 data-i18n-en="{{ translate('admin.announcements', 'en') }}" data-i18n-ne="{{ translate('admin.announcements', 'ne') }}">{{ t('admin.announcements') }}</h2>
+      <p data-i18n-en="{{ translate('admin.announcements_desc', 'en') }}" data-i18n-ne="{{ translate('admin.announcements_desc', 'ne') }}">{{ t('admin.announcements_desc') }}</p>
     </div>
     <div class="action-bar">
-      <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline">Back to Admin panel</a>
+      <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline" data-i18n-en="{{ translate('admin.back_dashboard', 'en') }}" data-i18n-ne="{{ translate('admin.back_dashboard', 'ne') }}">{{ t('admin.back_dashboard') }}</a>
     </div>
   </div>
 
   <section class="panel">
     <div class="panel-header">
-      <span class="panel-title">Publish an announcement</span>
+      <span class="panel-title" data-i18n-en="{{ translate('admin.publish_announcement', 'en') }}" data-i18n-ne="{{ translate('admin.publish_announcement', 'ne') }}">{{ t('admin.publish_announcement') }}</span>
       <span class="pill pill-green">Site-wide</span>
     </div>
     <form method="post" action="{{ url_for('admin_announcements.index') }}" class="admin-announce-form">
@@ -39,7 +39,7 @@
         </select>
       </div>
       <div class="form-actions">
-        <button type="submit" class="btn btn-coral">Publish announcement</button>
+        <button type="submit" class="btn btn-coral" data-i18n-en="{{ translate('admin.publish_btn', 'en') }}" data-i18n-ne="{{ translate('admin.publish_btn', 'ne') }}">{{ t('admin.publish_btn') }}</button>
       </div>
     </form>
   </section>
@@ -47,7 +47,7 @@
   <section class="panel">
     <div class="panel-header">
       <span class="panel-title">All announcements ({{ announcements|length }})</span>
-      <span class="panel-link">Admin only</span>
+      <span class="panel-link" data-i18n-en="{{ translate('admin.admin_only', 'en') }}" data-i18n-ne="{{ translate('admin.admin_only', 'ne') }}">{{ t('admin.admin_only') }}</span>
     </div>
     {% if announcements %}
       <div class="admin-table-wrap">

@@ -1,0 +1,222 @@
+/* Responder recommendations page (admin and user views). */
+
+.responder-page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.responder-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.incident-panel .panel-header {
+  border-bottom: 1px solid var(--row-border);
+}
+
+.incident-details {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 14px;
+  padding: 16px 18px;
+  margin: 0;
+}
+
+.incident-details > div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.incident-details dt {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+
+.incident-details dd {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.responder-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 14px;
+  padding: 16px 18px;
+}
+
+.responder-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  background-color: var(--surface-bg);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.responder-card:hover {
+  border-color: var(--blue-accent);
+  box-shadow: 0 4px 14px rgba(20, 27, 36, 0.06);
+}
+
+.responder-card__top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.responder-card__top h3 {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.responder-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+}
+
+.responder-meta > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 12.5px;
+}
+
+.responder-meta dt {
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.responder-meta dd {
+  margin: 0;
+  color: var(--text-primary);
+  font-weight: 600;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.responder-card form {
+  margin: 0;
+  margin-top: auto;
+}
+
+.assign-btn {
+  width: 100%;
+  padding: 9px 14px;
+  border: none;
+  border-radius: 8px;
+  background-color: var(--coral-accent);
+  color: #ffffff;
+  font-size: 12.5px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.assign-btn:hover {
+  background-color: var(--coral-hover);
+}
+
+.responder-empty {
+  padding: 20px 18px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.responder-page .table-container {
+  overflow-x: auto;
+  padding: 0 18px 16px;
+}
+
+.responder-page .assignment-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+}
+
+.responder-page .assignment-table th {
+  text-align: left;
+  padding: 10px 8px;
+  color: var(--text-muted);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  border-bottom: 1px solid var(--border-subtle);
+  white-space: nowrap;
+}
+
+.responder-page .assignment-table td {
+  padding: 11px 8px;
+  border-bottom: 1px solid var(--row-border);
+  color: var(--text-primary);
+  vertical-align: middle;
+}
+
+.responder-page .assignment-table tr:last-child td {
+  border-bottom: none;
+}
+
+.assignment-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.accept-btn,
+.decline-btn {
+  padding: 6px 12px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  font-size: 12px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.accept-btn {
+  background-color: var(--green-bg);
+  color: var(--green-accent);
+  border-color: #c6e7d4;
+}
+
+.accept-btn:hover {
+  background-color: #d3eedd;
+}
+
+.decline-btn {
+  background-color: var(--red-bg);
+  color: var(--red-accent);
+  border-color: #f3c5c2;
+}
+
+.decline-btn:hover {
+  background-color: #fadcd9;
+}
+
+@media (max-width: 640px) {
+  .responder-grid {
+    padding: 12px;
+  }
+
+  .responder-page .table-container {
+    padding: 0 10px 12px;
+  }
+}

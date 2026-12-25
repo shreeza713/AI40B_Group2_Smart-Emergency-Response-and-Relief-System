@@ -1,8 +1,8 @@
-{% extends "base.html" %}
+{% extends "admin_base.html" %}
 
 {% block title %}{{ app_name }} | Edit Report{% endblock %}
-{% block header_title %}Edit Emergency Report{% endblock %}
-{% block header_subtitle %}Re-evaluate analysis after edits · {{ region }}{% endblock %}
+{% block header_title %}{{ t('admin.edit_report_title') }}{% endblock %}
+{% block header_subtitle %}{{ t('admin.edit_report_sub', region=region) }}{% endblock %}
 
 {% block content %}
   <div class="admin-top-row">
@@ -11,14 +11,14 @@
       <p>Update the emergency type or description. Severity, urgency, spam or false flags, and duplicate status are checked again after saving.</p>
     </div>
     <div class="action-bar">
-      <a href="{{ url_for('admin_reports.index') }}" class="btn btn-outline">Back to report control</a>
+      <a href="{{ url_for('admin_reports.index') }}" class="btn btn-outline" data-i18n-en="{{ translate('admin.back_report_control', 'en') }}" data-i18n-ne="{{ translate('admin.back_report_control', 'ne') }}">{{ t('admin.back_report_control') }}</a>
     </div>
   </div>
 
   <!-- Show the current analysis before editing so the admin can compare old and new values. -->
   <section class="panel" style="margin-top: 14px;">
     <div class="panel-header">
-      <span class="panel-title">Current analysis</span>
+      <span class="panel-title" data-i18n-en="{{ translate('admin.current_analysis', 'en') }}" data-i18n-ne="{{ translate('admin.current_analysis', 'ne') }}">{{ t('admin.current_analysis') }}</span>
       <span class="pill pill-cream">{{ report.effective_severity }}</span>
     </div>
     <div style="padding: 16px 18px;">
@@ -57,8 +57,8 @@
 
   <section class="panel">
     <div class="panel-header">
-      <span class="panel-title">Report details</span>
-      <span class="pill pill-amber">Admin only</span>
+      <span class="panel-title" data-i18n-en="{{ translate('admin.report_details', 'en') }}" data-i18n-ne="{{ translate('admin.report_details', 'ne') }}">{{ t('admin.report_details') }}</span>
+      <span class="pill pill-amber" data-i18n-en="{{ translate('admin.admin_only', 'en') }}" data-i18n-ne="{{ translate('admin.admin_only', 'ne') }}">{{ t('admin.admin_only') }}</span>
     </div>
     <!-- Only the type and description are editable; the controller re-runs the checks. -->
     <form method="post" action="{{ url_for('admin_reports.edit', report_id=report.id) }}" class="admin-edit-form">

@@ -1,0 +1,57 @@
+{% extends base_template | default("base.html") %}
+
+{% block title %}{{ app_name }} — Assignments{% endblock %}
+{% block header_title %}Responder Assignments{% endblock %}
+{% block header_subtitle %}Pending tasks and response status · Story 8.3 · {{ region }}{% endblock %}
+
+{% block content %}
+<div class="section-heading">
+  <h2>My responder assignments</h2>
+  <p>Accept or decline a pending task so dispatch can balance the workload.</p>
+</div>
+
+<section class="panel">
+  <div class="panel-header">
+    <span class="panel-title">Assignments ({{ assignments|length }})</span>
+    <a class="panel-link" href="{{ url_for('incidents.index') }}">Open incident queue</a>
+  </div>
+  {% if assignments %}
+  <div class="table-container">
+    <table class="assignment-table">
+      <thead>
+        <tr>
+          <th>Responder</th>
+          <th>Incident</th>
+          <th>Created</th>
+          <th>Status</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for assignment in assignments %}
+        <tr>
+          <td>{{ assignment.responder_name }}</td>
+          <td>#{{ assignment.incident_id }}</td>
+          <td>{{ assignment.created_at }}</td>
+          <td><span class="pill pill-amber">{{ assignment.status }}</span></td>
+          <td>
+            {% if assignment.status == "Pending" %}
+            <form method="POST" action="{{ url_for('roles.assignment_action', assignment_id=assignment.id) }}" style="display:inline-flex; gap:6px;">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+              <button type="submit" name="decision" value="accept" class="btn btn-coral">Accept</button>
+              <button type="submit" name="decision" value="decline" class="btn btn-outline">Decline</button>
+            </form>
+            {% else %}
+            —
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="row-sub">No responder assignments are recorded yet. Admins can assign responders from the admin panel.</p>
+  {% endif %}
+</section>
+{% endblock %}

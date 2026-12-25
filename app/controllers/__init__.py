@@ -27,6 +27,7 @@ from app.controllers.authcontroller import (
     VerifyOtpView,
 )
 from app.controllers.dashboardcontroller import DashboardView
+from app.controllers.firstaidcontroller import FirstAidDetailView, FirstAidListView
 from app.controllers.guidescontroller import (
     AdminGuideCreateView,
     AdminGuideEditView,
@@ -76,6 +77,8 @@ __all__ = [
     "DeleteNotificationView",
 
     "EmergencyConfirmationView",
+    "FirstAidDetailView",
+    "FirstAidListView",
     "ForgotPasswordView",
     "GuideDetailView",
     "GuideDownloadView",

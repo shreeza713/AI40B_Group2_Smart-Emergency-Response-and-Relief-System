@@ -1,0 +1,88 @@
+{% extends base_template | default("base.html") %}
+
+{% block title %}{{ app_name }} — Response Feedback{% endblock %}
+{% block header_title %}Response Feedback{% endblock %}
+{% block header_subtitle %}Rate the response to a resolved emergency · Story 10.1 · {{ region }}{% endblock %}
+
+{% block content %}
+<div class="section-heading">
+  <h2>Rate the emergency response</h2>
+  <p>Your feedback helps improve emergency services.</p>
+</div>
+
+<section class="metrics-row" aria-label="Feedback totals">
+  <div class="metric-card accent-blue">
+    <div class="metric-value">{{ summary.feedback_count }}</div>
+    <div class="metric-label">Feedback records</div>
+  </div>
+  <div class="metric-card accent-amber">
+    <div class="metric-value">{{ summary.average_rating }} / 5</div>
+    <div class="metric-label">Average rating</div>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="panel-header">
+    <span class="panel-title">Give feedback</span>
+    <span class="pill pill-cream">1–5 stars</span>
+  </div>
+  <form method="POST" action="{{ url_for('roles.feedback') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+    <div class="form-grid">
+      <label>Emergency report (optional)
+        <select name="report_reference">
+          <option value="">— Select a report —</option>
+          {% for report in reports %}
+          <option value="{{ report.reference_id }}">{{ report.reference_id }} · {{ report.emergency_type }} · {{ report.status }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>Comments (optional)
+        <input type="text" name="comments" maxlength="600" placeholder="Tell us about the response" />
+      </label>
+    </div>
+    <div class="rating-stars" role="radiogroup" aria-label="Rating">
+      {% for value in [1, 2, 3, 4, 5] %}
+      <label>
+        <input type="radio" name="rating" value="{{ value }}" required />
+        {{ value }} ★
+      </label>
+      {% endfor %}
+    </div>
+    <button type="submit" class="btn btn-coral" style="margin-top: 12px;">Submit feedback</button>
+  </form>
+</section>
+
+<section class="panel">
+  <div class="panel-header">
+    <span class="panel-title">Recent feedback</span>
+    <span class="pill pill-cream">Latest {{ feedback|length }}</span>
+  </div>
+  {% if feedback %}
+  <div class="table-container">
+    <table class="assignment-table">
+      <thead>
+        <tr>
+          <th>Report</th>
+          <th>Rating</th>
+          <th>Comments</th>
+          <th>Date</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in feedback %}
+        <tr>
+          <td>{{ item.report_reference or "—" }}</td>
+          <td>{{ item.rating }} ★</td>
+          <td>{{ item.comments or "—" }}</td>
+          <td>{{ item.created_at }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="row-sub">No feedback recorded yet.</p>
+  {% endif %}
+</section>
+{% endblock %}

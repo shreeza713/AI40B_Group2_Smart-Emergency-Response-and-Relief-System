@@ -1,0 +1,47 @@
+{% extends base_template | default("base.html") %}
+
+{% block title %}{{ app_name }} — My Role Features{% endblock %}
+{% block header_title %}My Role Features{% endblock %}
+{% block header_subtitle %}Features unlocked by your selected roles · {{ region }}{% endblock %}
+
+{% block content %}
+<div class="workspace-page">
+  <div class="section-heading workspace-hero">
+    <h2>Your role workspace</h2>
+    <p>
+      {% if account_role == "admin" %}
+        Administrator accounts have all roles, all features and all data access.
+      {% else %}
+        These features are active for the roles you selected in your profile settings.
+      {% endif %}
+    </p>
+    <div class="workspace-role-badges">
+      {% for label in role_labels %}
+        <span class="pill pill-cream">{{ label }}</span>
+      {% endfor %}
+      {% if not is_admin %}
+        <a class="btn btn-outline" href="{{ url_for('user.settings') }}#roles-panel">Change roles</a>
+      {% endif %}
+    </div>
+  </div>
+
+  <section class="panel">
+    <div class="panel-header">
+      <span class="panel-title">Available features ({{ features|length }})</span>
+      <span class="pill pill-cream">Story 1.5</span>
+    </div>
+    <div class="workspace-grid">
+      {% for feature in features %}
+      <a class="workspace-card" href="{{ url_for(feature.endpoint) }}">
+        <span class="workspace-card__tag">Story {{ feature.story }}</span>
+        <h3 class="workspace-card__title">{{ feature.label }}</h3>
+        <p class="workspace-card__desc">{{ feature.description }}</p>
+        <span class="workspace-card__cta">Open feature &rarr;</span>
+      </a>
+      {% else %}
+      <p class="row-sub">No role features are active yet. Select a role in settings.</p>
+      {% endfor %}
+    </div>
+  </section>
+</div>
+{% endblock %}
