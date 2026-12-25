@@ -7,6 +7,7 @@ import json
 import time
 
 from flask import (
+    abort,
     current_app,
     flash,
     jsonify,
@@ -73,6 +74,74 @@ class AdminReportsView(MethodView):
         )
 
 
+class AdminReportEditView(MethodView):
+    """Edit a report's description/type and re-run its analysis."""
+
+    decorators = [admin_required]
+
+    @staticmethod
+    def _render_form(report, form_data, next_url, status=200):
+        response = render_template(
+            "admin_report_edit.html",
+            active_nav="admin_reports",
+            report=report,
+            emergency_types=EmergencyReport.EMERGENCY_TYPES,
+            form_data=form_data,
+            next_url=next_url,
+        )
+        return response, status
+
+    def get(self, report_id: int):
+        report = EmergencyReport.find_admin_by_id(report_id)
+        if not report:
+            abort(404)
+
+        next_url = request.args.get("next", "").strip()
+        if not next_url.startswith("/admin/reports"):
+            next_url = url_for("admin_reports.index")
+        return self._render_form(
+            report,
+            {
+                "emergency_type": report.get("emergency_type", ""),
+                "description": report.get("description", ""),
+            },
+            next_url,
+        )
+
+    def post(self, report_id: int):
+        report = EmergencyReport.find_admin_by_id(report_id)
+        if not report:
+            abort(404)
+
+        form_data = {
+            "emergency_type": request.form.get("emergency_type", ""),
+            "description": request.form.get("description", ""),
+        }
+        next_url = request.form.get("next", "").strip()
+        if not next_url.startswith("/admin/reports"):
+            next_url = url_for("admin_reports.index")
+
+        try:
+            updated_report = EmergencyReport.update_details(
+                report_id=report_id,
+                emergency_type=form_data["emergency_type"],
+                description=form_data["description"],
+            )
+        except ValueError as exc:
+            flash(str(exc), "error")
+            return self._render_form(report, form_data, next_url, status=400)
+        except Exception:
+            current_app.logger.exception("Failed to edit emergency report")
+            flash("Unable to update the report.", "error")
+            return self._render_form(report, form_data, next_url, status=500)
+
+        if not updated_report:
+            abort(404)
+
+        flash("Report re-evaluated after edit.", "success")
+        return redirect(next_url)
+
+
 class AdminReportUpdateView(MethodView):
     """Update the status and assigned resources of one report."""
 
@@ -98,6 +167,37 @@ class AdminReportUpdateView(MethodView):
             flash("Unable to update the report.", "error")
 
         # Only allow redirects back inside the admin report pages.
+        next_url = request.form.get("next", "").strip()
+        if next_url.startswith("/admin/reports"):
+            return redirect(next_url)
+        return redirect(url_for("admin_reports.index"))
+
+
+class AdminReportSeverityView(MethodView):
+    """Save or clear an administrator's report-severity override."""
+
+    decorators = [admin_required]
+
+    def post(self, report_id: int):
+        severity = request.form.get("severity", "").strip()
+        try:
+            updated = EmergencyReport.set_severity_override(
+                report_id=report_id,
+                severity=severity,
+                admin_name=session.get("user_name") or "Admin",
+            )
+            if not updated:
+                flash("Report not found.", "error")
+            elif severity.lower() in ("auto", "automatic", ""):
+                flash("Report severity returned to automatic.", "success")
+            else:
+                flash("Report severity override saved.", "success")
+        except ValueError as exc:
+            flash(str(exc), "error")
+        except Exception:
+            current_app.logger.exception("Failed to override report severity")
+            flash("Unable to update report severity.", "error")
+
         next_url = request.form.get("next", "").strip()
         if next_url.startswith("/admin/reports"):
             return redirect(next_url)
