@@ -1,0 +1,85 @@
+{% extends "admin_base.html" %}
+
+{% block title %}{{ app_name }} — {{ t('messages.admin_title') }}{% endblock %}
+{% block header_title %}{{ t('messages.admin_title') }}{% endblock %}
+{% block header_subtitle %}{{ t('messages.admin_subtitle', region=region) }}{% endblock %}
+
+{% block content %}
+  <div class="admin-top-row">
+    <div class="section-heading" style="margin-bottom: 0;">
+      <h2 data-i18n-en="{{ translate('messages.admin_title', 'en') }}" data-i18n-ne="{{ translate('messages.admin_title', 'ne') }}">{{ t('messages.admin_title') }}</h2>
+      <p>{{ t('messages.admin_desc') }}</p>
+    </div>
+    <div class="action-bar">
+      <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline" data-i18n-en="{{ translate('admin.back_dashboard', 'en') }}" data-i18n-ne="{{ translate('admin.back_dashboard', 'ne') }}">{{ t('admin.back_dashboard') }}</a>
+    </div>
+  </div>
+
+  {% if load_error %}
+    <div class="error-bar" role="alert">{{ t('messages.load_error') }}</div>
+  {% endif %}
+
+  {% if conversations %}
+    {% for conversation in conversations %}
+      <section class="panel">
+        <div class="panel-header">
+          <span class="panel-title">
+            {{ conversation.user_name }}
+            {% if conversation.user_email %}<span class="admin-table-sub">{{ conversation.user_email }}</span>{% endif %}
+          </span>
+          <span class="pill {{ 'pill-red' if conversation.unread_count else 'pill-green' }}">
+            {% if conversation.unread_count %}
+              {{ conversation.unread_count }} {{ t('messages.unread_label') }}
+            {% else %}
+              {{ t('messages.read_label') }}
+            {% endif %}
+          </span>
+        </div>
+
+        {% for message in conversation.messages %}
+          <div class="row-item">
+            <div class="row-text">
+              <span class="row-title">
+                {{ t('messages.from_admin') if message.sender_role == 'admin' else t('messages.from_user') }}
+              </span>
+              <span class="row-sub" style="white-space: pre-wrap;">{{ message.body }}</span>
+            </div>
+            <span class="pill pill-cream">{{ message.sent_at }}</span>
+          </div>
+        {% endfor %}
+
+        <form method="post" action="{{ url_for('admin_messages.index') }}" class="message-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+          <input type="hidden" name="user_id" value="{{ conversation.user_id }}" />
+          <div class="field">
+            <label for="reply-{{ conversation.user_id }}">{{ t('messages.reply_label', name=conversation.user_name) }}</label>
+            <textarea
+              id="reply-{{ conversation.user_id }}"
+              name="body"
+              rows="2"
+              maxlength="2000"
+              required
+              placeholder="{{ t('messages.reply_placeholder') }}"
+            ></textarea>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-coral">{{ t('messages.reply_btn') }}</button>
+          </div>
+        </form>
+      </section>
+    {% endfor %}
+  {% else %}
+    <section class="panel">
+      <div class="row-item">
+        <div class="row-text">
+          <span class="row-title">{{ t('messages.admin_empty_title') }}</span>
+          <span class="row-sub">{{ t('messages.admin_empty_sub') }}</span>
+        </div>
+      </div>
+    </section>
+  {% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/admin.js') }}"></script>
+{% endblock %}

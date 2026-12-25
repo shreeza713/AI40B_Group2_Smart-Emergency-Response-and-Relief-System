@@ -2,7 +2,7 @@
 
 {% block title %}{{ app_name }} — {{ t('pages.sos_heading') }}{% endblock %}
 {% block header_title %}{{ t('pages.sos_header') }}{% endblock %}
-{% block header_subtitle %}SOS alert · {{ region }}{% endblock %}
+{% block header_subtitle %}{{ t('sos_page.subtitle', region=region) }}{% endblock %}
 
 {% block content %}
   <a class="back-link" href="{{ url_for('report.index') }}">&larr; {{ t('common.back') }}</a>
@@ -18,7 +18,7 @@
         <div class="error-bar" role="alert">{{ error }}</div>
       {% endif %}
 
-      <div class="sos-label" id="type-label">EMERGENCY TYPE</div>
+      <div class="sos-label" id="type-label">{{ t('sos_page.emergency_type') }}</div>
       <div class="choices" role="radiogroup" aria-labelledby="type-label">
         {% for value, label in types %}
           <input type="radio" id="type-{{ value }}" name="etype" value="{{ value }}" {% if value == selected %}checked{% endif %}>
@@ -26,23 +26,23 @@
         {% endfor %}
       </div>
 
-      <button class="btn btn-sos" type="submit" name="mode" value="tap">SOS &mdash; send now</button>
+      <button class="btn btn-sos" type="submit" name="mode" value="tap">{{ t('sos_page.send_now') }}</button>
 
-      <div class="sos-label">OTHER WAYS TO SEND</div>
+      <div class="sos-label">{{ t('sos_page.other_ways') }}</div>
       <div class="sos-modes">
         <div class="sos-mode">
-          <label class="sos-label" for="command" style="margin: 0;">VOICE COMMAND</label>
+          <label class="sos-label" for="command" style="margin: 0;">{{ t('sos_page.voice_command') }}</label>
           <div class="field">
-            <input type="text" id="command" name="command" value="{{ command }}" placeholder='e.g. "Help, fire at my house"'>
+            <input type="text" id="command" name="command" value="{{ command }}" placeholder='{{ t('sos_page.voice_placeholder') }}'>
           </div>
-          <button class="btn btn-outline" type="submit" name="mode" value="voice">Send by voice command</button>
-          <small>Needs a trigger word (help, SOS or emergency). A text summary is created.</small>
+          <button class="btn btn-outline" type="submit" name="mode" value="voice">{{ t('sos_page.voice_btn') }}</button>
+          <small>{{ t('sos_page.voice_hint') }}</small>
         </div>
 
         <div class="sos-mode">
-          <div class="sos-label" style="margin: 0;">SILENT MODE</div>
-          <button class="btn btn-outline" type="submit" name="mode" value="silent">Send silently</button>
-          <small>No sound or message on screen. Confirmed by a short vibration pattern.</small>
+          <div class="sos-label" style="margin: 0;">{{ t('sos_page.silent_mode') }}</div>
+          <button class="btn btn-outline" type="submit" name="mode" value="silent">{{ t('sos_page.silent_btn') }}</button>
+          <small>{{ t('sos_page.silent_hint') }}</small>
         </div>
       </div>
     </div>

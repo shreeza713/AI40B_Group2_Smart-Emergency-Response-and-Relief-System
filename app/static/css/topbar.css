@@ -60,6 +60,11 @@
   z-index: 60;
 }
 
+html:not([data-theme="light"]) .lang-switcher__menu {
+  background-color: var(--surface-bg);
+  border-color: var(--border-subtle);
+}
+
 .lang-switcher__menu[hidden] {
   display: none;
 }
@@ -85,6 +90,15 @@
   outline: none;
 }
 
+html:not([data-theme="light"]) .lang-switcher__option {
+  color: var(--text-primary);
+}
+
+html:not([data-theme="light"]) .lang-switcher__option:hover,
+html:not([data-theme="light"]) .lang-switcher__option:focus-visible {
+  background-color: var(--row-border);
+}
+
 .lang-switcher__badge {
   display: grid;
   place-items: center;
@@ -96,6 +110,16 @@
   color: var(--text-secondary);
   font-size: 0.7rem;
   font-weight: 700;
+}
+
+html:not([data-theme="light"]) .lang-switcher__badge {
+  background-color: var(--pill-cream);
+  color: var(--text-secondary);
+}
+
+html:not([data-theme="light"]) .lang-switcher__badge {
+  background-color: var(--pill-cream);
+  color: var(--text-secondary);
 }
 
 .lang-switcher__option-text {
@@ -119,12 +143,16 @@
   height: 1rem;
   margin-left: auto;
   flex-shrink: 0;
-  color: var(--coral-accent);
+  color: var(--blue-accent);
   opacity: 0;
 }
 
 .lang-switcher__option.is-selected .lang-switcher__check {
   opacity: 1;
+}
+
+html:not([data-theme="light"]) .lang-switcher__check {
+  color: var(--blue-accent);
 }
 
 .profile-menu {
@@ -205,6 +233,34 @@
 
 .profile-dropdown[hidden] {
   display: none;
+}
+
+html:not([data-theme="light"]) .profile-dropdown {
+  background-color: var(--surface-bg);
+  border-color: var(--border-subtle);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.28);
+}
+
+html:not([data-theme="light"]) .profile-dropdown__item {
+  color: var(--text-primary);
+}
+
+html:not([data-theme="light"]) .profile-dropdown__item:hover,
+html:not([data-theme="light"]) .profile-dropdown__item:focus-visible {
+  background-color: var(--row-border);
+}
+
+html:not([data-theme="light"]) .profile-dropdown__item--danger {
+  color: var(--red-accent);
+}
+
+html:not([data-theme="light"]) .profile-dropdown__item--danger:hover,
+html:not([data-theme="light"]) .profile-dropdown__item--danger:focus-visible {
+  background-color: var(--red-bg);
+}
+
+html:not([data-theme="light"]) .profile-dropdown__divider {
+  border-top-color: var(--border-subtle);
 }
 
 .profile-dropdown__logout-form {

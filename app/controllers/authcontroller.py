@@ -31,7 +31,8 @@ def _issue_verification_otp(user_id: int, phone: str | None, email: str | None) 
 
     session["pending_verify_user_id"] = user_id
     session["pending_verify_identity"] = email or phone or ""
-    if delivery.get("dev_otp"):
+    # Never show a code on screen outside automated tests.
+    if current_app.testing and delivery.get("dev_otp"):
         session["pending_dev_otp"] = delivery["dev_otp"]
     else:
         session.pop("pending_dev_otp", None)
@@ -339,7 +340,7 @@ class ForgotPasswordView(MethodView):
 
         try:
             user = User.find_by_identity(identity)
-            if user and user.get("role") == "user" and user.get("email"):
+            if user and user.get("email"):
                 otp_code = generate_otp_code()
                 User.set_otp(
                     user["id"], otp_code, purpose="reset", expires_minutes=15
@@ -349,32 +350,51 @@ class ForgotPasswordView(MethodView):
                     user.get("email"),
                     otp_code,
                     purpose="reset",
+                    minutes=15,
                 )
 
-                session["pending_reset_user_id"] = user["id"]
-                session["pending_reset_identity"] = user.get("email")
-                if delivery.get("dev_otp"):
-                    session["pending_dev_otp"] = delivery["dev_otp"]
-                else:
-                    session.pop("pending_dev_otp", None)
-
                 if delivery.get("channel") == "email":
+                    session["pending_reset_user_id"] = user["id"]
+                    session["pending_reset_identity"] = user.get("email")
+                    session.pop("pending_dev_otp", None)
                     flash(
                         "We sent a 6-digit reset code to your email address.",
                         "success",
                     )
-                else:
+                    return redirect(url_for("auth.reset_password"))
+
+                # Local fallback is for automated tests only.
+                if current_app.testing:
+                    session["pending_reset_user_id"] = user["id"]
+                    session["pending_reset_identity"] = user.get("email")
+                    session["pending_dev_otp"] = delivery.get("dev_otp")
                     flash(
-                        "We could not send the reset email. Check the email settings and try again.",
-                        "error",
+                        "Email was not sent. Use the local reset code shown on the next page.",
+                        "info",
                     )
-                return redirect(url_for("auth.reset_password"))
+                    return redirect(url_for("auth.reset_password"))
+
+                current_app.logger.error(
+                    "Password reset email to %s failed: %s",
+                    user.get("email"),
+                    delivery.get("error"),
+                )
+                flash(
+                    "We could not send the reset email right now. Please try again later.",
+                    "error",
+                )
+                return render_template("forgot_password.html")
         except Exception:
             current_app.logger.exception("Forgot password request failed")
+            flash(
+                "Unable to process the password reset right now. Please try again later.",
+                "error",
+            )
+            return render_template("forgot_password.html")
 
         flash(
-            "If a matching user account exists, password recovery instructions will be sent.",
-            "info",
+            "No account was found with that email or phone number. Check the spelling and try again.",
+            "error",
         )
         return render_template("forgot_password.html")
 
@@ -423,7 +443,7 @@ class ResetPasswordView(MethodView):
             if not user and identity:
                 user = User.find_by_identity(identity)
 
-            if not user or user.get("role") != "user":
+            if not user:
                 return show_page("No matching user account was found.")
 
             ok, message = User.verify_otp(user["id"], otp_code, purpose="reset")

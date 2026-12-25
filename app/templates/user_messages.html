@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block title %}{{ app_name }} — {{ t('messages.page_title') }}{% endblock %}
+{% block header_title %}{{ t('messages.page_title') }}{% endblock %}
+{% block header_subtitle %}{{ t('messages.page_subtitle', region=region) }}{% endblock %}
+
+{% block content %}
+  <div class="section-heading">
+    <h2 data-i18n-en="{{ translate('messages.heading', 'en') }}" data-i18n-ne="{{ translate('messages.heading', 'ne') }}">{{ t('messages.heading') }}</h2>
+    <p>{{ t('messages.subheading') }}</p>
+  </div>
+
+  {% if load_error %}
+    <div class="error-bar" role="alert">{{ t('messages.load_error') }}</div>
+  {% endif %}
+
+  <section class="panel">
+    <div class="panel-header">
+      <span class="panel-title" data-i18n-en="{{ translate('messages.new_message', 'en') }}" data-i18n-ne="{{ translate('messages.new_message', 'ne') }}">{{ t('messages.new_message') }}</span>
+      <span class="pill pill-cream">{{ t('messages.admin_inbox') }}</span>
+    </div>
+    <form method="post" action="{{ url_for('user_messages.index') }}" class="message-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+      <div class="field">
+        <label for="message-body">{{ t('messages.message_label') }}</label>
+        <textarea
+          id="message-body"
+          name="body"
+          rows="4"
+          maxlength="2000"
+          required
+          placeholder="{{ t('messages.message_placeholder') }}"
+        ></textarea>
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-coral">{{ t('messages.send_btn') }}</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="panel">
+    <div class="panel-header">
+      <span class="panel-title">{{ t('messages.conversation_title') }}</span>
+      <span class="panel-link">{{ messages|length }} {{ t('messages.messages_count') }}</span>
+    </div>
+    {% if messages %}
+      {% for message in messages %}
+        <div class="row-item">
+          <div class="row-text">
+            <span class="row-title">
+              {{ t('messages.from_admin') if message.sender_role == 'admin' else t('messages.from_you') }}
+            </span>
+            <span class="row-sub" style="white-space: pre-wrap;">{{ message.body }}</span>
+          </div>
+          <span class="pill pill-cream">{{ message.sent_at }}</span>
+        </div>
+      {% endfor %}
+    {% else %}
+      <div class="row-item">
+        <div class="row-text">
+          <span class="row-title">{{ t('messages.empty_title') }}</span>
+          <span class="row-sub">{{ t('messages.empty_sub') }}</span>
+        </div>
+      </div>
+    {% endif %}
+  </section>
+{% endblock %}

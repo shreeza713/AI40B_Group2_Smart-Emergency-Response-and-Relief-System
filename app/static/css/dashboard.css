@@ -97,6 +97,40 @@
   flex-direction: column;
 }
 
+.content > .panel {
+  flex: 0 0 auto;
+}
+
+.message-form {
+  padding: 14px 18px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.message-form .field {
+  flex: 0 0 auto;
+}
+
+.field textarea {
+  padding: 9px 11px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  background-color: var(--surface-bg);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.5;
+  resize: vertical;
+  width: 100%;
+}
+
+.field textarea:focus {
+  outline: 2px solid var(--blue-accent);
+  outline-offset: 1px;
+  border-color: var(--blue-accent);
+}
+
 .panel-header {
   display: flex;
   align-items: center;

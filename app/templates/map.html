@@ -16,8 +16,8 @@
 
 {% block content %}
   <div class="section-heading">
-    <h2>Monitor All Active Incidents</h2>
-    <p>Live incident map, blocked-road safe routing, nearby emergency services, hazard reports, and the incident queue in one place.</p>
+    <h2>{{ t('map.heading') }}</h2>
+    <p>{{ t('map.heading_sub') }}</p>
   </div>
 
   <section
@@ -26,22 +26,22 @@
     data-feed-url="{{ url_for('map.incidents_feed') }}"
     data-nearby-url="{{ url_for('map.nearby') }}"
     data-csrf-token="{{ csrf_token() }}"
-    aria-label="Unified emergency map"
+    aria-label="{{ t('map.map_aria') }}"
   >
     <div class="panel-header live-map-header">
       <div>
-        <span class="panel-title">Live Incident Monitoring Map</span>
-        <span class="live-map-subtitle">Real-time MySQL emergency incidents, blocked roads, and safe routes on OpenStreetMap</span>
+        <span class="panel-title">{{ t('map.map_title') }}</span>
+        <span class="live-map-subtitle">{{ t('map.map_subtitle') }}</span>
       </div>
       <div class="live-map-status-controls">
         <span class="live-map-count-pill" id="live-map-count">
-          {{ map_data.mapped_count }} mapped · {{ map_data.unmapped_count }} unmapped
+          {{ t('map.mapped_count', mapped=map_data.mapped_count, unmapped=map_data.unmapped_count) }}
         </span>
         <span class="live-map-refresh-time" id="live-map-updated">
-          Updated: {{ refreshed_at }}
+          {{ t('map.updated', time=refreshed_at) }}
         </span>
         <button type="button" class="btn btn-outline" id="live-map-refresh-btn">
-          Refresh Now
+          {{ t('map.refresh_now') }}
         </button>
         <button
           type="button"
@@ -49,14 +49,14 @@
           id="live-map-auto-toggle"
           data-enabled="1"
         >
-          Auto-Refresh: ON (15s)
+          {{ t('map.auto_refresh') }}
         </button>
       </div>
     </div>
 
     {% if map_error %}
     <div class="error-bar" style="margin: 12px 18px 0;">
-      Unable to load live incident coordinates from MySQL right now. Please try refreshing.
+      {{ t('map.load_error') }}
     </div>
     {% endif %}
 
@@ -68,10 +68,10 @@
       id="live-map-filter-form"
     >
       <div class="live-map-filter-field">
-        <label for="map-filter-type">Emergency Type</label>
+        <label for="map-filter-type">{{ t('map.type_label') }}</label>
         <select id="map-filter-type" name="type">
           <option value="all" {% if selected_type == 'all' %}selected{% endif %}>
-            All Emergency Types
+            {{ t('map.all_types') }}
           </option>
           {% for etype in emergency_types %}
           <option value="{{ etype }}" {% if selected_type == etype %}selected{% endif %}>
@@ -82,13 +82,13 @@
       </div>
 
       <div class="live-map-filter-field">
-        <label for="map-filter-status">Incident Status</label>
+        <label for="map-filter-status">{{ t('map.status_label') }}</label>
         <select id="map-filter-status" name="status">
           <option value="active" {% if selected_status == 'active' %}selected{% endif %}>
-            Active (Unresolved)
+            {{ t('map.active_unresolved') }}
           </option>
           <option value="all" {% if selected_status == 'all' %}selected{% endif %}>
-            All Statuses
+            {{ t('map.all_statuses') }}
           </option>
           {% for st in status_choices %}
           <option value="{{ st }}" {% if selected_status|lower == st|lower %}selected{% endif %}>
@@ -99,31 +99,31 @@
       </div>
 
       <div class="live-map-filter-field live-map-filter-region">
-        <label for="map-filter-region">Region / Location</label>
+        <label for="map-filter-region">{{ t('map.region_label') }}</label>
         <input
           type="text"
           id="map-filter-region"
           name="region"
           value="{{ selected_region }}"
-          placeholder="Filter by region, ward, or city..."
+          placeholder="{{ t('map.region_placeholder') }}"
         />
       </div>
 
       <div class="live-map-filter-actions">
-        <button type="submit" class="btn btn-coral">Apply Filters</button>
-        <button type="button" class="btn btn-outline" id="live-map-reset-btn">Reset</button>
+        <button type="submit" class="btn btn-coral">{{ t('map.apply_filters') }}</button>
+        <button type="button" class="btn btn-outline" id="live-map-reset-btn">{{ t('common.reset') }}</button>
       </div>
     </form>
 
-    <div class="live-map-region-chips" aria-label="Quick region filters">
-      <span class="live-map-chip-label">Quick Region:</span>
+    <div class="live-map-region-chips" aria-label="{{ t('map.quick_region') }}">
+      <span class="live-map-chip-label">{{ t('map.quick_region') }}</span>
       {% for reg in ('', 'Kathmandu', 'Lalitpur', 'Bhaktapur', 'Pokhara', 'Chitwan') %}
       <button
         type="button"
         class="guides-cat-pill js-region-chip {% if selected_region|lower == reg|lower %}is-active{% endif %}"
         data-region="{{ reg }}"
       >
-        {{ reg if reg else 'All Regions' }}
+        {{ reg if reg else t('map.all_regions') }}
       </button>
       {% endfor %}
     </div>
@@ -134,74 +134,74 @@
         <div
           id="unified-map"
           class="live-map-canvas map-page-canvas"
-          aria-label="Interactive OpenStreetMap of incidents, blocked roads, and safe routes"
+          aria-label="{{ t('map.map_label') }}"
         ></div>
         <div id="live-map-empty-banner" class="live-map-empty-banner" style="display: none;">
-          No GPS-mapped incidents match the selected filters.
+          {{ t('map.empty_banner') }}
         </div>
         <div class="live-map-legend">
-          <span><strong>Map Legend:</strong></span>
-          <span class="legend-dot-item"><i class="sev-dot sev-dot--critical"></i> Critical</span>
-          <span class="legend-dot-item"><i class="sev-dot sev-dot--high"></i> High</span>
-          <span class="legend-dot-item"><i class="sev-dot sev-dot--medium"></i> Medium</span>
-          <span class="legend-dot-item"><i class="sev-dot sev-dot--low"></i> Low</span>
-          <span class="legend-dot-item"><i class="legend-line legend-line--blocked"></i> Blocked road</span>
-          <span class="legend-dot-item"><i class="legend-line legend-line--safe"></i> Safe route</span>
-          <span class="legend-dot-item"><i class="legend-dot legend-dot--nearby"></i> Nearby service</span>
+          <span><strong>{{ t('map.legend') }}</strong></span>
+          <span class="legend-dot-item"><i class="sev-dot sev-dot--critical"></i> {{ t('map.critical') }}</span>
+          <span class="legend-dot-item"><i class="sev-dot sev-dot--high"></i> {{ t('map.high') }}</span>
+          <span class="legend-dot-item"><i class="sev-dot sev-dot--medium"></i> {{ t('map.medium') }}</span>
+          <span class="legend-dot-item"><i class="sev-dot sev-dot--low"></i> {{ t('map.low') }}</span>
+          <span class="legend-dot-item"><i class="legend-line legend-line--blocked"></i> {{ t('map.blocked_road') }}</span>
+          <span class="legend-dot-item"><i class="legend-line legend-line--safe"></i> {{ t('map.safe_route') }}</span>
+          <span class="legend-dot-item"><i class="legend-dot legend-dot--nearby"></i> {{ t('map.nearby_service') }}</span>
         </div>
       </div>
 
-      <aside class="live-map-inspector" aria-label="Selected incident details">
+      <aside class="live-map-inspector" aria-label="{{ t('map.inspector_aria') }}">
         <div class="live-map-inspector__head">
-          <h4>Incident Inspector</h4>
-          <span class="pill pill-cream" id="inspector-badge">Select a marker</span>
+          <h4>{{ t('map.inspector_title') }}</h4>
+          <span class="pill pill-cream" id="inspector-badge">{{ t('map.select_marker') }}</span>
         </div>
 
         <div id="inspector-placeholder" class="live-map-inspector__empty">
-          Click any marker on the map (or an incident below) to inspect its reference ID, type, severity, description, location, timestamp, status, and assigned resources.
+          {{ t('map.inspector_placeholder') }}
         </div>
 
         <div id="inspector-details" class="live-map-inspector__details" style="display: none;">
           <div class="inspector-row">
-            <span class="inspector-label">Reference ID</span>
+            <span class="inspector-label">{{ t('map.ref_id') }}</span>
             <span class="ref-badge" id="ins-ref"></span>
           </div>
           <div class="inspector-row">
-            <span class="inspector-label">Emergency Type</span>
+            <span class="inspector-label">{{ t('map.type_label') }}</span>
             <strong id="ins-type"></strong>
           </div>
           <div class="inspector-row">
-            <span class="inspector-label">Severity</span>
+            <span class="inspector-label">{{ t('map.severity') }}</span>
             <span id="ins-severity"></span>
           </div>
           <div class="inspector-row">
-            <span class="inspector-label">Current Status</span>
+            <span class="inspector-label">{{ t('map.current_status') }}</span>
             <span class="pill pill-amber" id="ins-status"></span>
           </div>
           <div class="inspector-row">
-            <span class="inspector-label">Location</span>
+            <span class="inspector-label">{{ t('map.location') }}</span>
             <span id="ins-location"></span>
           </div>
           <div class="inspector-row">
-            <span class="inspector-label">GPS Coordinates</span>
+            <span class="inspector-label">{{ t('map.coords') }}</span>
             <span id="ins-coords"></span>
           </div>
           <div class="inspector-row">
-            <span class="inspector-label">Submitted At</span>
+            <span class="inspector-label">{{ t('map.submitted_at') }}</span>
             <span id="ins-submitted"></span>
           </div>
           <div class="inspector-row">
-            <span class="inspector-label">Assigned Resources</span>
+            <span class="inspector-label">{{ t('map.resources') }}</span>
             <span id="ins-resources"></span>
           </div>
           <div class="inspector-desc-box">
-            <span class="inspector-label">Description</span>
+            <span class="inspector-label">{{ t('map.description') }}</span>
             <p id="ins-description"></p>
           </div>
         </div>
 
         <div class="live-map-queue">
-          <div class="live-map-queue__title">Matching GPS Incidents</div>
+          <div class="live-map-queue__title">{{ t('map.matching_incidents') }}</div>
           <div id="live-map-incident-list" class="live-map-queue__list"></div>
         </div>
       </aside>
@@ -211,13 +211,13 @@
     <div class="map-navigation-grid" id="safe-route">
       <div class="map-navigation-card">
         <div class="map-navigation-head">
-          <h3>Safe route navigation</h3>
-          <span class="pill pill-cream">Avoids blocked roads</span>
+          <h3>{{ t('map.route_title') }}</h3>
+          <span class="pill pill-cream">{{ t('map.route_pill') }}</span>
         </div>
 
         <form method="GET" action="{{ url_for('map.index') }}#safe-route" class="map-route-form">
           <div class="map-route-field">
-            <label for="route-start">Start location</label>
+            <label for="route-start">{{ t('map.start_location') }}</label>
             <select id="route-start" name="start">
               {% for loc in navigation.nodes %}
               <option value="{{ loc.node_id }}" {% if loc.node_id == start_id %}selected{% endif %}>
@@ -228,7 +228,7 @@
           </div>
 
           <div class="map-route-field">
-            <label for="route-end">Destination</label>
+            <label for="route-end">{{ t('map.destination') }}</label>
             <select id="route-end" name="end">
               {% for loc in navigation.nodes %}
               <option value="{{ loc.node_id }}" {% if loc.node_id == end_id %}selected{% endif %}>
@@ -241,40 +241,44 @@
           <div class="map-route-modes">
             <label class="map-route-mode">
               <input type="radio" name="mode" value="walking" {% if travel_mode == 'walking' %}checked{% endif %}>
-              <span>Walking</span>
+              <span>{{ t('map.walking') }}</span>
             </label>
             <label class="map-route-mode">
               <input type="radio" name="mode" value="vehicle" {% if travel_mode == 'vehicle' %}checked{% endif %}>
-              <span>Vehicle</span>
+              <span>{{ t('map.vehicle') }}</span>
             </label>
           </div>
 
           {% if navigation.route.found %}
           <div class="map-route-eta">
             <div class="map-route-eta__time">
-              {{ navigation.route.eta_minutes }} min · {{ navigation.route.total_distance_km }} km
+              {{ t('map.route_eta', minutes=navigation.route.eta_minutes, km=navigation.route.total_distance_km) }}
             </div>
             <div class="map-route-eta__note">
-              &#9888; avoids {{ blocked_segments|length }} blocked road{{ 's' if blocked_segments|length != 1 else '' }}
+              {% if blocked_segments|length == 1 %}
+                {{ t('map.route_avoids_one') }}
+              {% else %}
+                {{ t('map.route_avoids', count=blocked_segments|length) }}
+              {% endif %}
             </div>
           </div>
           {% else %}
           <div class="map-route-eta map-route-eta--warning">
-            &#9888; No open route available between the selected points.
+            {{ t('map.no_route') }}
           </div>
           {% endif %}
 
-          <button type="submit" class="btn btn-coral map-route-submit">Safe Route</button>
+          <button type="submit" class="btn btn-coral map-route-submit">{{ t('map.safe_route_btn') }}</button>
         </form>
 
         {% if blocked_segments %}
         <div class="map-blocked-list">
-          <h4>Currently blocked roads ({{ blocked_segments|length }})</h4>
+          <h4>{{ t('map.blocked_roads_title', count=blocked_segments|length) }}</h4>
           <ul>
             {% for seg in blocked_segments %}
             <li>
               <strong>{{ seg.road_name }}</strong>
-              <span>{{ seg.hazard_reason or 'Blocked' }}</span>
+              <span>{{ seg.hazard_reason or t('map.blocked_word') }}</span>
             </li>
             {% endfor %}
           </ul>
@@ -283,10 +287,8 @@
       </div>
 
       <div class="map-navigation-card">
-        <h3>Report a blocked road</h3>
-        <p class="map-navigation-help">
-          Blocked roads are skipped when the safe route is calculated. Reset clears every reported block.
-        </p>
+        <h3>{{ t('map.report_blocked_title') }}</h3>
+        <p class="map-navigation-help">{{ t('map.report_blocked_help') }}</p>
 
         <form
           method="POST"
@@ -299,40 +301,40 @@
           <input type="hidden" name="mode" value="{{ travel_mode }}">
 
           <div class="map-route-field">
-            <label for="hazard-segment">Road segment</label>
+            <label for="hazard-segment">{{ t('map.road_segment') }}</label>
             <select id="hazard-segment" name="segment_id" required>
               {% for seg in navigation.segments %}
               <option value="{{ seg.segment_id }}">
-                {{ seg.road_name }}{% if seg.is_blocked %} (already blocked){% endif %}
+                {{ seg.road_name }}{% if seg.is_blocked %} {{ t('map.already_blocked') }}{% endif %}
               </option>
               {% endfor %}
             </select>
           </div>
 
           <div class="map-route-field">
-            <label for="hazard-title">Hazard title</label>
+            <label for="hazard-title">{{ t('map.hazard_title_label') }}</label>
             <input
               type="text"
               id="hazard-title"
               name="hazard_title"
               maxlength="120"
-              value="Blocked Road"
+              value="{{ t('map.hazard_title_default') }}"
               required
             >
           </div>
 
           <div class="map-route-field">
-            <label for="hazard-location">Location name</label>
+            <label for="hazard-location">{{ t('map.location_name_label') }}</label>
             <input
               type="text"
               id="hazard-location"
               name="location_name"
               maxlength="160"
-              placeholder="Example: Thamel Chowk, Kathmandu"
+              placeholder="{{ t('map.location_name_placeholder') }}"
             >
           </div>
 
-          <button type="submit" class="btn btn-coral">Report blocked road</button>
+          <button type="submit" class="btn btn-coral">{{ t('map.report_blocked_btn') }}</button>
         </form>
 
         <form
@@ -344,7 +346,7 @@
           <input type="hidden" name="start" value="{{ start_id }}">
           <input type="hidden" name="end" value="{{ end_id }}">
           <input type="hidden" name="mode" value="{{ travel_mode }}">
-          <button type="submit" class="btn btn-outline">Reset all blocked roads</button>
+          <button type="submit" class="btn btn-outline">{{ t('map.reset_blocked_btn') }}</button>
         </form>
       </div>
     </div>
@@ -354,9 +356,9 @@
     <div class="panel-header">
       <div>
         <h2 class="panel-title" id="nearby-heading" data-i18n-en="{{ translate('pages.nearby_heading', 'en') }}" data-i18n-ne="{{ translate('pages.nearby_heading', 'ne') }}">{{ t('pages.nearby_heading') }}</h2>
-        <p class="nearby-intro">Find the closest hospital, shelter, police station, and fire station.</p>
+        <p class="nearby-intro">{{ t('map.nearby_intro') }}</p>
       </div>
-      <a class="btn btn-outline" href="{{ url_for('cached_facilities.page') }}">Offline maps &amp; cached facilities</a>
+      <a class="btn btn-outline" href="{{ url_for('cached_facilities.page') }}">{{ t('map.offline_maps_btn') }}</a>
     </div>
     <div class="nearby-controls">
       <button
@@ -366,29 +368,28 @@
         data-nearby-url="{{ url_for('map.nearby') }}"
         data-csrf-token="{{ csrf_token() }}"
       >
-        Use my location
+        {{ t('map.use_my_location') }}
       </button>
       <p class="nearby-status" id="nearby-status" role="status" aria-live="polite">
-        Your location is only accessed when you choose to search.
+        {{ t('map.nearby_status') }}
       </p>
     </div>
     <div class="nearby-results" id="nearby-results" aria-live="polite" hidden></div>
     <p class="nearby-privacy">
-      Search sends your coordinates to ResponZa and OpenStreetMap; this app does not save your location.
-      Distances are approximate and map data may be incomplete. For emergencies, contact local emergency services.
+      {{ t('map.nearby_privacy') }}
       <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a>.
     </p>
   </section>
 
   <div class="section-heading">
-    <h2>Active Incidents</h2>
-    <p>Live triage queue · {{ region }}</p>
+    <h2>{{ t('map.active_incidents') }}</h2>
+    <p>{{ t('incidents.subtitle', region=region) }}</p>
   </div>
 
   <section class="panel">
     <div class="panel-header">
-      <span class="panel-title">Incident Queue</span>
-      <span class="pill pill-red">{{ incidents|length }} live</span>
+      <span class="panel-title">{{ t('incidents.queue_title') }}</span>
+      <span class="pill pill-red">{{ t('incidents.live_count', count=incidents|length) }}</span>
     </div>
     {% for incident in incidents %}
       <div class="row-item">
@@ -396,13 +397,13 @@
           <span class="row-title">#{{ incident.id }} · {{ incident.title }}</span>
           <span class="row-sub">{{ incident.category }} · {{ incident.location }}</span>
         </div>
-        <a class="btn btn-coral" href="{{ url_for('incidents.detail', incident_id=incident.id) }}">Open incident</a>
+        <a class="btn btn-coral" href="{{ url_for('incidents.detail', incident_id=incident.id) }}">{{ t('incidents.open_incident') }}</a>
       </div>
     {% else %}
       <div class="row-item">
         <div class="row-text">
-          <span class="row-title">No active incidents</span>
-          <span class="row-sub">New reports will appear here automatically.</span>
+          <span class="row-title">{{ t('incidents.no_active_title') }}</span>
+          <span class="row-sub">{{ t('incidents.no_active_sub') }}</span>
         </div>
       </div>
     {% endfor %}
@@ -411,27 +412,27 @@
   <!-- COMMUNITY HAZARD REPORTS -->
   <section class="panel">
     <div class="panel-header">
-      <span class="panel-title">Community Hazard Reports</span>
-      <span class="pill pill-amber">{{ pending_hazards|length }} Pending</span>
+      <span class="panel-title">{{ t('incidents.hazards_title') }}</span>
+      <span class="pill pill-amber">{{ t('incidents.pending_count', count=pending_hazards|length) }}</span>
     </div>
 
     {% for hazard in hazards %}
       <div class="row-item">
         <div class="row-text">
           <span class="row-title">{{ hazard.title }}</span>
-          <span class="row-sub">Category: {{ hazard.category }}</span>
-          <span class="row-sub">Location: {{ hazard.location }}</span>
+          <span class="row-sub">{{ t('incidents.category', value=hazard.category) }}</span>
+          <span class="row-sub">{{ t('incidents.location', value=hazard.location) }}</span>
           <span class="row-sub">{{ hazard.description }}</span>
-          <span class="row-sub">Submitted: {{ hazard.created_at }}</span>
-          <strong>Status: {{ hazard.status }}</strong>
+          <span class="row-sub">{{ t('incidents.submitted', value=hazard.created_at) }}</span>
+          <strong>{{ t('incidents.status', value=hazard.status) }}</strong>
           {% for attachment in hazard.get('attachments', []) %}
             <a href="{{ url_for('static', filename='uploads/' + attachment) }}"
-               target="_blank" rel="noopener">View attachment</a>
+               target="_blank" rel="noopener">{{ t('incidents.view_attachment') }}</a>
           {% endfor %}
         </div>
       </div>
     {% else %}
-      <p>No community hazard reports submitted yet.</p>
+      <p>{{ t('map.no_hazards') }}</p>
     {% endfor %}
   </section>
 {% endblock %}
