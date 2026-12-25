@@ -51,6 +51,7 @@ def create_app(testing: bool = False) -> Flask:
         from app.models.announcementmodel import AnnouncementModel
         from app.models.emergency_report import EmergencyReport
         from app.models.notificationmodel import NotificationModel
+        from app.models.sheltermodel import ShelterModel
         from app.models.trustedcontactmodel import TrustedContactModel
         from app.models.volunteerprofilemodel import VolunteerProfileModel
         from app.models.user import User
@@ -66,6 +67,7 @@ def create_app(testing: bool = False) -> Flask:
             AnnouncementModel.ensure_schema()
             TrustedContactModel.ensure_schema()
             VolunteerProfileModel.ensure_schema()
+            ShelterModel.ensure_schema()
 
     # Ensure the predefined administrator account exists (idempotent).
     try:
