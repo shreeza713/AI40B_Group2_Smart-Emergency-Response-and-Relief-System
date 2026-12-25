@@ -3,8 +3,10 @@ Register all route blueprints here.
 """
 
 from app.routes.admin import admin_bp
+from app.routes.api_predictive import bp as api_predictive_bp
 from app.routes.api_risk_scores import bp as api_risk_scores_bp
 from app.routes.adminannouncements import admin_announcements_bp
+from app.routes.adminmessages import admin_messages_bp
 from app.routes.adminresponders import admin_responders_bp
 from app.routes.adminreports import admin_reports_bp
 from app.routes.adminshelters import admin_shelters_bp
@@ -30,6 +32,7 @@ from app.routes.responders import responders_bp
 from app.routes.accessibility import accessibility_bp
 from app.routes.victimlocation import victim_location_bp
 from app.routes.userroutes import user_bp
+from app.routes.usermessages import user_messages_bp
 
 ALL_BLUEPRINTS = [
     auth_bp,
@@ -45,6 +48,7 @@ ALL_BLUEPRINTS = [
     admin_users_bp,
     admin_reports_bp,
     admin_announcements_bp,
+    admin_messages_bp,
     admin_responders_bp,
     admin_shelters_bp,
     guides_bp,
@@ -58,5 +62,7 @@ ALL_BLUEPRINTS = [
     victim_location_bp,
     roles_bp,
     user_bp,
+    user_messages_bp,
     api_risk_scores_bp,
+    api_predictive_bp,
 ]

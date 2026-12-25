@@ -10,9 +10,9 @@
 <div class="section-heading">
     <h2 data-i18n-en="{{ translate('pages.alerts_heading', 'en') }}" data-i18n-ne="{{ translate('pages.alerts_heading', 'ne') }}">{{ t('pages.alerts_heading') }}</h2>
     <p>
-        {{ notifications|length }} notification records ·
+        {{ t('alerts.count_records', count=notifications|length) }}
         <a href="{{ url_for('alerts.history') }}" class="panel-link">
-            View Safety History →
+            {{ t('alerts.view_history') }}
         </a>
     </p>
 </div>
@@ -21,19 +21,14 @@
 <section class="panel" style="margin-bottom: 18px;">
 
     <div class="panel-header">
-        <span class="panel-title">Safety Check-in — Are you safe?</span>
-        <span class="pill pill-green">Available</span>
+        <span class="panel-title">{{ t('alerts.checkin_title') }}</span>
+        <span class="pill pill-green">{{ t('alerts.available') }}</span>
     </div>
 
     <div class="row-item">
         <div class="row-text">
-            <span class="row-title">
-                Let your emergency contacts know that you are safe
-            </span>
-            <span class="row-sub">
-                Your check-in will be recorded in your safety history
-                and sent to saved contacts.
-            </span>
+            <span class="row-title">{{ t('alerts.checkin_lead') }}</span>
+            <span class="row-sub">{{ t('alerts.checkin_sub') }}</span>
         </div>
     </div>
 
@@ -46,7 +41,7 @@
         <div class="delete-form-box">
             <div class="form-row">
                 <div class="field">
-                    <label for="checkin_region">Your current region</label>
+                    <label for="checkin_region">{{ t('alerts.region_label') }}</label>
 
                     <select id="checkin_region" name="region" required>
                         {% for r in ['Kathmandu', 'Pokhara', 'Lalitpur', 'Bhaktapur', 'Chitwan', 'Other'] %}
@@ -61,7 +56,7 @@
 
             <div class="form-actions">
                 <button type="submit" class="safe-button">
-                    ✓ I'M SAFE
+                    {{ t('alerts.safe_btn') }}
                 </button>
             </div>
         </div>
@@ -75,15 +70,13 @@
     <div class="panel">
 
         <div class="panel-header">
-            <span class="panel-title">Recent Notifications</span>
-            <span class="pill pill-amber">
-                {{ notifications|length }} Total
-            </span>
+            <span class="panel-title">{{ t('alerts.recent_title') }}</span>
+            <span class="pill pill-amber">{{ t('alerts.total', count=notifications|length) }}</span>
         </div>
         {% if notifications %}
         <form action="{{ url_for('alerts.delete_all_notifications') }}" method="POST" style="margin: 8px 0;">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
-            <button type="submit" class="btn-secondary-sm">Delete all notifications</button>
+            <button type="submit" class="btn-secondary-sm">{{ t('alerts.delete_all') }}</button>
         </form>
         {% endif %}
 
@@ -112,7 +105,7 @@
                     {% if notification.id is number %}
                     <form action="{{ url_for('alerts.delete_notification', notification_id=notification.id) }}" method="POST">
                         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
-                        <button type="submit" class="btn-secondary-sm">Delete</button>
+                        <button type="submit" class="btn-secondary-sm">{{ t('alerts.delete') }}</button>
                     </form>
                     {% endif %}
                 </div>
@@ -120,9 +113,7 @@
         {% else %}
             <div class="row-item">
                 <div class="row-text">
-                    <span class="row-sub">
-                        No notifications recorded yet.
-                    </span>
+                    <span class="row-sub">{{ t('alerts.no_notifications') }}</span>
                 </div>
             </div>
         {% endif %}
@@ -139,12 +130,10 @@
         {% endif %}
 
         <div class="panel-header">
-            <span class="panel-title">
-                Emergency Contacts ({{ contacts|length }})
-            </span>
+            <span class="panel-title">{{ t('alerts.contacts_title', count=contacts|length) }}</span>
 
             <a href="{{ url_for('alerts.history') }}" class="panel-link">
-                History
+                {{ t('alerts.history') }}
             </a>
         </div>
 
@@ -159,15 +148,13 @@
                         <span class="row-sub">{{ c.phone }}</span>
                     </div>
 
-                    <span class="pill pill-green">Saved</span>
+                    <span class="pill pill-green">{{ t('alerts.saved') }}</span>
                 </div>
             {% endfor %}
         {% else %}
             <div class="row-item">
                 <div class="row-text">
-                    <span class="row-sub">
-                        No emergency contacts added yet.
-                    </span>
+                    <span class="row-sub">{{ t('alerts.no_contacts') }}</span>
                 </div>
             </div>
         {% endif %}
@@ -177,16 +164,16 @@
             <div class="form-row">
 
                 <div class="field">
-                    <label for="contact_name">Name</label>
+                    <label for="contact_name">{{ t('alerts.name_label') }}</label>
                     <input type="text"
                            id="contact_name"
                            name="name"
-                           placeholder="Contact name"
+                           placeholder="{{ t('alerts.name_placeholder') }}"
                            required>
                 </div>
 
                 <div class="field">
-                    <label for="contact_phone">Phone</label>
+                    <label for="contact_phone">{{ t('alerts.phone_label') }}</label>
                     <input type="tel"
                            id="contact_phone"
                            name="phone"
@@ -195,11 +182,11 @@
                 </div>
 
                 <div class="field">
-                    <label for="contact_rel">Relationship</label>
+                    <label for="contact_rel">{{ t('alerts.rel_label') }}</label>
                     <input type="text"
                            id="contact_rel"
                            name="relationship"
-                           placeholder="Family / Friend"
+                           placeholder="{{ t('alerts.rel_placeholder') }}"
                            required>
                 </div>
 
@@ -207,7 +194,7 @@
 
             <div class="form-actions">
                 <button type="submit" class="btn btn-coral">
-                    Add Emergency Contact
+                    {{ t('alerts.add_contact') }}
                 </button>
             </div>
 

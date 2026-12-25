@@ -163,23 +163,10 @@
                 <!-- LOGIN OPTIONS -->
                 <div class="login-options">
 
-                    <div class="login-options__row">
-
-                        <label class="remember-me">
-                            <input type="checkbox" name="remember" checked>
-                            <span data-i18n-en="Keep this device signed in" data-i18n-ne="यो उपकरणमा साइन इन राख्नुहोस्">{{ 'यो उपकरणमा साइन इन राख्नुहोस्' if current_lang == 'ne' else 'Keep this device signed in' }}</span>
-                        </label>
-
-                        <a
-                            href="{{ url_for('auth.forgot_password') }}"
-                            class="forgot-password forgot-password--row"
-                            data-i18n-en="Forgot Password?"
-                            data-i18n-ne="पासवर्ड बिर्सनुभयो?"
-                        >
-                            {{ 'पासवर्ड बिर्सनुभयो?' if current_lang == 'ne' else 'Forgot Password?' }}
-                        </a>
-
-                    </div>
+                    <label class="remember-me">
+                        <input type="checkbox" name="remember" checked>
+                        <span data-i18n-en="Keep this device signed in" data-i18n-ne="यो उपकरणमा साइन इन राख्नुहोस्">{{ 'यो उपकरणमा साइन इन राख्नुहोस्' if current_lang == 'ne' else 'Keep this device signed in' }}</span>
+                    </label>
 
                 </div>
 
@@ -206,7 +193,7 @@
             <div class="emergency-message emergency-message--link">
                 <span data-i18n-en="For life-threatening emergencies, always call" data-i18n-ne="जीवनको जोखिम हुने आपतकालमा सधैं फोन गर्नुहोस्">{{ 'जीवनको जोखिम हुने आपतकालमा सधैं फोन गर्नुहोस्' if current_lang == 'ne' else 'For life-threatening emergencies, always call' }}</span>
 
-                <strong class="emergency-number">100</strong>
+                <a href="tel:100" class="emergency-number">100</a>
 
                 <span data-i18n-en="first." data-i18n-ne="पहिले।">{{ 'पहिले।' if current_lang == 'ne' else 'first.' }}</span>
             </div>

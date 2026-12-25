@@ -1,8 +1,8 @@
 {% extends "base.html" %}
 
-{% block title %}Risk Map &amp; Official Warnings — ResponZa{% endblock %}
-{% block header_title %}Risk map{% endblock %}
-{% block header_subtitle %}Disaster heatmap &amp; official warnings · {{ region }}{% endblock %}
+{% block title %}{{ t('heatmap.page_title') }}{% endblock %}
+{% block header_title %}{{ t('heatmap.header_title') }}{% endblock %}
+{% block header_subtitle %}{{ t('heatmap.header_sub', region=region) }}{% endblock %}
 
 {% block styles %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/heatmap.css') }}" />
@@ -12,23 +12,23 @@
 <div class="alerts-page">
   <header class="alerts-topbar">
     <div>
-      <h1 class="alerts-page-title">Risk map &amp; official warnings</h1>
-      <p class="alerts-page-subtitle">Kathmandu Valley &middot; Real-time disaster heatmap &amp; verified bulletins</p>
+      <h1 class="alerts-page-title">{{ t('heatmap.title') }}</h1>
+      <p class="alerts-page-subtitle">{{ t('heatmap.subtitle') }}</p>
     </div>
     <div class="alerts-topbar-right">
       <a href="{{ url_for('alerts.notifications') }}" class="btn-secondary-sm">
-        Notifications{% if notification_count %} ({{ notification_count }}){% endif %}
+        {{ t('heatmap.notifications_btn') }}{% if notification_count %} ({{ notification_count }}){% endif %}
       </a>
       <span class="live-status-pill">
         <span class="live-dot"></span>
-        DHM &amp; NDRRMA Feed Active
+        {{ t('heatmap.feed_active') }}
       </span>
     </div>
   </header>
 
   <!-- 1. Disaster Type Filter Bar -->
-  <div class="filter-bar" role="group" aria-label="Filter by disaster type">
-    <span class="filter-label">Hazard filter:</span>
+  <div class="filter-bar" role="group" aria-label="{{ t('heatmap.filter_aria') }}">
+    <span class="filter-label">{{ t('heatmap.hazard_filter') }}</span>
     {% for key, label in disaster_types %}
     <a
       href="{{ url_for('alerts.index', type=key, frame=frame, near=near_zone.id) }}"
@@ -43,15 +43,15 @@
   <div class="kpi-grid">
     <div class="kpi-card accent-red">
       <div class="kpi-value">{{ stats.critical_zones }}</div>
-      <div class="kpi-label">Critical zones</div>
+      <div class="kpi-label">{{ t('heatmap.kpi_critical') }}</div>
     </div>
     <div class="kpi-card accent-amber">
       <div class="kpi-value">{{ stats.zones_at_risk }}</div>
-      <div class="kpi-label">Zones at risk</div>
+      <div class="kpi-label">{{ t('heatmap.kpi_risk') }}</div>
     </div>
     <div class="kpi-card accent-navy">
       <div class="kpi-value">{{ stats.official_warnings }}</div>
-      <div class="kpi-label">Official warnings</div>
+      <div class="kpi-label">{{ t('heatmap.kpi_warnings') }}</div>
     </div>
   </div>
 
@@ -60,15 +60,15 @@
     <div class="panel-card">
       <div class="panel-header">
         <div>
-          <h2 class="panel-title">Disaster risk heatmap</h2>
-          <p class="panel-subtitle">Click any glowing zone to inspect its local risk in Near you</p>
+          <h2 class="panel-title">{{ t('heatmap.heatmap_title') }}</h2>
+          <p class="panel-subtitle">{{ t('heatmap.heatmap_sub') }}</p>
         </div>
-        <span class="badge-neutral">Frame: {{ frame_label }}</span>
+        <span class="badge-neutral">{{ t('heatmap.frame', label=frame_label) }}</span>
       </div>
 
-      <div class="heatmap-stage" aria-label="Kathmandu Valley disaster heatmap">
+      <div class="heatmap-stage" aria-label="{{ t('heatmap.heatmap_aria') }}">
         <div class="map-grid-overlay"></div>
-        <span class="map-region-label">Kathmandu Valley Basin</span>
+        <span class="map-region-label">{{ t('heatmap.basin') }}</span>
 
         {% for zone in zones %}
         <a
@@ -83,16 +83,16 @@
         {% endfor %}
 
         {% if not zones %}
-        <div class="map-empty-state">No zones match the selected hazard filter.</div>
+        <div class="map-empty-state">{{ t('heatmap.no_zones') }}</div>
         {% endif %}
       </div>
 
       <div class="map-legend">
-        <span class="legend-title">Severity:</span>
-        <span class="legend-item"><i class="swatch swatch-safe"></i> Safe</span>
-        <span class="legend-item"><i class="swatch swatch-advisory"></i> Advisory</span>
-        <span class="legend-item"><i class="swatch swatch-warning"></i> Warning</span>
-        <span class="legend-item"><i class="swatch swatch-critical"></i> Critical</span>
+        <span class="legend-title">{{ t('heatmap.severity') }}</span>
+        <span class="legend-item"><i class="swatch swatch-safe"></i> {{ t('heatmap.safe') }}</span>
+        <span class="legend-item"><i class="swatch swatch-advisory"></i> {{ t('heatmap.advisory') }}</span>
+        <span class="legend-item"><i class="swatch swatch-warning"></i> {{ t('heatmap.warning') }}</span>
+        <span class="legend-item"><i class="swatch swatch-critical"></i> {{ t('heatmap.critical') }}</span>
       </div>
 
       <form method="get" action="{{ url_for('alerts.index') }}" class="timelapse-bar">
@@ -103,7 +103,7 @@
           href="{{ url_for('alerts.index', type=active_type, frame=next_frame, near=near_zone.id) }}"
           class="btn-play"
         >
-          &#9654; Step
+          {{ t('heatmap.step') }}
         </a>
 
         <div class="timelapse-steps">
@@ -126,8 +126,8 @@
     <div class="right-stack">
       <div class="panel-card">
         <div class="panel-header">
-          <h2 class="panel-title">Official warnings</h2>
-          <span class="verified-header-tag">&#10003; Verified</span>
+          <h2 class="panel-title">{{ t('heatmap.warnings_title') }}</h2>
+          <span class="verified-header-tag">{{ t('heatmap.verified') }}</span>
         </div>
 
         <div class="warnings-list">
@@ -138,9 +138,9 @@
               <span class="sev-pill {{ w.severity }}">{{ w.severity }}</span>
             </div>
             <div class="warning-meta">
-              <span><strong>Source:</strong> {{ w.source }}</span>
+              <span><strong>{{ t('heatmap.source') }}</strong> {{ w.source }}</span>
               {% if w.verified %}
-              <span class="verified-badge">&#10003; Verified</span>
+              <span class="verified-badge">{{ t('heatmap.verified') }}</span>
               {% endif %}
               <span>&middot; {{ w.area }}</span>
               <span>&middot; {{ w.issued_at }}</span>
@@ -148,15 +148,15 @@
             <p class="warning-desc">{{ w.description }}</p>
           </article>
           {% else %}
-          <p class="panel-subtitle">No official warnings for this hazard filter.</p>
+          <p class="panel-subtitle">{{ t('heatmap.no_warnings') }}</p>
           {% endfor %}
         </div>
       </div>
 
       <div class="panel-card">
         <div class="panel-header">
-          <h2 class="panel-title">Recent notifications</h2>
-          <a href="{{ url_for('alerts.notifications') }}" class="panel-link">View inbox</a>
+          <h2 class="panel-title">{{ t('heatmap.recent_title') }}</h2>
+          <a href="{{ url_for('alerts.notifications') }}" class="panel-link">{{ t('heatmap.view_inbox') }}</a>
         </div>
 
         <div class="warnings-list">
@@ -179,7 +179,7 @@
             </div>
           </article>
           {% else %}
-          <p class="panel-subtitle">No notifications recorded yet.</p>
+          <p class="panel-subtitle">{{ t('heatmap.no_notifications') }}</p>
           {% endfor %}
         </div>
       </div>
@@ -187,8 +187,8 @@
       <div class="panel-card">
         <div class="panel-header">
           <div>
-            <h2 class="panel-title">Near you</h2>
-            <p class="panel-subtitle">Location-based notifications &amp; local risk</p>
+            <h2 class="panel-title">{{ t('heatmap.near_title') }}</h2>
+            <p class="panel-subtitle">{{ t('heatmap.near_sub') }}</p>
           </div>
         </div>
 
@@ -196,7 +196,7 @@
           <input type="hidden" name="type" value="{{ active_type }}" />
           <input type="hidden" name="frame" value="{{ frame }}" />
 
-          <label for="near-select" class="sr-only">Choose area</label>
+          <label for="near-select" class="sr-only">{{ t('heatmap.choose_area') }}</label>
           <select id="near-select" name="near" class="area-select">
             {% for z in all_zones %}
             <option value="{{ z.id }}" {% if z.id == near_zone.id %}selected{% endif %}>
@@ -204,7 +204,7 @@
             </option>
             {% endfor %}
           </select>
-          <button type="submit" class="btn-secondary-sm">Show area</button>
+          <button type="submit" class="btn-secondary-sm">{{ t('heatmap.show_area') }}</button>
         </form>
 
         <div class="near-you-summary">

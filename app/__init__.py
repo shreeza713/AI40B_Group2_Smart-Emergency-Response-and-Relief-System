@@ -72,6 +72,7 @@ def create_app(testing: bool = False) -> Flask:
         from app.models.sheltermodel import ShelterModel
         from app.models.role import RoleModel
         from app.models.trustedcontactmodel import TrustedContactModel
+        from app.models.usermessagemodel import UserMessageModel
         from app.models.volunteerprofilemodel import VolunteerProfileModel
         from app.models.user import User
         from app.utils.db_init import ensure_database
@@ -95,6 +96,7 @@ def create_app(testing: bool = False) -> Flask:
             FeedbackModel.ensure_schema()
             ResponseTimeMetric.ensure_schema()
             ResponseTimeMetric.seed_reference_data()
+            UserMessageModel.ensure_schema()
 
     # Ensure the predefined administrator account exists (idempotent).
     try:
@@ -326,7 +328,10 @@ def create_app(testing: bool = False) -> Flask:
                             account_role, user_role_keys
                         )
                         if not is_admin:
-                            labels = RoleModel.get_role_labels(user_role_keys)
+                            labels = [
+                                translate("roles.name_" + role_key, current_lang)
+                                for role_key in RoleModel.normalize_roles(user_role_keys)
+                            ]
                             if labels:
                                 display_role = ", ".join(labels[:2])
                                 if len(labels) > 2:

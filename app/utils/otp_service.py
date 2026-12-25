@@ -15,13 +15,20 @@ def generate_otp_code(length: int = 6) -> str:
 
 
 def send_otp(
-    phone: str | None, email: str | None, otp_code: str, purpose: str = "verify"
+    phone: str | None,
+    email: str | None,
+    otp_code: str,
+    purpose: str = "verify",
+    minutes: int = 10,
 ) -> dict:
     """Deliver an OTP by Brevo email, then Twilio SMS, else return dev metadata."""
     if email and email_is_configured():
-        result = send_otp_email(email, otp_code, purpose=purpose)
+        result = send_otp_email(email, otp_code, purpose=purpose, minutes=minutes)
         if result.get("delivered"):
-            return {"delivered": True, "channel": "email"}
+            return {"delivered": True, "channel": "email", "error": None}
+        email_error = result.get("error")
+    else:
+        email_error = "Email is not configured"
 
     sid = current_app.config.get("TWILIO_ACCOUNT_SID", "")
     token = current_app.config.get("TWILIO_AUTH_TOKEN", "")
@@ -44,4 +51,9 @@ def send_otp(
     current_app.logger.info(
         "RespONZa OTP for %s: %s", email or phone or "user", otp_code
     )
-    return {"delivered": False, "channel": "local", "dev_otp": otp_code}
+    return {
+        "delivered": False,
+        "channel": "local",
+        "dev_otp": otp_code,
+        "error": email_error,
+    }
