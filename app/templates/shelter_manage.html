@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+
+{% block title %}{{ app_name }} | Shelter manager{% endblock %}
+{% block header_title %}Shelter manager{% endblock %}
+{% block header_subtitle %}Register and deregister people staying at your assigned shelter{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/shelters.css') }}" />
+{% endblock %}
+
+{% block content %}
+<div class="shelter-page">
+  <div class="shelter-top-row">
+    <div class="section-heading" style="margin-bottom: 0;">
+      <h2>Shelter occupancy desk</h2>
+      <p>Use this page when displaced people arrive at or leave your shelter.</p>
+    </div>
+    <div class="action-bar">
+      <a href="{{ url_for('shelters.index') }}" class="btn btn-outline">View shelter availability</a>
+    </div>
+  </div>
+
+  {% if shelter %}
+    <section class="panel" aria-label="Assigned shelter summary">
+      <div class="panel-header">
+        <span class="panel-title">{{ shelter.camp_name }}</span>
+        <span class="pill {{ 'pill-red' if shelter.status == 'full' else 'pill-green' }}">
+          {{ 'Full' if shelter.status == 'full' else 'Open' }}
+        </span>
+      </div>
+      <div class="shelter-manager-stats">
+        <div class="shelter-metric">
+          <span class="shelter-metric__label">Capacity</span>
+          <strong class="shelter-metric__value">{{ shelter.capacity }}</strong>
+        </div>
+        <div class="shelter-metric">
+          <span class="shelter-metric__label">People inside</span>
+          <strong class="shelter-metric__value">{{ shelter.occupancy }}</strong>
+        </div>
+        <div class="shelter-metric">
+          <span class="shelter-metric__label">Open beds</span>
+          <strong class="shelter-metric__value">{{ shelter.available_beds }}</strong>
+        </div>
+        <div class="shelter-metric">
+          <span class="shelter-metric__label">Occupied</span>
+          <strong class="shelter-metric__value">{{ shelter.occupancy_percent }}%</strong>
+        </div>
+      </div>
+      <p class="shelter-manager-address">{{ shelter.location or 'Address not set' }}</p>
+    </section>
+
+    {% if shelter.status == 'full' %}
+      <div class="shelter-warning">
+        This shelter is full. Deregister someone before registering new occupants.
+      </div>
+    {% endif %}
+
+    <div class="shelter-manage-columns">
+      <section class="panel" aria-label="Register occupant">
+        <div class="panel-header">
+          <span class="panel-title">Register occupant</span>
+        </div>
+        <form method="POST" action="{{ url_for('shelters.add_occupant') }}" class="shelter-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+          <div class="field">
+            <label for="occupant-full-name">Full name</label>
+            <input
+              type="text"
+              id="occupant-full-name"
+              name="full_name"
+              maxlength="120"
+              placeholder="Head of household or person name"
+              required
+            />
+          </div>
+          <div class="field">
+            <label for="occupant-phone">Phone number (optional)</label>
+            <input
+              type="text"
+              id="occupant-phone"
+              name="phone"
+              maxlength="20"
+              placeholder="Contact number"
+            />
+          </div>
+          <div class="field">
+            <label for="occupant-people">Number of people</label>
+            <input
+              type="number"
+              id="occupant-people"
+              name="people_count"
+              min="1"
+              max="100"
+              value="1"
+              required
+            />
+          </div>
+          <button type="submit" class="btn btn-coral">Register occupant</button>
+        </form>
+      </section>
+
+      <section class="panel" aria-label="Current occupants">
+        <div class="panel-header">
+          <span class="panel-title">Currently inside ({{ occupants|length }} entries)</span>
+          <span class="pill pill-cream">{{ shelter.occupancy }} people</span>
+        </div>
+        {% if occupants %}
+          <div class="shelter-table-wrap">
+            <table class="shelter-table">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Phone</th>
+                  <th>People</th>
+                  <th>Registered</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for occupant in occupants %}
+                <tr>
+                  <td><strong>{{ occupant.full_name }}</strong></td>
+                  <td>{{ occupant.phone or 'Not provided' }}</td>
+                  <td>{{ occupant.people_count }}</td>
+                  <td>{{ occupant.registered_at }}</td>
+                  <td>
+                    <form method="POST" action="{{ url_for('shelters.remove_occupant', occupant_id=occupant.id) }}">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                      <button type="submit" class="btn btn-danger-outline">Deregister</button>
+                    </form>
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <div class="row-item">
+            <div class="row-text">
+              <span class="row-title">No occupants registered</span>
+              <span class="row-sub">New arrivals will appear here after you register them.</span>
+            </div>
+          </div>
+        {% endif %}
+      </section>
+    </div>
+  {% else %}
+    <section class="panel">
+      <div class="panel-header">
+        <span class="panel-title">No shelter assigned</span>
+      </div>
+      <div class="row-item">
+        <div class="row-text">
+          <span class="row-title">Your account is not linked to a shelter</span>
+          <span class="row-sub">Ask an administrator to assign this email account to a shelter before registering occupants.</span>
+        </div>
+      </div>
+    </section>
+  {% endif %}
+</div>
+{% endblock %}
