@@ -1,6 +1,6 @@
 
 <!DOCTYPE html>
-<html lang="en"
+<html lang="{{ current_lang|default('en') }}"
   data-theme="{{ theme_preference or 'light' }}"
   data-theme-mode="{{ theme_preference or 'light' }}"
   data-font="{{ font_scale or 'normal' }}"
@@ -19,7 +19,6 @@
 </head>
 
 <body>
-  {% include "components/appearance_switcher.html" %}
 
 <main class="login-page">
 
@@ -44,18 +43,20 @@
 
             <div class="brand-name">
                 <h2>RespONZa</h2>
-                <span>EMERGENCY CONSOLE</span>
+                <span data-i18n-en="EMERGENCY CONSOLE" data-i18n-ne="आपतकालीन कन्सोल">{{ 'आपतकालीन कन्सोल' if current_lang == 'ne' else 'EMERGENCY CONSOLE' }}</span>
             </div>
 
         </div>
 
         <div class="brand-description">
 
-            <h1>Every second gets a<br>squad moving.</h1>
+            <h1>
+                <span data-i18n-en="Every second gets a" data-i18n-ne="हरेक सेकेन्डले">{{ 'हरेक सेकेन्डले' if current_lang == 'ne' else 'Every second gets a' }}</span><br>
+                <span data-i18n-en="squad moving." data-i18n-ne="टोलीलाई अघि बढाउँछ।">{{ 'टोलीलाई अघि बढाउँछ।' if current_lang == 'ne' else 'squad moving.' }}</span>
+            </h1>
 
-            <p>
-                RespONZa connects dispatch, field responders and agencies
-                in one live view of every active incident.
+            <p data-i18n-en="RespONZa connects dispatch, field responders and agencies in one live view of every active incident." data-i18n-ne="RespONZa ले डिस्प्याच, फिल्ड रेस्पोन्डर र निकायहरूलाई हरेक सक्रिय घटनाको एकै प्रत्यक्ष दृश्यमा जोड्छ।">
+                {{ 'RespONZa ले डिस्प्याच, फिल्ड रेस्पोन्डर र निकायहरूलाई हरेक सक्रिय घटनाको एकै प्रत्यक्ष दृश्यमा जोड्छ।' if current_lang == 'ne' else 'RespONZa connects dispatch, field responders and agencies in one live view of every active incident.' }}
             </p>
 
         </div>
@@ -64,12 +65,12 @@
 
             <div class="stat">
                 <h2>3.2 min</h2>
-                <span>AVG. RESPONSE</span>
+                <span data-i18n-en="AVG. RESPONSE" data-i18n-ne="औसत प्रतिक्रिया">{{ 'औसत प्रतिक्रिया' if current_lang == 'ne' else 'AVG. RESPONSE' }}</span>
             </div>
 
             <div class="stat">
                 <h2>18</h2>
-                <span>REGIONS COVERED</span>
+                <span data-i18n-en="REGIONS COVERED" data-i18n-ne="समेटिएका क्षेत्र">{{ 'समेटिएका क्षेत्र' if current_lang == 'ne' else 'REGIONS COVERED' }}</span>
             </div>
 
         </div>
@@ -78,13 +79,18 @@
 
     <!-- RIGHT LOGIN PANEL -->
     <section class="login-panel">
+        <div class="auth-lang-bar">
+            {% include "components/appearance_switcher.html" %}
+            {% set lang_selector_id = 'login-language-switcher' %}
+            {% include "components/language_selector.html" %}
+        </div>
 
         <div class="login-card">
 
-            <h2>Welcome</h2>
+            <h2 data-i18n-en="Welcome" data-i18n-ne="स्वागत छ">{{ 'स्वागत छ' if current_lang == 'ne' else 'Welcome' }}</h2>
 
-            <p class="login-subtitle">
-                Sign in to access your RespONZa account.
+            <p class="login-subtitle" data-i18n-en="Sign in to access your RespONZa account." data-i18n-ne="आफ्नो RespONZa खातामा प्रवेश गर्न साइन इन गर्नुहोस्।">
+                {{ 'आफ्नो RespONZa खातामा प्रवेश गर्न साइन इन गर्नुहोस्।' if current_lang == 'ne' else 'Sign in to access your RespONZa account.' }}
             </p>
 
             {% include "components/flash_messages.html" %}
@@ -100,14 +106,16 @@
                 <!-- EMAIL OR PHONE -->
                 <div class="form-group">
 
-                    <label for="identity">EMAIL OR PHONE NUMBER</label>
+                    <label for="identity" data-i18n-en="EMAIL OR PHONE NUMBER" data-i18n-ne="इमेल वा फोन नम्बर">{{ 'इमेल वा फोन नम्बर' if current_lang == 'ne' else 'EMAIL OR PHONE NUMBER' }}</label>
 
                     <input
                         type="text"
                         id="identity"
                         name="identity"
                         autocomplete="username"
-                        placeholder="Enter your email or phone"
+                        placeholder="{{ 'आफ्नो इमेल वा फोन लेख्नुहोस्' if current_lang == 'ne' else 'Enter your email or phone' }}"
+                        data-i18n-placeholder-en="Enter your email or phone"
+                        data-i18n-placeholder-ne="आफ्नो इमेल वा फोन लेख्नुहोस्"
                         required
                     >
 
@@ -116,7 +124,7 @@
                 <!-- PASSWORD -->
                 <div class="form-group">
 
-                    <label for="password">PASSWORD</label>
+                    <label for="password" data-i18n-en="PASSWORD" data-i18n-ne="पासवर्ड">{{ 'पासवर्ड' if current_lang == 'ne' else 'PASSWORD' }}</label>
 
                     <div class="password-wrapper">
 
@@ -125,14 +133,18 @@
                             id="password"
                             name="password"
                             autocomplete="current-password"
-                            placeholder="Enter your password"
+                            placeholder="{{ 'आफ्नो पासवर्ड लेख्नुहोस्' if current_lang == 'ne' else 'Enter your password' }}"
+                            data-i18n-placeholder-en="Enter your password"
+                            data-i18n-placeholder-ne="आफ्नो पासवर्ड लेख्नुहोस्"
                             required
                         >
 
                         <button
                             type="button"
                             class="toggle-password"
-                            aria-label="Show password"
+                            aria-label="{{ 'पासवर्ड देखाउनुहोस्' if current_lang == 'ne' else 'Show password' }}"
+                            data-i18n-aria-en="Show password"
+                            data-i18n-aria-ne="पासवर्ड देखाउनुहोस्"
                         >👁</button>
 
                     </div>
@@ -140,8 +152,10 @@
                     <a
                         href="{{ url_for('auth.forgot_password') }}"
                         class="forgot-password"
+                        data-i18n-en="Forgot Password?"
+                        data-i18n-ne="पासवर्ड बिर्सनुभयो?"
                     >
-                        Forgot Password?
+                        {{ 'पासवर्ड बिर्सनुभयो?' if current_lang == 'ne' else 'Forgot Password?' }}
                     </a>
 
                 </div>
@@ -149,43 +163,52 @@
                 <!-- LOGIN OPTIONS -->
                 <div class="login-options">
 
-                    <label class="remember-me">
+                    <div class="login-options__row">
 
-                        <input
-                            type="checkbox"
-                            name="remember"
-                            checked
+                        <label class="remember-me">
+                            <input type="checkbox" name="remember" checked>
+                            <span data-i18n-en="Keep this device signed in" data-i18n-ne="यो उपकरणमा साइन इन राख्नुहोस्">{{ 'यो उपकरणमा साइन इन राख्नुहोस्' if current_lang == 'ne' else 'Keep this device signed in' }}</span>
+                        </label>
+
+                        <a
+                            href="{{ url_for('auth.forgot_password') }}"
+                            class="forgot-password forgot-password--row"
+                            data-i18n-en="Forgot Password?"
+                            data-i18n-ne="पासवर्ड बिर्सनुभयो?"
                         >
+                            {{ 'पासवर्ड बिर्सनुभयो?' if current_lang == 'ne' else 'Forgot Password?' }}
+                        </a>
 
-                        <span>Keep this device signed in</span>
-
-                    </label>
+                    </div>
 
                 </div>
 
                 <!-- SIGN IN -->
-                <button type="submit" class="sign-in-button">
-                    Sign In
+                <button type="submit" class="sign-in-button" data-i18n-en="Sign In" data-i18n-ne="साइन इन गर्नुहोस्">
+                    {{ 'साइन इन गर्नुहोस्' if current_lang == 'ne' else 'Sign In' }}
                 </button>
 
             </form>
 
             <!-- REGISTER & PORTAL LINKS -->
             <p class="register-text">
-                <a href="{{ url_for('auth.register') }}">
-                    Need an account? Register here!
+                <a href="{{ url_for('auth.register') }}" data-i18n-en="Need an account? Register here!" data-i18n-ne="खाता चाहियो? यहाँ दर्ता गर्नुहोस्!">
+                    {{ 'खाता चाहियो? यहाँ दर्ता गर्नुहोस्!' if current_lang == 'ne' else 'Need an account? Register here!' }}
                 </a>
             </p>
             <p class="register-text" style="margin-top: 8px;">
-                <a href="{{ url_for('auth.verify_otp') }}">Verify account with OTP</a>
+                <a href="{{ url_for('auth.verify_otp') }}" data-i18n-en="Verify account with OTP" data-i18n-ne="OTP बाट खाता प्रमाणित गर्नुहोस्">{{ 'OTP बाट खाता प्रमाणित गर्नुहोस्' if current_lang == 'ne' else 'Verify account with OTP' }}</a>
                 &nbsp;·&nbsp;
-                <a href="{{ url_for('admin.login') }}">Admin Portal Login</a>
+                <a href="{{ url_for('admin.login') }}" data-i18n-en="Admin Portal Login" data-i18n-ne="एडमिन पोर्टल लगइन">{{ 'एडमिन पोर्टल लगइन' if current_lang == 'ne' else 'Admin Portal Login' }}</a>
             </p>
 
             <!-- EMERGENCY NOTICE -->
-            <div class="emergency-message">
-                For life-threatening emergencies, always call
-                <strong>100</strong> first.
+            <div class="emergency-message emergency-message--link">
+                <span data-i18n-en="For life-threatening emergencies, always call" data-i18n-ne="जीवनको जोखिम हुने आपतकालमा सधैं फोन गर्नुहोस्">{{ 'जीवनको जोखिम हुने आपतकालमा सधैं फोन गर्नुहोस्' if current_lang == 'ne' else 'For life-threatening emergencies, always call' }}</span>
+
+                <strong class="emergency-number">100</strong>
+
+                <span data-i18n-en="first." data-i18n-ne="पहिले।">{{ 'पहिले।' if current_lang == 'ne' else 'first.' }}</span>
             </div>
 
         </div>
@@ -221,6 +244,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
 });
 </script>
+<script src="{{ url_for('static', filename='js/language.js') }}"></script>
 
   <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
 </body>

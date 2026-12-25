@@ -397,6 +397,33 @@ class User(BaseModel):
             connection.close()
 
     @staticmethod
+    def update_password(user_id: int, new_password: str) -> bool:
+        """Store a new password hash and clear failed-login counters."""
+        if not user_id or not new_password:
+            return False
+        password_hash = User.hash_password(new_password)
+        connection = get_db_connection()
+        try:
+            with connection.cursor() as cursor:
+                cursor.execute(
+                    """
+                    UPDATE users
+                    SET password_hash = %s,
+                        failed_login_attempts = 0,
+                        locked_until = NULL
+                    WHERE id = %s
+                    """,
+                    (password_hash, user_id),
+                )
+            connection.commit()
+            return True
+        except Exception:
+            connection.rollback()
+            raise
+        finally:
+            connection.close()
+
+    @staticmethod
     def set_otp(
         user_id: int,
         otp_code: str,
@@ -648,6 +675,26 @@ class User(BaseModel):
             connection.close()
 
     @staticmethod
+    def get_preferred_language(user_id: int) -> str | None:
+        """Read the user's saved language preference from MySQL when available."""
+        if not user_id:
+            return None
+        try:
+            connection = get_db_connection()
+        except Exception:
+            return None
+        try:
+            with connection.cursor() as cursor:
+                cursor.execute(
+                    "SELECT preferred_language FROM users WHERE id = %s LIMIT 1",
+                    (user_id,),
+                )
+                row = cursor.fetchone()
+                if row and row.get("preferred_language") in ("en", "ne"):
+                    return row["preferred_language"]
+                return None
+        except Exception:
+            return None
     def get_initials(full_name: str) -> str:
         parts = [p[0].upper() for p in (full_name or "").strip().split() if p]
         return "".join(parts[:2]) or "U"
@@ -768,6 +815,31 @@ class User(BaseModel):
             connection.close()
 
     @staticmethod
+    def update_preferred_language(user_id: int, lang: str) -> bool:
+        """Persist the user's preferred language ('en' or 'ne') to MySQL when supported."""
+        if not user_id:
+            return False
+        safe_lang = "ne" if (lang or "").strip().lower() == "ne" else "en"
+        try:
+            connection = get_db_connection()
+        except Exception:
+            return False
+        try:
+            with connection.cursor() as cursor:
+                cursor.execute(
+                    "UPDATE users SET preferred_language = %s WHERE id = %s",
+                    (safe_lang, user_id),
+                )
+            connection.commit()
+            return True
+        except Exception:
+            try:
+                connection.rollback()
+            except Exception:
+                pass
+            return False
+        finally:
+            connection.close()
     def admin_unlock(user_id: int) -> bool:
         """Clear a locked account and reset failed login attempts."""
         connection = get_db_connection()

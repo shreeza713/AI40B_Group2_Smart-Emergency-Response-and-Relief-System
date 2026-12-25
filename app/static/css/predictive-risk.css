@@ -1,0 +1,562 @@
+/* =========================================================
+   Predictive disaster risk scores (Story 8.5, Relief Planner)
+   Regional risk map, score list, pre-position actions.
+   All colors use theme variables so every theme works.
+   ========================================================= */
+
+.risk-page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  color: var(--text-primary);
+}
+
+/* ---------- Hero ---------- */
+
+.risk-hero {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 22px 24px;
+  border-radius: 16px;
+  border: 1px solid var(--border-subtle);
+  background:
+    radial-gradient(circle at 94% 6%, var(--amber-bg) 0%, transparent 44%),
+    var(--surface-bg);
+}
+
+.risk-hero__body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-width: 620px;
+}
+
+.risk-hero__eyebrow {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--blue-accent);
+}
+
+.risk-hero__title {
+  font-size: 23px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  color: var(--text-primary);
+}
+
+.risk-hero__text {
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+
+.risk-hero__meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+.risk-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background-color: var(--green-bg);
+  color: var(--green-accent);
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.risk-live__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--green-accent);
+  animation: risk-pulse 1.8s ease-in-out infinite;
+}
+
+@keyframes risk-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(0.8); }
+}
+
+.risk-updated {
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+/* ---------- Summary stats ---------- */
+
+.risk-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.risk-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px 18px;
+  border-radius: 14px;
+  border: 1px solid var(--border-subtle);
+  background-color: var(--surface-bg);
+}
+
+.risk-stat__label {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.risk-stat__value {
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+}
+
+.risk-stat__value--text {
+  font-size: 18px;
+  letter-spacing: -0.01em;
+}
+
+.risk-stat__hint {
+  font-size: 11.5px;
+  color: var(--text-secondary);
+}
+
+.risk-stat--top { border-top: 3px solid var(--red-accent); }
+.risk-stat--avg { border-top: 3px solid var(--blue-accent); }
+.risk-stat--high { border-top: 3px solid var(--amber-accent); }
+.risk-stat--weather { border-top: 3px solid var(--green-accent); }
+
+/* ---------- Grid ---------- */
+
+.risk-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(280px, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.risk-side {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+/* ---------- Card ---------- */
+
+.risk-card {
+  border-radius: 16px;
+  border: 1px solid var(--border-subtle);
+  background-color: var(--surface-bg);
+  overflow: hidden;
+}
+
+.risk-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 15px 18px;
+  border-bottom: 1px solid var(--row-border);
+}
+
+.risk-card__title {
+  font-size: 14.5px;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.risk-card__sub {
+  margin-top: 2px;
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+/* ---------- Legend ---------- */
+
+.risk-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.risk-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.risk-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.risk-dot--high { background-color: var(--red-accent); }
+.risk-dot--medium { background-color: var(--amber-accent); }
+.risk-dot--low { background-color: var(--green-accent); }
+
+/* ---------- Map ---------- */
+
+.risk-map-wrap {
+  padding: 12px;
+  background-color: var(--canvas-bg);
+}
+
+.risk-map {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+  color: var(--text-muted);
+  background-color: var(--surface-bg);
+  border: 1px solid var(--border-subtle);
+}
+
+.risk-map__outline {
+  fill: var(--blue-bg);
+  stroke: var(--blue-accent);
+  stroke-width: 1.2;
+  opacity: 0.55;
+}
+
+.risk-pin {
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.risk-pin__halo {
+  opacity: 0.22;
+  transition: opacity 0.2s ease;
+}
+
+.risk-pin__core {
+  stroke: var(--surface-bg);
+  stroke-width: 2;
+  transition: transform 0.2s ease;
+}
+
+.risk-pin--high .risk-pin__halo,
+.risk-pin--high .risk-pin__core { fill: var(--red-accent); }
+.risk-pin--medium .risk-pin__halo,
+.risk-pin--medium .risk-pin__core { fill: var(--amber-accent); }
+.risk-pin--low .risk-pin__halo,
+.risk-pin--low .risk-pin__core { fill: var(--green-accent); }
+
+.risk-pin:hover .risk-pin__halo,
+.risk-pin:focus-visible .risk-pin__halo {
+  opacity: 0.45;
+}
+
+.risk-pin:focus-visible {
+  outline: none;
+}
+
+.risk-pin:focus-visible .risk-pin__core {
+  stroke: var(--text-primary);
+  stroke-width: 2.5;
+}
+
+.risk-pin__score {
+  font-size: 8.5px;
+  font-weight: 800;
+  fill: #ffffff;
+  pointer-events: none;
+}
+
+.risk-pin__name {
+  font-size: 9px;
+  font-weight: 700;
+  fill: var(--text-primary);
+  pointer-events: none;
+}
+
+.risk-map-note {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 10px 18px 14px;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+/* ---------- Rank list ---------- */
+
+.risk-rank-list {
+  list-style: none;
+  margin: 0;
+  padding: 8px 18px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.risk-rank-list > li {
+  padding-top: 12px;
+  border-top: 1px solid var(--row-border);
+}
+
+.risk-rank-list > li:first-child {
+  border-top: none;
+  padding-top: 2px;
+}
+
+.risk-rank-item__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.risk-rank-item__name {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-primary);
+  text-decoration: none;
+}
+
+.risk-rank-item__name:hover {
+  color: var(--blue-accent);
+  text-decoration: underline;
+}
+
+.risk-rank-item__meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 5px;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.risk-bar {
+  height: 7px;
+  border-radius: 999px;
+  background-color: var(--row-border);
+  overflow: hidden;
+}
+
+.risk-bar__fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+}
+
+.risk-bar__fill--high { background-color: var(--red-accent); }
+.risk-bar__fill--medium { background-color: var(--amber-accent); }
+.risk-bar__fill--low { background-color: var(--green-accent); }
+
+/* ---------- Badges ---------- */
+
+.risk-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 34px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.risk-badge--high {
+  background-color: var(--red-bg);
+  color: var(--red-accent);
+}
+
+.risk-badge--medium {
+  background-color: var(--amber-bg);
+  color: var(--amber-accent);
+}
+
+.risk-badge--low {
+  background-color: var(--green-bg);
+  color: var(--green-accent);
+}
+
+/* ---------- Pre-position list ---------- */
+
+.risk-prep-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 16px 16px;
+}
+
+.risk-prep-row {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border-left: 3px solid var(--border-subtle);
+  background-color: var(--canvas-bg);
+  font-size: 12px;
+}
+
+.risk-prep-row strong {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.risk-prep-row span {
+  color: var(--text-secondary);
+  line-height: 1.45;
+}
+
+.risk-prep-row--high {
+  border-left-color: var(--red-accent);
+  background-color: var(--red-bg);
+}
+
+.risk-prep-row--medium {
+  border-left-color: var(--amber-accent);
+  background-color: var(--amber-bg);
+}
+
+/* ---------- Table ---------- */
+
+.risk-table-wrap {
+  overflow-x: auto;
+}
+
+.risk-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+}
+
+.risk-table thead th {
+  padding: 10px 18px;
+  text-align: left;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  background-color: var(--row-border);
+  border-bottom: 1px solid var(--row-border);
+  white-space: nowrap;
+}
+
+.risk-table tbody td {
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--row-border);
+  vertical-align: top;
+}
+
+.risk-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.risk-table tbody tr:hover td {
+  background-color: var(--row-border);
+}
+
+.risk-table tbody tr:target td {
+  background-color: var(--blue-bg);
+}
+
+.risk-table__strong {
+  display: block;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.risk-table__muted {
+  display: block;
+  margin-top: 2px;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.risk-table__action {
+  display: block;
+  max-width: 280px;
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+
+.risk-empty {
+  padding: 16px 18px;
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+/* ---------- Disclaimer ---------- */
+
+.risk-disclaimer {
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--text-muted);
+  padding: 0 4px 4px;
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 1100px) {
+  .risk-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .risk-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 680px) {
+  .risk-hero {
+    padding: 18px;
+  }
+
+  .risk-hero__meta {
+    align-items: flex-start;
+  }
+
+  .risk-hero__title {
+    font-size: 20px;
+  }
+
+  .risk-card__head {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 14px 16px;
+  }
+
+  .risk-table thead th,
+  .risk-table tbody td {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+}
+
+@media (max-width: 460px) {
+  .risk-stats {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

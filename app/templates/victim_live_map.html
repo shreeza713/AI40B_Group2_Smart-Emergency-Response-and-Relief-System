@@ -1,6 +1,6 @@
-{% extends "base.html" %}
-{% block title %}{{ app_name }} — Live map{% endblock %}
-{% block header_title %}Live map{% endblock %}
+{% extends "admin_base.html" if is_admin else "base.html" %}
+{% block title %}{{ app_name }} — {{ t('admin.victim_map') }}{% endblock %}
+{% block header_title %}{{ t('admin.victim_map') }}{% endblock %}
 {% block header_subtitle %}<span id="marker-count">0</span> active markers{% endblock %}
 {% block styles %}
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />

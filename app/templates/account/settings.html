@@ -1,4 +1,4 @@
-{% extends "base.html" %}
+{% extends base_template | default("base.html") %}
 
 {% block title %}{{ app_name }} — Settings{% endblock %}
 {% block header_title %}Settings{% endblock %}
@@ -152,6 +152,36 @@
           <span class="switch__slider"></span>
         </label>
       </div>
+    </section>
+
+    <section class="panel settings-panel" id="roles-panel">
+      <div class="panel-header">
+        <span class="panel-title">Your roles &amp; features</span>
+        <span class="pill pill-cream">{{ "All access" if is_admin else "Choose one or more" }}</span>
+      </div>
+      {% if is_admin %}
+        <div class="row-item">
+          <div class="row-text">
+            <span class="row-title">Administrator</span>
+            <span class="row-sub">Admin accounts have every role, feature and data page. Use the admin sidebar to open them.</span>
+          </div>
+        </div>
+      {% else %}
+        <input type="hidden" name="roles_present" value="1" />
+        <p class="row-sub" style="margin-bottom: 10px;">
+          Select the roles that match how you use ResponZa. Your sidebar, features and role pages change after you save. Story 1.5.
+        </p>
+        <div class="role-choice-grid" role="group" aria-label="Choose your roles">
+          {% for role in role_catalog %}
+          <label class="role-choice-card">
+            <input type="checkbox" name="roles" value="{{ role.key }}" {% if role.key in role_keys %}checked{% endif %} />
+            <span class="role-choice-card__title">{{ role.name }}</span>
+            <span class="role-choice-card__desc">{{ role.description }}</span>
+            <span class="role-choice-card__story">Story {{ role.story }}</span>
+          </label>
+          {% endfor %}
+        </div>
+      {% endif %}
     </section>
 
     <div class="settings-actions">

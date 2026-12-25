@@ -1,16 +1,16 @@
 
 {% extends "base.html" %}
 
-{% block title %}{{ app_name }} — Report{% endblock %}
-{% block header_title %}Emergency Center{% endblock %}
+{% block title %}{{ app_name }} — {{ t('nav.report') }}{% endblock %}
+{% block header_title %}{{ t('pages.report_header') }}{% endblock %}
 {% block header_subtitle %}
-Report incidents, mark yourself safe, and request help
+{{ t('pages.report_subtitle') }}
 {% endblock %}
 
 {% block content %}
 
 <div class="section-heading">
-    <h2>Emergency Response Center</h2>
+    <h2 data-i18n-en="{{ translate('pages.report_heading', 'en') }}" data-i18n-ne="{{ translate('pages.report_heading', 'ne') }}">{{ t('pages.report_heading') }}</h2>
     <p>
         Your safety matters. Report emergencies, upload evidence,
         report hazards or request assistance.
@@ -352,6 +352,8 @@ Report incidents, mark yourself safe, and request help
     {% endfor %}
 
 </section>
+
+{% include "components/icon_instructions.html" %}
 
 {% endblock %}
 
