@@ -75,6 +75,7 @@ def create_app(testing: bool = False) -> Flask:
         from app.models.emergency_report import EmergencyReport
         from app.models.feedbackmodel import FeedbackModel
         from app.models.notificationmodel import NotificationModel
+        from app.models.sheltermodel import ShelterModel
         from app.models.role import RoleModel
         from app.models.trustedcontactmodel import TrustedContactModel
         from app.models.volunteerprofilemodel import VolunteerProfileModel
@@ -95,6 +96,7 @@ def create_app(testing: bool = False) -> Flask:
             AnnouncementModel.ensure_schema()
             TrustedContactModel.ensure_schema()
             VolunteerProfileModel.ensure_schema()
+            ShelterModel.ensure_schema()
             DonationModel.ensure_schema()
             FeedbackModel.ensure_schema()
 
