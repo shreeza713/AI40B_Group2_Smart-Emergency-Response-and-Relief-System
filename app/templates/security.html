@@ -1,12 +1,12 @@
 {% extends "base.html" %}
 
-{% block title %}{{ app_name }} — Security{% endblock %}
-{% block header_title %}Security{% endblock %}
-{% block header_subtitle %}Privacy &amp; data protection{% endblock %}
+{% block title %}{{ app_name }} — {{ t('pages.security_header') }}{% endblock %}
+{% block header_title %}{{ t('pages.security_header') }}{% endblock %}
+{% block header_subtitle %}{{ t('pages.security_subtitle') }}{% endblock %}
 
 {% block content %}
   <div class="section-heading">
-    <h2>Security &amp; data privacy</h2>
+    <h2 data-i18n-en="{{ translate('pages.security_heading', 'en') }}" data-i18n-ne="{{ translate('pages.security_heading', 'ne') }}">{{ t('pages.security_heading') }}</h2>
     <p>Story 1.2 · Encryption, third-party consent &amp; account deletion · {{ region }}</p>
   </div>
 

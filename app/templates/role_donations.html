@@ -1,0 +1,124 @@
+{% extends base_template | default("base.html") %}
+
+{% block title %}{{ app_name }} — Donations{% endblock %}
+{% block header_title %}{% if is_admin_view %}Donation Records{% else %}Donations{% endif %}{% endblock %}
+{% block header_subtitle %}{% if is_admin_view %}All cash and in-kind donations with donor accounts · {{ region }}{% else %}Cash and in-kind relief donations · Story 7.2 · {{ region }}{% endif %}{% endblock %}
+
+{% block content %}
+<div class="section-heading">
+  {% if is_admin_view %}
+    <h2>Donation records</h2>
+    <p>Review who made each donation, the donation type, and the receipt details.</p>
+  {% else %}
+    <h2>Make a donation</h2>
+    <p>Support relief activities and see how resources are used.</p>
+  {% endif %}
+</div>
+
+<section class="metrics-row" aria-label="Donation totals">
+  <div class="metric-card accent-blue">
+    <div class="metric-value">{{ summary.donation_count }}</div>
+    <div class="metric-label">Total donations</div>
+  </div>
+  <div class="metric-card accent-green">
+    <div class="metric-value">Rs {{ "%.2f"|format(summary.cash_total) }}</div>
+    <div class="metric-label">Cash received</div>
+  </div>
+  <div class="metric-card accent-amber">
+    <div class="metric-value">{{ summary.in_kind_units }}</div>
+    <div class="metric-label">In-kind units</div>
+  </div>
+</section>
+
+{% if not is_admin_view %}
+<section class="panel">
+  <div class="panel-header">
+    <span class="panel-title">Record a donation</span>
+    <span class="pill pill-cream">Digital receipt</span>
+  </div>
+  <form method="POST" action="{{ url_for('roles.donations') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+    <div class="form-grid">
+      <label>Donor name
+        <input type="text" name="donor_name" value="{{ user_name }}" required maxlength="120" />
+      </label>
+      <label>Donation type
+        <select name="donation_type" id="donation-type">
+          <option value="Cash">Cash</option>
+          <option value="In-kind">In-kind</option>
+        </select>
+      </label>
+      <label>Amount (cash)
+        <input type="number" name="amount" min="0.01" step="0.01" placeholder="e.g. 5000" />
+      </label>
+      <label>Item type (in-kind)
+        <input type="text" name="item_name" maxlength="160" placeholder="e.g. Blankets" />
+      </label>
+      <label>Quantity (in-kind)
+        <input type="number" name="quantity" min="1" step="1" placeholder="e.g. 20" />
+      </label>
+      <label>Note
+        <input type="text" name="note" maxlength="255" placeholder="Optional message" />
+      </label>
+    </div>
+    <button type="submit" class="btn btn-coral">Submit donation</button>
+  </form>
+</section>
+{% endif %}
+
+<section class="panel">
+  <div class="panel-header">
+    <span class="panel-title">{% if is_admin_view %}All donation records{% else %}Public ledger{% endif %}</span>
+    <span class="pill pill-cream">Latest {{ donations|length }}</span>
+  </div>
+  {% if donations %}
+  <div class="table-container">
+    <table class="assignment-table">
+      <thead>
+        <tr>
+          <th>Receipt</th>
+          <th>Donor</th>
+          {% if is_admin_view %}
+          <th>Made by (account)</th>
+          {% endif %}
+          <th>Type</th>
+          <th>Details</th>
+          {% if is_admin_view %}
+          <th>Note</th>
+          {% endif %}
+          <th>Date</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for donation in donations %}
+        <tr>
+          <td>{{ donation.receipt_no }}</td>
+          <td>{{ donation.donor_name }}</td>
+          {% if is_admin_view %}
+          <td>
+            {{ donation.account_name }}
+            <div class="row-sub">{{ donation.account_email or 'No email' }}</div>
+          </td>
+          {% endif %}
+          <td>{{ donation.donation_type }}</td>
+          <td>
+            {% if donation.donation_type == "Cash" %}
+              Rs {{ "%.2f"|format(donation.amount or 0) }}
+            {% else %}
+              {{ donation.item_name }} × {{ donation.quantity }}
+            {% endif %}
+          </td>
+          {% if is_admin_view %}
+          <td>{{ donation.note or '—' }}</td>
+          {% endif %}
+          <td>{{ donation.created_at }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="row-sub" style="padding: 14px 18px;">No donations recorded yet.</p>
+  {% endif %}
+</section>
+{% endblock %}

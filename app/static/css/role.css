@@ -1,0 +1,157 @@
+/* Role selection and role workspace styles */
+
+.role-choice-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.role-choice-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px;
+  border: 1px solid var(--border-color, #d9e2ec);
+  border-radius: 12px;
+  background: var(--surface-color, #ffffff);
+  cursor: pointer;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.role-choice-card:hover,
+.role-choice-card:focus-within {
+  border-color: var(--blue-accent, #0f7c8a);
+  box-shadow: 0 4px 14px rgba(15, 124, 138, 0.12);
+}
+
+.role-choice-card input {
+  accent-color: var(--blue-accent, #0f7c8a);
+}
+
+.role-choice-card__title {
+  font-weight: 600;
+  color: var(--text-primary, #102a43);
+}
+
+.role-choice-card__desc {
+  font-size: 0.86rem;
+  color: var(--text-secondary, #52606d);
+  line-height: 1.4;
+}
+
+.role-choice-card__story {
+  font-size: 0.75rem;
+  color: var(--text-secondary, #52606d);
+}
+
+.profile-roles-block {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border-color, #e4ebf2);
+}
+
+.workspace-hero {
+  margin-bottom: 18px;
+}
+
+.workspace-role-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.workspace-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 14px;
+  margin-top: 14px;
+}
+
+.workspace-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 16px;
+  border: 1px solid var(--border-color, #d9e2ec);
+  border-radius: 14px;
+  background: var(--surface-color, #ffffff);
+  text-decoration: none;
+  color: inherit;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.workspace-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(16, 42, 67, 0.12);
+}
+
+.workspace-card__tag {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--blue-accent, #0f7c8a);
+}
+
+.workspace-card__title {
+  font-size: 1.02rem;
+  font-weight: 600;
+  margin: 0;
+}
+
+.workspace-card__desc {
+  font-size: 0.88rem;
+  color: var(--text-secondary, #52606d);
+  margin: 0;
+}
+
+.workspace-card__cta {
+  margin-top: auto;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--blue-accent, #0f7c8a);
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.form-grid label {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+
+.form-grid input,
+.form-grid select,
+.form-grid textarea {
+  padding: 9px 10px;
+  border: 1px solid var(--border-color, #cbd5e1);
+  border-radius: 9px;
+  font: inherit;
+  background: var(--surface-color, #ffffff);
+  color: inherit;
+}
+
+.rating-stars {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.rating-stars label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 10px;
+  border: 1px solid var(--border-color, #cbd5e1);
+  border-radius: 999px;
+  cursor: pointer;
+}

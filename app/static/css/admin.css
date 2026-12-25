@@ -1,4 +1,56 @@
-/* Admin-only control pages: users, reports, announcements, dashboard cards. */
+/* Admin-only control pages: users, reports, announcements, dashboard. */
+
+.admin-dashboard {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.admin-kpi-row .metric-card {
+  flex: 1 1 160px;
+}
+
+.admin-dash-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.admin-dash-main {
+  flex: none;
+}
+
+.admin-dash-side {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.admin-dash-side .panel,
+.admin-dash-main.panel {
+  flex: none;
+}
+
+.admin-dashboard .row-item {
+  align-items: flex-start;
+}
+
+.admin-dashboard .analysis-badges {
+  justify-content: flex-end;
+  margin-bottom: 0;
+}
+
+.admin-dashboard .row-sub {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 960px) {
+  .admin-dash-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 
 .admin-top-row {
   display: flex;
@@ -61,10 +113,109 @@
   flex: 2 1 240px;
 }
 
+.admin-filter-search input,
+.admin-filter-search select {
+  min-width: 0;
+}
+
 .admin-filter-actions {
   display: flex;
   gap: 8px;
   padding-bottom: 1px;
+}
+
+.data-export-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px 18px;
+}
+
+.data-export-section {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.data-export-section legend {
+  margin-bottom: 10px;
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.data-export-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+}
+
+.date-preset-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.export-format-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.export-format-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 38px;
+  padding: 8px 12px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 6px;
+  background-color: var(--surface-bg);
+  color: var(--text-primary);
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.export-format-option:has(input:checked) {
+  border-color: var(--navy-btn);
+  background-color: rgba(43, 73, 109, 0.08);
+}
+
+.anonymization-notice {
+  padding: 12px 14px;
+  border: 1px solid var(--border-subtle);
+  border-left: 4px solid var(--blue-accent);
+  border-radius: 6px;
+  background-color: var(--surface-bg);
+  color: var(--text-primary);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.anonymization-notice p {
+  margin: 4px 0 0;
+  color: var(--text-secondary);
+}
+
+.data-export-status {
+  min-height: 18px;
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 12.5px;
+}
+
+.data-export-status.is-error {
+  color: var(--red-accent);
+  font-weight: 600;
+}
+
+.data-export-form input:focus-visible,
+.data-export-form select:focus-visible,
+.data-export-form button:focus-visible {
+  outline: 3px solid rgba(43, 73, 109, 0.24);
+  outline-offset: 2px;
 }
 
 .admin-table-wrap {
@@ -76,6 +227,7 @@
   width: 100%;
   border-collapse: collapse;
   font-size: 12.5px;
+  flex: 1 1 auto;
 }
 
 .admin-table th {
@@ -112,6 +264,20 @@
 
 .admin-actions form {
   margin: 0;
+}
+
+/* The panel body sits below the filter row. Empty results keep the panel full height. */
+.admin-panel-body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.admin-panel-body > .row-item {
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
 }
 
 /* Inline forms let the admin update status or severity without leaving the queue. */

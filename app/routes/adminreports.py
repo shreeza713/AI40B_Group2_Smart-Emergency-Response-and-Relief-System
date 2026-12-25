@@ -1,6 +1,9 @@
 """Route paths for admin-only emergency report control (/admin/reports)."""
 
 from app.controllers.adminreportscontroller import (
+    AdminAnonymizedExportView,
+    AdminAnonymizedExportPreviewView,
+    AdminDataExportView,
     AdminReportDeleteView,
     AdminReportEditView,
     AdminReportsView,
@@ -17,6 +20,9 @@ class AdminReportsRoutes(RouteGroup):
 
     routes = (
         ("/", AdminReportsView, "index", {"strict_slashes": False}),
+        ("/export", AdminDataExportView, "data_export"),
+        ("/export/preview", AdminAnonymizedExportPreviewView, "data_export_preview"),
+        ("/export/download", AdminAnonymizedExportView, "data_export_download"),
         ("/<int:report_id>/update", AdminReportUpdateView, "update"),
         ("/<int:report_id>/delete", AdminReportDeleteView, "delete"),
         ("/<int:report_id>/edit", AdminReportEditView, "edit"),

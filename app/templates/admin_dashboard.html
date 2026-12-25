@@ -1,4 +1,4 @@
-{% extends "base.html" %}
+{% extends "admin_base.html" %}
 
 {% block title %}{{ app_name }}: Admin{% endblock %}
 {% block header_title %}Admin{% endblock %}
@@ -6,8 +6,8 @@
 
 {% block content %}
   <div class="section-heading">
-    <h2>Dispatcher dashboard</h2>
-    <p>Reports are sorted by severity so critical emergencies appear first.</p>
+    <h2 data-i18n-en="{{ translate('admin.dispatcher_dashboard', 'en') }}" data-i18n-ne="{{ translate('admin.dispatcher_dashboard', 'ne') }}">{{ t('admin.dispatcher_dashboard') }}</h2>
+    <p data-i18n-en="{{ translate('admin.dispatcher_desc', 'en') }}" data-i18n-ne="{{ translate('admin.dispatcher_desc', 'ne') }}">{{ t('admin.dispatcher_desc') }}</p>
   </div>
 
   <div class="feature-grid">

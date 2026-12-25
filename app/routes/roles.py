@@ -1,0 +1,39 @@
+"""Role workspace and role-specific feature routes (/workspace)."""
+
+from app.controllers.rolecontroller import (
+    RoleAnalyticsExportView,
+    RoleAnalyticsView,
+    RoleAssignmentActionView,
+    RoleAssignmentsView,
+    RoleDonationsView,
+    RoleFeedbackView,
+    RoleRiskScoresView,
+    RoleSheltersView,
+    RoleWorkspaceView,
+)
+from app.routes.base import RouteGroup
+
+
+class RoleRoutes(RouteGroup):
+    name = "roles"
+    url_prefix = "/workspace"
+
+    routes = (
+        ("/", RoleWorkspaceView, "workspace", {"strict_slashes": False}),
+        ("/shelters", RoleSheltersView, "shelters"),
+        ("/donations", RoleDonationsView, "donations", {"methods": ["GET", "POST"]}),
+        ("/feedback", RoleFeedbackView, "feedback", {"methods": ["GET", "POST"]}),
+        ("/risk-scores", RoleRiskScoresView, "risk_scores"),
+        ("/analytics", RoleAnalyticsView, "analytics"),
+        ("/analytics/export.csv", RoleAnalyticsExportView, "analytics_export"),
+        ("/assignments", RoleAssignmentsView, "assignments"),
+        (
+            "/assignments/<int:assignment_id>/respond",
+            RoleAssignmentActionView,
+            "assignment_action",
+            {"methods": ["POST"]},
+        ),
+    )
+
+
+roles_bp = RoleRoutes(__name__).blueprint
