@@ -20,6 +20,7 @@ from flask.views import MethodView
 
 from app.models.emergency_report import EmergencyReport
 from app.models.navigationmodel import RouteModel
+from app.models.notificationmodel import NotificationModel
 from app.models.reportmodel import ReportModel
 from app.utils.auth_guards import login_required
 from app.utils.incidents_data import IncidentsData
@@ -197,6 +198,17 @@ class ReportHazardView(MethodView):
 
         if segment_id:
             RouteModel().report_road_hazard(segment_id, hazard_title, location_name)
+            try:
+                NotificationModel.create_notification(
+                    user_id=session.get("user_id"),
+                    title="Road hazard reported",
+                    message=f"{hazard_title} reported at {location_name}.",
+                    area=location_name,
+                    severity="warning",
+                    link=url_for("map.index"),
+                )
+            except Exception:
+                current_app.logger.exception("Failed to send hazard notification")
             flash("Blocked road reported. Safe routes now avoid that road.", "success")
         else:
             flash("Choose a road to block.", "error")

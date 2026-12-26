@@ -89,8 +89,15 @@ class LoginView(MethodView):
 
             # Require OTP verification before allowing first login.
             if not user.get("is_verified"):
+                # Send the OTP to the email address entered during login when
+                # one is provided, so it reaches the inbox the user expects.
+                login_email = (
+                    User.normalize_email(identity)
+                    if "@" in identity
+                    else user.get("email")
+                )
                 _issue_verification_otp(
-                    user["id"], user.get("phone"), user.get("email")
+                    user["id"], user.get("phone"), login_email
                 )
                 flash(
                     "Please verify your account using the OTP before logging in.",
@@ -308,7 +315,13 @@ class ResendOtpView(MethodView):
                 flash("Your account is already verified. Please sign in.", "success")
                 return redirect(url_for("auth.login"))
 
-            _issue_verification_otp(user["id"], user.get("phone"), user.get("email"))
+            # Send the OTP to the email address entered when one is provided.
+            resend_email = (
+                User.normalize_email(identity)
+                if "@" in identity
+                else user.get("email")
+            )
+            _issue_verification_otp(user["id"], user.get("phone"), resend_email)
             flash("A new 6-digit OTP has been issued.", "success")
             return redirect(url_for("auth.verify_otp"))
 
@@ -349,14 +362,20 @@ class ForgotPasswordView(MethodView):
 
         try:
             user = User.find_by_identity(identity)
-            if user and user.get("email"):
+            # Send the reset code to the email address entered when one is provided.
+            reset_email = (
+                User.normalize_email(identity)
+                if "@" in identity
+                else (user.get("email") if user else None)
+            )
+            if user and reset_email:
                 otp_code = generate_otp_code()
                 User.set_otp(
                     user["id"], otp_code, purpose="reset", expires_minutes=15
                 )
                 delivery = send_otp(
                     user.get("phone"),
-                    user.get("email"),
+                    reset_email,
                     otp_code,
                     purpose="reset",
                     minutes=15,
@@ -364,7 +383,7 @@ class ForgotPasswordView(MethodView):
 
                 if delivery.get("channel") == "email":
                     session["pending_reset_user_id"] = user["id"]
-                    session["pending_reset_identity"] = user.get("email")
+                    session["pending_reset_identity"] = reset_email
                     session.pop("pending_dev_otp", None)
                     flash(
                         "We sent a 6-digit reset code to your email address.",
@@ -375,7 +394,7 @@ class ForgotPasswordView(MethodView):
                 # Local fallback is for automated tests only.
                 if current_app.testing:
                     session["pending_reset_user_id"] = user["id"]
-                    session["pending_reset_identity"] = user.get("email")
+                    session["pending_reset_identity"] = reset_email
                     session["pending_dev_otp"] = delivery.get("dev_otp")
                     flash(
                         "Email was not sent. Use the local reset code shown on the next page.",

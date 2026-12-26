@@ -397,3 +397,139 @@
     align-items: flex-start;
   }
 }
+
+/* Trusted emergency contacts inside profile (light card) */
+.profile-grid__aside {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.profile-card.trusted-contacts {
+  color: #0f172a;
+}
+
+.profile-card.trusted-contacts .profile-card__header h3 {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.profile-card.trusted-contacts .profile-card__header span {
+  font-size: 0.8rem;
+  color: #64748b;
+}
+
+.profile-card.trusted-contacts .trusted-contact-status,
+.profile-card.trusted-contacts .trusted-contact-empty {
+  color: #64748b;
+  font-size: 0.825rem;
+  line-height: 1.5;
+}
+
+.profile-card.trusted-contacts .trusted-contact-status:not(:empty) {
+  margin-bottom: 0.6rem;
+}
+
+.profile-card.trusted-contacts .trusted-contact-list {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.profile-card.trusted-contacts .trusted-contact-card {
+  background: #f8fafc;
+  border: 1px solid #e6e2da;
+  border-radius: 0.6rem;
+  padding: 0.65rem 0.75rem;
+}
+
+.profile-card.trusted-contacts .trusted-contact-card__name {
+  color: #0f172a;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.profile-card.trusted-contacts .trusted-contact-card__meta {
+  color: #64748b;
+  font-size: 0.78rem;
+}
+
+.profile-card.trusted-contacts .trusted-contact-form {
+  display: grid;
+  gap: 0.45rem;
+  margin-top: 0.85rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid #e6e2da;
+}
+
+.profile-card.trusted-contacts .trusted-contact-form label {
+  margin-top: 0.35rem;
+  color: #334155;
+  font-size: 0.825rem;
+  font-weight: 600;
+}
+
+.profile-card.trusted-contacts .trusted-contact-form input {
+  width: 100%;
+  padding: 0.6rem 0.75rem;
+  border-radius: 0.5rem;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #0f172a;
+  font-size: 0.875rem;
+}
+
+.profile-card.trusted-contacts .trusted-contact-save {
+  background: #0f172a;
+  color: #ffffff;
+  border-color: #0f172a;
+  padding: 0.55rem 0.9rem;
+  border-radius: 0.5rem;
+  font-size: 0.825rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.profile-card.trusted-contacts .trusted-contact-cancel {
+  padding: 0.55rem 0.9rem;
+  border-radius: 0.5rem;
+  font-size: 0.825rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* Delete account modal */
+.delete-account-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+}
+.delete-account-modal[hidden] { display: none; }
+.delete-account-modal__backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.45);
+}
+.delete-account-modal__dialog {
+  position: relative;
+  background: #ffffff;
+  border-radius: 0.85rem;
+  padding: 1.25rem;
+  width: min(420px, 92vw);
+  box-shadow: 0 10px 40px rgba(15, 23, 42, 0.25);
+}
+.delete-account-modal__dialog h3 {
+  margin: 0 0 0.35rem;
+  color: #991b1b;
+}
+.delete-account-modal__dialog p {
+  margin: 0 0 0.75rem;
+  font-size: 0.85rem;
+  color: #64748b;
+}
+.delete-account-modal__dialog .field {
+  margin-bottom: 0.6rem;
+}

@@ -15,6 +15,7 @@ from app.models.hazardreportmodel import (
     HAZARD_CATEGORIES,
     CommunityHazardModel,
 )
+from app.models.notificationmodel import NotificationModel
 from app.utils.auth_guards import admin_required, login_required
 
 
@@ -71,6 +72,18 @@ class HazardCreateView(MethodView):
         except ValueError as error:
             flash(str(error), "error")
             return redirect(url_for("hazards.index"))
+
+        try:
+            NotificationModel.create_notification(
+                user_id=_current_user_id(),
+                title="Hazard reported",
+                message="Your hazard report was submitted for review.",
+                area=request.form.get("location", ""),
+                severity="warning",
+                link=url_for("hazards.index"),
+            )
+        except Exception:
+            current_app.logger.exception("Failed to send hazard notification")
 
         flash(
             "Hazard reported. It appears on the map after a moderator verifies it.",
