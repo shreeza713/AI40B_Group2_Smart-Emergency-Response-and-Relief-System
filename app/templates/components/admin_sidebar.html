@@ -61,6 +61,17 @@
       </li>
 
       <li class="sidebar__item">
+        <a href="{{ url_for('hazards.admin') }}" class="sidebar__link{% if active_nav == 'admin_hazards' %} is-active{% endif %}"{% if active_nav == 'admin_hazards' %} aria-current="page"{% endif %} title="Hazards">
+          <svg class="sidebar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+            <line x1="12" y1="9" x2="12" y2="13"></line>
+            <line x1="12" y1="17" x2="12.01" y2="17"></line>
+          </svg>
+          <span class="sidebar__label" data-i18n-en="{{ translate('admin.hazards', 'en') }}" data-i18n-ne="{{ translate('admin.hazards', 'ne') }}">{{ t('admin.hazards') }}</span>
+        </a>
+      </li>
+
+      <li class="sidebar__item">
         <a href="{{ url_for('roles.donations') }}" class="sidebar__link{% if active_nav == 'admin_donations' %} is-active{% endif %}"{% if active_nav == 'admin_donations' %} aria-current="page"{% endif %} title="Donations">
           <svg class="sidebar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>

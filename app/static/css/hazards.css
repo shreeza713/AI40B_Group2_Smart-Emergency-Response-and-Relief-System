@@ -1,0 +1,49 @@
+/* Community hazard reports */
+
+.hazard-form-panel .section-heading p { margin: .25rem 0 0; color: #4b5563; }
+
+.hazard-form {
+  display: grid;
+  gap: .75rem;
+  max-width: 44rem;
+  margin-top: 1rem;
+}
+
+.hazard-form label { font-weight: 600; font-size: .9rem; }
+
+.hazard-form input,
+.hazard-form select,
+.hazard-form textarea {
+  width: 100%;
+  padding: .55rem .7rem;
+  border: 1px solid #d1d5db;
+  border-radius: .5rem;
+  font: inherit;
+}
+
+.hazard-form__coords { display: flex; gap: .75rem; }
+.hazard-form__coords > div { flex: 1; display: grid; gap: .4rem; }
+
+.hazard-list { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; gap: .75rem; }
+
+.hazard-card {
+  border: 1px solid #e5e7eb;
+  border-radius: .75rem;
+  padding: .85rem 1rem;
+  background: #ffffff;
+}
+
+.hazard-card--pending { background: #fffbeb; border-color: #fde68a; }
+
+.hazard-card__head { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: baseline; }
+.hazard-card__category { font-weight: 700; }
+.hazard-card__meta { color: #4b5563; font-size: .9rem; }
+.hazard-card p { margin: .4rem 0 .6rem; }
+
+.hazard-card__foot { display: flex; gap: 1rem; align-items: center; }
+.hazard-card__count { color: #4b5563; font-size: .9rem; }
+.hazard-card__done { color: #15803d; font-weight: 600; font-size: .9rem; }
+
+.hazard-empty { color: #4b5563; margin-top: 1rem; }
+
+.hazard-actions { display: flex; gap: .5rem; }

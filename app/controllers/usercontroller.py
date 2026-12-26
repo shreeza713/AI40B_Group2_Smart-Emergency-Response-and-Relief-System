@@ -220,6 +220,10 @@ def render_settings_page(force_admin_layout: bool = False):
         role_keys=role_keys,
         role_labels=RoleModel.get_role_labels(role_keys),
         role_catalog=RoleModel.get_role_catalog(),
+        accessibility={
+            "large_text": bool(session.get("large_text")),
+            "voice_guidance": bool(session.get("voice_guidance")),
+        },
         redirect_endpoint=(
             "admin.settings" if (force_admin_layout or is_admin) else "user.settings"
         ),
@@ -242,6 +246,8 @@ def handle_settings_update(form_data, redirect_endpoint: str = "user.settings"):
     email_alerts = bool(form_data.get("email_alerts"))
     sms_alerts = bool(form_data.get("sms_alerts"))
     reduce_motion = bool(form_data.get("reduce_motion"))
+    session["large_text"] = bool(form_data.get("large_text"))
+    session["voice_guidance"] = bool(form_data.get("voice_guidance"))
     User.update_settings(
         user_id=user_id,
         theme_preference=theme,

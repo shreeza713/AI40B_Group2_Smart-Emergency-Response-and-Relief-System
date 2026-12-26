@@ -1,0 +1,66 @@
+{% extends "admin_base.html" %}
+
+{% block title %}{{ app_name }} — Hazard moderation{% endblock %}
+{% block header_title %}Hazard moderation{% endblock %}
+{% block header_subtitle %}Verify community hazard reports before they show on the map{% endblock %}
+
+{% block content %}
+{% set groups = [
+  ('Pending review', pending_hazards, 'pending'),
+  ('Verified', verified_hazards, 'verified'),
+  ('Rejected', rejected_hazards, 'rejected')
+] %}
+
+{% for title, items, kind in groups %}
+<section class="panel" aria-labelledby="hazard-group-{{ kind }}">
+  <div class="section-heading">
+    <h2 id="hazard-group-{{ kind }}">{{ title }}</h2>
+    <p>{{ items|length }} report{{ '' if items|length == 1 else 's' }}</p>
+  </div>
+
+  {% if items %}
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th scope="col">Category</th>
+          <th scope="col">Location</th>
+          <th scope="col">Description</th>
+          <th scope="col">Confirmations</th>
+          <th scope="col">Reported</th>
+          <th scope="col">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for hazard in items %}
+        <tr>
+          <td>{{ hazard.category }}</td>
+          <td>{{ hazard.location }}</td>
+          <td>{{ hazard.description }}</td>
+          <td>{{ hazard.confirm_count }}</td>
+          <td>{{ hazard.created_at }}</td>
+          <td class="hazard-actions">
+            {% if hazard.status != 'verified' %}
+            <form method="POST" action="{{ url_for('hazards.admin_action', hazard_id=hazard.id, action='verify') }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+              <button class="btn btn-green" type="submit">Verify</button>
+            </form>
+            {% endif %}
+            {% if hazard.status != 'rejected' %}
+            <form method="POST" action="{{ url_for('hazards.admin_action', hazard_id=hazard.id, action='reject') }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+              <button class="btn btn-outline" type="submit">Reject</button>
+            </form>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="hazard-empty">Nothing here.</p>
+  {% endif %}
+</section>
+{% endfor %}
+{% endblock %}

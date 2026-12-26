@@ -32,6 +32,10 @@ class SettingsView(MethodView):
             role_keys=role_keys,
             role_labels=RoleModel.get_role_labels(role_keys),
             role_catalog=RoleModel.get_role_catalog(),
+            accessibility={
+                "large_text": bool(session.get("large_text")),
+                "voice_guidance": bool(session.get("voice_guidance")),
+            },
         )
 
     def get(self):

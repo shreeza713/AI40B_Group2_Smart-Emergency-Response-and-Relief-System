@@ -164,9 +164,11 @@
         </a>
 
         {% if is_authenticated and not is_admin %}
+        {% if has_feature('volunteer_registration') %}
         <a class="profile-dropdown__item" href="{{ url_for('user.volunteer_registration') }}">
           Volunteer registration
         </a>
+        {% endif %}
         <hr class="profile-dropdown__divider" />
         <section class="trusted-contacts" aria-labelledby="trusted-contact-heading">
           <h2 id="trusted-contact-heading">Trusted emergency contacts</h2>
@@ -243,8 +245,13 @@
           class="profile-dropdown__logout-form"
         >
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
-          <button type="submit" class="profile-dropdown__item profile-dropdown__item--danger">
-            Sign Out
+          <button
+            type="submit"
+            class="profile-dropdown__item profile-dropdown__item--danger"
+            data-i18n-en="{{ translate('topbar.logout', 'en') }}"
+            data-i18n-ne="{{ translate('topbar.logout', 'ne') }}"
+          >
+            {{ t('topbar.logout') }}
           </button>
         </form>
         {% endif %}

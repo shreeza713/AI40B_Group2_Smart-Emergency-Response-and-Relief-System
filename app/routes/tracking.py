@@ -18,3 +18,10 @@ class TrackingRoutes(RouteGroup):
 
 tracking_bp = TrackingRoutes(__name__).blueprint
 
+
+
+@tracking_bp.before_request
+def _require_tracking_feature():
+    from app.utils.auth_guards import block_without_feature
+
+    return block_without_feature("tracking")

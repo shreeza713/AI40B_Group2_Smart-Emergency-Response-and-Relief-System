@@ -11,12 +11,10 @@ from app.models.reportflag import ReportFlag
 from app.models.reportmodel import ReportModel
 from app.models.trackingmodel import TrackingModel
 from app.models.usermodel import UserModel
-from app.models.metricsmodel import (
-    IncidentType,
-    MetricsModel,
-    Region,
-    ResponseTimeMetric,
-)
+from app.models.incident_type import IncidentType
+from app.models.metricsmodel import MetricsModel
+from app.models.region import Region
+from app.models.Responsetimemetric import ResponseTimeMetric
 # Uncomment only if you have app/models/incident.py
 # from app.models.incident import Incident
 

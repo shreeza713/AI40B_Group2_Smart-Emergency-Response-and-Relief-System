@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+
+{% block title %}{{ app_name }} — Community hazards{% endblock %}
+{% block header_title %}Community hazards{% endblock %}
+{% block header_subtitle %}Report blocked roads, fires and damaged structures · {{ region }}{% endblock %}
+{% block styles %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/hazards.css') }}" />
+{% endblock %}
+
+{% block content %}
+<section class="panel hazard-form-panel" aria-labelledby="hazard-form-title">
+  <div class="section-heading">
+    <h2 id="hazard-form-title">Report a hazard</h2>
+    <p>Your report stays hidden until a moderator verifies it.</p>
+  </div>
+
+  <form method="POST" action="{{ url_for('hazards.report') }}" class="hazard-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+
+    <label for="hazard-category">Hazard category</label>
+    <select id="hazard-category" name="category" required>
+      {% for category in categories %}
+      <option value="{{ category }}">{{ category }}</option>
+      {% endfor %}
+    </select>
+
+    <label for="hazard-location">Location</label>
+    <input
+      type="text"
+      id="hazard-location"
+      name="location"
+      maxlength="255"
+      placeholder="For example: Koteshwor, Kathmandu"
+      required
+    />
+
+    <label for="hazard-description">What happened?</label>
+    <textarea
+      id="hazard-description"
+      name="description"
+      rows="3"
+      maxlength="500"
+      placeholder="Short description for other people"
+      required
+    ></textarea>
+
+    <div class="hazard-form__coords">
+      <div>
+        <label for="hazard-latitude">Latitude (optional)</label>
+        <input type="number" step="any" id="hazard-latitude" name="latitude" />
+      </div>
+      <div>
+        <label for="hazard-longitude">Longitude (optional)</label>
+        <input type="number" step="any" id="hazard-longitude" name="longitude" />
+      </div>
+    </div>
+
+    <button class="btn btn-coral" type="submit">Submit hazard report</button>
+  </form>
+</section>
+
+<section class="panel" aria-labelledby="hazard-verified-title">
+  <div class="section-heading">
+    <h2 id="hazard-verified-title">Verified hazards</h2>
+    <p>Confirm a hazard if you see the same problem.</p>
+  </div>
+
+  {% if verified_hazards %}
+  <ul class="hazard-list">
+    {% for hazard in verified_hazards %}
+    <li class="hazard-card">
+      <div class="hazard-card__head">
+        <span class="hazard-card__category">{{ hazard.category }}</span>
+        <span class="hazard-card__meta">{{ hazard.location }}</span>
+      </div>
+      <p>{{ hazard.description }}</p>
+      <div class="hazard-card__foot">
+        <span class="hazard-card__count">
+          {{ hazard.confirm_count }} confirmation{{ '' if hazard.confirm_count == 1 else 's' }}
+        </span>
+        {% if hazard.id in confirmed_ids %}
+        <span class="hazard-card__done">You confirmed this</span>
+        {% else %}
+        <form method="POST" action="{{ url_for('hazards.confirm', hazard_id=hazard.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+          <button class="btn btn-outline" type="submit">Confirm hazard</button>
+        </form>
+        {% endif %}
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="hazard-empty">No verified hazards right now.</p>
+  {% endif %}
+</section>
+
+<section class="panel" aria-labelledby="hazard-pending-title">
+  <div class="section-heading">
+    <h2 id="hazard-pending-title">Waiting for verification</h2>
+    <p>Moderators check these reports before they appear above.</p>
+  </div>
+
+  {% if pending_hazards %}
+  <ul class="hazard-list">
+    {% for hazard in pending_hazards %}
+    <li class="hazard-card hazard-card--pending">
+      <div class="hazard-card__head">
+        <span class="hazard-card__category">{{ hazard.category }}</span>
+        <span class="hazard-card__meta">{{ hazard.location }}</span>
+      </div>
+      <p>{{ hazard.description }}</p>
+      <span class="pill pill-amber">Pending review</span>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="hazard-empty">You have no reports waiting for review.</p>
+  {% endif %}
+</section>
+{% endblock %}

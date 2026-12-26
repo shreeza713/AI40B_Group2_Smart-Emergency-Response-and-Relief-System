@@ -24,6 +24,11 @@
   cursor: wait;
 }
 
+/* Stop shared .panel flex-grow from leaving a tall blank area in this page. */
+.shelter-page > .panel {
+  flex: 0 0 auto;
+}
+
 .shelter-page .panel {
   overflow: hidden;
 }
@@ -517,6 +522,17 @@
 .shelter-admin-table td:last-child,
 .shelter-admin-table th:last-child {
   min-width: 250px;
+}
+
+.shelter-admin-table td:nth-child(3),
+.shelter-admin-table th:nth-child(3) {
+  width: 190px;
+  white-space: nowrap;
+}
+
+.shelter-admin-table td:nth-child(3) .admin-inline-form {
+  flex-wrap: nowrap;
+  margin-bottom: 0;
 }
 
 .shelter-admin-table td:last-child .admin-inline-form {

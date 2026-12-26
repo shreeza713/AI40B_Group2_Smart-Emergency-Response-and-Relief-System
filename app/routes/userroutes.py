@@ -1,4 +1,5 @@
 from flask import Blueprint, request
+from app.utils.auth_guards import role_feature_required
 from app.controllers.usercontroller import (
     handle_profile_update,
     handle_settings_update,
@@ -30,6 +31,7 @@ def settings():
 
 @user_bp.route("/volunteer-registration", methods=["GET", "POST"])
 @login_required
+@role_feature_required("volunteer_registration")
 def volunteer_registration():
     if request.method == "POST":
         return handle_volunteer_registration(request.form)

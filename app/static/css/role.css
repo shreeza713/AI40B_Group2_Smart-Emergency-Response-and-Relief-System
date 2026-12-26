@@ -1,48 +1,77 @@
 /* Role selection and role workspace styles */
 
-.role-choice-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 12px;
-  margin-top: 10px;
-}
-
-.role-choice-card {
+/* Compact checklist for role selection */
+.role-choice-list {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  padding: 14px;
+  margin-top: 10px;
   border: 1px solid var(--border-subtle);
   border-radius: 12px;
   background: var(--surface-bg);
+  overflow: hidden;
+}
+
+.role-choice-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 11px 14px;
   cursor: pointer;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  border-top: 1px solid var(--border-subtle);
+  transition: background 0.15s ease, box-shadow 0.15s ease;
 }
 
-.role-choice-card:hover,
-.role-choice-card:focus-within {
-  border-color: var(--blue-accent);
-  box-shadow: 0 4px 14px rgba(15, 124, 138, 0.12);
+.role-choice-row:first-child {
+  border-top: 0;
 }
 
-.role-choice-card input {
+.role-choice-row:hover {
+  background: rgba(15, 124, 138, 0.06);
+}
+
+.role-choice-row:focus-within {
+  box-shadow: inset 3px 0 0 var(--blue-accent);
+}
+
+.role-choice-row:has(input:checked) {
+  background: rgba(15, 124, 138, 0.08);
+  box-shadow: inset 3px 0 0 var(--blue-accent);
+}
+
+.role-choice-row input {
+  flex: 0 0 auto;
+  width: 17px;
+  height: 17px;
+  margin: 2px 0 0;
   accent-color: var(--blue-accent);
+  cursor: pointer;
 }
 
-.role-choice-card__title {
+.role-choice-row__body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.role-choice-row__title {
   font-weight: 600;
+  font-size: 0.94rem;
   color: var(--text-primary);
 }
 
-.role-choice-card__desc {
-  font-size: 0.86rem;
-  color: var(--text-secondary);
+.role-choice-row__desc {
+  font-size: 0.83rem;
   line-height: 1.4;
+  color: var(--text-secondary);
 }
 
-.role-choice-card__story {
-  font-size: 0.75rem;
+.role-choice-row__story {
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
   color: var(--text-secondary);
+  opacity: 0.8;
 }
 
 .profile-roles-block {

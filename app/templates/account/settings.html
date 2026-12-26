@@ -6,6 +6,7 @@
 
 {% block styles %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/settings.css') }}" />
+<link rel="stylesheet" href="{{ url_for('static', filename='css/role.css') }}" />
 {% endblock %}
 
 {% block content %}
@@ -154,6 +155,72 @@
       </div>
     </section>
 
+    <section class="panel settings-panel" id="accessibility-panel">
+      <div class="panel-header">
+        <span class="panel-title">Accessibility</span>
+        <span class="pill pill-cream">Voice and reading help</span>
+      </div>
+
+      <div class="row-item">
+        <div class="row-text">
+          <span class="row-title">Large text mode</span>
+          <span class="row-sub">Increase text size for better readability</span>
+        </div>
+        <label class="switch" aria-label="Large text mode">
+          <input type="checkbox" id="large_text" name="large_text" value="1" {% if accessibility.large_text %}checked{% endif %} />
+          <span class="switch__slider"></span>
+        </label>
+      </div>
+
+      <div class="settings-divider"></div>
+
+      <div class="row-item">
+        <div class="row-text">
+          <span class="row-title">Voice guidance</span>
+          <span class="row-sub">Enable spoken guidance for navigation</span>
+        </div>
+        <label class="switch" aria-label="Voice guidance">
+          <input type="checkbox" id="voice_guidance" name="voice_guidance" value="1" {% if accessibility.voice_guidance %}checked{% endif %} />
+          <span class="switch__slider"></span>
+        </label>
+      </div>
+
+      <div class="settings-divider"></div>
+
+      <div class="settings-block">
+        <div class="row-text">
+          <span class="row-title">Voice navigation</span>
+          <span class="row-sub">Listen to guidance about using ResponZa</span>
+        </div>
+
+        <div class="voice-actions" role="group" aria-label="Voice navigation controls">
+          <button type="button" class="btn btn-outline" onclick="speakGuidance()" aria-label="Listen to voice guidance about using ResponZa">Listen to guidance</button>
+          <button type="button" class="btn btn-outline" onclick="speakNavigation()" aria-label="Hear navigation instructions for core pages">Core navigation guide</button>
+          <button type="button" class="btn btn-outline" onclick="stopGuidance()" aria-label="Stop voice guidance">Stop voice</button>
+        </div>
+
+        <p id="voice-status" class="row-sub" role="status" aria-live="polite" aria-atomic="true"></p>
+
+        <div class="voice-command">
+          <label class="row-sub" for="voice-command-input">Say or type a command, then press Go</label>
+          <div class="voice-command__row">
+            <input type="text" id="voice-command-input" class="voice-command__input" placeholder='e.g. "go to dashboard"' aria-label="Voice command input" onkeydown="if(event.key==='Enter'){event.preventDefault();processVoiceCommand();}">
+            <button type="button" class="btn btn-outline" onclick="processVoiceCommand()" aria-label="Process voice command">Go</button>
+          </div>
+          <p id="command-status" class="row-sub" role="status" aria-live="polite"></p>
+        </div>
+      </div>
+
+      <div class="settings-divider"></div>
+
+      <div class="row-item">
+        <div class="row-text">
+          <span class="row-title">Emergency services</span>
+          <span class="row-sub">Police 100 · Ambulance 102 · Fire brigade 101</span>
+        </div>
+      </div>
+    </section>
+
     <section class="panel settings-panel" id="roles-panel">
       <div class="panel-header">
         <span class="panel-title">Your roles &amp; features</span>
@@ -171,13 +238,15 @@
         <p class="row-sub" style="margin-bottom: 10px;">
           Select the roles that match how you use ResponZa. Your sidebar, features and role pages change after you save. Story 1.5.
         </p>
-        <div class="role-choice-grid" role="group" aria-label="Choose your roles">
+        <div class="role-choice-list" role="group" aria-label="Choose your roles">
           {% for role in role_catalog %}
-          <label class="role-choice-card">
+          <label class="role-choice-row">
             <input type="checkbox" name="roles" value="{{ role.key }}" {% if role.key in role_keys %}checked{% endif %} />
-            <span class="role-choice-card__title">{{ t('roles.name_' ~ role.key) }}</span>
-            <span class="role-choice-card__desc">{{ t('roles.desc_' ~ role.key) }}</span>
-            <span class="role-choice-card__story">Story {{ role.story }}</span>
+            <span class="role-choice-row__body">
+              <span class="role-choice-row__title">{{ t('roles.name_' ~ role.key) }}</span>
+              <span class="role-choice-row__desc">{{ t('roles.desc_' ~ role.key) }}</span>
+              <span class="role-choice-row__story">Story {{ role.story }}</span>
+            </span>
           </label>
           {% endfor %}
         </div>
@@ -189,6 +258,19 @@
       <a href="{{ url_for('admin.profile') if is_admin else url_for('user.profile') }}" class="btn btn-outline">Back to profile</a>
     </div>
   </form>
+
+  <section class="panel settings-panel">
+    <div class="panel-header">
+      <span class="panel-title">Notifications</span>
+    </div>
+    <div class="row-item">
+      <div class="row-text">
+        <span class="row-title">Alert categories and quiet hours</span>
+        <span class="row-sub">Choose which alerts reach you and when they stay silent</span>
+      </div>
+      <a href="{{ url_for('notification_preferences.index') }}" class="btn btn-outline">Open notification settings</a>
+    </div>
+  </section>
 
   <section class="panel settings-panel">
     <div class="panel-header">
@@ -207,4 +289,125 @@
 
 {% block scripts %}
 <script src="{{ url_for('static', filename='js/settings.js') }}"></script>
+<script>
+function speakGuidance() {
+    var status = document.getElementById("voice-status");
+    if (!("speechSynthesis" in window)) {
+        status.textContent = "Voice guidance is not supported by this browser.";
+        return;
+    }
+    if (window.ResponZaVoice) {
+        window.ResponZaVoice.start();
+        status.textContent = "Voice guide started. Use Alt N for the next step, Alt P for the previous step.";
+        return;
+    }
+    window.speechSynthesis.cancel();
+    var message = new SpeechSynthesisUtterance(
+        "Welcome to ResponZa. This is the settings page. " +
+        "You can turn on large text mode and voice guidance. " +
+        "Use the sidebar to open the dashboard, alerts, reports and map."
+    );
+    message.lang = "en-US";
+    status.textContent = "Voice guidance is playing.";
+    message.onend = function () {
+        status.textContent = "Voice guidance completed.";
+    };
+    window.speechSynthesis.speak(message);
+}
+
+function speakNavigation() {
+    var status = document.getElementById("voice-status");
+    if (!("speechSynthesis" in window)) {
+        status.textContent = "Voice guidance is not supported by this browser.";
+        return;
+    }
+    window.speechSynthesis.cancel();
+    var message = new SpeechSynthesisUtterance(
+        "Core navigation guide. " +
+        "Dashboard: view emergency information and system overview. " +
+        "Alerts: mark yourself as safe and view notifications. " +
+        "Report: submit emergency or hazard reports. " +
+        "Map: view emergency locations and safe routes. " +
+        "Incidents: track active emergencies. " +
+        "Settings: manage your account, accessibility and role preferences."
+    );
+    message.lang = "en-US";
+    status.textContent = "Core navigation guide is playing.";
+    message.onend = function () {
+        status.textContent = "Core navigation guide completed.";
+    };
+    window.speechSynthesis.speak(message);
+}
+
+function stopGuidance() {
+    if (window.ResponZaVoice) {
+        window.ResponZaVoice.stop();
+        document.getElementById("voice-status").textContent = "Voice guidance stopped.";
+        return;
+    }
+    if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+        document.getElementById("voice-status").textContent = "Voice guidance stopped.";
+    }
+}
+
+// Keep the site-wide voice guide in step with this switch.
+document.addEventListener("DOMContentLoaded", function () {
+    var toggle = document.getElementById("voice_guidance");
+    if (!toggle || !window.ResponZaVoice) return;
+    toggle.checked = window.ResponZaVoice.isEnabled();
+    toggle.addEventListener("change", function () {
+        window.ResponZaVoice.setEnabled(toggle.checked);
+        var status = document.getElementById("voice-status");
+        if (status) {
+            status.textContent = toggle.checked
+                ? "Voice guide is on. It reads every page step by step."
+                : "Voice guide is off.";
+        }
+    });
+});
+
+function processVoiceCommand() {
+    var input = document.getElementById("voice-command-input");
+    var command = (input.value || "").toLowerCase().trim();
+    var status = document.getElementById("command-status");
+    var routes = {
+        "dashboard": "{{ url_for('dashboard.index') }}",
+        "home": "{{ url_for('dashboard.index') }}",
+        "alerts": "{{ url_for('alerts.index') }}",
+        "alert": "{{ url_for('alerts.index') }}",
+        "report": "{{ url_for('report.index') }}",
+        "map": "{{ url_for('map.index') }}",
+        "incidents": "{{ url_for('incidents.index') }}",
+        "incident": "{{ url_for('incidents.index') }}",
+        "guides": "{{ url_for('guides.index') }}",
+        "guide": "{{ url_for('guides.index') }}",
+        "settings": "{{ url_for('admin.settings') if is_admin else url_for('user.settings') }}",
+        "sos": "{{ url_for('report.sos') }}"
+    };
+    var matched = null;
+    for (var key in routes) {
+        if (command.indexOf(key) !== -1) {
+            matched = routes[key];
+            break;
+        }
+    }
+    if (matched) {
+        status.textContent = "Navigating to " + matched + "...";
+        if ("speechSynthesis" in window) {
+            var msg = new SpeechSynthesisUtterance("Navigating to " + matched);
+            msg.lang = "en-US";
+            window.speechSynthesis.speak(msg);
+        }
+        window.setTimeout(function () { window.location.href = matched; }, 1000);
+    } else {
+        status.textContent = "Command not recognized. Try: dashboard, alerts, report, map, incidents, guides, settings.";
+        if ("speechSynthesis" in window) {
+            var warn = new SpeechSynthesisUtterance("Command not recognized.");
+            warn.lang = "en-US";
+            window.speechSynthesis.speak(warn);
+        }
+    }
+}
+</script>
 {% endblock %}

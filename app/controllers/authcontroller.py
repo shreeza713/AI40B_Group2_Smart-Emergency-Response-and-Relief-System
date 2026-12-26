@@ -14,6 +14,7 @@ from flask import (
 )
 from flask.views import MethodView
 
+from app.models.role import RoleModel
 from app.models.user import User
 from app.utils.otp_service import generate_otp_code, send_otp
 from app.utils.translations import (
@@ -198,6 +199,14 @@ class RegisterView(MethodView):
             if not user_id:
                 flash("Unable to save your account. Please try again.", "error")
                 return render_template("register.html", form_data=form_data)
+
+            # Every new account starts in the victim role (US 1.5).
+            try:
+                RoleModel.set_user_roles(user_id, [RoleModel.DEFAULT_ROLE_KEY])
+            except Exception:
+                current_app.logger.warning(
+                    "Could not save the default role for new user %s", user_id
+                )
 
             _issue_verification_otp(user_id, phone, email)
 

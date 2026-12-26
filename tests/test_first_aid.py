@@ -1,12 +1,18 @@
 """Tests for US 8.2: Step-by-Step First-Aid Guidance and integration with US 5.4."""
 
 import json
+import re
 
 from app.models import first_aid as first_aid_module
 from app.models.first_aid import VERIFIED_FIRST_AID_CATALOG, FirstAidGuide
 from app.models.guide import PreparednessGuide
 from app.models.user import User
 from app.utils.safety_data import SafetyData
+
+
+def _has_html_lang(html, lang):
+    """True if the root html element declares this language."""
+    return re.search(rf'<html\b[^>]*\blang="{lang}"', html) is not None
 
 EXPECTED_SLUGS = (
     "bleeding",
@@ -187,7 +193,7 @@ def test_every_category_page_step_navigation_warnings_and_nepali_switching(
         resp_en = client.get(f"/first-aid/{slug}?step=1&lang=en")
         assert resp_en.status_code == 200
         html_en = resp_en.data.decode("utf-8")
-        assert '<html lang="en">' in html_en
+        assert _has_html_lang(html_en, "en")
         assert "Step 1 of 5" in html_en
         assert "Previous Step" in html_en
         assert "Next Step" in html_en
@@ -203,7 +209,7 @@ def test_every_category_page_step_navigation_warnings_and_nepali_switching(
         resp_ne = client.get(f"/first-aid/{slug}?step=3&lang=ne")
         assert resp_ne.status_code == 200
         html_ne = resp_ne.data.decode("utf-8")
-        assert '<html lang="ne">' in html_ne
+        assert _has_html_lang(html_ne, "ne")
         assert "चरण 3 / 5" in html_ne
         assert "अघिल्लो चरण" in html_ne
         assert "अर्को चरण" in html_ne

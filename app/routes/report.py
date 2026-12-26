@@ -36,3 +36,30 @@ class ReportRoutes(RouteGroup):
 
 
 report_bp = ReportRoutes(__name__).blueprint
+
+
+# Which role feature each report page needs (US 1.5 role access).
+_FEATURE_BY_ENDPOINT = {
+    "report.index": "emergency_report",
+    "report.submit_report": "emergency_report",
+    "report.emergency": "emergency_report",
+    "report.submit_emergency": "emergency_report",
+    "report.emergency_confirmation": "emergency_report",
+    "report.media": "emergency_report",
+    "report.media_sent": "emergency_report",
+    "report.sos": "sos",
+    "report.sos_sent": "sos",
+    "report.request_help": "sos",
+}
+
+
+@report_bp.before_request
+def _require_report_feature():
+    from flask import request
+
+    from app.utils.auth_guards import block_without_feature
+
+    feature = _FEATURE_BY_ENDPOINT.get(request.endpoint)
+    if not feature:
+        return None
+    return block_without_feature(feature)

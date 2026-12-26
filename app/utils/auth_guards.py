@@ -97,6 +97,33 @@ def api_user_required(view_func):
     return wrapped
 
 
+def block_without_feature(feature_key):
+    """Redirect a signed-in user who does not have the role for a feature.
+
+    Returns None when the request may continue. Anonymous visitors are left to
+    the view decorators, so they still go to the login page.
+    """
+    user_id = session.get("user_id")
+    role = (session.get("user_role") or "user").lower()
+    if not user_id:
+        return None
+    # A stale session is handled by the view's own sign-in guard.
+    if not User.find_by_id(user_id):
+        return None
+    if role == "admin":
+        return None
+
+    role_keys = RoleModel.get_user_roles(user_id, role)
+    if RoleModel.can_access(role, role_keys, feature_key):
+        return None
+
+    flash(
+        "Your selected roles do not include this feature. Add the role in Settings first.",
+        "error",
+    )
+    return redirect(url_for("dashboard.index"))
+
+
 def _feature_access_denied(feature_key):
     """Return (user, role, role_keys, allowed) for a feature check."""
     user, role = _load_verified_session_user()
@@ -116,16 +143,11 @@ def role_feature_required(feature_key):
     def decorator(view_func):
         @wraps(view_func)
         def wrapped(*args, **kwargs):
-            user, role, _role_keys, allowed = _feature_access_denied(feature_key)
-            if not user:
-                flash("Please sign in to continue.", "error")
-                return redirect(url_for("auth.login"))
-            if not allowed:
-                flash(
-                    f"Your selected roles do not include the {feature_key.replace('_', ' ')} feature.",
-                    "error",
-                )
-                return redirect(url_for("dashboard.index"))
+            # Anonymous visitors are sent to login by the view's own guard.
+            if session.get("user_id"):
+                blocked = block_without_feature(feature_key)
+                if blocked is not None:
+                    return blocked
             return view_func(*args, **kwargs)
 
         return wrapped

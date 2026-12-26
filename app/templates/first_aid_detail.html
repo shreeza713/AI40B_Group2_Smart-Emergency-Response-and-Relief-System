@@ -29,7 +29,7 @@
   <a
     href="{{ url_for('first_aid.detail', slug=cat.slug, step=1) }}"
     class="guides-cat-pill {% if cat.slug == guide.slug %}is-active{% endif %}"
-    {% if cat.slug =guide.slug %}aria-current="page"{% endif %}
+    {% if cat.slug == guide.slug %}aria-current="page"{% endif %}
   >
     {{ render_emergency_icon(cat.icon, 'emergency-icon-badge--xs') }}
     <span data-i18n-en="{{ cat.en.title }}" data-i18n-ne="{{ cat.ne.title }}">{{ cat.title }}</span>
@@ -150,7 +150,7 @@
       class="btn btn-outline first-aid-nav-btn{% if current_step <= 1 %} is-disabled{% endif %}"
       data-step-prev
       data-base-url="{{ url_for('first_aid.detail', slug=guide.slug) }}"
-      {% if current_step  1 %}aria-disabled="true" tabindex="-1"{% endif %}
+      {% if current_step <= 1 %}aria-disabled="true" tabindex="-1"{% endif %}
       data-i18n-en="← {{ translate('first_aid.prev_step', 'en') }}"
       data-i18n-ne="← {{ translate('first_aid.prev_step', 'ne') }}"
     >{{ t('first_aid.prev_step') }}</a>

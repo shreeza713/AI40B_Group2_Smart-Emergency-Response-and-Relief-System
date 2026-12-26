@@ -166,3 +166,27 @@
     align-items: stretch;
   }
 }
+/* Quick replies, typing indicator, location sharing (US 5.1) */
+.incident-chat__quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  align-items: center;
+  margin: .5rem 0;
+}
+.incident-chat__quick-label { font-size: .85rem; color: #4b5563; }
+.incident-chat__quick-btn {
+  border: 1px solid #d1d5db;
+  background: #f9fafb;
+  border-radius: 999px;
+  padding: .3rem .8rem;
+  font-size: .85rem;
+  cursor: pointer;
+}
+.incident-chat__quick-btn:hover { background: #eef2ff; border-color: #a5b4fc; }
+
+.incident-chat__typing { font-size: .85rem; color: #6b7280; font-style: italic; margin: .25rem 0; }
+
+.incident-chat__read { font-size: .75rem; color: #15803d; margin-left: .5rem; }
+
+.incident-chat__map-link { font-size: .85rem; }

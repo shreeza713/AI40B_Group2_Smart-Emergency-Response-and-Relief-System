@@ -1,6 +1,6 @@
 """Route paths for the admin response-time metrics dashboard."""
 
-from app.controllers.metricscontrollers import (
+from app.controllers.metricscontroller import (
     MetricsExportView,
     MetricsSummaryView,
     MetricsView,

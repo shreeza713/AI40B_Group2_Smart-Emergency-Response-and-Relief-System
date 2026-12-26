@@ -62,6 +62,12 @@ def live_map_env(app):
         conn = get_db_connection()
         try:
             with conn.cursor() as cursor:
+                # Remove the reports and accounts this test made, so later
+                # runs do not see them.
+                cursor.execute(
+                    "DELETE FROM emergency_reports WHERE user_id = %s",
+                    (user_id,),
+                )
                 cursor.execute(
                     "DELETE FROM users WHERE LOWER(TRIM(email)) IN (%s, %s) AND id != 1",
                     (admin_email.lower(), user_email.lower()),
@@ -207,8 +213,11 @@ def test_live_map_mysql_incidents_filters_and_details(app, client, live_map_env)
 
     # Filter by Type
     feed_type = client.get("/admin/api/incidents?type=Medical+Emergency&status=active")
-    refs_type = {i["reference_id"] for i in feed_type.get_json()["incidents"]}
-    assert refs_type == {r_med["reference_id"]}
+    items_type = feed_type.get_json()["incidents"]
+    refs_type = {i["reference_id"] for i in items_type}
+    assert r_med["reference_id"] in refs_type
+    assert r_fire["reference_id"] not in refs_type
+    assert all(i["emergency_type"] == "Medical Emergency" for i in items_type)
 
     # Filter by Status = Resolved
     feed_resolved = client.get("/admin/api/incidents?status=Resolved")
@@ -218,8 +227,10 @@ def test_live_map_mysql_incidents_filters_and_details(app, client, live_map_env)
 
     # Filter by Region
     feed_region = client.get("/admin/api/incidents?status=all&region=Lalitpur")
-    refs_region = {i["reference_id"] for i in feed_region.get_json()["incidents"]}
-    assert refs_region == {r_med["reference_id"]}
+    items_region = feed_region.get_json()["incidents"]
+    refs_region = {i["reference_id"] for i in items_region}
+    assert r_med["reference_id"] in refs_region
+    assert all("Lalitpur" in i["location"] for i in items_region)
 
     # Combined filters returning no match
     feed_none = client.get("/admin/api/incidents?type=Earthquake&region=Kathmandu")
