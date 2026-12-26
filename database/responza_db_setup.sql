@@ -775,3 +775,15 @@ DROP PROCEDURE IF EXISTS responza_add_fk;
 -- =============================================================================
 -- END OF SCRIPT
 -- =============================================================================
+
+CREATE TABLE IF NOT EXISTS incidents (
+    id INT NOT NULL AUTO_INCREMENT,
+    reporter_id INT NULL,
+    responder_id INT NULL,
+    status VARCHAR(32) NOT NULL DEFAULT 'open',
+    region VARCHAR(120) NULL,
+    incident_date DATE NULL,
+    incident_type VARCHAR(80) NULL,
+    response_time_sec INT NULL,
+    PRIMARY KEY (id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

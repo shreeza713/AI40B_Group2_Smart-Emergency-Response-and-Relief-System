@@ -6,7 +6,7 @@ Run against a TEST database only: python -m pytest test_user_roles_security.py -
 
 import uuid
 
-import py
+import pyotp as py
 import pytest
 
 from app import create_app

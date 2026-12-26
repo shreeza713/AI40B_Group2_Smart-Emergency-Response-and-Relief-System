@@ -22,6 +22,7 @@ from app.routes.hazards import hazards_bp
 from app.routes.incidents import incidents_bp
 from app.routes.inventory import inventory_bp
 from app.routes.map import map_bp
+from app.routes.metrics_api import bp as metrics_api_bp
 from app.routes.notificationpreferences import notification_preferences_bp
 from app.routes.offlinereport import offline_report_bp
 from app.routes.report import report_bp
@@ -67,4 +68,5 @@ ALL_BLUEPRINTS = [
     user_messages_bp,
     api_risk_scores_bp,
     api_predictive_bp,
+    metrics_api_bp,
 ]

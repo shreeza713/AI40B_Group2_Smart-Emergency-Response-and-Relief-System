@@ -106,15 +106,20 @@ def seed_incidents(app):
     created_ids = []
 
     for region, date_str, incident_type, response_sec in rows_to_insert:
-        rows = _query(
-            app,
-            f"INSERT INTO {INCIDENTS_TABLE} "
-            "(region, incident_date, incident_type, response_time_sec) "
-            "VALUES (%s, %s, %s, %s) RETURNING id",
-            (region, date_str, incident_type, response_sec),
-        )
-        if rows:
-            created_ids.append(_value(rows[0], "id"))
+        with app.app_context():
+            conn = get_db_connection()
+            try:
+                with conn.cursor() as cursor:
+                    cursor.execute(
+                        f"INSERT INTO {INCIDENTS_TABLE} "
+                        "(region, incident_date, incident_type, response_time_sec) "
+                        "VALUES (%s, %s, %s, %s)",
+                        (region, date_str, incident_type, response_sec),
+                    )
+                    created_ids.append(cursor.lastrowid)
+                conn.commit()
+            finally:
+                conn.close()
 
     yield rows_to_insert
 
