@@ -136,7 +136,8 @@ class DonationModel:
         connection = get_db_connection()
         try:
             with connection.cursor() as cursor:
-                receipt_no = f"DON-PENDING-{uuid4().hex}"
+                # Keep the temporary receipt inside receipt_no VARCHAR(40).
+                receipt_no = f"DON-PENDING-{uuid4().hex[:20]}"
                 cursor.execute(
                     """
                     INSERT INTO donations (

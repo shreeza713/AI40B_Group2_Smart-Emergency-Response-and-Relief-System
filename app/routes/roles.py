@@ -9,8 +9,6 @@ from app.controllers.rolecontroller import (
     RoleDonationReviewView,
     RoleDonationSettingsView,
     RoleFeedbackView,
-    RoleSheltersView,
-    RoleWorkspaceView,
 )
 from app.controllers.risk_scorescontroller import RiskScoresView
 from app.routes.base import RouteGroup
@@ -21,8 +19,6 @@ class RoleRoutes(RouteGroup):
     url_prefix = "/workspace"
 
     routes = (
-        ("/", RoleWorkspaceView, "workspace", {"strict_slashes": False}),
-        ("/shelters", RoleSheltersView, "shelters"),
         ("/donations", RoleDonationsView, "donations", {"methods": ["GET", "POST"]}),
         (
             "/donations/<int:donation_id>/review",

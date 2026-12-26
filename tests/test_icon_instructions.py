@@ -1,5 +1,6 @@
 """Tests for US 5.4 Commit 3: Icon-Based Emergency Instructions (English & Nepali)."""
 
+import re
 from datetime import date
 
 import pytest
@@ -85,7 +86,7 @@ def test_dashboard_displays_all_six_icons_and_accessible_labels_in_english(clien
     assert resp.status_code == 200
     html = resp.data.decode("utf-8")
 
-    assert '<html lang="en">' in html
+    assert re.search(r'<html\b[^>]*\blang="en"', html)
     assert "Icon-Based Emergency Instructions" in html
     assert 'data-lang-switcher' in html
 
@@ -130,7 +131,7 @@ def test_language_switch_renders_nepali_icons_and_instructions_and_toggles_back(
     assert dash_ne.status_code == 200
     html_ne = dash_ne.data.decode("utf-8")
 
-    assert '<html lang="ne">' in html_ne
+    assert re.search(r'<html\b[^>]*\blang="ne"', html_ne)
     assert "आइकनमा आधारित आपतकालीन निर्देशनहरू" in html_ne
 
     for expected_nepali in (
@@ -157,7 +158,7 @@ def test_language_switch_renders_nepali_icons_and_instructions_and_toggles_back(
     dash_en = client.get("/dashboard?lang=en")
     assert dash_en.status_code == 200
     html_en = dash_en.data.decode("utf-8")
-    assert '<html lang="en">' in html_en
+    assert re.search(r'<html\b[^>]*\blang="en"', html_en)
     assert "Stay Low &amp; Exit Quickly" in html_en
 
     # Language selector exposes accessible English and Nepali options
@@ -218,7 +219,7 @@ def test_guides_and_guide_detail_render_icons_with_instructions(client, monkeypa
     guides_resp = client.get("/guides?lang=ne")
     assert guides_resp.status_code == 200
     guides_html = guides_resp.data.decode("utf-8")
-    assert '<html lang="ne">' in guides_html
+    assert re.search(r'<html\b[^>]*\blang="ne"', guides_html)
     assert 'data-icon-key="fire"' in guides_html
     assert 'aria-label="आगो आपतकालीन आइकन"' in guides_html
     assert "Fire Escape Plan" in guides_html
@@ -234,7 +235,7 @@ def test_guides_and_guide_detail_render_icons_with_instructions(client, monkeypa
     report_resp = client.get("/report?lang=ne")
     assert report_resp.status_code == 200
     report_html = report_resp.data.decode("utf-8")
-    assert '<html lang="ne">' in report_html
+    assert re.search(r'<html\b[^>]*\blang="ne"', report_html)
     for key in EXPECTED_KEYS:
         assert f'data-icon-key="{key}"' in report_html
     assert "सुरक्षित आश्रय आइकन" in report_html

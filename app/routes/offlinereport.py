@@ -23,3 +23,10 @@ class OfflineReportRoutes(RouteGroup):
 
 
 offline_report_bp = OfflineReportRoutes(__name__).blueprint
+
+
+@offline_report_bp.before_request
+def _require_offline_report_feature():
+    from app.utils.auth_guards import block_without_feature
+
+    return block_without_feature("offline_report")

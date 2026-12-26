@@ -455,3 +455,54 @@
     flex: 1 1 100%;
   }
 }
+
+/* Shared data tables used on role pages (donations, feedback, assignments). */
+.table-container {
+  overflow-x: auto;
+  padding: 0 18px 16px;
+}
+
+.assignment-table {
+  width: 100%;
+  min-width: 640px;
+  border-collapse: collapse;
+  font-size: 12.5px;
+}
+
+.assignment-table th {
+  text-align: left;
+  padding: 10px 12px;
+  color: var(--text-muted);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  border-bottom: 1px solid var(--border-subtle);
+  white-space: nowrap;
+}
+
+.assignment-table td {
+  padding: 12px;
+  border-bottom: 1px solid var(--row-border);
+  color: var(--text-primary);
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+.assignment-table tr:last-child td {
+  border-bottom: none;
+}
+
+.assignment-table .row-sub {
+  display: block;
+  margin-top: 2px;
+}
+
+.donation-table {
+  min-width: 860px;
+}
+
+@media (max-width: 640px) {
+  .table-container {
+    padding: 0 10px 12px;
+  }
+}

@@ -634,8 +634,8 @@ class EmergencyReport(BaseModel):
     ) -> dict:
         """Query MySQL emergency_reports for the Admin Live Map with parameterized filters."""
         # Flagged reports stay off the live map until a dispatcher reviews them.
-        where_clauses = ["er.is_spam = 0", "er.is_false = 0"]
-        params = []
+        where_clauses = ["er.is_spam = 0", "er.is_false = 0", "er.reference_id NOT LIKE %s"]
+        params = ["RSP-2026-DEMO%"]
 
         clean_type = (emergency_type or "").strip()
         if clean_type and clean_type.lower() != "all":

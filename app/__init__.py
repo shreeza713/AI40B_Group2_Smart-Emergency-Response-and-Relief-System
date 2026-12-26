@@ -57,7 +57,7 @@ def create_app(testing: bool = False) -> Flask:
     )
     os.makedirs(app.config["UPLOAD_FOLDER"], exist_ok=True)
 
-    # Tests turn off CSRF and use a temporary metrics database.
+    # Tests turn off CSRF and skip startup schema checks.
     if testing:
         app.config["TESTING"] = True
         app.config["WTF_CSRF_ENABLED"] = False
@@ -71,6 +71,8 @@ def create_app(testing: bool = False) -> Flask:
         from app.models.Responsetimemetric import ResponseTimeMetric
         from app.models.sheltermodel import ShelterModel
         from app.models.role import RoleModel
+        from app.models.hazardreportmodel import CommunityHazardModel
+        from app.models.notificationpreferencemodel import NotificationPreferenceModel
         from app.models.trustedcontactmodel import TrustedContactModel
         from app.models.usermessagemodel import UserMessageModel
         from app.models.volunteerprofilemodel import VolunteerProfileModel
@@ -94,9 +96,11 @@ def create_app(testing: bool = False) -> Flask:
             ShelterModel.ensure_schema()
             DonationModel.ensure_schema()
             FeedbackModel.ensure_schema()
-            UserMessageModel.ensure_schema()
             ResponseTimeMetric.ensure_schema()
             ResponseTimeMetric.seed_reference_data()
+            UserMessageModel.ensure_schema()
+            CommunityHazardModel.ensure_schema()
+            NotificationPreferenceModel.ensure_schema()
 
     # Ensure the predefined administrator account exists (idempotent).
     try:
@@ -338,7 +342,7 @@ def create_app(testing: bool = False) -> Flask:
                                     display_role += f" +{len(labels) - 2}"
                     except Exception:
                         app.logger.debug("Could not load user roles")
-                        user_role_keys = ["public"] if not is_admin else []
+                        user_role_keys = [RoleModel.DEFAULT_ROLE_KEY] if not is_admin else []
                         user_role_features = RoleModel.features_for(account_role, user_role_keys)
             except Exception:
                 app.logger.debug("Could not load account preferences")

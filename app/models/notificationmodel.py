@@ -42,6 +42,52 @@ class NotificationModel:
             connection.close()
 
     @staticmethod
+    def create_notification(
+        user_id,
+        title,
+        message,
+        area="",
+        severity="info",
+        link=None,
+        source="official_alert",
+    ):
+        """Persist one in-app notification for a user."""
+        import uuid
+
+        connection = get_db_connection()
+        source_hash = hashlib.sha256(
+            f"{title}:{message}:{uuid.uuid4()}".encode("utf-8")
+        ).hexdigest()
+        try:
+            with connection.cursor() as cursor:
+                cursor.execute(
+                    """
+                    INSERT INTO notifications (
+                        user_id, source, source_hash, title, area, message,
+                        severity, link, delivery_status
+                    )
+                    VALUES (%s, %s, %s, %s, %s, %s, %s, %s, 'active')
+                    """,
+                    (
+                        str(user_id),
+                        source,
+                        source_hash,
+                        title,
+                        area or "",
+                        message,
+                        severity,
+                        link,
+                    ),
+                )
+            connection.commit()
+            return cursor.lastrowid
+        except Exception:
+            connection.rollback()
+            raise
+        finally:
+            connection.close()
+
+    @staticmethod
     def sync_official_alerts(alerts, user_id):
         """Persist the current official alert feed without duplicating alerts."""
         if not alerts:
@@ -109,9 +155,35 @@ class NotificationModel:
                     params,
                 )
                 rows = cursor.fetchall()
-            return [NotificationModel._with_template_fields(row) for row in rows]
         finally:
             connection.close()
+
+        return NotificationModel._apply_preferences(user_id, rows)
+
+    @staticmethod
+    def _apply_preferences(user_id, rows):
+        """Hide switched-off categories and mark quiet-hour mutes (US 4.2)."""
+        from app.models.notificationpreferencemodel import (
+            NotificationPreferenceModel,
+        )
+
+        try:
+            preferences = NotificationPreferenceModel.get(user_id)
+        except Exception:
+            preferences = dict(NotificationPreferenceModel.DEFAULT_PREFERENCES)
+
+        quiet = NotificationPreferenceModel.in_quiet_hours(preferences)
+        allowed = []
+        for row in rows:
+            severity = (row.get("severity") or "").lower()
+            is_critical = severity == "critical"
+            # Critical safety alerts cannot be switched off.
+            if not preferences.get("broadcasts", True) and not is_critical:
+                continue
+            item = NotificationModel._with_template_fields(row)
+            item["muted"] = quiet and not is_critical
+            allowed.append(item)
+        return allowed
 
     @staticmethod
     def unread_count(user_id):
