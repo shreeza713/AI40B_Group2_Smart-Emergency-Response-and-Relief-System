@@ -1,6 +1,6 @@
 """Admin panel controllers (/admin/login, /admin/dashboard, /admin/logout)."""
 
-from datetime import datetime
+from datetime import date, datetime, timedelta
 
 from flask import (
     current_app,
@@ -22,6 +22,7 @@ from app.controllers.usercontroller import (
     render_settings_page,
 )
 from app.models.emergency_report import EmergencyReport
+from app.models.Responsetimemetric import ResponseTimeMetric
 from app.models.user import User
 from app.utils.auth_guards import admin_required
 from app.utils.safety_data import SafetyData
@@ -207,12 +208,24 @@ class AdminView(MethodView):
         except Exception:
             active_announcement_count = 0
 
+        response_metrics = ResponseTimeMetric.empty_summary("day")
+        try:
+            today = date.today()
+            response_metrics = ResponseTimeMetric.summarize(
+                start=today - timedelta(days=29),
+                end=today,
+                group="day",
+            )
+        except Exception:
+            current_app.logger.exception("Failed to load response time summary")
+
         return render_template(
             "admin.html",
             active_nav="admin",
             pending_accounts=pending_accounts,
             recent_reports=recent_reports,
             active_announcement_count=active_announcement_count,
+            response_metrics=response_metrics,
             **safety_summary,
             **map_context,
             **user_counts,

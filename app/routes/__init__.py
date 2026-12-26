@@ -7,10 +7,10 @@ from app.routes.api_predictive import bp as api_predictive_bp
 from app.routes.api_risk_scores import bp as api_risk_scores_bp
 from app.routes.adminannouncements import admin_announcements_bp
 from app.routes.adminmessages import admin_messages_bp
-
 from app.routes.adminresponders import admin_responders_bp
 from app.routes.adminshelters import admin_shelters_bp
 from app.routes.adminreports import admin_reports_bp
+from app.routes.adminshelters import admin_shelters_bp
 from app.routes.adminusers import admin_users_bp
 from app.routes.alerts import alerts_bp
 from app.routes.auth import auth_bp
@@ -26,6 +26,7 @@ from app.routes.offlinereport import offline_report_bp
 from app.routes.report import report_bp
 from app.routes.roles import roles_bp
 from app.routes.security import security_bp
+from app.routes.shelters import shelters_bp
 from app.routes.tracking import tracking_bp
 from app.routes.trustedcontacts import trusted_contacts_bp
 from app.routes.responders import responders_bp
@@ -48,24 +49,23 @@ ALL_BLUEPRINTS = [
     admin_bp,
     admin_users_bp,
     admin_reports_bp,
-        admin_announcements_bp,
+    admin_announcements_bp,
     admin_messages_bp,
-
     admin_responders_bp,
     admin_shelters_bp,
     shelters_bp,
     guides_bp,
     first_aid_bp,
     security_bp,
+    shelters_bp,
     tracking_bp,
     trusted_contacts_bp,
     responders_bp,
     accessibility_bp,
     victim_location_bp,
     roles_bp,
-        user_bp,
+    user_bp,
     user_messages_bp,
-
-        api_risk_scores_bp,
+    api_risk_scores_bp,
     api_predictive_bp,
 ]

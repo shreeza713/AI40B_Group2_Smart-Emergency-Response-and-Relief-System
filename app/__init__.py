@@ -57,7 +57,7 @@ def create_app(testing: bool = False) -> Flask:
     )
     os.makedirs(app.config["UPLOAD_FOLDER"], exist_ok=True)
 
-    # Tests turn off CSRF and use a temporary metrics database.
+    # Tests turn off CSRF and skip startup schema checks.
     if testing:
         app.config["TESTING"] = True
         app.config["WTF_CSRF_ENABLED"] = False
@@ -94,6 +94,8 @@ def create_app(testing: bool = False) -> Flask:
             ShelterModel.ensure_schema()
             DonationModel.ensure_schema()
             FeedbackModel.ensure_schema()
+            ResponseTimeMetric.ensure_schema()
+            ResponseTimeMetric.seed_reference_data()
             UserMessageModel.ensure_schema()
             ResponseTimeMetric.ensure_schema()
             ResponseTimeMetric.seed_reference_data()

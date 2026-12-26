@@ -207,6 +207,10 @@
             <path d="M9 21v-6h6v6"></path>
           </svg>
           <span class="sidebar__label">Shelters</span>
+        </a>
+      </li>
+
+      <li class="sidebar__item">
         <a href="{{ url_for('first_aid.index') }}" class="sidebar__link{% if active_nav == 'first_aid' %} is-active{% endif %}"{% if active_nav == 'first_aid' %} aria-current="page"{% endif %}>
           <svg class="sidebar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <rect x="3" y="6" width="18" height="14" rx="2.5"></rect>
@@ -260,6 +264,15 @@
             <line x1="12" y1="17" x2="12.01" y2="17"></line>
           </svg>
           <span class="sidebar__label" data-i18n-en="{{ translate('nav.report_control', 'en') }}" data-i18n-ne="{{ translate('nav.report_control', 'ne') }}">{{ t('nav.report_control') }}</span>
+        </a>
+      </li>
+      <li class="sidebar__item">
+        <a href="{{ url_for('metrics.index') }}" class="sidebar__link{% if active_nav == 'metrics' %} is-active{% endif %}"{% if active_nav == 'metrics' %} aria-current="page"{% endif %}>
+          <svg class="sidebar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 3v18h18"></path>
+            <polyline points="7 15 11 11 14 14 19 7"></polyline>
+          </svg>
+          <span class="sidebar__label">Response times</span>
         </a>
       </li>
       <li class="sidebar__item">

@@ -44,6 +44,10 @@
       <div class="metric-value">{{ total_safe }}</div>
       <div class="metric-label" data-i18n-en="{{ translate('admin.safe_checkins', 'en') }}" data-i18n-ne="{{ translate('admin.safe_checkins', 'ne') }}">{{ t('admin.safe_checkins') }}</div>
     </div>
+    <div class="metric-card accent-blue">
+      <div class="metric-value">{{ response_metrics.average_display }}</div>
+      <div class="metric-label">30-day average response time</div>
+    </div>
   </section>
 
   <section class="panel">
@@ -87,6 +91,11 @@
         <strong>Shelter capacities</strong>
         <span>View occupancy, update capacity, and assign shelter managers.</span>
       </a>
+      <a class="admin-control-card" href="{{ url_for('metrics.index') }}">
+        <span class="admin-control-icon">TIMES</span>
+        <strong>Response time metrics</strong>
+        <span>Review average response times, regional trends, and exports.</span>
+      </a>
       <a class="admin-control-card" href="{{ url_for('admin.settings') }}">
         <span class="admin-control-icon">CONFIG</span>
         <strong>Admin settings</strong>
@@ -95,8 +104,6 @@
     </div>
   </section>
 
-  <section class="panels-row">
-    <div class="panel">
   <div class="admin-dash-grid">
     <section class="panel admin-dash-main">
       <div class="panel-header">
