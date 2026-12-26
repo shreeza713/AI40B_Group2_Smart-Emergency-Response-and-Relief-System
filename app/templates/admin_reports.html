@@ -93,7 +93,7 @@
     <div class="admin-panel-body">
       {% if reports %}
         <div class="admin-table-wrap">
-          <table class="admin-table">
+          <table class="admin-table admin-reports-table">
             <thead>
               <tr>
                 <th>Report</th>
@@ -138,7 +138,7 @@
                       <div class="admin-table-sub">Override by {{ r.override_by }}</div>
                     {% endif %}
                     <!-- The override stays inline so a dispatcher can change priority from the queue. -->
-                    <form method="post" action="{{ url_for('admin_reports.override_severity', report_id=r.id) }}" class="admin-inline-form" style="margin-top: 6px;">
+                    <form method="post" action="{{ url_for('admin_reports.override_severity', report_id=r.id) }}" class="admin-inline-form admin-inline-form--override">
                       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
                       <input type="hidden" name="next" value="{{ request.full_path }}" />
                       <select name="severity" aria-label="Severity override for {{ r.reference_id }}">
@@ -180,7 +180,7 @@
                     {% endif %}
                   </td>
                   <td>
-                    <form method="post" action="{{ url_for('admin_reports.update', report_id=r.id) }}" class="admin-inline-form">
+                    <form method="post" action="{{ url_for('admin_reports.update', report_id=r.id) }}" class="admin-inline-form admin-inline-form--status">
                       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
                       <input type="hidden" name="next" value="{{ request.full_path }}" />
                       <select name="status" aria-label="Status for {{ r.reference_id }}">

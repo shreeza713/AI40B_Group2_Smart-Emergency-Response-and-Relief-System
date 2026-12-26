@@ -1,5 +1,7 @@
 from flask import Blueprint, request
+from app.utils.auth_guards import role_feature_required
 from app.controllers.usercontroller import (
+    handle_account_deletion,
     handle_profile_update,
     handle_settings_update,
     login_required,
@@ -28,8 +30,15 @@ def settings():
     return render_settings_page(force_admin_layout=False)
 
 
+@user_bp.route("/delete-account", methods=["POST"])
+@login_required
+def delete_account():
+    return handle_account_deletion(request.form, redirect_endpoint="user.profile")
+
+
 @user_bp.route("/volunteer-registration", methods=["GET", "POST"])
 @login_required
+@role_feature_required("volunteer_registration")
 def volunteer_registration():
     if request.method == "POST":
         return handle_volunteer_registration(request.form)

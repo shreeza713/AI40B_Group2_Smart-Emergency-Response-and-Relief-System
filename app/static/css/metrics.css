@@ -1,0 +1,14 @@
+#filters { display: flex; flex-wrap: wrap; gap: .75rem; align-items: end; margin-bottom: 1.5rem; }
+#filters label { display: flex; flex-direction: column; gap: .25rem; font-size: .9rem; }
+.filters__clear { align-self: center; }
+
+.summary { margin-bottom: 1.5rem; }
+#average { font-size: 2rem; font-weight: 700; }
+#status { color: #4b5563; }
+
+.chart { width: 100%; border-collapse: collapse; margin-bottom: 1rem; }
+.chart caption { text-align: left; font-weight: 700; padding-bottom: .5rem; }
+.chart th, .chart td { text-align: left; padding: .5rem .75rem; border-bottom: 1px solid #e5e7eb; }
+.chart thead th { background: #f9fafb; }
+
+.exports { display: flex; gap: 1rem; margin-top: 1rem; }

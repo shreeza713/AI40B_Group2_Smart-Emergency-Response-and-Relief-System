@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block title %}{{ app_name }} — Notification settings{% endblock %}
+{% block header_title %}Notification settings{% endblock %}
+{% block header_subtitle %}Choose which alerts reach you, and your quiet hours{% endblock %}
+
+{% block content %}
+<section class="panel" aria-labelledby="notification-categories-title">
+  <form method="POST" action="{{ url_for('notification_preferences.index') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+
+    <div class="section-heading">
+      <h2 id="notification-categories-title">Alert categories</h2>
+      <p>Clear switch means the category is off. Critical safety alerts always arrive.</p>
+    </div>
+
+    {% set labels = {
+      'broadcasts': 'Community broadcasts and official advisories',
+      'sos_updates': 'SOS and dispatch updates',
+      'chat': 'Responder chat messages',
+      'weather': 'Weather and disaster warnings'
+    } %}
+
+    <ul class="accessibility-toggle-list">
+      {% for category in categories %}
+      <li class="accessibility-toggle-row">
+        <div class="accessibility-toggle-copy">
+          <span class="accessibility-toggle-title">{{ labels.get(category, category) }}</span>
+          <span class="accessibility-toggle-desc">
+            {% if category == 'broadcasts' %}Advisory, warning and critical community alerts.{% elif category == 'sos_updates' %}Status changes on your own emergency request.{% elif category == 'chat' %}Messages from your assigned responder.{% else %}Warnings for your saved region.{% endif %}
+          </span>
+        </div>
+        <label class="toggle-switch">
+          <input type="checkbox" name="{{ category }}" {% if preferences[category] %}checked{% endif %} />
+          <span class="toggle-track"><span class="toggle-thumb"></span></span>
+          <span class="sr-only">Allow {{ labels.get(category, category) }}</span>
+        </label>
+      </li>
+      {% endfor %}
+    </ul>
+
+    <div class="section-heading" style="margin-top: 1.5rem;">
+      <h2>Quiet hours</h2>
+      <p>Non-critical notifications stay silent during these hours.</p>
+    </div>
+
+    <ul class="accessibility-toggle-list">
+      <li class="accessibility-toggle-row">
+        <div class="accessibility-toggle-copy">
+          <span class="accessibility-toggle-title">Turn on quiet hours</span>
+          <span class="accessibility-toggle-desc">Critical alerts still arrive.</span>
+        </div>
+        <label class="toggle-switch">
+          <input type="checkbox" name="quiet_hours_enabled" {% if preferences.quiet_hours_enabled %}checked{% endif %} />
+          <span class="toggle-track"><span class="toggle-thumb"></span></span>
+          <span class="sr-only">Turn on quiet hours</span>
+        </label>
+      </li>
+    </ul>
+
+    <div class="accessibility-toggle-row" style="gap: 1rem;">
+      <label for="quiet-start">Quiet hours start
+        <input type="time" id="quiet-start" name="quiet_start" value="{{ preferences.quiet_start }}" />
+      </label>
+      <label for="quiet-end">Quiet hours end
+        <input type="time" id="quiet-end" name="quiet_end" value="{{ preferences.quiet_end }}" />
+      </label>
+    </div>
+
+    <button class="btn btn-coral" type="submit" style="margin-top: 1rem;">Save notification settings</button>
+  </form>
+</section>
+{% endblock %}

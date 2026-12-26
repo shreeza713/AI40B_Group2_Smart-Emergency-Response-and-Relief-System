@@ -768,7 +768,9 @@ class User(BaseModel):
             SELECT id, full_name, email, phone, department, role, is_verified,
                    failed_login_attempts, locked_until, created_at,
                    (SELECT COUNT(*) FROM emergency_reports er
-                    WHERE er.user_id = users.id) AS report_count
+                    WHERE er.user_id = users.id) AS report_count,
+                   (SELECT COUNT(*) FROM trusted_emergency_contacts tec
+                    WHERE tec.user_id = users.id) AS trusted_contact_count
             FROM users
             {where_sql}
             ORDER BY created_at DESC, id DESC

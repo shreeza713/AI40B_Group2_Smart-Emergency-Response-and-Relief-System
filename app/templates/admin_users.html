@@ -86,6 +86,7 @@
                 <th>Role</th>
                 <th>Status</th>
                 <th>Reports</th>
+                <th>Trusted contacts</th>
                 <th>Actions</th>
               </tr>
             </thead>
@@ -113,8 +114,9 @@
                       <span class="pill pill-amber">Pending</span>
                     {% endif %}
                   </td>
-                  <td>{{ u.report_count }}</td>
-                  <td>
+                                    <td>{{ u.report_count }}</td>
+                  <td>{{ u.trusted_contact_count }}</td>
+                  <td>
                     <div class="admin-actions">
                       {% if u.role != 'admin' %}
                         {% if u.is_verified %}

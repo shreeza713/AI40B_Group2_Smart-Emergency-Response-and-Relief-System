@@ -7,6 +7,11 @@ from werkzeug.utils import secure_filename
 
 from app.models.role import RoleModel
 from app.models.user import User
+from app.utils.translations import (
+    LANGUAGE_COOKIE_NAME,
+    clear_session_preserving_language,
+)
+
 from app.models.volunteerprofilemodel import (
     VOLUNTEER_SKILL_OPTIONS,
     VolunteerProfileModel,
@@ -220,6 +225,10 @@ def render_settings_page(force_admin_layout: bool = False):
         role_keys=role_keys,
         role_labels=RoleModel.get_role_labels(role_keys),
         role_catalog=RoleModel.get_role_catalog(),
+        accessibility={
+            "large_text": bool(session.get("large_text")),
+            "voice_guidance": bool(session.get("voice_guidance")),
+        },
         redirect_endpoint=(
             "admin.settings" if (force_admin_layout or is_admin) else "user.settings"
         ),
@@ -242,6 +251,8 @@ def handle_settings_update(form_data, redirect_endpoint: str = "user.settings"):
     email_alerts = bool(form_data.get("email_alerts"))
     sms_alerts = bool(form_data.get("sms_alerts"))
     reduce_motion = bool(form_data.get("reduce_motion"))
+    session["large_text"] = bool(form_data.get("large_text"))
+    session["voice_guidance"] = bool(form_data.get("voice_guidance"))
     User.update_settings(
         user_id=user_id,
         theme_preference=theme,
@@ -302,3 +313,37 @@ def handle_volunteer_registration(form_data):
     return redirect(url_for("user.volunteer_registration"))
 
 
+
+def handle_account_deletion(form_data, redirect_endpoint: str = "user.profile"):
+    """Delete the signed-in user's own account after username confirmation."""
+    user_id = session.get("user_id")
+    if not user_id:
+        return redirect(url_for("auth.login"))
+
+    user = User.find_by_id(user_id) or {}
+    if (user.get("role") or "").lower() == "admin":
+        flash("The administrator account cannot be deleted.", "error")
+        return redirect(url_for(redirect_endpoint))
+
+    confirm = (form_data.get("confirm_username") or "").strip()
+    allowed_names = {
+        (user.get("full_name") or "").strip().lower(),
+        (user.get("email") or "").strip().lower(),
+    }
+    if not confirm or confirm.lower() not in allowed_names:
+        flash("Type your username exactly to delete your account.", "error")
+        return redirect(url_for(redirect_endpoint))
+
+    ok, message = User.admin_delete(user_id)
+    if ok:
+        photo = user.get("profile_photo")
+        if photo:
+            _remove_photo_file(photo)
+        clear_session_preserving_language(
+            session, request.cookies.get(LANGUAGE_COOKIE_NAME)
+        )
+        flash("Your account has been deleted.", "success")
+        return redirect(url_for("auth.login"))
+
+    flash(message, "error")
+    return redirect(url_for(redirect_endpoint))

@@ -1,5 +1,7 @@
 """Tests for US 5.4 Commit 2: Backend English & Nepali translation support and Flask session/cookie persistence."""
 
+import re
+
 from app.models.guide import PreparednessGuide
 from app.models.user import User
 from app.utils.translations import (
@@ -118,7 +120,7 @@ def test_selected_language_persists_across_pages_and_session_clear(client, monke
         page = client.get(path)
         assert page.status_code == 200
         html = page.data.decode("utf-8")
-        assert '<html lang="ne">' in html
+        assert re.search(r'<html\b[^>]*\blang="ne"', html)
         assert "ड्यासबोर्ड" in html
         assert "लगआउट" in html
         assert expected_snippet in html
@@ -129,7 +131,9 @@ def test_selected_language_persists_across_pages_and_session_clear(client, monke
 
     dash_after_clear = client.get("/dashboard")
     assert dash_after_clear.status_code == 200
-    assert '<html lang="ne">' in dash_after_clear.data.decode("utf-8")
+    assert re.search(
+        r'<html\b[^>]*\blang="ne"', dash_after_clear.data.decode("utf-8")
+    )
 
     # Switch back to English and verify across pages
     client.get("/language/en?next=/dashboard")
@@ -141,7 +145,7 @@ def test_selected_language_persists_across_pages_and_session_clear(client, monke
         page = client.get(path)
         assert page.status_code == 200
         html = page.data.decode("utf-8")
-        assert '<html lang="en">' in html
+        assert re.search(r'<html\b[^>]*\blang="en"', html)
         assert expected_snippet in html
 
 
@@ -177,7 +181,7 @@ def test_language_persists_across_login_and_logout(client, monkeypatch):
     login_page = client.get("/login?lang=ne")
     assert login_page.status_code == 200
     login_html = login_page.data.decode("utf-8")
-    assert '<html lang="ne">' in login_html
+    assert re.search(r'<html\b[^>]*\blang="ne"', login_html)
     assert "data-lang-switcher" in login_html
     assert "स्वागत छ" in login_html
 
@@ -189,14 +193,16 @@ def test_language_persists_across_login_and_logout(client, monkeypatch):
     )
     assert login_resp.status_code == 200
     dash_html = login_resp.data.decode("utf-8")
-    assert '<html lang="ne">' in dash_html
+    assert re.search(r'<html\b[^>]*\blang="ne"', dash_html)
     assert "आपतकालीन सञ्चालन सारांश" in dash_html
     assert saved_db_lang["lang"] == "ne"
 
     # 3. User logs out -> language preference persists on login page
     logout_resp = client.post("/logout", follow_redirects=True)
     assert logout_resp.status_code == 200
-    assert '<html lang="ne">' in logout_resp.data.decode("utf-8")
+    assert re.search(
+        r'<html\b[^>]*\blang="ne"', logout_resp.data.decode("utf-8")
+    )
 
     # 4. On a fresh client with only DB preference set to 'ne', login restores Nepali
     fresh_client = client.application.test_client()
@@ -206,4 +212,6 @@ def test_language_persists_across_login_and_logout(client, monkeypatch):
         follow_redirects=True,
     )
     assert fresh_login.status_code == 200
-    assert '<html lang="ne">' in fresh_login.data.decode("utf-8")
+    assert re.search(
+        r'<html\b[^>]*\blang="ne"', fresh_login.data.decode("utf-8")
+    )
