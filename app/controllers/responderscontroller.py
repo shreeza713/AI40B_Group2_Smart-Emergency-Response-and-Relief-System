@@ -95,13 +95,20 @@ class RespondersController:
         )
 
     @staticmethod
-    def assign():
+    def assign(responder_id=None):
 
-        responder_id = request.form.get(
-            "responder_id", type=int
-        )
+        if responder_id is None:
+            try:
+                responder_id = request.form.get(
+                    "responder_id", type=int
+                )
+            except RuntimeError:
+                responder_id = None
 
         responder = ResponderModel.get_by_id(responder_id)
+
+        if responder and responder_id is None:
+            responder_id = responder.get("id")
 
         incident, recommendations = (
             RespondersController.get_recommendations()
@@ -129,9 +136,13 @@ class RespondersController:
         return redirect(url_for("responders.index"))
 
     @staticmethod
-    def respond(assignment_id):
+    def respond(assignment_id, decision=None):
 
-        decision = request.form.get("decision")
+        if decision is None:
+            try:
+                decision = request.form.get("decision")
+            except RuntimeError:
+                decision = None
 
         if decision == "accept":
             status = "Accepted"

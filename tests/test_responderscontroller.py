@@ -185,7 +185,7 @@ class TestRespondersController:
 
         mock_update.return_value = True
 
-        RespondersController.respond(1)
+        RespondersController.respond(1, "accept")
 
         mock_update.assert_called_once_with(1, "Accepted")
 
@@ -205,7 +205,7 @@ class TestRespondersController:
 
         mock_update.return_value = True
 
-        RespondersController.respond(1)
+        RespondersController.respond(1, "decline")
 
         mock_update.assert_called_once_with(1, "Declined")
 
@@ -239,7 +239,7 @@ class TestRespondersController:
 
         mock_update.return_value = False
 
-        RespondersController.respond(1)
+        RespondersController.respond(1, "accept")
 
         mock_flash.assert_called_once_with(
             "Unable to update assignment.", "error"

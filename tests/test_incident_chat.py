@@ -46,6 +46,11 @@ def logged_in_user(app, client):
         finally:
             conn.close()
 
+        try:
+            IncidentMessageModel.clear()
+        except Exception:
+            pass
+
 
 def test_incident_detail_shows_chat_for_assigned_unit(client):
     response = client.get("/incidents/014")
