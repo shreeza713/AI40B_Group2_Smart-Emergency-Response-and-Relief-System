@@ -388,13 +388,34 @@ CREATE TABLE IF NOT EXISTS donations (
     quantity INT NULL,
     note VARCHAR(255) NULL,
     receipt_no VARCHAR(40) NOT NULL,
+    status VARCHAR(16) NOT NULL DEFAULT 'pending',
+    verified_amount DECIMAL(12, 2) NULL,
+    verified_item_name VARCHAR(160) NULL,
+    verified_quantity INT NULL,
+    review_note VARCHAR(255) NULL,
+    reviewed_by INT NULL,
+    reviewed_at TIMESTAMP NULL DEFAULT NULL,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (id),
     UNIQUE KEY uq_donations_receipt_no (receipt_no),
     KEY idx_donations_user (user_id),
+    KEY idx_donations_status (status, created_at),
     CONSTRAINT fk_donations_user
         FOREIGN KEY (user_id) REFERENCES users (id)
         ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS donation_payment_settings (
+    id TINYINT UNSIGNED NOT NULL,
+    cash_location VARCHAR(255) NOT NULL DEFAULT '',
+    cash_phone VARCHAR(32) NOT NULL DEFAULT '',
+    online_provider VARCHAR(100) NOT NULL DEFAULT '',
+    online_account_name VARCHAR(120) NOT NULL DEFAULT '',
+    online_account_number VARCHAR(64) NOT NULL DEFAULT '',
+    online_qr_payload TEXT NULL,
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+        ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS response_feedback (

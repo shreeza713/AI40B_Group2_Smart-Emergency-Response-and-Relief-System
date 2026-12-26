@@ -80,8 +80,17 @@
 }
 
 .voice-btn {
+    display: inline-block;
     background: var(--blue-accent, #155eef);
     color: #ffffff;
+    text-decoration: none;
+    text-align: center;
+    box-sizing: border-box;
+}
+
+a.voice-btn:hover {
+    color: #ffffff;
+    text-decoration: none;
 }
 
 .stop-btn {

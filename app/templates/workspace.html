@@ -5,6 +5,7 @@
 {% block header_subtitle %}{{ t('workspace.header_subtitle', region=region) }}{% endblock %}
 
 {% block content %}
+{% set visible_features = features if account_role == "admin" else features|rejectattr("key", "equalto", "donations")|list %}
 <div class="workspace-page">
   <div class="section-heading workspace-hero">
     <h2>{{ t('workspace.hero_title') }}</h2>
@@ -27,11 +28,11 @@
 
   <section class="panel">
     <div class="panel-header">
-      <span class="panel-title">{{ t('workspace.available', count=features|length) }}</span>
+      <span class="panel-title">{{ t('workspace.available', count=visible_features|length) }}</span>
       <span class="pill pill-cream">Story 1.5</span>
     </div>
     <div class="workspace-grid">
-      {% for feature in features %}
+      {% for feature in visible_features %}
       <a class="workspace-card" href="{{ url_for(feature.endpoint) }}">
         <span class="workspace-card__tag">{{ t('workspace.story', story=feature.story) }}</span>
         <h3 class="workspace-card__title">{{ t('features.label_' ~ feature.key) }}</h3>

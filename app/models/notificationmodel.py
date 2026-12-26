@@ -6,7 +6,7 @@ from app.utils.db import get_db_connection
 
 
 class NotificationModel:
-    """Persist, retrieve, and dismiss official alert notifications in MySQL."""
+    """Persist, retrieve, and dismiss in-app notifications in MySQL."""
 
     @staticmethod
     def ensure_schema():
@@ -94,11 +94,14 @@ class NotificationModel:
         try:
             with connection.cursor() as cursor:
                 cursor.execute(
-                    f"""
+                    """
                     SELECT id, source, title, area, message, severity, link,
                            delivery_status, is_read, created_at
                     FROM notifications
-                    WHERE user_id = %s AND source = 'official_alert'
+                    WHERE user_id = %s
+                      AND source IN (
+                          'official_alert', 'donation_submission', 'donation_status'
+                      )
                       AND delivery_status <> 'dismissed'
                     ORDER BY created_at DESC, id DESC
                     LIMIT %s
@@ -116,13 +119,138 @@ class NotificationModel:
         try:
             with connection.cursor() as cursor:
                 cursor.execute(
-                    "SELECT COUNT(*) AS unread_count FROM notifications "
-                    "WHERE user_id = %s AND source = 'official_alert' "
-                    "AND is_read = 0 "
-                    "AND delivery_status <> 'dismissed'",
+                    """
+                    SELECT COUNT(*) AS unread_count FROM notifications
+                    WHERE user_id = %s
+                      AND source IN (
+                          'official_alert', 'donation_submission', 'donation_status'
+                      )
+                      AND is_read = 0
+                      AND delivery_status <> 'dismissed'
+                    """,
                     (str(user_id),),
                 )
                 return cursor.fetchone()["unread_count"]
+        finally:
+            connection.close()
+
+    @staticmethod
+    def notify_admins_donation(donation):
+        donation_type = donation["donation_type"]
+        if donation_type == "In-kind":
+            details = f"{donation['item_name']} × {donation['quantity']}"
+        else:
+            details = f"Rs {float(donation['amount']):.2f}"
+        source_hash = hashlib.sha256(
+            f"donation-submission:{donation['receipt_no']}".encode("utf-8")
+        ).hexdigest()
+
+        connection = get_db_connection()
+        try:
+            with connection.cursor() as cursor:
+                cursor.execute("SELECT id FROM users WHERE role = 'admin'")
+                admin_ids = [str(row["id"]) for row in (cursor.fetchall() or [])]
+                if not admin_ids:
+                    return 0
+                cursor.executemany(
+                    """
+                    INSERT INTO notifications (
+                        user_id, source, source_hash, title, area, message,
+                        severity, link, delivery_status
+                    )
+                    VALUES (%s, 'donation_submission', %s, %s, %s, %s,
+                            'info', '/workspace/donations', 'recorded')
+                    ON DUPLICATE KEY UPDATE
+                        title = VALUES(title),
+                        area = VALUES(area),
+                        message = VALUES(message),
+                        link = VALUES(link)
+                    """,
+                    [
+                        (
+                            admin_id,
+                            source_hash,
+                            "New donation to review",
+                            donation["receipt_no"],
+                            (
+                                f"{donation['donor_name']} submitted a "
+                                f"{donation_type} donation: {details}. "
+                                "Pending verification."
+                            ),
+                        )
+                        for admin_id in admin_ids
+                    ],
+                )
+            connection.commit()
+            return len(admin_ids)
+        except Exception:
+            connection.rollback()
+            raise
+        finally:
+            connection.close()
+
+    @staticmethod
+    def notify_donation_status(donation):
+        status = donation["status"]
+        if status == "accepted":
+            if donation["donation_type"] == "In-kind":
+                verified_details = (
+                    f"{donation['verified_item_name']} × "
+                    f"{donation['verified_quantity']}"
+                )
+            else:
+                verified_details = (
+                    f"Rs {float(donation['verified_amount']):.2f}"
+                )
+            title = "Donation accepted"
+            message = (
+                f"Your donation {donation['receipt_no']} was accepted. "
+                f"Verified donation: {verified_details}."
+            )
+            severity = "info"
+        else:
+            title = "Donation rejected"
+            message = (
+                f"Your donation {donation['receipt_no']} was rejected. "
+                f"Reason: {donation['review_note']}"
+            )
+            severity = "warning"
+
+        source_hash = hashlib.sha256(
+            f"donation-status:{donation['receipt_no']}:{status}".encode("utf-8")
+        ).hexdigest()
+        connection = get_db_connection()
+        try:
+            with connection.cursor() as cursor:
+                cursor.execute(
+                    """
+                    INSERT INTO notifications (
+                        user_id, source, source_hash, title, area, message,
+                        severity, link, delivery_status
+                    )
+                    VALUES (%s, 'donation_status', %s, %s, %s, %s,
+                            %s, %s, 'recorded')
+                    ON DUPLICATE KEY UPDATE
+                        title = VALUES(title),
+                        area = VALUES(area),
+                        message = VALUES(message),
+                        severity = VALUES(severity),
+                        link = VALUES(link)
+                    """,
+                    (
+                        str(donation["user_id"]),
+                        source_hash,
+                        title,
+                        donation["receipt_no"],
+                        message,
+                        severity,
+                        f"/workspace/donations?receipt={donation['receipt_no']}",
+                    ),
+                )
+            connection.commit()
+        except Exception:
+            connection.rollback()
+            raise
         finally:
             connection.close()
 

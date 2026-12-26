@@ -112,6 +112,16 @@
 
     </div>
 
+    {% if is_authenticated and has_feature('donations') %}
+    <div class="accessibility-card" aria-labelledby="accessible-donations-heading">
+        <h2 id="accessible-donations-heading">Donations</h2>
+        <p>Record a cash or in-kind donation, then view your donation number and QR receipt.</p>
+        <a class="voice-btn" href="{{ url_for('roles.donations') }}">
+            Open Donations
+        </a>
+    </div>
+    {% endif %}
+
     <div class="accessibility-card emergency-card">
 
         <h2>Emergency Services</h2>
@@ -144,8 +154,11 @@ function speakGuidance() {
 
     const message = new SpeechSynthesisUtterance(
         "Welcome to ResponZa. This is the accessibility settings page. " +
-        "You can enable large text mode and voice guidance. "
+        "You can enable large text mode and voice guidance. " +
         "Use the sidebar to navigate to the dashboard, alerts, reports, and map. " +
+        {% if is_authenticated and has_feature('donations') %}
+        "You can also open Donations to record a cash or in-kind contribution. " +
+        {% endif %}
         "Tap targets on this page meet accessibility requirements."
     );
 
@@ -179,7 +192,10 @@ function speakNavigation() {
         "Map: view emergency locations and safe routes. " +
         "Incidents: track active emergencies. " +
         "Guides: read preparedness guides. " +
-        "Accessibility: customize text size and voice settings. "
+        "Accessibility: customize text size and voice settings. " +
+        {% if is_authenticated and has_feature('donations') %}
+        "Donations: record cash or in-kind contributions. " +
+        {% endif %}
         "Settings: manage your account preferences."
     );
 
@@ -222,7 +238,12 @@ function processVoiceCommand() {
         "guide": "/guides",
         "accessibility": "/accessibility",
         "settings": "/account/settings",
-        "sos": "/report/sos"
+        "sos": "/report/sos",
+        {% if is_authenticated and has_feature('donations') %}
+        "donate": {{ url_for('roles.donations')|tojson }},
+        "donation": {{ url_for('roles.donations')|tojson }},
+        "donations": {{ url_for('roles.donations')|tojson }}
+        {% endif %}
     };
 
     let matched = null;
@@ -242,7 +263,11 @@ function processVoiceCommand() {
         }
         setTimeout(function() { window.location.href = matched; }, 1000);
     } else {
-        status.textContent = "Command not recognized. Try: dashboard, alerts, report, map, incidents, guides, settings.";
+        status.textContent = "Command not recognized. Try: dashboard, alerts, report, map, incidents, guides";
+        {% if is_authenticated and has_feature('donations') %}
+        status.textContent += ", donations";
+        {% endif %}
+        status.textContent += ", settings.";
         if ("speechSynthesis" in window) {
             const msg = new SpeechSynthesisUtterance("Command not recognized.");
             msg.lang = "en-US";

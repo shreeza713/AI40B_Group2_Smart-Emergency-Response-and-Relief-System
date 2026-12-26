@@ -208,7 +208,7 @@ FEATURE_CATALOG = (
         "description": "Record donations, create receipts and view the public ledger.",
         "story": "7.2",
         "endpoint": "roles.donations",
-        "roles": ("donor",),
+        "roles": SELECTABLE_ROLE_KEYS,
     },
     {
         "key": "feedback",
