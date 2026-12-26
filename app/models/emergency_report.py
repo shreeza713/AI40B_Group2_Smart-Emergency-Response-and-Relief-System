@@ -955,6 +955,111 @@ class EmergencyReport(BaseModel):
             connection.close()
 
     @classmethod
+    def _build_anonymized_export_filters(cls, from_date, to_date, emergency_type, severity, status):
+        where_clauses = []
+        params = []
+
+        if from_date:
+            where_clauses.append("submitted_at >= %s")
+            params.append(datetime.combine(from_date, datetime.min.time()))
+        if to_date:
+            where_clauses.append("submitted_at < %s")
+            params.append(datetime.combine(to_date + timedelta(days=1), datetime.min.time()))
+
+        if emergency_type and emergency_type.lower() != "all":
+            where_clauses.append("emergency_type = %s")
+            params.append(emergency_type)
+        if severity and severity.lower() != "all":
+            where_clauses.append("severity = %s")
+            params.append(severity)
+        if status and status.lower() != "all":
+            where_clauses.append("status = %s")
+            params.append(status)
+
+        where_sql = f"WHERE {' AND '.join(where_clauses)}" if where_clauses else ""
+        return where_sql, params
+
+    @classmethod
+    def admin_anonymized_export_count(
+        cls,
+        from_date=None,
+        to_date=None,
+        emergency_type="all",
+        severity="all",
+        status="all",
+    ) -> int:
+        """Count incident records available for an anonymized export."""
+        where_sql, params = cls._build_anonymized_export_filters(
+            from_date, to_date, emergency_type, severity, status
+        )
+        connection = get_db_connection()
+        try:
+            with connection.cursor() as cursor:
+                cursor.execute(
+                    f"SELECT COUNT(*) AS record_count FROM emergency_reports {where_sql}",
+                    tuple(params),
+                )
+                row = cursor.fetchone() or {}
+                return int(row.get("record_count") or 0)
+        finally:
+            connection.close()
+
+    @classmethod
+    def admin_anonymized_export(
+        cls,
+        from_date=None,
+        to_date=None,
+        emergency_type="all",
+        severity="all",
+        status="all",
+    ):
+        """Stream approved, non-identifying incident fields for export."""
+        where_sql, params = cls._build_anonymized_export_filters(
+            from_date, to_date, emergency_type, severity, status
+        )
+        connection = get_db_connection()
+        try:
+            with connection.cursor(pymysql.cursors.SSDictCursor) as cursor:
+                cursor.execute(
+                    f"""
+                    SELECT emergency_type, severity, submitted_at,
+                           status, is_duplicate
+                    FROM emergency_reports
+                    {where_sql}
+                    ORDER BY submitted_at ASC
+                    """,
+                    tuple(params),
+                )
+
+                used_ids = set()
+                while True:
+                    row = cursor.fetchone()
+                    if row is None:
+                        break
+
+                    submitted = row.get("submitted_at")
+                    if hasattr(submitted, "strftime"):
+                        submitted_month = submitted.strftime("%Y-%m")
+                    else:
+                        submitted_month = str(submitted or "")[:7]
+
+                    anonymous_id = "INC-" + secrets.token_hex(8).upper()
+                    while anonymous_id in used_ids:
+                        anonymous_id = "INC-" + secrets.token_hex(8).upper()
+                    used_ids.add(anonymous_id)
+
+                    yield {
+                        "anonymous_id": anonymous_id,
+                        "emergency_type": row.get("emergency_type") or "",
+                        "severity": row.get("severity") or "",
+                        "submitted_month": submitted_month,
+                        "status": row.get("status") or "",
+                        "is_duplicate": bool(row.get("is_duplicate")),
+                    }
+        finally:
+            connection.close()
+
+    @classmethod
     def admin_update(cls, report_id: int, status: str, assigned_resources: str = "") -> bool:
         """Update a report status and assigned resources."""
         clean_status = (status or "").strip()

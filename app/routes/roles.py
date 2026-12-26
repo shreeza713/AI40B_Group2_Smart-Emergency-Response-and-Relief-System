@@ -7,10 +7,10 @@ from app.controllers.rolecontroller import (
     RoleAssignmentsView,
     RoleDonationsView,
     RoleFeedbackView,
-    RoleRiskScoresView,
     RoleSheltersView,
     RoleWorkspaceView,
 )
+from app.controllers.risk_scorescontroller import RiskScoresView
 from app.routes.base import RouteGroup
 
 
@@ -23,7 +23,7 @@ class RoleRoutes(RouteGroup):
         ("/shelters", RoleSheltersView, "shelters"),
         ("/donations", RoleDonationsView, "donations", {"methods": ["GET", "POST"]}),
         ("/feedback", RoleFeedbackView, "feedback", {"methods": ["GET", "POST"]}),
-        ("/risk-scores", RoleRiskScoresView, "risk_scores"),
+        ("/risk-scores", RiskScoresView, "risk_scores"),
         ("/analytics", RoleAnalyticsView, "analytics"),
         ("/analytics/export.csv", RoleAnalyticsExportView, "analytics_export"),
         ("/assignments", RoleAssignmentsView, "assignments"),

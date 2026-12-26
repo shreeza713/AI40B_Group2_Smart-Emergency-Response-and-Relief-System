@@ -31,7 +31,8 @@ def _issue_verification_otp(user_id: int, phone: str | None, email: str | None) 
 
     session["pending_verify_user_id"] = user_id
     session["pending_verify_identity"] = email or phone or ""
-    if delivery.get("dev_otp"):
+    # Never show a code on screen outside automated tests.
+    if current_app.testing and delivery.get("dev_otp"):
         session["pending_dev_otp"] = delivery["dev_otp"]
     else:
         session.pop("pending_dev_otp", None)
@@ -325,7 +326,7 @@ class LogoutView(MethodView):
 
 
 class ForgotPasswordView(MethodView):
-    """Render the forgot password page."""
+    """Send a password reset code by email."""
 
     def get(self):
         return render_template("forgot_password.html")
@@ -337,8 +338,126 @@ class ForgotPasswordView(MethodView):
             flash("Please enter your email or phone number.", "error")
             return render_template("forgot_password.html")
 
+        try:
+            user = User.find_by_identity(identity)
+            if user and user.get("email"):
+                otp_code = generate_otp_code()
+                User.set_otp(
+                    user["id"], otp_code, purpose="reset", expires_minutes=15
+                )
+                delivery = send_otp(
+                    user.get("phone"),
+                    user.get("email"),
+                    otp_code,
+                    purpose="reset",
+                    minutes=15,
+                )
+
+                if delivery.get("channel") == "email":
+                    session["pending_reset_user_id"] = user["id"]
+                    session["pending_reset_identity"] = user.get("email")
+                    session.pop("pending_dev_otp", None)
+                    flash(
+                        "We sent a 6-digit reset code to your email address.",
+                        "success",
+                    )
+                    return redirect(url_for("auth.reset_password"))
+
+                # Local fallback is for automated tests only.
+                if current_app.testing:
+                    session["pending_reset_user_id"] = user["id"]
+                    session["pending_reset_identity"] = user.get("email")
+                    session["pending_dev_otp"] = delivery.get("dev_otp")
+                    flash(
+                        "Email was not sent. Use the local reset code shown on the next page.",
+                        "info",
+                    )
+                    return redirect(url_for("auth.reset_password"))
+
+                current_app.logger.error(
+                    "Password reset email to %s failed: %s",
+                    user.get("email"),
+                    delivery.get("error"),
+                )
+                flash(
+                    "We could not send the reset email right now. Please try again later.",
+                    "error",
+                )
+                return render_template("forgot_password.html")
+        except Exception:
+            current_app.logger.exception("Forgot password request failed")
+            flash(
+                "Unable to process the password reset right now. Please try again later.",
+                "error",
+            )
+            return render_template("forgot_password.html")
+
         flash(
-            "If a matching user account exists, password recovery instructions will be sent.",
-            "info",
+            "No account was found with that email or phone number. Check the spelling and try again.",
+            "error",
         )
         return render_template("forgot_password.html")
+
+
+class ResetPasswordView(MethodView):
+    """Check the emailed reset code and save a new password."""
+
+    def get(self):
+        if not session.get("pending_reset_user_id"):
+            flash("Please request a password reset code first.", "info")
+            return redirect(url_for("auth.forgot_password"))
+        return render_template(
+            "reset_password.html",
+            identity=session.get("pending_reset_identity", ""),
+            dev_otp=session.get("pending_dev_otp"),
+        )
+
+    def post(self):
+        identity = request.form.get("identity", "").strip()
+        otp_code = request.form.get("otp", "").strip()
+        password = request.form.get("password", "")
+        confirm = request.form.get("confirm_password", "")
+        user_id = session.get("pending_reset_user_id")
+
+        def show_page(message=None, category="error"):
+            if message:
+                flash(message, category)
+            return render_template(
+                "reset_password.html",
+                identity=identity or session.get("pending_reset_identity", ""),
+                dev_otp=session.get("pending_dev_otp"),
+            )
+
+        if not otp_code:
+            return show_page("Please enter the 6-digit reset code.")
+
+        valid_pw, pw_msg = User.validate_password(password)
+        if not valid_pw:
+            return show_page(pw_msg)
+
+        if password != confirm:
+            return show_page("Passwords do not match.")
+
+        try:
+            user = User.find_by_id(user_id) if user_id else None
+            if not user and identity:
+                user = User.find_by_identity(identity)
+
+            if not user:
+                return show_page("No matching user account was found.")
+
+            ok, message = User.verify_otp(user["id"], otp_code, purpose="reset")
+            if not ok:
+                return show_page(message)
+
+            User.update_password(user["id"], password)
+            session.pop("pending_reset_user_id", None)
+            session.pop("pending_reset_identity", None)
+            session.pop("pending_dev_otp", None)
+
+            flash("Your password has been reset. You can now sign in.", "success")
+            return redirect(url_for("auth.login"))
+
+        except Exception:
+            current_app.logger.exception("Password reset failed")
+            return show_page("Unable to reset the password right now. Please try again.")

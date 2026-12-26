@@ -7,23 +7,98 @@
 ================================ */
 
 :root {
-    --navy: #0C1524;
-    --navy-light: #172338;
+    --navy: var(--sidebar-bg, #0C1524);
+    --navy-light: var(--sidebar-active, #172338);
 
-    --accent: #E94E32;
-    --accent-hover: #D94027;
+    --accent: var(--coral-accent, #E94E32);
+    --accent-hover: var(--coral-hover, #D94027);
 
     --white: #FFFFFF;
-    --page-bg: #FCFAF8;
-    --card-bg: #F7F7F7;
+    --page-bg: var(--canvas-bg, #FCFAF8);
+    --card-bg: var(--surface-bg, #F7F7F7);
 
-    --text-dark: #172338;
-    --text-muted: #8998AC;
+    --text-dark: var(--text-primary, #172338);
+    --text-muted: var(--text-muted, #8998AC);
 
-    --input-bg: #FFFFFF;
-    --input-border: #DCE3EB;
+    --input-bg: var(--surface-bg, #FFFFFF);
+    --input-border: var(--border-subtle, #DCE3EB);
 
-    --highlight: #FFF5D0;
+    --highlight: var(--amber-bg, #FFF5D0);
+}
+
+html:not([data-theme="light"]) .admin-auth-page {
+    background: var(--canvas-bg);
+}
+
+html:not([data-theme="light"]) .admin-brand-panel {
+    background: var(--sidebar-bg);
+}
+
+html:not([data-theme="light"]) .admin-brand-panel::before,
+html:not([data-theme="light"]) .admin-brand-panel::after {
+    border-color: rgba(255, 255, 255, 0.06);
+}
+
+html:not([data-theme="light"]) .admin-form-panel {
+    background: var(--canvas-bg);
+}
+
+html:not([data-theme="light"]) .form-heading h2 {
+    color: var(--text-primary);
+}
+
+html:not([data-theme="light"]) .form-heading p {
+    color: var(--text-secondary);
+}
+
+html:not([data-theme="light"]) .form-group label {
+    color: var(--text-primary);
+}
+
+html:not([data-theme="light"]) .form-group input {
+    background: var(--surface-bg);
+    color: var(--text-primary);
+    border-color: var(--border-subtle);
+}
+
+html:not([data-theme="light"]) .form-group input:focus {
+    background: var(--surface-bg);
+    border-color: var(--coral-accent);
+}
+
+html:not([data-theme="light"]) .form-group input::placeholder {
+    color: var(--text-muted);
+}
+
+html:not([data-theme="light"]) .brand-name span,
+html:not([data-theme="light"]) .welcome-label {
+    color: var(--coral-accent);
+}
+
+html:not([data-theme="light"]) .brand-description {
+    color: var(--text-secondary);
+}
+
+html:not([data-theme="light"]) .stat-label,
+html:not([data-theme="light"]) .brand-footer {
+    color: var(--text-muted);
+}
+
+html:not([data-theme="light"]) .back-link a {
+    color: var(--text-muted);
+}
+
+html:not([data-theme="light"]) .back-link a:hover {
+    color: var(--coral-accent);
+}
+
+html:not([data-theme="light"]) .security-note {
+    color: var(--text-muted);
+}
+
+html:not([data-theme="light"]) .admin-tag {
+    background: var(--amber-bg);
+    color: var(--amber-accent);
 }
 
 
@@ -543,6 +618,18 @@ body {
     border: 1px solid #f5c2be;
 }
 
+html:not([data-theme="light"]) .notice-bar {
+    background-color: var(--green-bg);
+    color: var(--green-accent);
+    border-color: var(--green-accent);
+}
+
+html:not([data-theme="light"]) .error-bar {
+    background-color: var(--red-bg);
+    color: var(--red-accent);
+    border-color: var(--red-accent);
+}
+
 /* ==============================
    LANGUAGE SELECTOR
 ================================ */
@@ -715,6 +802,60 @@ body {
 
 .auth-lang-bar .lang-switcher__option.is-selected .lang-switcher__check {
     opacity: 1;
+}
+
+html:not([data-theme="light"]) .auth-lang-bar .lang-switcher__toggle {
+    background: var(--surface-bg);
+    border-color: var(--border-subtle);
+    color: var(--text-primary);
+}
+
+html:not([data-theme="light"]) .auth-lang-bar .lang-switcher__toggle:hover,
+html:not([data-theme="light"]) .auth-lang-bar .lang-switcher__toggle[aria-expanded="true"] {
+    background: var(--row-border);
+    border-color: var(--border-subtle);
+}
+
+html:not([data-theme="light"]) .auth-lang-bar .lang-switcher__menu {
+    background: var(--surface-bg);
+    border-color: var(--border-subtle);
+}
+
+html:not([data-theme="light"]) .auth-lang-bar .lang-switcher__option {
+    color: var(--text-primary);
+}
+
+html:not([data-theme="light"]) .auth-lang-bar .lang-switcher__option:hover {
+    background: var(--row-border);
+}
+
+html:not([data-theme="light"]) .auth-lang-bar .lang-switcher__option.is-selected {
+    background: var(--sidebar-active);
+    border-color: var(--sidebar-active);
+    color: var(--sidebar-text-active);
+}
+
+html:not([data-theme="light"]) .auth-lang-bar .lang-switcher__badge {
+    background: var(--sidebar-bg);
+    color: var(--sidebar-text);
+}
+
+html:not([data-theme="light"]) .auth-lang-bar .lang-switcher__option.is-selected .lang-switcher__badge {
+    background: var(--coral-accent);
+    color: #ffffff;
+}
+
+html:not([data-theme="light"]) .auth-lang-bar .lang-switcher__native {
+    color: var(--text-primary);
+}
+
+html:not([data-theme="light"]) .auth-lang-bar .lang-switcher__sub {
+    color: var(--text-secondary);
+}
+
+html:not([data-theme="light"]) .auth-lang-bar .lang-switcher__code {
+    background: var(--pill-cream);
+    color: var(--text-primary);
 }
 
 @media (max-width: 650px) {

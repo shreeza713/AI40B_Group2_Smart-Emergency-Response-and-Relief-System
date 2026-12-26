@@ -793,32 +793,76 @@ html[data-font="large"] .admin-auth-page {
 }
 
 /* Appearance switcher shown on the user login page */
+.auth-lang-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* The language toggle shows only its globe icon on the auth bar */
+.auth-lang-bar .lang-switcher__toggle {
+  width: 38px;
+  padding: 0;
+  justify-content: center;
+}
+
+.auth-lang-bar .lang-switcher__code,
+.auth-lang-bar .lang-switcher__label,
+.auth-lang-bar .lang-switcher__chevron {
+  display: none;
+}
+
 .auth-appearance {
-  position: fixed;
-  top: 14px;
-  right: 16px;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
   z-index: 60;
   font-family: Arial, sans-serif;
 }
 
 .auth-appearance > summary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
   cursor: pointer;
   list-style: none;
-  padding: 8px 14px;
-  border-radius: 999px;
-  background: var(--surface-bg, #ffffff);
+  padding: 0;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.92);
   color: var(--text-primary, #142238);
-  border: 1px solid var(--border-subtle, #87909d);
-  font-size: 12px;
-  font-weight: 600;
+  border: 1px solid var(--border-subtle, #d3dbe5);
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.auth-appearance > summary:hover,
+.auth-appearance[open] > summary {
+  background: #ffffff;
+  border-color: #94a3b8;
+}
+
+.auth-appearance > summary:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
 }
 
 .auth-appearance > summary::-webkit-details-marker {
   display: none;
 }
 
+.auth-appearance__icon {
+  width: 18px;
+  height: 18px;
+  color: #344d83;
+}
+
 .auth-appearance__panel {
-  margin-top: 8px;
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 61;
   width: 250px;
   padding: 14px;
   border-radius: 12px;
@@ -867,4 +911,66 @@ html[data-font="large"] .admin-auth-page {
   gap: 8px;
   font-size: 12px;
   color: var(--text-primary, #142238);
+}
+
+/* Report headings and structured report (page CSS loads after this file) */
+html:not([data-theme="light"]) body .report-section-heading h2,
+html:not([data-theme="light"]) body .structured-report-card h2,
+html:not([data-theme="light"]) body .structured-report-card h3,
+html:not([data-theme="light"]) body .report-section-heading h3 {
+  color: var(--text-primary);
+}
+
+html:not([data-theme="light"]) body .report-section-heading p {
+  color: var(--text-muted);
+}
+
+html:not([data-theme="light"]) body .queue-chat {
+  background-color: var(--row-border);
+  border-color: var(--border-subtle);
+}
+
+html:not([data-theme="light"]) body .queue-chat[open] {
+  background-color: var(--surface-bg);
+}
+
+html:not([data-theme="light"]) body .queue-chat > summary {
+  color: var(--text-primary);
+}
+
+html:not([data-theme="light"]) body .structured-report-card {
+  border-top-color: var(--navy-accent);
+}
+
+html:not([data-theme="light"]) body .field-label-text {
+  color: var(--text-primary);
+}
+
+/* Workspace and role pages */
+.workspace-card,
+.role-choice-card {
+  background: var(--surface-bg);
+  border-color: var(--border-subtle);
+  color: var(--text-primary);
+}
+
+.workspace-card__tag {
+  color: var(--blue-accent);
+}
+
+.workspace-card__title {
+  color: var(--text-primary);
+}
+
+.workspace-card__desc,
+.workspace-card__cta {
+  color: var(--text-secondary);
+}
+
+.workspace-card__cta {
+  color: var(--blue-accent);
+}
+
+html:not([data-theme="light"]) body .report-feature-card label {
+  color: var(--text-primary);
 }

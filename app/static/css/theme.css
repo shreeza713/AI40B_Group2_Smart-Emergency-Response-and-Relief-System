@@ -3,6 +3,38 @@
    Modes: light (default), dark, warm, ocean, system
    ========================================================= */
 
+/* ---------------------------------------------------------
+   Primary color — kept fixed across all themes.
+   Each theme picks an accent that sits beside it.
+   --------------------------------------------------------- */
+:root {
+  --primary: #2c6bed;
+  --primary-hover: #1d4ed8;
+  --primary-soft: rgba(44, 107, 237, 0.12);
+}
+
+:root[data-theme="dark"] {
+  --primary: #3b8bff;
+  --primary-hover: #5a9eff;
+  --primary-soft: rgba(59, 139, 255, 0.18);
+}
+
+:root[data-theme="warm"] {
+  --primary: #2a5fc4;
+  --primary-hover: #1d4aa8;
+  --primary-soft: rgba(42, 95, 196, 0.14);
+}
+
+:root[data-theme="ocean"] {
+  --primary: #1e63c8;
+  --primary-hover: #1552a8;
+  --primary-soft: rgba(30, 99, 200, 0.16);
+}
+
+/* ---------------------------------------------------------
+   Shared surface overrides for every theme except the default light theme 
+   --------------------------------------------------------- */
+
 :root[data-theme="dark"] {
   color-scheme: dark;
   --sidebar-bg: #0b131d;

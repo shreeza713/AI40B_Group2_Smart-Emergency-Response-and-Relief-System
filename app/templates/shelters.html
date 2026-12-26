@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+
+{% block title %}{{ app_name }} | Shelter availability{% endblock %}
+{% block header_title %}Shelter availability{% endblock %}
+{% block header_subtitle %}Live occupancy and open beds across relief shelters{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/shelters.css') }}" />
+{% endblock %}
+
+{% block content %}
+<div class="shelter-page" data-availability-url="{{ url_for('shelters.availability') }}">
+  <div class="shelter-top-row">
+    <div class="section-heading" style="margin-bottom: 0;">
+      <h2>Check shelter space before travelling</h2>
+      <p>Occupancy updates automatically. Full shelters show nearby alternatives with free beds.</p>
+    </div>
+    <div class="action-bar">
+      {% if not is_admin %}
+      <a href="{{ url_for('shelters.manage') }}" class="btn btn-outline">Shelter manager</a>
+      {% endif %}
+      <button type="button" class="btn btn-navy" id="shelter-refresh">Refresh now</button>
+    </div>
+  </div>
+
+  <section class="shelter-metrics" aria-label="Shelter availability summary">
+    <div class="shelter-metric">
+      <span class="shelter-metric__label">Shelters</span>
+      <strong class="shelter-metric__value" id="shelter-summary-count">{{ summary.shelter_count }}</strong>
+    </div>
+    <div class="shelter-metric">
+      <span class="shelter-metric__label">Total beds</span>
+      <strong class="shelter-metric__value" id="shelter-summary-capacity">{{ summary.total_capacity }}</strong>
+    </div>
+    <div class="shelter-metric">
+      <span class="shelter-metric__label">People inside</span>
+      <strong class="shelter-metric__value" id="shelter-summary-occupancy">{{ summary.total_occupancy }}</strong>
+    </div>
+    <div class="shelter-metric">
+      <span class="shelter-metric__label">Open beds</span>
+      <strong class="shelter-metric__value" id="shelter-summary-available">{{ summary.available_beds }}</strong>
+    </div>
+  </section>
+
+  <div class="shelter-live-row">
+    <span class="pill pill-green" id="shelter-live-pill">Live</span>
+    <span id="shelter-updated" aria-live="polite">Updates automatically every 5 seconds.</span>
+  </div>
+
+  {% if load_error %}
+    <div class="shelter-empty">
+      <strong>Shelter availability could not be loaded.</strong>
+      <span>Refresh the page or check the MySQL connection.</span>
+    </div>
+  {% elif shelters %}
+    <div class="shelter-grid" id="shelter-grid">
+      {% for shelter in shelters %}
+      <article
+        class="shelter-card{% if shelter.status == 'full' %} is-full{% endif %}"
+        id="shelter-{{ shelter.id }}"
+        data-shelter-id="{{ shelter.id }}"
+      >
+        <div class="shelter-card__head">
+          <div>
+            <h3 class="shelter-card__name">{{ shelter.camp_name }}</h3>
+            <p class="shelter-address">{{ shelter.location or 'Address not set' }}</p>
+          </div>
+          <span class="pill {{ 'pill-red' if shelter.status == 'full' else 'pill-green' }}" data-role="status">
+            {{ 'Full' if shelter.status == 'full' else 'Open' }}
+          </span>
+        </div>
+
+        <dl class="shelter-stats">
+          <div>
+            <dt>Capacity</dt>
+            <dd data-role="capacity">{{ shelter.capacity }}</dd>
+          </div>
+          <div>
+            <dt>Inside</dt>
+            <dd data-role="occupancy">{{ shelter.occupancy }}</dd>
+          </div>
+          <div>
+            <dt>Open beds</dt>
+            <dd data-role="available">{{ shelter.available_beds }}</dd>
+          </div>
+        </dl>
+
+        <div class="shelter-meter" aria-hidden="true">
+          <span data-role="meter" style="width: {{ shelter.occupancy_percent }}%"></span>
+        </div>
+        <p class="shelter-percent" data-role="percent">{{ shelter.occupancy_percent }}% occupied</p>
+
+        <div class="shelter-alternatives" data-role="alternatives"{% if shelter.status != 'full' %} hidden{% endif %}>
+          <strong>Nearby alternatives</strong>
+          <ul data-role="alternatives-list">
+            {% for alt in shelter.alternatives %}
+            <li>
+              <a href="#shelter-{{ alt.id }}">{{ alt.name }}</a>
+              <span>{{ alt.available_beds }} open beds{% if alt.distance_km is not none %} and {{ alt.distance_km }} km away{% endif %}</span>
+            </li>
+            {% else %}
+            <li>No nearby shelter has free beds right now.</li>
+            {% endfor %}
+          </ul>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="shelter-empty">
+      <strong>No active shelters are listed.</strong>
+      <span>Ask an administrator to add shelter capacity details.</span>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/shelter_availability.js') }}"></script>
+{% endblock %}

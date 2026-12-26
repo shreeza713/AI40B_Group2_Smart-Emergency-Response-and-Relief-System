@@ -75,92 +75,94 @@
       <span class="panel-title">Users ({{ users|length }})</span>
       <span class="panel-link">Admin only</span>
     </div>
-    {% if users %}
-      <div class="admin-table-wrap">
-        <table class="admin-table">
-          <thead>
-            <tr>
-              <th>User</th>
-              <th>Contact</th>
-              <th>Role</th>
-              <th>Status</th>
-              <th>Reports</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {% for u in users %}
+    <div class="admin-panel-body">
+      {% if users %}
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead>
               <tr>
-                <td>
-                  <strong>{{ u.full_name or 'Unnamed user' }}</strong>
-                  <div class="admin-table-sub">#{{ u.id }} · Joined {{ u.created_at }}</div>
-                </td>
-                <td>
-                  {{ u.email }}
-                  <div class="admin-table-sub">{{ u.phone or 'No phone' }}</div>
-                </td>
-                <td>
-                  <span class="pill {{ 'pill-red' if u.role == 'admin' else 'pill-cream' }}">{{ u.role|title }}</span>
-                </td>
-                <td>
-                  {% if u.locked_until %}
-                    <span class="pill pill-red">Locked</span>
-                  {% endif %}
-                  {% if u.is_verified %}
-                    <span class="pill pill-green">Verified</span>
-                  {% else %}
-                    <span class="pill pill-amber">Pending</span>
-                  {% endif %}
-                </td>
-                <td>{{ u.report_count }}</td>
-                <td>
-                  <div class="admin-actions">
-                    {% if u.role != 'admin' %}
-                      {% if u.is_verified %}
-                        <form method="post" action="{{ url_for('admin_users.action', user_id=u.id, action='unverify') }}">
+                <th>User</th>
+                <th>Contact</th>
+                <th>Role</th>
+                <th>Status</th>
+                <th>Reports</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for u in users %}
+                <tr>
+                  <td>
+                    <strong>{{ u.full_name or 'Unnamed user' }}</strong>
+                    <div class="admin-table-sub">#{{ u.id }} · Joined {{ u.created_at }}</div>
+                  </td>
+                  <td>
+                    {{ u.email }}
+                    <div class="admin-table-sub">{{ u.phone or 'No phone' }}</div>
+                  </td>
+                  <td>
+                    <span class="pill {{ 'pill-red' if u.role == 'admin' else 'pill-cream' }}">{{ u.role|title }}</span>
+                  </td>
+                  <td>
+                    {% if u.locked_until %}
+                      <span class="pill pill-red">Locked</span>
+                    {% endif %}
+                    {% if u.is_verified %}
+                      <span class="pill pill-green">Verified</span>
+                    {% else %}
+                      <span class="pill pill-amber">Pending</span>
+                    {% endif %}
+                  </td>
+                  <td>{{ u.report_count }}</td>
+                  <td>
+                    <div class="admin-actions">
+                      {% if u.role != 'admin' %}
+                        {% if u.is_verified %}
+                          <form method="post" action="{{ url_for('admin_users.action', user_id=u.id, action='unverify') }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                            <input type="hidden" name="next" value="{{ request.full_path }}" />
+                            <button type="submit" class="btn btn-outline">Set pending</button>
+                          </form>
+                        {% else %}
+                          <form method="post" action="{{ url_for('admin_users.action', user_id=u.id, action='verify') }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                            <input type="hidden" name="next" value="{{ request.full_path }}" />
+                            <button type="submit" class="btn btn-navy">Verify</button>
+                          </form>
+                        {% endif %}
+                        <form method="post" action="{{ url_for('admin_users.action', user_id=u.id, action='unlock') }}">
                           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
                           <input type="hidden" name="next" value="{{ request.full_path }}" />
-                          <button type="submit" class="btn btn-outline">Set pending</button>
+                          <button type="submit" class="btn btn-outline">Unlock</button>
+                        </form>
+                        <form
+                          method="post"
+                          action="{{ url_for('admin_users.action', user_id=u.id, action='delete') }}"
+                          data-admin-confirm="Delete user {{ u.email }}? This cannot be undone."
+                        >
+                          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                          <input type="hidden" name="next" value="{{ request.full_path }}" />
+                          <button type="submit" class="btn btn-danger-outline">Delete</button>
                         </form>
                       {% else %}
-                        <form method="post" action="{{ url_for('admin_users.action', user_id=u.id, action='verify') }}">
-                          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
-                          <input type="hidden" name="next" value="{{ request.full_path }}" />
-                          <button type="submit" class="btn btn-navy">Verify</button>
-                        </form>
+                        <span class="admin-table-sub">Protected account</span>
                       {% endif %}
-                      <form method="post" action="{{ url_for('admin_users.action', user_id=u.id, action='unlock') }}">
-                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
-                        <input type="hidden" name="next" value="{{ request.full_path }}" />
-                        <button type="submit" class="btn btn-outline">Unlock</button>
-                      </form>
-                      <form
-                        method="post"
-                        action="{{ url_for('admin_users.action', user_id=u.id, action='delete') }}"
-                        data-admin-confirm="Delete user {{ u.email }}? This cannot be undone."
-                      >
-                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
-                        <input type="hidden" name="next" value="{{ request.full_path }}" />
-                        <button type="submit" class="btn btn-danger-outline">Delete</button>
-                      </form>
-                    {% else %}
-                      <span class="admin-table-sub">Protected account</span>
-                    {% endif %}
-                  </div>
-                </td>
-              </tr>
-            {% endfor %}
-          </tbody>
-        </table>
-      </div>
-    {% else %}
-      <div class="row-item">
-        <div class="row-text">
-          <span class="row-title">No accounts found</span>
-          <span class="row-sub">Change the search or status filter to see more accounts.</span>
+                    </div>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
         </div>
-      </div>
-    {% endif %}
+      {% else %}
+        <div class="row-item">
+          <div class="row-text">
+            <span class="row-title">No accounts found</span>
+            <span class="row-sub">Change the search or status filter to see more accounts.</span>
+          </div>
+        </div>
+      {% endif %}
+    </div>
   </section>
 {% endblock %}
 

@@ -61,6 +61,16 @@
       </li>
 
       <li class="sidebar__item">
+        <a href="{{ url_for('metrics.index') }}" class="sidebar__link{% if active_nav == 'metrics' %} is-active{% endif %}"{% if active_nav == 'metrics' %} aria-current="page"{% endif %} title="Response Times">
+          <svg class="sidebar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 3v18h18"></path>
+            <polyline points="7 15 11 11 14 14 19 7"></polyline>
+          </svg>
+          <span class="sidebar__label">Response times</span>
+        </a>
+      </li>
+
+      <li class="sidebar__item">
         <a href="{{ url_for('roles.donations') }}" class="sidebar__link{% if active_nav == 'admin_donations' %} is-active{% endif %}"{% if active_nav == 'admin_donations' %} aria-current="page"{% endif %} title="Donations">
           <svg class="sidebar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
@@ -88,6 +98,15 @@
             <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
           </svg>
           <span class="sidebar__label" data-i18n-en="{{ translate('admin.announcements', 'en') }}" data-i18n-ne="{{ translate('admin.announcements', 'ne') }}">{{ t('admin.announcements') }}</span>
+        </a>
+      </li>
+
+      <li class="sidebar__item">
+        <a href="{{ url_for('admin_messages.index') }}" class="sidebar__link{% if active_nav == 'admin_messages' %} is-active{% endif %}"{% if active_nav == 'admin_messages' %} aria-current="page"{% endif %} title="Messages">
+          <svg class="sidebar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+          </svg>
+          <span class="sidebar__label" data-i18n-en="{{ translate('admin.messages', 'en') }}" data-i18n-ne="{{ translate('admin.messages', 'ne') }}">{{ t('admin.messages') }}</span>
         </a>
       </li>
 

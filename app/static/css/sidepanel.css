@@ -39,7 +39,11 @@ body {
   overflow: hidden;
   z-index: 100;
   user-select: none;
-  transition: background-color 0.3s ease, color 0.3s ease;
+  transition: background-color 0.3s ease, color 0.3s ease, width 0.25s ease;
+}
+
+.workspace {
+  transition: margin-left 0.25s ease;
 }
 
 .sidebar__brand {
@@ -92,6 +96,7 @@ body {
   scrollbar-color: rgba(255, 255, 255, 0.26) transparent;
   padding: 2px 2px 18px;
   -webkit-overflow-scrolling: touch;
+  -ms-overflow-style: -ms-autohiding-scrollbar;
 }
 
 .sidebar__nav::-webkit-scrollbar {
@@ -264,6 +269,49 @@ body.admin-sidebar-expanded .sidebar--admin ~ .workspace {
   margin-left: 236px;
 }
 
+/* User side panel: same expand/collapse behavior as the admin panel. */
+.sidebar--user.is-expanded {
+  width: 236px;
+  align-items: stretch;
+  padding: 18px 12px 0;
+}
+
+.sidebar--user.is-expanded .sidebar__brand {
+  flex-direction: row;
+  justify-content: space-between;
+  padding: 0 4px;
+  margin-bottom: 16px;
+}
+
+.sidebar--user.is-expanded .sidebar__toggle svg {
+  transform: rotate(180deg);
+}
+
+.sidebar--user.is-expanded .sidebar__link {
+  flex-direction: row;
+  justify-content: flex-start;
+  gap: 12px;
+  padding: 11px 14px;
+  text-align: left;
+}
+
+.sidebar--user.is-expanded .sidebar__label {
+  font-size: 13px;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+.sidebar--user.is-expanded .sidebar__link:hover {
+  transform: translateX(0);
+}
+
+body.user-sidebar-expanded .sidebar--user ~ .workspace {
+  margin-left: 236px;
+}
+
 @media (max-width: 760px) {
   .sidebar--admin.is-expanded {
     width: 210px;
@@ -290,6 +338,54 @@ body.admin-sidebar-expanded .sidebar--admin ~ .workspace {
 
   .sidebar__brand {
     display: none;
+  }
+
+  /* The sidebar becomes a bottom bar, so the page must not keep its left margin. */
+  .workspace,
+  .sidebar--admin ~ .workspace,
+  .sidebar--user ~ .workspace {
+    margin-left: 0;
+    padding-bottom: 84px;
+  }
+
+  body.admin-sidebar-expanded .sidebar--admin ~ .workspace,
+  body.user-sidebar-expanded .sidebar--user ~ .workspace {
+    margin-left: 0;
+  }
+
+  .sidebar--user,
+  .sidebar--user.is-expanded,
+  .sidebar--admin,
+  .sidebar--admin.is-expanded {
+    width: 100%;
+    align-items: center;
+    padding: 6px 8px;
+  }
+
+  .sidebar--user.is-expanded .sidebar__brand,
+  .sidebar--admin.is-expanded .sidebar__brand {
+    display: none;
+  }
+
+  .sidebar--user.is-expanded .sidebar__link,
+  .sidebar--admin.is-expanded .sidebar__link {
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+    padding: 7px 10px;
+    text-align: center;
+  }
+
+  .sidebar--user.is-expanded .sidebar__label,
+  .sidebar--admin.is-expanded .sidebar__label {
+    font-size: 10px;
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  .sidebar--user.is-expanded .sidebar__link:hover,
+  .sidebar--admin.is-expanded .sidebar__link:hover {
+    transform: none;
   }
 
   .sidebar__nav {
@@ -335,6 +431,7 @@ body.admin-sidebar-expanded .sidebar--admin ~ .workspace {
 
 @media (prefers-reduced-motion: reduce) {
   .sidebar,
+  .workspace,
   .sidebar__logo-box,
   .sidebar__link,
   .sidebar__icon {

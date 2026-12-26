@@ -471,12 +471,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
       const colors = {
         hospital: "#e4572e",
+        clinic: "#7c3aed",
         shelter: "#2e8555",
         police: "#2c6bed",
         fire_station: "#d4941a",
       };
       const labels = {
         hospital: "H",
+        clinic: "C",
         shelter: "S",
         police: "P",
         fire_station: "F",

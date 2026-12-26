@@ -12,43 +12,43 @@
   flex-direction: column;
   gap: 4px;
   padding: 14px;
-  border: 1px solid var(--border-color, #d9e2ec);
+  border: 1px solid var(--border-subtle);
   border-radius: 12px;
-  background: var(--surface-color, #ffffff);
+  background: var(--surface-bg);
   cursor: pointer;
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .role-choice-card:hover,
 .role-choice-card:focus-within {
-  border-color: var(--blue-accent, #0f7c8a);
+  border-color: var(--blue-accent);
   box-shadow: 0 4px 14px rgba(15, 124, 138, 0.12);
 }
 
 .role-choice-card input {
-  accent-color: var(--blue-accent, #0f7c8a);
+  accent-color: var(--blue-accent);
 }
 
 .role-choice-card__title {
   font-weight: 600;
-  color: var(--text-primary, #102a43);
+  color: var(--text-primary);
 }
 
 .role-choice-card__desc {
   font-size: 0.86rem;
-  color: var(--text-secondary, #52606d);
+  color: var(--text-secondary);
   line-height: 1.4;
 }
 
 .role-choice-card__story {
   font-size: 0.75rem;
-  color: var(--text-secondary, #52606d);
+  color: var(--text-secondary);
 }
 
 .profile-roles-block {
   margin-top: 18px;
   padding-top: 16px;
-  border-top: 1px solid var(--border-color, #e4ebf2);
+  border-top: 1px solid var(--border-subtle);
 }
 
 .workspace-hero {
@@ -74,9 +74,9 @@
   flex-direction: column;
   gap: 6px;
   padding: 16px;
-  border: 1px solid var(--border-color, #d9e2ec);
+  border: 1px solid var(--border-subtle);
   border-radius: 14px;
-  background: var(--surface-color, #ffffff);
+  background: var(--surface-bg);
   text-decoration: none;
   color: inherit;
   transition: transform 0.2s ease, box-shadow 0.2s ease;
@@ -92,7 +92,7 @@
   font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: var(--blue-accent, #0f7c8a);
+  color: var(--blue-accent);
 }
 
 .workspace-card__title {
@@ -103,7 +103,7 @@
 
 .workspace-card__desc {
   font-size: 0.88rem;
-  color: var(--text-secondary, #52606d);
+  color: var(--text-secondary);
   margin: 0;
 }
 
@@ -111,7 +111,7 @@
   margin-top: auto;
   font-size: 0.86rem;
   font-weight: 600;
-  color: var(--blue-accent, #0f7c8a);
+  color: var(--blue-accent);
 }
 
 .form-grid {
@@ -136,7 +136,7 @@
   border: 1px solid var(--border-color, #cbd5e1);
   border-radius: 9px;
   font: inherit;
-  background: var(--surface-color, #ffffff);
+  background: var(--surface-bg);
   color: inherit;
 }
 

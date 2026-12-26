@@ -1,4 +1,4 @@
-<aside class="sidebar" aria-label="{{ t('nav.primary_aria') }}">
+<aside class="sidebar sidebar--user" aria-label="{{ t('nav.primary_aria') }}" id="user-sidebar">
   <div class="sidebar__brand">
     <a href="{{ url_for('admin.dashboard') if is_admin else url_for('dashboard.index') }}" class="sidebar__logo-box" aria-label="ResponZa Home">
       <img
@@ -7,6 +7,21 @@
         class="sidebar__logo-img"
       />
     </a>
+    <button
+      type="button"
+      class="sidebar__toggle"
+      id="user-sidebar-toggle"
+      aria-label="{{ t('nav.expand_side_panel') }}"
+      aria-expanded="false"
+      aria-controls="user-sidebar"
+      title="{{ t('nav.expand_side_panel') }}"
+      data-label-expand="{{ t('nav.expand_side_panel') }}"
+      data-label-collapse="{{ t('nav.collapse_side_panel') }}"
+    >
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polyline points="9 6 15 12 9 18"></polyline>
+      </svg>
+    </button>
   </div>
 
   <nav class="sidebar__nav" aria-label="{{ t('nav.sections_aria') }}">
@@ -76,7 +91,7 @@
             <circle cx="12" cy="12" r="3"></circle>
             <path d="M12 1v3M12 20v3M4.22 4.22l2.12 2.12M17.66 17.66l2.12 2.12M1 12h3M20 12h3M4.22 19.78l2.12-2.12M17.66 6.34l2.12-2.12"></path>
           </svg>
-          <span class="sidebar__label">My Features</span>
+          <span class="sidebar__label" data-i18n-en="{{ translate('nav.my_features', 'en') }}" data-i18n-ne="{{ translate('nav.my_features', 'ne') }}">{{ t('nav.my_features') }}</span>
         </a>
       </li>
 
@@ -86,7 +101,7 @@
           <svg class="sidebar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
           </svg>
-          <span class="sidebar__label">Volunteer</span>
+          <span class="sidebar__label" data-i18n-en="{{ translate('nav.volunteer', 'en') }}" data-i18n-ne="{{ translate('nav.volunteer', 'ne') }}">{{ t('nav.volunteer') }}</span>
         </a>
       </li>
       {% endif %}
@@ -98,7 +113,7 @@
             <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
             <polyline points="9 22 9 12 15 12 15 22"></polyline>
           </svg>
-          <span class="sidebar__label">Shelters</span>
+          <span class="sidebar__label" data-i18n-en="{{ translate('nav.shelters', 'en') }}" data-i18n-ne="{{ translate('nav.shelters', 'ne') }}">{{ t('nav.shelters') }}</span>
         </a>
       </li>
       {% endif %}
@@ -109,7 +124,7 @@
           <svg class="sidebar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
           </svg>
-          <span class="sidebar__label">Donations</span>
+          <span class="sidebar__label" data-i18n-en="{{ translate('nav.donations', 'en') }}" data-i18n-ne="{{ translate('nav.donations', 'ne') }}">{{ t('nav.donations') }}</span>
         </a>
       </li>
       {% endif %}
@@ -120,7 +135,7 @@
           <svg class="sidebar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
           </svg>
-          <span class="sidebar__label">Feedback</span>
+          <span class="sidebar__label" data-i18n-en="{{ translate('nav.feedback', 'en') }}" data-i18n-ne="{{ translate('nav.feedback', 'ne') }}">{{ t('nav.feedback') }}</span>
         </a>
       </li>
       {% endif %}
@@ -131,7 +146,7 @@
           <svg class="sidebar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
           </svg>
-          <span class="sidebar__label">Inventory</span>
+          <span class="sidebar__label" data-i18n-en="{{ translate('nav.inventory', 'en') }}" data-i18n-ne="{{ translate('nav.inventory', 'ne') }}">{{ t('nav.inventory') }}</span>
         </a>
       </li>
       {% endif %}
@@ -143,7 +158,7 @@
             <path d="M9 11l3 3L22 4"></path>
             <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
           </svg>
-          <span class="sidebar__label">Assignments</span>
+          <span class="sidebar__label" data-i18n-en="{{ translate('nav.assignments', 'en') }}" data-i18n-ne="{{ translate('nav.assignments', 'ne') }}">{{ t('nav.assignments') }}</span>
         </a>
       </li>
       {% endif %}
@@ -156,7 +171,7 @@
             <line x1="12" y1="9" x2="12" y2="13"></line>
             <line x1="12" y1="17" x2="12.01" y2="17"></line>
           </svg>
-          <span class="sidebar__label">Risk Scores</span>
+          <span class="sidebar__label" data-i18n-en="{{ translate('nav.risk_scores', 'en') }}" data-i18n-ne="{{ translate('nav.risk_scores', 'ne') }}">{{ t('nav.risk_scores') }}</span>
         </a>
       </li>
       {% endif %}
@@ -169,7 +184,7 @@
             <line x1="12" y1="20" x2="12" y2="4"></line>
             <line x1="6" y1="20" x2="6" y2="14"></line>
           </svg>
-          <span class="sidebar__label">Analytics</span>
+          <span class="sidebar__label" data-i18n-en="{{ translate('nav.analytics', 'en') }}" data-i18n-ne="{{ translate('nav.analytics', 'ne') }}">{{ t('nav.analytics') }}</span>
         </a>
       </li>
       {% endif %}
@@ -181,6 +196,17 @@
             <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
           </svg>
           <span class="sidebar__label" data-i18n-en="{{ translate('nav.guides', 'en') }}" data-i18n-ne="{{ translate('nav.guides', 'ne') }}">{{ t('nav.guides') }}</span>
+        </a>
+      </li>
+
+      <li class="sidebar__item">
+        <a href="{{ url_for('shelters.index') }}" class="sidebar__link{% if active_nav == 'shelters' %} is-active{% endif %}"{% if active_nav == 'shelters' %} aria-current="page"{% endif %}>
+          <svg class="sidebar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 10.5L12 3l9 7.5"></path>
+            <path d="M5 9.5V21h14V9.5"></path>
+            <path d="M9 21v-6h6v6"></path>
+          </svg>
+          <span class="sidebar__label">Shelters</span>
         </a>
       </li>
 
@@ -227,7 +253,7 @@
             <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
             <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
           </svg>
-          <span class="sidebar__label">Users</span>
+          <span class="sidebar__label" data-i18n-en="{{ translate('nav.users', 'en') }}" data-i18n-ne="{{ translate('nav.users', 'ne') }}">{{ t('nav.users') }}</span>
         </a>
       </li>
       <li class="sidebar__item">
@@ -237,7 +263,26 @@
             <line x1="12" y1="9" x2="12" y2="13"></line>
             <line x1="12" y1="17" x2="12.01" y2="17"></line>
           </svg>
-          <span class="sidebar__label">Report Control</span>
+          <span class="sidebar__label" data-i18n-en="{{ translate('nav.report_control', 'en') }}" data-i18n-ne="{{ translate('nav.report_control', 'ne') }}">{{ t('nav.report_control') }}</span>
+        </a>
+      </li>
+      <li class="sidebar__item">
+        <a href="{{ url_for('metrics.index') }}" class="sidebar__link{% if active_nav == 'metrics' %} is-active{% endif %}"{% if active_nav == 'metrics' %} aria-current="page"{% endif %}>
+          <svg class="sidebar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 3v18h18"></path>
+            <polyline points="7 15 11 11 14 14 19 7"></polyline>
+          </svg>
+          <span class="sidebar__label">Response times</span>
+        </a>
+      </li>
+      <li class="sidebar__item">
+        <a href="{{ url_for('admin_reports.data_export') }}" class="sidebar__link{% if active_nav == 'admin_data_export' %} is-active{% endif %}"{% if active_nav == 'admin_data_export' %} aria-current="page"{% endif %}>
+          <svg class="sidebar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          <span class="sidebar__label">Data Export</span>
         </a>
       </li>
       <li class="sidebar__item">
@@ -246,7 +291,7 @@
             <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
             <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
           </svg>
-          <span class="sidebar__label">Announcements</span>
+          <span class="sidebar__label" data-i18n-en="{{ translate('nav.announcements', 'en') }}" data-i18n-ne="{{ translate('nav.announcements', 'ne') }}">{{ t('nav.announcements') }}</span>
         </a>
       </li>
 
@@ -258,7 +303,18 @@
             <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
             <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
           </svg>
-          <span class="sidebar__label">Responders</span>
+          <span class="sidebar__label" data-i18n-en="{{ translate('nav.responders', 'en') }}" data-i18n-ne="{{ translate('nav.responders', 'ne') }}">{{ t('nav.responders') }}</span>
+        </a>
+      </li>
+
+      <li class="sidebar__item">
+        <a href="{{ url_for('admin_shelters.index') }}" class="sidebar__link{% if active_nav == 'admin_shelters' %} is-active{% endif %}"{% if active_nav == 'admin_shelters' %} aria-current="page"{% endif %}>
+          <svg class="sidebar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 10.5L12 3l9 7.5"></path>
+            <path d="M5 9.5V21h14V9.5"></path>
+            <path d="M9 21v-6h6v6"></path>
+          </svg>
+          <span class="sidebar__label">Shelter Capacities</span>
         </a>
       </li>
 
@@ -278,7 +334,18 @@
             <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
             <circle cx="12" cy="10" r="3"></circle>
           </svg>
-          <span class="sidebar__label">Victim Map</span>
+          <span class="sidebar__label" data-i18n-en="{{ translate('nav.victim_map', 'en') }}" data-i18n-ne="{{ translate('nav.victim_map', 'ne') }}">{{ t('nav.victim_map') }}</span>
+        </a>
+      </li>
+      {% endif %}
+
+      {% if not is_admin %}
+      <li class="sidebar__item">
+        <a href="{{ url_for('user_messages.index') }}" class="sidebar__link{% if active_nav == 'messages' %} is-active{% endif %}"{% if active_nav == 'messages' %} aria-current="page"{% endif %}>
+          <svg class="sidebar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+          </svg>
+          <span class="sidebar__label" data-i18n-en="{{ translate('nav.messages', 'en') }}" data-i18n-ne="{{ translate('nav.messages', 'ne') }}">{{ t('nav.messages') }}</span>
         </a>
       </li>
       {% endif %}
@@ -297,7 +364,7 @@
         <a href="{{ url_for('accessibility.index') }}"
            class="sidebar__link{% if active_nav == 'accessibility' %} is-active{% endif %}"
            {% if active_nav == 'accessibility' %}aria-current="page"{% endif %}
-           aria-label="Open accessibility settings">
+           aria-label="{{ t('nav.accessibility') }}">
           <svg class="sidebar__icon"
                viewBox="0 0 24 24"
                fill="none"
@@ -311,10 +378,37 @@
             <path d="M12 11v6"></path>
             <path d="M8 13h8"></path>
           </svg>
-          <span class="sidebar__label">Accessibility</span>
+          <span class="sidebar__label" data-i18n-en="{{ translate('nav.accessibility', 'en') }}" data-i18n-ne="{{ translate('nav.accessibility', 'ne') }}">{{ t('nav.accessibility') }}</span>
         </a>
       </li>
 
     </ul>
   </nav>
 </aside>
+
+<script>
+  (function () {
+    var sidebar = document.getElementById("user-sidebar");
+    var toggle = document.getElementById("user-sidebar-toggle");
+    if (!sidebar || !toggle) return;
+
+    var labelExpand = toggle.getAttribute("data-label-expand") || "Expand side panel";
+    var labelCollapse = toggle.getAttribute("data-label-collapse") || "Collapse side panel";
+
+    function setExpanded(expanded) {
+      sidebar.classList.toggle("is-expanded", expanded);
+      document.body.classList.toggle("user-sidebar-expanded", expanded);
+      toggle.setAttribute("aria-expanded", expanded ? "true" : "false");
+      toggle.setAttribute("aria-label", expanded ? labelCollapse : labelExpand);
+      toggle.setAttribute("title", expanded ? labelCollapse : labelExpand);
+      try { localStorage.setItem("responza_user_sidebar", expanded ? "expanded" : "collapsed"); } catch (e) {}
+    }
+
+    var saved = null;
+    try { saved = localStorage.getItem("responza_user_sidebar"); } catch (e) {}
+    setExpanded(saved === "expanded");
+    toggle.addEventListener("click", function () {
+      setExpanded(!sidebar.classList.contains("is-expanded"));
+    });
+  })();
+</script>
