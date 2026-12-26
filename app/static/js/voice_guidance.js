@@ -13,10 +13,15 @@
   function speak() {
     var text = button.getAttribute("data-voice-text") || "";
     if (!text) return;
+    if (window.ResponZaVoice && typeof window.ResponZaVoice.speak === "function") {
+      window.ResponZaVoice.speak(text);
+      return;
+    }
     window.speechSynthesis.cancel();
     var utterance = new SpeechSynthesisUtterance(text);
     utterance.lang = document.documentElement.lang === "ne" ? "ne-NP" : "en-US";
     utterance.rate = 0.95;
+    utterance.pitch = 1.18;
     window.speechSynthesis.speak(utterance);
   }
 

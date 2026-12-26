@@ -13,14 +13,16 @@
 
 {% for title, items, kind in groups %}
 <section class="panel" aria-labelledby="hazard-group-{{ kind }}">
-  <div class="section-heading">
-    <h2 id="hazard-group-{{ kind }}">{{ title }}</h2>
-    <p>{{ items|length }} report{{ '' if items|length == 1 else 's' }}</p>
+  <div class="panel-header">
+    <span class="panel-title" id="hazard-group-{{ kind }}">{{ title }}</span>
+    <span class="pill {{ 'pill-amber' if kind == 'pending' else ('pill-green' if kind == 'verified' else 'pill-cream') }}">
+      {{ items|length }} report{{ '' if items|length == 1 else 's' }}
+    </span>
   </div>
 
   {% if items %}
-  <div class="table-wrap">
-    <table class="data-table">
+  <div class="admin-table-wrap">
+    <table class="admin-table admin-hazards-table">
       <thead>
         <tr>
           <th scope="col">Category</th>
@@ -34,24 +36,32 @@
       <tbody>
         {% for hazard in items %}
         <tr>
-          <td>{{ hazard.category }}</td>
-          <td>{{ hazard.location }}</td>
-          <td>{{ hazard.description }}</td>
+          <td>
+            <strong>{{ hazard.category }}</strong>
+          </td>
+          <td>
+            {{ hazard.location or '—' }}
+          </td>
+          <td>
+            <div class="admin-hazards-desc">{{ hazard.description }}</div>
+          </td>
           <td>{{ hazard.confirm_count }}</td>
           <td>{{ hazard.created_at }}</td>
-          <td class="hazard-actions">
-            {% if hazard.status != 'verified' %}
-            <form method="POST" action="{{ url_for('hazards.admin_action', hazard_id=hazard.id, action='verify') }}">
-              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
-              <button class="btn btn-green" type="submit">Verify</button>
-            </form>
-            {% endif %}
-            {% if hazard.status != 'rejected' %}
-            <form method="POST" action="{{ url_for('hazards.admin_action', hazard_id=hazard.id, action='reject') }}">
-              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
-              <button class="btn btn-outline" type="submit">Reject</button>
-            </form>
-            {% endif %}
+          <td>
+            <div class="admin-actions">
+              {% if hazard.status != 'verified' %}
+              <form method="POST" action="{{ url_for('hazards.admin_action', hazard_id=hazard.id, action='verify') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                <button class="btn btn-navy" type="submit">Verify</button>
+              </form>
+              {% endif %}
+              {% if hazard.status != 'rejected' %}
+              <form method="POST" action="{{ url_for('hazards.admin_action', hazard_id=hazard.id, action='reject') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                <button class="btn btn-danger-outline" type="submit">Reject</button>
+              </form>
+              {% endif %}
+            </div>
           </td>
         </tr>
         {% endfor %}
@@ -59,7 +69,11 @@
     </table>
   </div>
   {% else %}
-  <p class="hazard-empty">Nothing here.</p>
+  <div class="row-item">
+    <div class="row-text">
+      <span class="row-sub">No {{ title|lower }} hazards.</span>
+    </div>
+  </div>
   {% endif %}
 </section>
 {% endfor %}

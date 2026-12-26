@@ -25,7 +25,7 @@ TRANSLATIONS = {
         "dashboard.metric_readiness": "System readiness",
         "dashboard.metric_modules": "Workspace modules",
         "dashboard.metric_telemetry": "Encrypted telemetry",
-        "dashboard.guides_tag": "USER STORY 4.4 · PREPAREDNESS & TRAINING",
+        "dashboard.guides_tag": "PREPAREDNESS & TRAINING",
         "dashboard.guides_title": "Access Preparedness Guides & Training",
         "dashboard.guides_sub": (
             "Browse Earthquake, Flood, Fire, Landslide, Storm, Road Accident, "
@@ -35,13 +35,13 @@ TRANSLATIONS = {
         "dashboard.guides_cta": "Open Guides",
         "dashboard.modules_title": "Integrated Team Modules",
         "dashboard.sign_out": "Sign Out",
-        "dashboard.sos_title": "SOS & Emergency Help (Feature 1.1)",
+        "dashboard.sos_title": "SOS & Emergency Help",
         "dashboard.sos_cta": "Open SOS",
         "dashboard.alerts_title": "Safety Check-in & Emergency Contacts",
         "dashboard.alerts_cta": "Open Alerts",
         "dashboard.admin_title": "Admin Panel & Zone Configuration",
         "dashboard.admin_cta": "Open Admin",
-        "dashboard.security_title": "Security & Data Privacy (Story 1.2)",
+        "dashboard.security_title": "Security & Data Privacy",
         "dashboard.security_cta": "Open Security",
         "dashboard.tracking_title": "Live Emergency Request Tracking",
         "dashboard.tracking_cta": "Track RZ1001",
@@ -157,7 +157,7 @@ TRANSLATIONS = {
         "dashboard.metric_readiness": "प्रणाली तयारी",
         "dashboard.metric_modules": "कार्यक्षेत्र मोड्युलहरू",
         "dashboard.metric_telemetry": "इन्क्रिप्टेड टेलिमेट्री",
-        "dashboard.guides_tag": "प्रयोगकर्ता कथा ४.४ · तयारी र प्रशिक्षण",
+        "dashboard.guides_tag": "तयारी र प्रशिक्षण",
         "dashboard.guides_title": "तयारी मार्गदर्शिका र प्रशिक्षण पहुँच",
         "dashboard.guides_sub": (
             "भूकम्प, बाढी, आगलागी, पहिरो, आँधीबेहरी, सडक दुर्घटना र सामान्य "

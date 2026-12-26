@@ -130,6 +130,7 @@ class AdminHazardListView(MethodView):
 
         return render_template(
             "admin_hazards.html",
+            active_nav="admin_hazards",
             pending_hazards=pending,
             verified_hazards=verified,
             rejected_hazards=rejected,

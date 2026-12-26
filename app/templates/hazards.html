@@ -8,7 +8,7 @@
 {% endblock %}
 
 {% block content %}
-<section class="panel hazard-form-panel" aria-labelledby="hazard-form-title">
+<section class="panel hazard-panel hazard-form-panel" aria-labelledby="hazard-form-title">
   <div class="section-heading">
     <h2 id="hazard-form-title">Report a hazard</h2>
     <p>Your report stays hidden until a moderator verifies it.</p>
@@ -17,39 +17,45 @@
   <form method="POST" action="{{ url_for('hazards.report') }}" class="hazard-form">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
 
-    <label for="hazard-category">Hazard category</label>
-    <select id="hazard-category" name="category" required>
-      {% for category in categories %}
-      <option value="{{ category }}">{{ category }}</option>
-      {% endfor %}
-    </select>
+    <div class="hazard-field">
+      <label for="hazard-category">Hazard category</label>
+      <select id="hazard-category" name="category" required>
+        {% for category in categories %}
+        <option value="{{ category }}">{{ category }}</option>
+        {% endfor %}
+      </select>
+    </div>
 
-    <label for="hazard-location">Location</label>
-    <input
-      type="text"
-      id="hazard-location"
-      name="location"
-      maxlength="255"
-      placeholder="For example: Koteshwor, Kathmandu"
-      required
-    />
+    <div class="hazard-field">
+      <label for="hazard-location">Location</label>
+      <input
+        type="text"
+        id="hazard-location"
+        name="location"
+        maxlength="255"
+        placeholder="For example: Koteshwor, Kathmandu"
+        required
+      />
+    </div>
 
-    <label for="hazard-description">What happened?</label>
-    <textarea
-      id="hazard-description"
-      name="description"
-      rows="3"
-      maxlength="500"
-      placeholder="Short description for other people"
-      required
-    ></textarea>
+    <div class="hazard-field">
+      <label for="hazard-description">What happened?</label>
+      <textarea
+        id="hazard-description"
+        name="description"
+        rows="3"
+        maxlength="500"
+        placeholder="Short description for other people"
+        required
+      ></textarea>
+    </div>
 
     <div class="hazard-form__coords">
-      <div>
+      <div class="hazard-field">
         <label for="hazard-latitude">Latitude (optional)</label>
         <input type="number" step="any" id="hazard-latitude" name="latitude" />
       </div>
-      <div>
+      <div class="hazard-field">
         <label for="hazard-longitude">Longitude (optional)</label>
         <input type="number" step="any" id="hazard-longitude" name="longitude" />
       </div>
@@ -59,7 +65,7 @@
   </form>
 </section>
 
-<section class="panel" aria-labelledby="hazard-verified-title">
+<section class="panel hazard-panel" aria-labelledby="hazard-verified-title">
   <div class="section-heading">
     <h2 id="hazard-verified-title">Verified hazards</h2>
     <p>Confirm a hazard if you see the same problem.</p>
@@ -95,7 +101,7 @@
   {% endif %}
 </section>
 
-<section class="panel" aria-labelledby="hazard-pending-title">
+<section class="panel hazard-panel" aria-labelledby="hazard-pending-title">
   <div class="section-heading">
     <h2 id="hazard-pending-title">Waiting for verification</h2>
     <p>Moderators check these reports before they appear above.</p>

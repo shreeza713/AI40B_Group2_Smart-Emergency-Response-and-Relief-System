@@ -30,7 +30,7 @@
 
     <div class="layout">
 
-        {% block sidebar %}{% include "components/sidebar.html" %}{% endblock %}
+        {% block sidebar %}{% if is_admin %}{% include "components/admin_sidebar.html" %}{% else %}{% include "components/sidebar.html" %}{% endif %}{% endblock %}
 
         <div class="workspace">
 

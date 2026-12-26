@@ -82,6 +82,17 @@
       </li>
 
       <li class="sidebar__item">
+        <a href="{{ url_for('admin_reports.data_export') }}" class="sidebar__link{% if active_nav == 'admin_data_export' %} is-active{% endif %}"{% if active_nav == 'admin_data_export' %} aria-current="page"{% endif %} title="Data Export">
+          <svg class="sidebar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          <span class="sidebar__label">Data Export</span>
+        </a>
+      </li>
+
+      <li class="sidebar__item">
         <a href="{{ url_for('roles.donations') }}" class="sidebar__link{% if active_nav == 'admin_donations' %} is-active{% endif %}"{% if active_nav == 'admin_donations' %} aria-current="page"{% endif %} title="Donations">
           <svg class="sidebar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
@@ -118,6 +129,17 @@
             <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
           </svg>
           <span class="sidebar__label" data-i18n-en="{{ translate('admin.messages', 'en') }}" data-i18n-ne="{{ translate('admin.messages', 'ne') }}">{{ t('admin.messages') }}</span>
+        </a>
+      </li>
+
+      <li class="sidebar__item">
+        <a href="{{ url_for('admin_shelters.index') }}" class="sidebar__link{% if active_nav == 'admin_shelters' %} is-active{% endif %}"{% if active_nav == 'admin_shelters' %} aria-current="page"{% endif %} title="Shelter Capacities">
+          <svg class="sidebar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 10.5L12 3l9 7.5"></path>
+            <path d="M5 9.5V21h14V9.5"></path>
+            <path d="M9 21v-6h6v6"></path>
+          </svg>
+          <span class="sidebar__label">Shelters</span>
         </a>
       </li>
 

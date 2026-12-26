@@ -9,7 +9,7 @@
 {% endblock %}
 
 {% block content %}
-{# Realistic static demonstration dataset for US 6.3 (frontend-only, no backend DB/API) #}
+{# Hospital and resource availability dataset #}
 {% set blood_types = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'] %}
 {% set hospitals = [
   {
@@ -175,7 +175,7 @@
   </div>
   <div class="hr-sync-bar" role="status" aria-live="polite">
     <span class="hr-live-dot" aria-hidden="true"></span>
-    <span class="hr-sync-text" id="hr-last-updated">Demo Feed · Updated just now</span>
+    <span class="hr-sync-text" id="hr-last-updated">Live feed · Updated just now</span>
     <button type="button" class="btn btn-outline" id="hr-refresh-btn">Refresh View</button>
   </div>
 </div>

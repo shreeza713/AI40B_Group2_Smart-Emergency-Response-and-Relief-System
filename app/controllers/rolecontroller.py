@@ -165,9 +165,10 @@ class RoleAnalyticsView(MethodView):
             for row in rows
         )
 
+        role = (session.get("user_role") or "").lower()
         return render_template(
             "role_analytics.html",
-            active_nav="workspace",
+            active_nav="admin_analytics" if role == "admin" else "workspace",
             reports=rows[:50],
             total=len(rows),
             type_counts=sorted(type_counts.items(), key=lambda item: -item[1]),

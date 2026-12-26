@@ -1573,6 +1573,7 @@
    ========================================================= */
 
 .icon-instructions-panel {
+  flex: 0 0 auto;
   overflow: hidden;
   margin-bottom: 18px;
 }

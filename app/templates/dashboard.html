@@ -305,14 +305,14 @@
     <div class="row-item">
       <div class="row-text">
         <span class="row-title" data-i18n-en="{{ translate('dashboard.sos_title', 'en') }}" data-i18n-ne="{{ translate('dashboard.sos_title', 'ne') }}">{{ t('dashboard.sos_title') }}</span>
-        <span class="row-sub">Send SOS by tap, voice, or silent mode · <code>app/routes/report.py</code></span>
+        <span class="row-sub">Send SOS by tap, voice, or silent mode.</span>
       </div>
       <a href="{{ url_for('report.sos') }}" class="btn btn-coral" {% if not has_feature('sos') %}hidden{% endif %} data-i18n-en="{{ translate('dashboard.sos_cta', 'en') }}" data-i18n-ne="{{ translate('dashboard.sos_cta', 'ne') }}">{{ t('dashboard.sos_cta') }}</a>
     </div>
     <div class="row-item">
       <div class="row-text">
         <span class="row-title" data-i18n-en="{{ translate('dashboard.alerts_title', 'en') }}" data-i18n-ne="{{ translate('dashboard.alerts_title', 'ne') }}">{{ t('dashboard.alerts_title') }}</span>
-        <span class="row-sub">Mark yourself safe &amp; notify contacts · <code>app/routes/alerts.py</code></span>
+        <span class="row-sub">Mark yourself safe &amp; notify your trusted contacts.</span>
       </div>
       <a href="{{ url_for('alerts.index') }}" class="btn btn-navy" data-i18n-en="{{ translate('dashboard.alerts_cta', 'en') }}" data-i18n-ne="{{ translate('dashboard.alerts_cta', 'ne') }}">{{ t('dashboard.alerts_cta') }}</a>
     </div>
@@ -320,7 +320,7 @@
     <div class="row-item">
       <div class="row-text">
         <span class="row-title" data-i18n-en="{{ translate('dashboard.admin_title', 'en') }}" data-i18n-ne="{{ translate('dashboard.admin_title', 'ne') }}">{{ t('dashboard.admin_title') }}</span>
-        <span class="row-sub">Responder approvals, zones &amp; live safe users · <code>app/routes/admin.py</code></span>
+        <span class="row-sub">Responder approvals, zones &amp; live safe users.</span>
       </div>
       <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline" data-i18n-en="{{ translate('dashboard.admin_cta', 'en') }}" data-i18n-ne="{{ translate('dashboard.admin_cta', 'ne') }}">{{ t('dashboard.admin_cta') }}</a>
     </div>
@@ -328,21 +328,21 @@
     <div class="row-item">
       <div class="row-text">
         <span class="row-title" data-i18n-en="{{ translate('dashboard.security_title', 'en') }}" data-i18n-ne="{{ translate('dashboard.security_title', 'ne') }}">{{ t('dashboard.security_title') }}</span>
-        <span class="row-sub">Encryption, third-party consent &amp; account deletion · <code>app/routes/security.py</code></span>
+        <span class="row-sub">Encryption, third-party consent &amp; account deletion.</span>
       </div>
       <a href="{{ url_for('security.index') }}" class="btn btn-outline" data-i18n-en="{{ translate('dashboard.security_cta', 'en') }}" data-i18n-ne="{{ translate('dashboard.security_cta', 'ne') }}">{{ t('dashboard.security_cta') }}</a>
     </div>
     <div class="row-item">
       <div class="row-text">
         <span class="row-title" data-i18n-en="{{ translate('dashboard.tracking_title', 'en') }}" data-i18n-ne="{{ translate('dashboard.tracking_title', 'ne') }}">{{ t('dashboard.tracking_title') }}</span>
-        <span class="row-sub">Status, ETA &amp; responder updates for an active request · <code>app/routes/tracking.py</code></span>
+        <span class="row-sub">Status, ETA &amp; responder updates for an active request.</span>
       </div>
       <a href="{{ url_for('tracking.track_emergency', request_id='RZ1001') }}" class="btn btn-outline" {% if not has_feature('tracking') %}hidden{% endif %} data-i18n-en="{{ translate('dashboard.tracking_cta', 'en') }}" data-i18n-ne="{{ translate('dashboard.tracking_cta', 'ne') }}">{{ t('dashboard.tracking_cta') }}</a>
     </div>
     <div class="row-item">
       <div class="row-text">
-        <span class="row-title">Hospital &amp; Resource Availability (US 6.3)</span>
-        <span class="row-sub">Live hospital bed occupancy, ambulance fleet status &amp; blood stock · <code>/hospitals</code></span>
+        <span class="row-title">Hospital &amp; Resource Availability</span>
+        <span class="row-sub">Live hospital bed occupancy, ambulance fleet status &amp; blood stock.</span>
       </div>
       <a href="{{ url_for('hospital_resources') }}" class="btn btn-navy">Open Hospitals</a>
     </div>
