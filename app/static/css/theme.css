@@ -165,7 +165,9 @@ html:not([data-theme="light"]) :where(
   .area-select,
   .admin-guides-table th,
   .guide-card,
-  .offline-panel
+  .offline-panel,
+  .inventory-card,
+  .summary-card
 ) {
   background-color: var(--surface-bg);
   color: var(--text-primary);
