@@ -6,6 +6,8 @@ from app.controllers.rolecontroller import (
     RoleAssignmentActionView,
     RoleAssignmentsView,
     RoleDonationsView,
+    RoleDonationReviewView,
+    RoleDonationSettingsView,
     RoleFeedbackView,
 )
 from app.controllers.risk_scorescontroller import RiskScoresView
@@ -18,6 +20,18 @@ class RoleRoutes(RouteGroup):
 
     routes = (
         ("/donations", RoleDonationsView, "donations", {"methods": ["GET", "POST"]}),
+        (
+            "/donations/<int:donation_id>/review",
+            RoleDonationReviewView,
+            "donation_review",
+            {"methods": ["POST"]},
+        ),
+        (
+            "/donations/settings",
+            RoleDonationSettingsView,
+            "donation_settings",
+            {"methods": ["POST"]},
+        ),
         ("/feedback", RoleFeedbackView, "feedback", {"methods": ["GET", "POST"]}),
         ("/risk-scores", RiskScoresView, "risk_scores"),
         ("/analytics", RoleAnalyticsView, "analytics"),

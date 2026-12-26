@@ -2,20 +2,23 @@
 
 {% block title %}{{ app_name }} — Donations{% endblock %}
 {% block header_title %}{% if is_admin_view %}Donation Records{% else %}Donations{% endif %}{% endblock %}
-{% block header_subtitle %}{% if is_admin_view %}All cash and in-kind donations with donor accounts · {{ region }}{% else %}Cash and in-kind relief donations · {{ region }}{% endif %}{% endblock %}
+{% block header_subtitle %}{% if is_admin_view %}All cash, online, and in-kind donations with donor accounts · {{ region }}{% else %}Cash, online, and in-kind relief donations · Story 7.2 · {{ region }}{% endif %}{% endblock %}
 
 {% block content %}
-<div class="section-heading">
+<div class="donation-page">
+<div class="section-heading donation-intro">
   {% if is_admin_view %}
+    <span class="donation-eyebrow">Admin review center</span>
     <h2>Donation records</h2>
-    <p>Review who made each donation, the donation type, and the receipt details.</p>
+    <p>Review submissions, verify received amounts or materials, and update donors on the outcome.</p>
   {% else %}
+    <span class="donation-eyebrow">Relief starts with people helping people</span>
     <h2>Make a donation</h2>
-    <p>Support relief activities and see how resources are used.</p>
+    <p>Choose cash, online, or in-kind support. Your donation amount or materials will be recorded for review.</p>
   {% endif %}
 </div>
 
-<section class="metrics-row" aria-label="Donation totals">
+<section class="metrics-row donation-metrics" aria-label="Donation totals">
   <div class="metric-card accent-blue">
     <div class="metric-value">{{ summary.donation_count }}</div>
     <div class="metric-label">Total donations</div>
@@ -30,13 +33,132 @@
   </div>
 </section>
 
+{% if receipt and receipt_qr and not is_admin_view %}
+<section class="panel donation-panel donation-receipt" aria-labelledby="donation-receipt-heading">
+  <div class="panel-header">
+    <span class="panel-title" id="donation-receipt-heading">Your donation receipt</span>
+    <span class="pill pill-cream">Keep this reference</span>
+  </div>
+  <div>
+    <p class="donation-receipt__number"><span>Donation number</span> <strong>{{ receipt.receipt_no }}</strong></p>
+    <p class="donation-receipt__amount">
+      {% if receipt.donation_type == "In-kind" %}
+        <span>In-kind donation</span>
+        {% if receipt.status == "accepted" %}
+          <strong>{{ receipt.verified_item_name }} × {{ receipt.verified_quantity }}</strong>
+        {% else %}
+          <strong>{{ receipt.item_name }} × {{ receipt.quantity }}</strong>
+        {% endif %}
+      {% elif receipt.donation_type == "Online" %}
+        <span>Online donation</span>
+        <strong>Rs {{ "%.2f"|format(receipt.verified_amount if receipt.status == "accepted" else receipt.amount or 0) }}</strong>
+      {% else %}
+        <span>Cash donation</span>
+        <strong>Rs {{ "%.2f"|format(receipt.verified_amount if receipt.status == "accepted" else receipt.amount or 0) }}</strong>
+      {% endif %}
+    </p>
+    <p>Status: <span class="pill donation-status donation-status--{{ receipt.status|default('pending')|lower }}">{{ receipt.status|capitalize }}</span></p>
+    <p>Your submission is pending admin verification. The status and verified amount/items will appear in your donation records.</p>
+    <img src="{{ receipt_qr }}" alt="QR code for donation {{ receipt.receipt_no }}" width="180" height="180" />
+    <p class="row-sub">This QR contains your donation reference only. It is not a payment QR.</p>
+    {% if receipt.donation_type == "Online" and demo_payment_qr %}
+      <h3>Simulated online donation QR</h3>
+      <img src="{{ demo_payment_qr }}" alt="Demo-only QR for donation {{ receipt.receipt_no }}; not a payment QR" width="180" height="180" />
+      <p class="row-sub">DEMO ONLY — NOT A PAYMENT QR. It contains your submitted amount, Rs {{ "%.2f"|format(receipt.amount or 0) }}, for display testing only.</p>
+    {% endif %}
+  </div>
+</section>
+{% endif %}
+
+{% if is_admin_view %}
+<section class="panel donation-panel donation-settings" aria-labelledby="donation-payment-settings-heading">
+  <div class="panel-header">
+    <span class="panel-title" id="donation-payment-settings-heading">Verified payment instructions</span>
+    <span class="pill pill-cream">Admin-managed</span>
+  </div>
+  <p class="donation-settings-note">Only enter verified ResponZa cash and online payment details. These instructions are shown to donors, so confirm every value with the responsible payment provider before saving.</p>
+  <form method="POST" action="{{ url_for('roles.donation_settings') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+    <div class="form-grid">
+      <label>Cash drop-off location
+        <input type="text" name="cash_location" maxlength="255" value="{{ payment_settings.cash_location or '' }}" />
+      </label>
+      <label>Cash contact number
+        <input type="tel" name="cash_phone" maxlength="32" value="{{ payment_settings.cash_phone or '' }}" />
+      </label>
+      <label>Online provider or bank
+        <input type="text" name="online_provider" maxlength="100" value="{{ payment_settings.online_provider or '' }}" />
+      </label>
+      <label>Account holder
+        <input type="text" name="online_account_name" maxlength="120" value="{{ payment_settings.online_account_name or '' }}" />
+      </label>
+      <label>Account number
+        <input type="text" name="online_account_number" maxlength="64" value="{{ payment_settings.online_account_number or '' }}" />
+      </label>
+      <label>Official online QR payload
+        <textarea name="online_qr_payload" maxlength="2048" rows="3">{{ payment_settings.online_qr_payload or '' }}</textarea>
+      </label>
+    </div>
+    <p class="row-sub">Paste the exact QR payload supplied by your payment provider. The app encodes that value; it does not invent an account or payment address.</p>
+    <button type="submit" class="btn btn-coral">Save payment instructions</button>
+  </form>
+</section>
+{% endif %}
+
+{% if is_admin_view and donation_alerts %}
+<section class="panel donation-panel donation-alerts" aria-labelledby="donation-alerts-heading">
+  <div class="panel-header">
+    <span class="panel-title" id="donation-alerts-heading">Recent donation notifications</span>
+    <span class="pill pill-cream">{{ donation_alerts|length }} latest</span>
+  </div>
+  <div class="table-container">
+    <table class="assignment-table">
+      <thead>
+        <tr>
+          <th>Donor account</th>
+          <th>Donation received</th>
+          <th>Donation number</th>
+          <th>Date</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for donation in donation_alerts %}
+        <tr>
+          <td>
+            {{ donation.account_name }}
+            <div class="row-sub">{{ donation.account_email or 'No email' }}</div>
+          </td>
+          <td>
+            {% if donation.donation_type == "In-kind" %}
+              {{ donation.item_name }} × {{ donation.quantity }}
+            {% elif donation.donation_type == "Online" %}
+              Online · Rs {{ "%.2f"|format(donation.amount or 0) }}
+            {% else %}
+              Rs {{ "%.2f"|format(donation.amount or 0) }}
+            {% endif %}
+          </td>
+          <td>{{ donation.receipt_no }}</td>
+          <td>{{ donation.created_at }}</td>
+          <td>{{ donation.status|capitalize }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endif %}
+
 {% if not is_admin_view %}
-<section class="panel">
+<section class="panel donation-panel donation-form-panel">
   <div class="panel-header">
     <span class="panel-title">Record a donation</span>
     <span class="pill pill-cream">Digital receipt</span>
   </div>
-  <form method="POST" action="{{ url_for('roles.donations') }}">
+    {% if cash_is_demo or online_is_demo %}
+      <p class="donation-info donation-demo-warning" role="note"><strong>DEMO ONLY — NOT FOR REAL PAYMENTS.</strong> Generated demo details are not real contact or bank information. Do not visit, call, or transfer money using them.</p>
+    {% endif %}
+  <form class="donation-form" method="POST" action="{{ url_for('roles.donations') }}">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
     <div class="form-grid">
       <label>Donor name
@@ -45,30 +167,127 @@
       <label>Donation type
         <select name="donation_type" id="donation-type">
           <option value="Cash">Cash</option>
+          <option value="Online">Online</option>
           <option value="In-kind">In-kind</option>
         </select>
       </label>
-      <label>Amount (cash)
-        <input type="number" name="amount" min="0.01" step="0.01" placeholder="e.g. 5000" />
-      </label>
-      <label>Item type (in-kind)
-        <input type="text" name="item_name" maxlength="160" placeholder="e.g. Blankets" />
-      </label>
-      <label>Quantity (in-kind)
-        <input type="number" name="quantity" min="1" step="1" placeholder="e.g. 20" />
+      <label id="donation-amount-field">Amount (Rs)
+        <input type="number" name="amount" id="donation-amount" min="0.01" step="0.01" placeholder="Amount you want to donate" />
       </label>
       <label>Note
         <input type="text" name="note" maxlength="255" placeholder="Optional message" />
       </label>
     </div>
-    <button type="submit" class="btn btn-coral">Submit donation</button>
+
+    <fieldset class="form-grid donation-inkind" id="donation-inkind-fields" hidden>
+      <legend>In-kind donation only</legend>
+      <label>
+        <span class="sr-only">Material</span>
+        <input type="text" name="item_name" id="donation-item-name" maxlength="160" placeholder="Material" />
+      </label>
+      <label>
+        <span class="sr-only">Quantity</span>
+        <input type="number" name="quantity" id="donation-quantity" min="1" step="1" placeholder="Quantity" />
+      </label>
+    </fieldset>
+
+    <div class="donation-info donation-info--cash" id="cash-info" data-donation-panel="Cash">
+      <h3>{% if cash_is_demo %}Cash donation — demo details{% else %}Pay cash in person{% endif %}</h3>
+      {% if cash_details.location or cash_details.phone %}
+        <dl class="donation-payment-grid">
+          {% if cash_details.location %}
+          <div>
+            <dt>{% if cash_is_demo %}Simulated location{% else %}Location{% endif %}</dt>
+            <dd>{{ cash_details.location }}</dd>
+          </div>
+          {% endif %}
+          {% if cash_details.phone %}
+          <div>
+            <dt>{% if cash_is_demo %}Random demo contact number{% else %}Contact number{% endif %}</dt>
+            <dd>{{ cash_details.phone }}</dd>
+          </div>
+          {% endif %}
+        </dl>
+      {% else %}
+        <p>Cash collection instructions are not configured yet. Submit your intended donation and wait for admin verification before handing over money.</p>
+      {% endif %}
+    </div>
+
+    <div class="donation-info donation-info--online" id="online-info" data-donation-panel="Online" hidden>
+      <h3>{% if online_is_demo %}Online donation — demo details{% else %}Pay online{% endif %}</h3>
+      {% if online_details.provider or online_details.account_name or online_details.account_number or online_details.qr %}
+        <dl class="donation-payment-grid">
+          {% if online_details.provider %}
+          <div>
+            <dt>{% if online_is_demo %}Simulated bank{% else %}Provider{% endif %}</dt>
+            <dd>{{ online_details.provider }}</dd>
+          </div>
+          {% endif %}
+          {% if online_details.account_name %}
+          <div>
+            <dt>{% if online_is_demo %}Simulated account name{% else %}Account holder{% endif %}</dt>
+            <dd>{{ online_details.account_name }}</dd>
+          </div>
+          {% endif %}
+          {% if online_details.account_number %}
+          <div>
+            <dt>{% if online_is_demo %}Random demo account number{% else %}Account number{% endif %}</dt>
+            <dd>{{ online_details.account_number }}</dd>
+          </div>
+          {% endif %}
+        </dl>
+        {% if online_is_demo %}
+          <p>Enter the exact intended donation amount above. After submission, the receipt will show a demo-only QR containing that amount. No payment is processed.</p>
+        {% elif online_details.qr %}
+          <img src="{{ online_details.qr }}" alt="Official online donation payment QR code" width="180" height="180" />
+          <p class="row-sub">Enter the donation amount shown above in your payment app.</p>
+        {% else %}
+          <p>The verified payment QR is not configured. Do not send funds until an official QR is displayed.</p>
+        {% endif %}
+      {% else %}
+        <p>Online payment instructions are not configured yet. You may submit an intended donation, but do not transfer funds until verified instructions are displayed.</p>
+      {% endif %}
+    </div>
+
+    <button type="submit" class="btn btn-coral donation-submit">Submit donation</button>
   </form>
+
+  <script>
+  (function () {
+    var typeSelect = document.getElementById("donation-type");
+    if (!typeSelect) { return; }
+
+    var amountField = document.getElementById("donation-amount-field");
+    var amountInput = document.getElementById("donation-amount");
+    var inKindFields = document.getElementById("donation-inkind-fields");
+    var itemInput = document.getElementById("donation-item-name");
+    var quantityInput = document.getElementById("donation-quantity");
+    var panels = document.querySelectorAll("[data-donation-panel]");
+
+    function updateDonationFields() {
+      var type = typeSelect.value;
+
+      for (var i = 0; i < panels.length; i++) {
+        panels[i].hidden = panels[i].getAttribute("data-donation-panel") !== type;
+      }
+
+      amountField.hidden = type === "In-kind";
+      amountInput.required = type !== "In-kind";
+      inKindFields.hidden = type !== "In-kind";
+      itemInput.required = type === "In-kind";
+      quantityInput.required = type === "In-kind";
+    }
+
+    typeSelect.addEventListener("change", updateDonationFields);
+    updateDonationFields();
+  })();
+  </script>
 </section>
 {% endif %}
 
-<section class="panel">
+<section class="panel donation-panel donation-records">
   <div class="panel-header">
-    <span class="panel-title">{% if is_admin_view %}All donation records{% else %}Public ledger{% endif %}</span>
+    <span class="panel-title">{% if is_admin_view %}All donation records{% else %}Your donation records{% endif %}</span>
     <span class="pill pill-cream">Latest {{ donations|length }}</span>
   </div>
   {% if donations %}
@@ -76,42 +295,106 @@
     <table class="assignment-table donation-table">
       <thead>
         <tr>
+          {% if is_admin_view %}
           <th>Receipt</th>
           <th>Donor</th>
-          {% if is_admin_view %}
           <th>Made by (account)</th>
-          {% endif %}
-          <th>Type</th>
-          <th>Details</th>
-          {% if is_admin_view %}
-          <th>Note</th>
-          {% endif %}
+          <th>Submitted donation</th>
+          <th>Status</th>
+          <th>Admin review</th>
           <th>Date</th>
+          {% else %}
+          <th>Receipt</th>
+          <th>Donation</th>
+          <th>Verified donation</th>
+          <th>Status</th>
+          <th>Admin note</th>
+          <th>Date</th>
+          {% endif %}
         </tr>
       </thead>
       <tbody>
         {% for donation in donations %}
         <tr>
+          {% if is_admin_view %}
           <td>{{ donation.receipt_no }}</td>
           <td>{{ donation.donor_name }}</td>
-          {% if is_admin_view %}
           <td>
             {{ donation.account_name }}
             <div class="row-sub">{{ donation.account_email or 'No email' }}</div>
           </td>
-          {% endif %}
-          <td>{{ donation.donation_type }}</td>
           <td>
-            {% if donation.donation_type == "Cash" %}
-              Rs {{ "%.2f"|format(donation.amount or 0) }}
-            {% else %}
+            {% if donation.donation_type == "In-kind" %}
               {{ donation.item_name }} × {{ donation.quantity }}
+            {% else %}
+              {{ donation.donation_type }} · Rs {{ "%.2f"|format(donation.amount or 0) }}
             {% endif %}
           </td>
-          {% if is_admin_view %}
-          <td>{{ donation.note or '—' }}</td>
-          {% endif %}
+          <td><span class="pill donation-status donation-status--{{ donation.status|default('pending')|lower }}">{{ donation.status|default("pending")|capitalize }}</span></td>
+          <td>
+            {% if donation.status == "pending" %}
+            <form class="donation-review-form" method="POST" action="{{ url_for('roles.donation_review', donation_id=donation.id) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+              {% if donation.donation_type == "In-kind" %}
+              <label>Verified material
+                <input type="text" name="verified_item_name" value="{{ donation.item_name or '' }}" maxlength="160" />
+              </label>
+              <label>Verified quantity
+                <input type="number" name="verified_quantity" value="{{ donation.quantity or '' }}" min="1" step="1" />
+              </label>
+              {% else %}
+              <label>Verified amount (Rs)
+                <input type="number" name="verified_amount" value="{{ donation.amount or '' }}" min="0.01" step="0.01" />
+              </label>
+              {% endif %}
+              <label>Review note / rejection reason
+                <input type="text" name="review_note" maxlength="255" />
+              </label>
+              <div class="donation-review-actions">
+                <button type="submit" class="btn btn-coral" name="decision" value="accepted">Accept verified donation</button>
+                <button type="submit" class="btn btn-outline" name="decision" value="rejected">Reject / not found</button>
+              </div>
+            </form>
+            {% else %}
+              <p>
+                {% if donation.status == "accepted" %}
+                  {% if donation.donation_type == "In-kind" %}
+                    Verified: {{ donation.verified_item_name }} × {{ donation.verified_quantity }}
+                  {% else %}
+                    Verified: Rs {{ "%.2f"|format(donation.verified_amount or 0) }}
+                  {% endif %}
+                {% else %}
+                  {{ donation.review_note or 'Rejected' }}
+                {% endif %}
+              </p>
+              <p class="row-sub">{{ donation.note or '—' }}</p>
+            {% endif %}
+          </td>
           <td>{{ donation.created_at }}</td>
+          {% else %}
+          <td>{{ donation.receipt_no }}</td>
+          <td>
+            {% if donation.donation_type == "In-kind" %}
+              In-kind · {{ donation.item_name }} × {{ donation.quantity }}
+            {% else %}
+              {{ donation.donation_type }} · Rs {{ "%.2f"|format(donation.amount or 0) }}
+            {% endif %}
+          </td>
+          <td>
+            {% if donation.status == "accepted" %}
+              {% if donation.donation_type == "In-kind" %}
+                {{ donation.verified_item_name }} × {{ donation.verified_quantity }}
+              {% else %}
+                Rs {{ "%.2f"|format(donation.verified_amount or 0) }}
+              {% endif %}
+            {% else %}
+              —
+            {% endif %}
+          </td>
+          <td><span class="pill donation-status donation-status--{{ donation.status|default('pending')|lower }}">{{ donation.status|default("pending")|capitalize }}</span></td>
+          <td>{{ donation.review_note or '—' }}</td>
+          <td>{{ donation.created_at }}</td>
+          {% endif %}
         </tr>
         {% endfor %}
       </tbody>
@@ -121,4 +404,5 @@
   <p class="row-sub" style="padding: 14px 18px;">No donations recorded yet.</p>
   {% endif %}
 </section>
+</div>
 {% endblock %}
