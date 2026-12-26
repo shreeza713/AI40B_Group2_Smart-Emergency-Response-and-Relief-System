@@ -291,8 +291,9 @@ def test_donation_feature_is_available_to_users_and_admins():
     can_access = rolemodel.RoleModel.can_access
 
     assert can_access("user", ["donor"], "donations")
-    assert can_access("user", ["public"], "donations")
-    assert "donations" in rolemodel.RoleModel.feature_keys_for("user", ["public"])
+    assert not can_access("user", ["public"], "donations")
+    assert "donations" not in rolemodel.RoleModel.feature_keys_for("user", ["public"])
+    assert "donations" in rolemodel.RoleModel.feature_keys_for("user", ["donor"])
     assert can_access("admin", [], "donations")
 
 
