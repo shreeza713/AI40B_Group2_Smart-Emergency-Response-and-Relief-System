@@ -1,20 +1,44 @@
-/* Admin response-time metrics dashboard logic */
 (function () {
   "use strict";
 
   var form = document.getElementById("filters");
-  var averageEl = document.getElementById("average");
   var statusEl = document.getElementById("status");
   var canvas = document.getElementById("trend");
+  var chartEmpty = document.getElementById("chart-empty");
   var exportButtons = document.querySelectorAll("button[data-format]");
+  var presetButtons = document.querySelectorAll("button[data-preset]");
+  var exportStatus = document.getElementById("export-status");
 
   if (!form) {
     return;
   }
 
-  var summaryUrl = (form.dataset.summaryUrl || "/admin/metrics/api/summary");
-  var exportUrl = (form.dataset.exportUrl || "/admin/metrics/export");
+  var summaryUrl = form.dataset.summaryUrl || "/admin/metrics/api/summary";
+  var exportUrl = form.dataset.exportUrl || "/admin/metrics/export";
   var chart = null;
+  var controller = null;
+  var requestId = 0;
+
+  function byId(id) {
+    return document.getElementById(id);
+  }
+
+  function setText(id, value) {
+    var el = byId(id);
+    if (el) {
+      el.textContent = value === null || value === undefined ? "" : String(value);
+    }
+  }
+
+  function formatDuration(seconds) {
+    if (seconds === null || seconds === undefined || isNaN(Number(seconds))) {
+      return "--:--";
+    }
+    var total = Math.max(0, Math.round(Number(seconds)));
+    var minutes = Math.floor(total / 60);
+    var secs = total % 60;
+    return String(minutes).padStart(2, "0") + ":" + String(secs).padStart(2, "0");
+  }
 
   function filterParams() {
     var params = new URLSearchParams();
@@ -208,10 +232,6 @@
     if (chartEmpty) {
       chartEmpty.hidden = Boolean(labels && labels.length);
     }
-    if (statusEl) statusEl.textContent = text;
-  }
-
-  function renderChart(labels, values) {
     if (!canvas || typeof Chart === "undefined") {
       return;
     }
@@ -223,7 +243,6 @@
       return;
     }
 
-    }
     chart = new Chart(canvas.getContext("2d"), {
       type: "line",
       data: {
@@ -239,10 +258,6 @@
             pointRadius: 4,
             pointHoverRadius: 6,
             borderWidth: 2,
-            label: "Average response time (seconds)",
-            data: values,
-            borderColor: "#1f6feb",
-            backgroundColor: "rgba(31, 111, 235, 0.15)",
             fill: true,
             tension: 0.3,
           },
@@ -356,20 +371,6 @@
 
     setLoading(true);
     setStatus("Loading response time metrics...");
-        scales: {
-          y: {
-            beginAtZero: true,
-            title: { display: true, text: "Seconds" },
-          },
-        },
-      },
-    });
-  }
-
-  function refresh() {
-    var params = filterParams();
-    setStatus("Loading");
-    if (averageEl) averageEl.textContent = "--:--";
 
     fetch(summaryUrl + "?" + params.toString(), {
       headers: { Accept: "application/json" },
@@ -381,10 +382,6 @@
           return response.json().catch(function () { return {}; }).then(function (payload) {
             throw new Error(payload.error || "Request failed (" + response.status + ")");
           });
-    })
-      .then(function (response) {
-        if (!response.ok) {
-          throw new Error("Request failed (" + response.status + ")");
         }
         return response.json();
       })
@@ -458,30 +455,12 @@
 
   form.addEventListener("change", function () {
     updatePresetState();
-        if (averageEl) {
-          averageEl.textContent = data.average_display || "--:--";
-        }
-        var count = typeof data.count === "number" ? data.count : 0;
-        setStatus(
-          count === 0
-            ? "No incidents match these filters"
-            : "Based on " + count + " incident" + (count === 1 ? "" : "s")
-        );
-        renderChart(data.labels || [], data.values || []);
-      })
-      .catch(function () {
-        if (averageEl) averageEl.textContent = "--:--";
-        setStatus("Could not load metrics");
-        renderChart([], []);
-      });
-  }
-
-  form.addEventListener("change", function () {
     refresh();
   });
 
   form.addEventListener("submit", function (event) {
     event.preventDefault();
+    updatePresetState();
     refresh();
   });
 
@@ -512,10 +491,6 @@
       var format = button.getAttribute("data-format") || "csv";
       setExportStatus("Preparing " + format.toUpperCase() + " export...");
       window.location.href = buildExportUrl(format);
-      var format = button.getAttribute("data-format") || "csv";
-      var params = filterParams();
-      params.set("format", format);
-      window.location.href = exportUrl + "?" + params.toString();
     });
   });
 
