@@ -1,7 +1,7 @@
-"""Data models for ResponZa (raw SQL / file storage, plus metrics ORM)."""
+"""Data models for ResponZa using raw PyMySQL queries."""
 
-from app.utils.db import Database
-from app.models.metricsbase import MetricsBaseModel, db
+from app.models.base_model import BaseModel
+from app.models.metricsbase import MetricsBaseModel
 from app.models.analysismodel import ReportAnalyzer
 from app.models.cachedfacility import CachedFacilityModel
 from app.models.emergency_report import EmergencyReport
@@ -17,15 +17,8 @@ from app.models.metricsmodel import (
     Region,
     ResponseTimeMetric,
 )
-# Uncomment only if you have app/models/incident.py
-# from app.models.incident import Incident
-
-# So code that expects "BaseModel" also works
-BaseModel = MetricsBaseModel
 
 __all__ = [
-    "Database",
-    "db",
     "BaseModel",
     "MetricsBaseModel",
     "CachedFacilityModel",
@@ -36,6 +29,7 @@ __all__ = [
     "ReportAnalyzer",
     "ReportFlag",
     "ReportModel",
+    "IncidentType",
     "ResponseTimeMetric",
     "TrackingModel",
     "UserModel",

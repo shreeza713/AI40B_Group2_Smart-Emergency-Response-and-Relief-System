@@ -10,7 +10,6 @@ from flask import Flask, g, jsonify, make_response, redirect, render_template, r
 from flask_wtf.csrf import CSRFProtect
 
 from config import Config
-from app.models import db
 from app.routes import ALL_BLUEPRINTS
 from app.routes.metrics_routes import MetricsRoutes
 from app.utils.auth_guards import login_required
@@ -51,12 +50,6 @@ def create_app(testing: bool = False) -> Flask:
     )
 
     app.config.from_object(Config)
-
-    # Metrics settings (SQLAlchemy)
-    if not app.config.get("SQLALCHEMY_DATABASE_URI"):
-        app.config["SQLALCHEMY_DATABASE_URI"] = os.environ.get(
-            "DATABASE_URL", "sqlite:///metrics.db"
-        )
     app.config.setdefault("ALLOW_ANONYMOUS", False)
 
     app.config["UPLOAD_FOLDER"] = os.path.join(
@@ -75,6 +68,7 @@ def create_app(testing: bool = False) -> Flask:
         from app.models.emergency_report import EmergencyReport
         from app.models.feedbackmodel import FeedbackModel
         from app.models.notificationmodel import NotificationModel
+        from app.models.Responsetimemetric import ResponseTimeMetric
         from app.models.sheltermodel import ShelterModel
         from app.models.role import RoleModel
         from app.models.trustedcontactmodel import TrustedContactModel
@@ -101,14 +95,8 @@ def create_app(testing: bool = False) -> Flask:
             DonationModel.ensure_schema()
             FeedbackModel.ensure_schema()
             UserMessageModel.ensure_schema()
-
-    # Create SQLAlchemy (metrics) tables and default reference data.
-    with app.app_context():
-        db.create_all()
-        if not testing:
-            from app.models.Responsetimemetric import seed_reference_data
-
-            seed_reference_data()
+            ResponseTimeMetric.ensure_schema()
+            ResponseTimeMetric.seed_reference_data()
 
     # Ensure the predefined administrator account exists (idempotent).
     try:
