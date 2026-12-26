@@ -40,3 +40,10 @@ incidents_bp.add_url_rule(
     view_func=ChatController.set_typing,
     methods=["POST"],
 )
+
+
+@incidents_bp.before_request
+def _require_incident_chat_feature():
+    from app.utils.auth_guards import block_without_feature
+
+    return block_without_feature("incident_chat")

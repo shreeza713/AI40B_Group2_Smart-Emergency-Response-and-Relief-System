@@ -4,15 +4,11 @@
 {% block header_title %}Relief Supply Inventory{% endblock %}
 {% block header_subtitle %}Monitor supplies across multiple relief camps.{% endblock %}
 
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/inventory.css') }}" />
+{% endblock %}
+
 {% block content %}
-
-<link rel="stylesheet"
-href="{{ url_for('static', filename='css/inventory.css') }}">
-<link rel="stylesheet"
-href="{{ url_for('static', filename='css/style.css') }}">
-<link rel="stylesheet"
-href="{{ url_for('static', filename='css/admin.css') }}">
-
 <div class="admin-top-row">
   <div class="section-heading" style="margin-bottom: 0;">
     <h2>Relief Supply Inventory</h2>

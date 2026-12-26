@@ -15,11 +15,11 @@
       <p class="dh-head__text" data-i18n-en="{{ translate('dashboard.hero_text', 'en') }}" data-i18n-ne="{{ translate('dashboard.hero_text', 'ne') }}">{{ t('dashboard.hero_text') }}</p>
     </div>
     <div class="dh-head__actions">
-      <a class="dh-btn dh-btn--primary" href="{{ url_for('report.emergency') }}">
+      <a class="dh-btn dh-btn--primary" href="{{ url_for('report.emergency') }}" {% if not has_feature('emergency_report') %}hidden{% endif %}>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
         <span data-i18n-en="{{ translate('dashboard.cta_report', 'en') }}" data-i18n-ne="{{ translate('dashboard.cta_report', 'ne') }}">{{ t('dashboard.cta_report') }}</span>
       </a>
-      <a class="dh-btn dh-btn--danger" href="{{ url_for('report.sos') }}">
+      <a class="dh-btn dh-btn--danger" href="{{ url_for('report.sos') }}" {% if not has_feature('sos') %}hidden{% endif %}>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
         <span data-i18n-en="{{ translate('dashboard.sos_cta', 'en') }}" data-i18n-ne="{{ translate('dashboard.sos_cta', 'ne') }}">{{ t('dashboard.sos_cta') }}</span>
       </a>
@@ -88,7 +88,7 @@
           </div>
         </div>
         <div class="dh-quick-grid">
-          <a class="dh-quick" href="{{ url_for('report.emergency') }}">
+          <a class="dh-quick" href="{{ url_for('report.emergency') }}" {% if not has_feature('emergency_report') %}hidden{% endif %}>
             <span class="dh-quick__icon dh-quick__icon--red" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg></span>
             <span class="dh-quick__body">
               <strong data-i18n-en="{{ translate('dashboard.q_report_title', 'en') }}" data-i18n-ne="{{ translate('dashboard.q_report_title', 'ne') }}">{{ t('dashboard.q_report_title') }}</strong>
@@ -97,7 +97,7 @@
             <svg class="dh-quick__arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
           </a>
 
-          <a class="dh-quick" href="{{ url_for('report.sos') }}">
+          <a class="dh-quick" href="{{ url_for('report.sos') }}" {% if not has_feature('sos') %}hidden{% endif %}>
             <span class="dh-quick__icon dh-quick__icon--red" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg></span>
             <span class="dh-quick__body">
               <strong data-i18n-en="{{ translate('dashboard.q_sos_title', 'en') }}" data-i18n-ne="{{ translate('dashboard.q_sos_title', 'ne') }}">{{ t('dashboard.q_sos_title') }}</strong>
@@ -115,7 +115,7 @@
             <svg class="dh-quick__arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
           </a>
 
-          <a class="dh-quick" href="{{ url_for('incidents.index') }}">
+          <a class="dh-quick" href="{{ url_for('incidents.index') }}" {% if not has_feature('incident_chat') %}hidden{% endif %}>
             <span class="dh-quick__icon dh-quick__icon--blue" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg></span>
             <span class="dh-quick__body">
               <strong data-i18n-en="{{ translate('dashboard.q_incidents_title', 'en') }}" data-i18n-ne="{{ translate('dashboard.q_incidents_title', 'ne') }}">{{ t('dashboard.q_incidents_title') }}</strong>
@@ -142,7 +142,7 @@
             <svg class="dh-quick__arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
           </a>
 
-          <a class="dh-quick" href="{{ url_for('tracking.track_emergency', request_id='RZ1001') }}">
+          <a class="dh-quick" href="{{ url_for('tracking.track_emergency', request_id='RZ1001') }}" {% if not has_feature('tracking') %}hidden{% endif %}>
             <span class="dh-quick__icon dh-quick__icon--blue" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg></span>
             <span class="dh-quick__body">
               <strong data-i18n-en="{{ translate('dashboard.q_track_title', 'en') }}" data-i18n-ne="{{ translate('dashboard.q_track_title', 'ne') }}">{{ t('dashboard.q_track_title') }}</strong>
@@ -165,7 +165,7 @@
       <section class="dh-card" aria-labelledby="dh-reports-title">
         <div class="dh-card__head">
           <h2 class="dh-card__title" id="dh-reports-title" data-i18n-en="{{ translate('dashboard.reports_title', 'en') }}" data-i18n-ne="{{ translate('dashboard.reports_title', 'ne') }}">{{ t('dashboard.reports_title') }}</h2>
-          <a href="{{ url_for('report.emergency') }}" class="dh-card__link" data-i18n-en="{{ translate('dashboard.reports_link', 'en') }}" data-i18n-ne="{{ translate('dashboard.reports_link', 'ne') }}">{{ t('dashboard.reports_link') }}</a>
+          <a href="{{ url_for('report.emergency') }}" class="dh-card__link" {% if not has_feature('emergency_report') %}hidden{% endif %} data-i18n-en="{{ translate('dashboard.reports_link', 'en') }}" data-i18n-ne="{{ translate('dashboard.reports_link', 'ne') }}">{{ t('dashboard.reports_link') }}</a>
         </div>
 
         {% if recent_reports %}
@@ -237,7 +237,6 @@
       <section class="dh-card" aria-label="Role features">
         <div class="dh-card__head">
           <h2 class="dh-card__title">{{ t('dashboard.role_features_title') }}</h2>
-          <a class="dh-card__link" href="{{ url_for('roles.workspace') }}">{{ t('dashboard.role_features_link') }}</a>
         </div>
         <ul class="dh-feature-list">
           {% for feature in user_role_features[:6] %}
@@ -302,22 +301,18 @@
   <section class="panel">
     <div class="panel-header">
       <span class="panel-title" data-i18n-en="{{ translate('dashboard.modules_title', 'en') }}" data-i18n-ne="{{ translate('dashboard.modules_title', 'ne') }}">{{ t('dashboard.modules_title') }}</span>
-      <form method="POST" action="{{ url_for('auth.logout') }}" class="panel-link-form" style="display:inline;">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
-        <button type="submit" class="panel-link" data-i18n-en="{{ translate('dashboard.sign_out', 'en') }}" data-i18n-ne="{{ translate('dashboard.sign_out', 'ne') }}">{{ t('dashboard.sign_out') }}</button>
-      </form>
     </div>
     <div class="row-item">
       <div class="row-text">
         <span class="row-title" data-i18n-en="{{ translate('dashboard.sos_title', 'en') }}" data-i18n-ne="{{ translate('dashboard.sos_title', 'ne') }}">{{ t('dashboard.sos_title') }}</span>
-        <span class="row-sub">Send SOS by tap, voice, or silent mode · <code>app/routes/report.py</code></span>
+        <span class="row-sub">Send SOS by tap, voice, or silent mode.</span>
       </div>
-      <a href="{{ url_for('report.sos') }}" class="btn btn-coral" data-i18n-en="{{ translate('dashboard.sos_cta', 'en') }}" data-i18n-ne="{{ translate('dashboard.sos_cta', 'ne') }}">{{ t('dashboard.sos_cta') }}</a>
+      <a href="{{ url_for('report.sos') }}" class="btn btn-coral" {% if not has_feature('sos') %}hidden{% endif %} data-i18n-en="{{ translate('dashboard.sos_cta', 'en') }}" data-i18n-ne="{{ translate('dashboard.sos_cta', 'ne') }}">{{ t('dashboard.sos_cta') }}</a>
     </div>
     <div class="row-item">
       <div class="row-text">
         <span class="row-title" data-i18n-en="{{ translate('dashboard.alerts_title', 'en') }}" data-i18n-ne="{{ translate('dashboard.alerts_title', 'ne') }}">{{ t('dashboard.alerts_title') }}</span>
-        <span class="row-sub">Mark yourself safe &amp; notify contacts · <code>app/routes/alerts.py</code></span>
+        <span class="row-sub">Mark yourself safe &amp; notify your trusted contacts.</span>
       </div>
       <a href="{{ url_for('alerts.index') }}" class="btn btn-navy" data-i18n-en="{{ translate('dashboard.alerts_cta', 'en') }}" data-i18n-ne="{{ translate('dashboard.alerts_cta', 'ne') }}">{{ t('dashboard.alerts_cta') }}</a>
     </div>
@@ -325,7 +320,7 @@
     <div class="row-item">
       <div class="row-text">
         <span class="row-title" data-i18n-en="{{ translate('dashboard.admin_title', 'en') }}" data-i18n-ne="{{ translate('dashboard.admin_title', 'ne') }}">{{ t('dashboard.admin_title') }}</span>
-        <span class="row-sub">Responder approvals, zones &amp; live safe users · <code>app/routes/admin.py</code></span>
+        <span class="row-sub">Responder approvals, zones &amp; live safe users.</span>
       </div>
       <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline" data-i18n-en="{{ translate('dashboard.admin_cta', 'en') }}" data-i18n-ne="{{ translate('dashboard.admin_cta', 'ne') }}">{{ t('dashboard.admin_cta') }}</a>
     </div>
@@ -333,21 +328,21 @@
     <div class="row-item">
       <div class="row-text">
         <span class="row-title" data-i18n-en="{{ translate('dashboard.security_title', 'en') }}" data-i18n-ne="{{ translate('dashboard.security_title', 'ne') }}">{{ t('dashboard.security_title') }}</span>
-        <span class="row-sub">Encryption, third-party consent &amp; account deletion · <code>app/routes/security.py</code></span>
+        <span class="row-sub">Encryption, third-party consent &amp; account deletion.</span>
       </div>
       <a href="{{ url_for('security.index') }}" class="btn btn-outline" data-i18n-en="{{ translate('dashboard.security_cta', 'en') }}" data-i18n-ne="{{ translate('dashboard.security_cta', 'ne') }}">{{ t('dashboard.security_cta') }}</a>
     </div>
     <div class="row-item">
       <div class="row-text">
         <span class="row-title" data-i18n-en="{{ translate('dashboard.tracking_title', 'en') }}" data-i18n-ne="{{ translate('dashboard.tracking_title', 'ne') }}">{{ t('dashboard.tracking_title') }}</span>
-        <span class="row-sub">Status, ETA &amp; responder updates for an active request · <code>app/routes/tracking.py</code></span>
+        <span class="row-sub">Status, ETA &amp; responder updates for an active request.</span>
       </div>
-      <a href="{{ url_for('tracking.track_emergency', request_id='RZ1001') }}" class="btn btn-outline" data-i18n-en="{{ translate('dashboard.tracking_cta', 'en') }}" data-i18n-ne="{{ translate('dashboard.tracking_cta', 'ne') }}">{{ t('dashboard.tracking_cta') }}</a>
+      <a href="{{ url_for('tracking.track_emergency', request_id='RZ1001') }}" class="btn btn-outline" {% if not has_feature('tracking') %}hidden{% endif %} data-i18n-en="{{ translate('dashboard.tracking_cta', 'en') }}" data-i18n-ne="{{ translate('dashboard.tracking_cta', 'ne') }}">{{ t('dashboard.tracking_cta') }}</a>
     </div>
     <div class="row-item">
       <div class="row-text">
-        <span class="row-title">Hospital &amp; Resource Availability (US 6.3)</span>
-        <span class="row-sub">Live hospital bed occupancy, ambulance fleet status &amp; blood stock · <code>/hospitals</code></span>
+        <span class="row-title">Hospital &amp; Resource Availability</span>
+        <span class="row-sub">Live hospital bed occupancy, ambulance fleet status &amp; blood stock.</span>
       </div>
       <a href="{{ url_for('hospital_resources') }}" class="btn btn-navy">Open Hospitals</a>
     </div>

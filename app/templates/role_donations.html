@@ -2,7 +2,7 @@
 
 {% block title %}{{ app_name }} — Donations{% endblock %}
 {% block header_title %}{% if is_admin_view %}Donation Records{% else %}Donations{% endif %}{% endblock %}
-{% block header_subtitle %}{% if is_admin_view %}All cash and in-kind donations with donor accounts · {{ region }}{% else %}Cash and in-kind relief donations · Story 7.2 · {{ region }}{% endif %}{% endblock %}
+{% block header_subtitle %}{% if is_admin_view %}All cash and in-kind donations with donor accounts · {{ region }}{% else %}Cash and in-kind relief donations · {{ region }}{% endif %}{% endblock %}
 
 {% block content %}
 <div class="section-heading">
@@ -73,7 +73,7 @@
   </div>
   {% if donations %}
   <div class="table-container">
-    <table class="assignment-table">
+    <table class="assignment-table donation-table">
       <thead>
         <tr>
           <th>Receipt</th>

@@ -239,10 +239,12 @@ class AdminLiveMapView(MethodView):
     decorators = [admin_required]
 
     def get(self):
+        context = build_map_page_context()
+        context["active_nav"] = "admin_map"
         return render_template(
             "map.html",
             base_template="admin_base.html",
-            **build_map_page_context(),
+            **context,
         )
 
 

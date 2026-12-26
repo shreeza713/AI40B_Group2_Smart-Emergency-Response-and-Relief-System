@@ -55,14 +55,53 @@
   color: var(--text-primary);
 }
 
-.settings-panel {
-  margin-top: 18px;
+/* The shared .panel rule sets a 380px flex basis. On the settings page that
+   basis becomes a fixed height and leaves a large empty area in each card. */
+.settings-page > .panel,
+.settings-page .settings-panel {
+  flex: 0 0 auto;
+  margin-top: 0;
+}
+
+.voice-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.voice-command {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.voice-command__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.voice-command__input {
+  flex: 1 1 240px;
+  min-height: 42px;
+  padding: 10px 14px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  background: var(--surface-bg);
+  color: var(--text-primary);
+  font: inherit;
+}
+
+.voice-command__input:focus-visible {
+  outline: 2px solid var(--blue-accent);
+  outline-offset: 2px;
 }
 
 .settings-block {
   display: flex;
   flex-direction: column;
   gap: 14px;
+  padding: 13px 18px;
 }
 
 .settings-divider {

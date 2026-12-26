@@ -1,6 +1,6 @@
 from flask import render_template, request, redirect, url_for
-from models.navigationmodel import RouteModel
-from utils.navigation import Pathfinder
+from app.models.navigationmodel import RouteModel
+from app.utils.navigation import Pathfinder
 
 
 class MapController:
