@@ -230,13 +230,16 @@ def stock_movement():
 def search_item():
 
     item = None
+    searched_barcode = ""
+    not_found = False
+
+    conn = get_db_connection()
+    cursor = conn.cursor()
 
     if request.method == "POST":
 
         barcode = request.form.get("barcode", "").strip()
-
-        conn = get_db_connection()
-        cursor = conn.cursor()
+        searched_barcode = barcode
 
         cursor.execute("""
             SELECT i.*, c.camp_name
@@ -247,11 +250,43 @@ def search_item():
 
         item = cursor.fetchone()
 
-        cursor.close()
-        conn.close()
-
         if not item:
+            not_found = True
             flash("Item not found.", "error")
+
+    # Keep the rest of the dashboard populated when searching.
+    cursor.execute("SELECT * FROM relief_camps")
+    camps = cursor.fetchall()
+
+    cursor.execute("SELECT COUNT(*) AS total FROM relief_inventory")
+    total_items = cursor.fetchone()["total"]
+
+    cursor.execute("SELECT COALESCE(SUM(quantity), 0) AS total FROM relief_inventory")
+    total_stock = cursor.fetchone()["total"]
+
+    cursor.execute("SELECT COUNT(*) AS total FROM relief_inventory WHERE quantity <= min_stock")
+    low_stock = cursor.fetchone()["total"]
+
+    cursor.execute("""
+        SELECT i.*, c.camp_name
+        FROM relief_inventory i
+        JOIN relief_camps c ON i.camp_id = c.id
+        ORDER BY i.item_name
+    """)
+    items = cursor.fetchall()
+
+    cursor.execute("""
+        SELECT t.*, i.item_name, c.camp_name
+        FROM inventory_transactions t
+        JOIN relief_inventory i ON t.item_id = i.id
+        JOIN relief_camps c ON i.camp_id = c.id
+        ORDER BY t.created_at DESC
+        LIMIT 20
+    """)
+    history = cursor.fetchall()
+
+    cursor.close()
+    conn.close()
 
     return render_template(
         "inventory.html",
@@ -260,4 +295,12 @@ def search_item():
             "admin_base.html" if session.get("user_role") == "admin" else "base.html"
         ),
         search_item=item,
+        searched_barcode=searched_barcode,
+        not_found=not_found,
+        camps=camps,
+        total_items=total_items,
+        total_stock=total_stock,
+        low_stock=low_stock,
+        items=items,
+        history=history,
     )
