@@ -97,6 +97,8 @@ def create_app(testing: bool = False) -> Flask:
             ResponseTimeMetric.ensure_schema()
             ResponseTimeMetric.seed_reference_data()
             UserMessageModel.ensure_schema()
+            ResponseTimeMetric.ensure_schema()
+            ResponseTimeMetric.seed_reference_data()
 
     # Ensure the predefined administrator account exists (idempotent).
     try:

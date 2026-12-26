@@ -62,6 +62,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const contactEmpty = document.getElementById("trusted-contact-empty");
   const contactStatus = document.getElementById("trusted-contact-status");
   const contactForm = document.getElementById("trusted-contact-form");
+  const contactCount = document.getElementById("trusted-contact-count");
 
   if (contactList && contactEmpty && contactStatus && contactForm) {
     const storageKey = "responza.trustedEmergencyContacts.v1";
@@ -127,6 +128,13 @@ document.addEventListener("DOMContentLoaded", () => {
     const renderContacts = () => {
       contactList.replaceChildren();
       contactEmpty.hidden = contacts.length > 0 || !storageAvailable;
+      if (contactCount) {
+        contactCount.textContent = String(contacts.length);
+        contactCount.setAttribute(
+          "aria-label",
+          `${contacts.length} saved trusted ${contacts.length === 1 ? "contact" : "contacts"}`
+        );
+      }
 
       contacts.forEach((contact) => {
         const card = document.createElement("article");

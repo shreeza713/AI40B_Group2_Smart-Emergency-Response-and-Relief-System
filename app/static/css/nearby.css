@@ -62,11 +62,17 @@
   border-radius: 10px;
   background: var(--nearby-tint, #ffffff);
   box-shadow: 0 2px 8px rgba(17, 29, 43, 0.05);
+  touch-action: pan-y;
 }
 
 .nearby-card--hospital {
   --nearby-accent: var(--coral-accent);
   --nearby-tint: #fff8f5;
+}
+
+.nearby-card--clinic {
+  --nearby-accent: #7c3aed;
+  --nearby-tint: #faf5ff;
 }
 
 .nearby-card--shelter {
@@ -131,6 +137,49 @@
 
 .nearby-card__directions:hover {
   text-decoration: underline;
+}
+
+.nearby-card__choices {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.nearby-card__choices button {
+  padding: 6px 10px;
+  border: 1px solid var(--nearby-accent, var(--slate-avatar));
+  border-radius: 7px;
+  color: var(--nearby-accent, var(--slate-avatar));
+  background: #ffffff;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.nearby-card__choices button:hover,
+.nearby-card__choices button:focus-visible {
+  color: #ffffff;
+  background: var(--nearby-accent, var(--slate-avatar));
+}
+
+.nearby-card__choices button:focus-visible {
+  outline: 2px solid var(--nearby-accent, var(--slate-avatar));
+  outline-offset: 2px;
+}
+
+.nearby-card__option-count,
+.nearby-card__swipe-hint {
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.nearby-card__swipe-hint {
+  display: block;
+  margin-top: 6px;
+  text-align: center;
 }
 
 .nearby-privacy {
