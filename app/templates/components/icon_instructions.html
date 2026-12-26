@@ -67,9 +67,16 @@
           data-i18n-en="{{ item.en.description }}"
           data-i18n-ne="{{ item.ne.description }}"
         >{{ item.description }}</p>
+        {% set action_feature = {
+          'report.sos': 'sos',
+          'guides.index': 'guides',
+          'first_aid.index': 'guides',
+          'map.index': 'map'
+        }.get(item.action_route) %}
         <a
           href="{{ url_for(item.action_route, **item.action_params) }}"
           class="instruction-card__link"
+          {% if action_feature and not has_feature(action_feature) %}hidden{% endif %}
           data-i18n-en="{{ item.en.action_text }} →"
           data-i18n-ne="{{ item.ne.action_text }} →"
         >{{ item.action_text }} &rarr;</a>

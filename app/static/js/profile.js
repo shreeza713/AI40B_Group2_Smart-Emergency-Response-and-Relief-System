@@ -50,3 +50,25 @@ document.addEventListener("DOMContentLoaded", () => {
     setStatus(`Selected: ${file.name}`);
   });
 });
+
+// Delete account confirmation modal
+document.addEventListener("DOMContentLoaded", () => {
+  const openBtn = document.getElementById("open-delete-account");
+  const modal = document.getElementById("delete-account-modal");
+  const cancelBtn = document.getElementById("cancel-delete-account");
+  const backdrop = document.getElementById("delete-account-backdrop");
+  if (!openBtn || !modal) return;
+
+  function openModal() {
+    modal.hidden = false;
+    document.body.style.overflow = "hidden";
+  }
+  function closeModal() {
+    modal.hidden = true;
+    document.body.style.overflow = "";
+  }
+
+  openBtn.addEventListener("click", openModal);
+  if (cancelBtn) cancelBtn.addEventListener("click", closeModal);
+  if (backdrop) backdrop.addEventListener("click", closeModal);
+});

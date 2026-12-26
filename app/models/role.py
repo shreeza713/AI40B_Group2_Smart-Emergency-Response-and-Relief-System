@@ -80,6 +80,9 @@ ROLE_CATALOG = (
 SELECTABLE_ROLE_KEYS = tuple(role["key"] for role in ROLE_CATALOG)
 _ROLE_BY_KEY = {role["key"]: role for role in ROLE_CATALOG}
 
+# Every regular account starts as a victim. Extra roles add more features.
+DEFAULT_ROLE_KEY = "victim"
+
 # Feature catalog.  ``roles`` lists the selectable roles that receive the
 # feature.  Admin accounts always receive every feature.
 FEATURE_CATALOG = (
@@ -89,7 +92,7 @@ FEATURE_CATALOG = (
         "description": "Trigger one-tap, voice or silent SOS with your GPS location.",
         "story": "1.1",
         "endpoint": "report.sos",
-        "roles": SELECTABLE_ROLE_KEYS,
+        "roles": ("victim", "public"),
     },
     {
         "key": "emergency_report",
@@ -97,7 +100,7 @@ FEATURE_CATALOG = (
         "description": "Submit emergency or hazard reports with photos or video.",
         "story": "2.1 / 2.2 / 2.3",
         "endpoint": "report.emergency",
-        "roles": SELECTABLE_ROLE_KEYS,
+        "roles": ("victim", "public", "volunteer"),
     },
     {
         "key": "offline_report",
@@ -105,7 +108,7 @@ FEATURE_CATALOG = (
         "description": "Report emergencies without internet and sync when back online.",
         "story": "2.4",
         "endpoint": "offline_report.index",
-        "roles": SELECTABLE_ROLE_KEYS,
+        "roles": ("victim", "volunteer", "responder"),
     },
     {
         "key": "trusted_contacts",
@@ -113,7 +116,7 @@ FEATURE_CATALOG = (
         "description": "Manage up to five trusted contacts for automatic SOS alerts.",
         "story": "1.3",
         "endpoint": "user.profile",
-        "roles": SELECTABLE_ROLE_KEYS,
+        "roles": ("victim", "public"),
     },
     {
         "key": "alerts",
@@ -153,7 +156,7 @@ FEATURE_CATALOG = (
         "description": "Use downloaded maps and cached facility data during outages.",
         "story": "3.4",
         "endpoint": "cached_facilities.page",
-        "roles": SELECTABLE_ROLE_KEYS,
+        "roles": ("victim", "volunteer", "responder"),
     },
     {
         "key": "security",
@@ -192,7 +195,7 @@ FEATURE_CATALOG = (
         "label": "Shelter availability",
         "description": "Check relief camp capacity and occupancy in real time.",
         "story": "6.2",
-        "endpoint": "roles.shelters",
+        "endpoint": "shelters.index",
         "roles": (
             "public",
             "victim",
@@ -217,6 +220,21 @@ FEATURE_CATALOG = (
         "story": "10.1",
         "endpoint": "roles.feedback",
         "roles": ("public", "victim"),
+    },
+    {
+        "key": "hospital_resources",
+        "label": "Hospital and ambulance availability",
+        "description": "View hospital beds, ambulances and blood stock before transport.",
+        "story": "6.3",
+        "endpoint": "hospital_resources",
+        "roles": (
+            "victim",
+            "public",
+            "responder",
+            "dispatcher",
+            "hospital_admin",
+            "camp_coordinator",
+        ),
     },
     {
         "key": "inventory",
@@ -273,6 +291,8 @@ _FEATURE_BY_KEY = {feature["key"]: feature for feature in FEATURE_CATALOG}
 
 class RoleModel:
     """Store selected roles per user and resolve the features they unlock."""
+
+    DEFAULT_ROLE_KEY = DEFAULT_ROLE_KEY
 
     @staticmethod
     def ensure_schema():
@@ -351,7 +371,7 @@ class RoleModel:
         if (account_role or "").lower() == "admin":
             return list(SELECTABLE_ROLE_KEYS)
         if not user_id:
-            return ["public"]
+            return [DEFAULT_ROLE_KEY]
 
         try:
             connection = get_db_connection()
@@ -365,21 +385,21 @@ class RoleModel:
             finally:
                 connection.close()
         except Exception:
-            # During testing or before migration, fall back to public access.
-            return ["public"]
+            # During testing or before migration, fall back to the default role.
+            return [DEFAULT_ROLE_KEY]
 
         keys = RoleModel.normalize_roles(
             [row.get("role_name") for row in rows if isinstance(row, dict)]
         )
-        # Accounts with no saved roles keep the default public features.
-        return keys or ["public"]
+        # Accounts with no saved roles keep the default victim features.
+        return keys or [DEFAULT_ROLE_KEY]
 
     @staticmethod
     def set_user_roles(user_id: int, roles) -> list:
         """Replace a regular user's selected roles. Returns saved keys."""
         clean_roles = RoleModel.normalize_roles(roles)
         if not clean_roles:
-            clean_roles = ["public"]
+            clean_roles = [DEFAULT_ROLE_KEY]
 
         connection = get_db_connection()
         try:
@@ -425,7 +445,7 @@ class RoleModel:
         """Return feature dicts for the selected roles. Admin gets all."""
         if (account_role or "").lower() == "admin":
             return [dict(feature) for feature in FEATURE_CATALOG]
-        keys = set(RoleModel.normalize_roles(role_keys)) or {"public"}
+        keys = set(RoleModel.normalize_roles(role_keys)) or {DEFAULT_ROLE_KEY}
         return [
             dict(feature)
             for feature in FEATURE_CATALOG
@@ -446,5 +466,5 @@ class RoleModel:
         feature = _FEATURE_BY_KEY.get(feature_key)
         if not feature:
             return False
-        keys = set(RoleModel.normalize_roles(role_keys)) or {"public"}
+        keys = set(RoleModel.normalize_roles(role_keys)) or {DEFAULT_ROLE_KEY}
         return bool(keys.intersection(feature["roles"]))

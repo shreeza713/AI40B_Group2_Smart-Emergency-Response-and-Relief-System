@@ -20,6 +20,35 @@
     <p>{{ t('map.heading_sub') }}</p>
   </div>
 
+  <section class="panel nearby-panel" aria-labelledby="nearby-heading">
+    <div class="panel-header">
+      <div>
+        <h2 class="panel-title" id="nearby-heading" data-i18n-en="{{ translate('pages.nearby_heading', 'en') }}" data-i18n-ne="{{ translate('pages.nearby_heading', 'ne') }}">{{ t('pages.nearby_heading') }}</h2>
+        <p class="nearby-intro">{{ t('map.nearby_intro') }}</p>
+      </div>
+      <a class="btn btn-outline" href="{{ url_for('cached_facilities.page') }}">{{ t('map.offline_maps_btn') }}</a>
+    </div>
+    <div class="nearby-controls">
+      <button
+        class="btn btn-coral"
+        id="nearby-search"
+        type="button"
+        data-nearby-url="{{ url_for('map.nearby') }}"
+        data-csrf-token="{{ csrf_token() }}"
+      >
+        {{ t('map.use_my_location') }}
+      </button>
+      <p class="nearby-status" id="nearby-status" role="status" aria-live="polite">
+        {{ t('map.nearby_status') }}
+      </p>
+    </div>
+    <div class="nearby-results" id="nearby-results" aria-live="polite" hidden></div>
+    <p class="nearby-privacy">
+      {{ t('map.nearby_privacy') }}
+      <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a>.
+    </p>
+  </section>
+
   <section
     class="panel live-map-section map-page-panel"
     id="map-page-root"
@@ -261,6 +290,10 @@
                 {{ t('map.route_avoids', count=blocked_segments|length) }}
               {% endif %}
             </div>
+            <button type="button" class="btn btn-outline" id="route-voice" hidden
+                    data-voice-text="{{ t('map.route_eta', minutes=navigation.route.eta_minutes, km=navigation.route.total_distance_km) }}">
+              Read route aloud
+            </button>
           </div>
           {% else %}
           <div class="map-route-eta map-route-eta--warning">
@@ -352,35 +385,6 @@
     </div>
   </section>
 
-  <section class="panel nearby-panel" aria-labelledby="nearby-heading">
-    <div class="panel-header">
-      <div>
-        <h2 class="panel-title" id="nearby-heading" data-i18n-en="{{ translate('pages.nearby_heading', 'en') }}" data-i18n-ne="{{ translate('pages.nearby_heading', 'ne') }}">{{ t('pages.nearby_heading') }}</h2>
-        <p class="nearby-intro">{{ t('map.nearby_intro') }}</p>
-      </div>
-      <a class="btn btn-outline" href="{{ url_for('cached_facilities.page') }}">{{ t('map.offline_maps_btn') }}</a>
-    </div>
-    <div class="nearby-controls">
-      <button
-        class="btn btn-coral"
-        id="nearby-search"
-        type="button"
-        data-nearby-url="{{ url_for('map.nearby') }}"
-        data-csrf-token="{{ csrf_token() }}"
-      >
-        {{ t('map.use_my_location') }}
-      </button>
-      <p class="nearby-status" id="nearby-status" role="status" aria-live="polite">
-        {{ t('map.nearby_status') }}
-      </p>
-    </div>
-    <div class="nearby-results" id="nearby-results" aria-live="polite" hidden></div>
-    <p class="nearby-privacy">
-      {{ t('map.nearby_privacy') }}
-      <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a>.
-    </p>
-  </section>
-
   <div class="section-heading">
     <h2>{{ t('map.active_incidents') }}</h2>
     <p>{{ t('incidents.subtitle', region=region) }}</p>
@@ -443,6 +447,7 @@
     crossorigin=""
   ></script>
   <script id="map-page-data" type="application/json">{{ page_data|tojson }}</script>
-  <script src="{{ url_for('static', filename='js/map_page.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/map_page.js', v='2') }}"></script>
   <script src="{{ url_for('static', filename='js/nearby.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/voice_guidance.js') }}"></script>
 {% endblock %}
