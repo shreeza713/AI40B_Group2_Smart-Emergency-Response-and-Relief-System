@@ -1,15 +1,26 @@
-"""Region model used by the response-time metrics feature."""
+"""Region lookup model for response-time metrics."""
 
-from .metricsbase import BaseModel, db
+from app.models.metricsbase import MetricsBaseModel
+from app.utils.db import Database
 
 
-class Region(BaseModel):
-    __tablename__ = "regions"
+class Region(MetricsBaseModel):
+    table_name = "regions"
 
-    name = db.Column(db.String(120), unique=True, nullable=False)
+    @classmethod
+    def create(cls, name):
+        cleaned = (name or "").strip()
+        if not cleaned:
+            raise ValueError("Region name is required.")
 
-    metrics = db.relationship(
-        "ResponseTimeMetric",
-        back_populates="region",
-        cascade="all, delete-orphan",
-    )
+        existing = Database.fetch_one(
+            "SELECT id FROM regions WHERE name = %s",
+            (cleaned,),
+        )
+        if existing:
+            return existing["id"]
+
+        return Database.insert(
+            "INSERT INTO regions (name) VALUES (%s)",
+            (cleaned,),
+        )

@@ -127,7 +127,7 @@ class AdminReportDeleteView(MethodView):
 
 
 class AdminReportSeverityView(MethodView):
-    """Override or reset the severity of one emergency report."""
+    """Override the dispatcher-assigned severity for one report."""
 
     decorators = [admin_required]
 
@@ -158,7 +158,7 @@ class AdminReportSeverityView(MethodView):
 
 
 class AdminReportEditView(MethodView):
-    """Edit the type and description of one emergency report."""
+    """Edit a report and run the analysis checks again."""
 
     decorators = [admin_required]
 

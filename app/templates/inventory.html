@@ -1,252 +1,404 @@
-
 {% extends base_template | default("base.html") %}
 
 {% block title %}Relief Inventory | ResponZa{% endblock %}
+{% block header_title %}Relief Supply Inventory{% endblock %}
+{% block header_subtitle %}Monitor supplies across multiple relief camps.{% endblock %}
 
 {% block content %}
 
 <link rel="stylesheet"
 href="{{ url_for('static', filename='css/inventory.css') }}">
+<link rel="stylesheet"
+href="{{ url_for('static', filename='css/style.css') }}">
+<link rel="stylesheet"
+href="{{ url_for('static', filename='css/admin.css') }}">
 
-<div class="inventory-container">
-
-    <h1>Relief Supply Inventory</h1>
+<div class="admin-top-row">
+  <div class="section-heading" style="margin-bottom: 0;">
+    <h2>Relief Supply Inventory</h2>
     <p>Monitor supplies across multiple relief camps.</p>
-
-    <!-- SUMMARY -->
-    <div class="summary-grid">
-
-        <div class="summary-card">
-            <h3>Total Items</h3>
-            <h2>{{ total_items }}</h2>
-        </div>
-
-        <div class="summary-card">
-            <h3>Total Stock</h3>
-            <h2>{{ total_stock }}</h2>
-        </div>
-
-        <div class="summary-card">
-            <h3>Low Stock Items</h3>
-            <h2>{{ low_stock }}</h2>
-        </div>
-
-        <div class="summary-card">
-            <h3>Relief Camps</h3>
-            <h2>{{ camps|length }}</h2>
-        </div>
-
-    </div>
-
-    <!-- FLASH MESSAGES -->
-    {% with messages = get_flashed_messages(with_categories=true) %}
-        {% for category, message in messages %}
-            <div class="message {{ category }}">
-                {{ message }}
-            </div>
-        {% endfor %}
-    {% endwith %}
-
-    <!-- LOW STOCK ALERTS -->
-    <div class="inventory-card">
-
-        <h2>Low Stock Alerts</h2>
-
-        {% set alerts = items|selectattr('quantity', 'le', 0)|list %}
-
-        {% for item in items %}
-            {% if item.quantity <= item.min_stock %}
-
-                <div class="alert-item">
-                    Warning: {{ item.item_name }}
-                    at {{ item.camp_name }} has only
-                    {{ item.quantity }} remaining.
-                </div>
-
-            {% endif %}
-        {% else %}
-            <p>No inventory available.</p>
-        {% endfor %}
-
-    </div>
-
-    <!-- INVENTORY TABLE -->
-    <div class="inventory-card">
-
-        <h2>Current Inventory</h2>
-
-        <table>
-            <thead>
-                <tr>
-                    <th>Item</th>
-                    <th>Category</th>
-                    <th>Camp</th>
-                    <th>Quantity</th>
-                    <th>Minimum Stock</th>
-                    <th>Status</th>
-                </tr>
-            </thead>
-
-            <tbody>
-                {% for item in items %}
-                <tr>
-                    <td>{{ item.item_name }}</td>
-                    <td>{{ item.category }}</td>
-                    <td>{{ item.camp_name }}</td>
-                    <td>{{ item.quantity }} {{ item.unit }}</td>
-                    <td>{{ item.min_stock }}</td>
-
-                    <td>
-                        {% if item.quantity == 0 %}
-                            <span class="empty">Out of Stock</span>
-                        {% elif item.quantity <= item.min_stock %}
-                            <span class="low">Low Stock</span>
-                        {% else %}
-                            <span class="good">Available</span>
-                        {% endif %}
-                    </td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-
-    </div>
-
-    <!-- ADD ITEM -->
-    <div class="inventory-card">
-
-        <h2>Add Relief Supply</h2>
-
-        <form method="POST"
-              action="{{ url_for('inventory.add_item') }}">
-
-            <input name="item_name"
-                   placeholder="Item Name" required>
-
-            <input name="category"
-                   placeholder="Category" required>
-
-            <select name="camp_id" required>
-                <option value="">Select Camp</option>
-
-                {% for camp in camps %}
-                    <option value="{{ camp.id }}">
-                        {{ camp.camp_name }}
-                    </option>
-                {% endfor %}
-            </select>
-
-            <input name="quantity"
-                   type="number" min="0"
-                   placeholder="Initial Quantity" required>
-
-            <input name="min_stock"
-                   type="number" min="0"
-                   placeholder="Minimum Stock" required>
-
-            <input name="unit"
-                   placeholder="Unit (packets, boxes)">
-
-            <input name="barcode"
-                   placeholder="QR / Barcode Number">
-
-            <button type="submit">Add Item</button>
-
-        </form>
-
-    </div>
-
-    <!-- CHECK IN / CHECK OUT -->
-    <div class="inventory-card">
-
-        <h2>Stock Check-in / Check-out</h2>
-
-        <form method="POST"
-              action="{{ url_for('inventory.stock_movement') }}">
-
-            <select name="item_id" required>
-                <option value="">Select Item</option>
-
-                {% for item in items %}
-                    <option value="{{ item.id }}">
-                        {{ item.item_name }} - {{ item.camp_name }}
-                    </option>
-                {% endfor %}
-            </select>
-
-            <input name="quantity"
-                   type="number" min="1"
-                   placeholder="Quantity" required>
-
-            <select name="movement_type">
-                <option value="IN">Check-in</option>
-                <option value="OUT">Check-out</option>
-            </select>
-
-            <input name="notes"
-                   placeholder="Notes">
-
-            <button type="submit">Update Stock</button>
-
-        </form>
-
-    </div>
-
-    <!-- BARCODE SEARCH -->
-    <div class="inventory-card">
-
-        <h2>QR / Barcode Search</h2>
-
-        <form method="POST"
-              action="{{ url_for('inventory.search_item') }}">
-
-            <input name="barcode"
-                   placeholder="Enter barcode" required>
-
-            <button type="submit">Search Item</button>
-
-        </form>
-
-        {% if search_item %}
-            <h3>Search Result</h3>
-            <p>Item: {{ search_item.item_name }}</p>
-            <p>Camp: {{ search_item.camp_name }}</p>
-            <p>Available: {{ search_item.quantity }}</p>
-        {% endif %}
-
-    </div>
-
-    <!-- STOCK HISTORY -->
-    <div class="inventory-card">
-
-        <h2>Stock History</h2>
-
-        <table>
-            <thead>
-                <tr>
-                    <th>Item</th>
-                    <th>Camp</th>
-                    <th>Movement</th>
-                    <th>Quantity</th>
-                    <th>Date</th>
-                </tr>
-            </thead>
-
-            <tbody>
-                {% for record in history %}
-                <tr>
-                    <td>{{ record.item_name }}</td>
-                    <td>{{ record.camp_name }}</td>
-                    <td>{{ record.movement_type }}</td>
-                    <td>{{ record.quantity }}</td>
-                    <td>{{ record.created_at }}</td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-
-    </div>
-
+  </div>
+  <div class="action-bar">
+    <a href="{{ url_for('admin.dashboard') if session.get('user_role') == 'admin' else url_for('dashboard.index') }}" class="btn btn-outline">Back to dashboard</a>
+  </div>
 </div>
+
+<!-- SUMMARY -->
+<section class="metrics-row" aria-label="Inventory summary">
+  <div class="metric-card accent-blue">
+    <div class="metric-value">{{ total_items }}</div>
+    <div class="metric-label">Total Items</div>
+  </div>
+
+  <div class="metric-card accent-green">
+    <div class="metric-value">{{ total_stock }}</div>
+    <div class="metric-label">Total Stock</div>
+  </div>
+
+  <div class="metric-card accent-amber">
+    <div class="metric-value">{{ low_stock }}</div>
+    <div class="metric-label">Low Stock Items</div>
+  </div>
+
+  <div class="metric-card accent-blue">
+    <div class="metric-value">{{ camps|length }}</div>
+    <div class="metric-label">Relief Camps</div>
+  </div>
+</section>
+
+<!-- FLASH MESSAGES -->
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% for category, message in messages %}
+    <div class="message {{ category }}">
+      {{ message }}
+    </div>
+  {% endfor %}
+{% endwith %}
+
+<!-- LOW STOCK ALERTS -->
+<section class="panel">
+  <div class="panel-header">
+    <span class="panel-title">Low Stock Alerts</span>
+    <span class="pill pill-amber">{{ low_stock }} low</span>
+  </div>
+  {% set has_alert = false %}
+  {% for item in items %}
+    {% if item.quantity <= item.min_stock %}
+      {% set has_alert = true %}
+      <div class="row-item">
+        <div class="row-text">
+          <span class="row-title">{{ item.item_name }} at {{ item.camp_name }}</span>
+          <span class="row-sub">Only {{ item.quantity }} {{ item.unit }} remaining (min {{ item.min_stock }}).</span>
+        </div>
+        <span class="pill pill-amber">Low Stock</span>
+      </div>
+    {% endif %}
+  {% endfor %}
+  {% if not has_alert %}
+    <div class="row-item">
+      <div class="row-text"><span class="row-sub">No low stock items.</span></div>
+    </div>
+  {% endif %}
+</section>
+
+<!-- INVENTORY TABLE -->
+<section class="panel">
+  <div class="panel-header">
+    <span class="panel-title">Current Inventory ({{ items|length }})</span>
+    <span class="pill pill-cream">All camps</span>
+  </div>
+  <div class="admin-table-wrap">
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th>Item</th>
+          <th>Category</th>
+          <th>Camp</th>
+          <th>Quantity</th>
+          <th>Minimum Stock</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in items %}
+        <tr>
+          <td><strong>{{ item.item_name }}</strong></td>
+          <td>{{ item.category }}</td>
+          <td>{{ item.camp_name }}</td>
+          <td>{{ item.quantity }} {{ item.unit }}</td>
+          <td>{{ item.min_stock }}</td>
+          <td>
+            {% if item.quantity == 0 %}
+              <span class="pill pill-red">Out of Stock</span>
+            {% elif item.quantity <= item.min_stock %}
+              <span class="pill pill-amber">Low Stock</span>
+            {% else %}
+              <span class="pill pill-green">Available</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="6" class="row-sub">No inventory available.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ADD ITEM -->
+<section class="panel">
+  <div class="panel-header">
+    <span class="panel-title">Add Relief Supply</span>
+  </div>
+  <form method="POST"
+        action="{{ url_for('inventory.add_item') }}"
+        class="admin-edit-form">
+    <div class="form-row">
+      <div class="field">
+        <label for="inv-item-name">Item Name</label>
+        <input id="inv-item-name" name="item_name" placeholder="Item Name" required>
+      </div>
+      <div class="field">
+        <label for="inv-category">Category</label>
+        <input id="inv-category" name="category" placeholder="Category" required>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="field">
+        <label for="inv-camp">Camp</label>
+        <select id="inv-camp" name="camp_id" required>
+          <option value="">Select Camp</option>
+          {% for camp in camps %}
+            <option value="{{ camp.id }}">{{ camp.camp_name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="inv-quantity">Initial Quantity</label>
+        <input id="inv-quantity" name="quantity" type="number" min="0" placeholder="Initial Quantity" required>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="field">
+        <label for="inv-min-stock">Minimum Stock</label>
+        <input id="inv-min-stock" name="min_stock" type="number" min="0" placeholder="Minimum Stock" required>
+      </div>
+      <div class="field">
+        <label for="inv-unit">Unit</label>
+        <input id="inv-unit" name="unit" placeholder="Unit (packets, boxes)">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="field">
+        <label for="inv-barcode">QR / Barcode</label>
+        <input id="inv-barcode" name="barcode" placeholder="QR / Barcode Number">
+      </div>
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="btn btn-navy">Add Item</button>
+    </div>
+  </form>
+</section>
+
+<!-- CHECK IN / CHECK OUT -->
+<section class="panel">
+  <div class="panel-header">
+    <span class="panel-title">Stock Check-in / Check-out</span>
+  </div>
+  <form method="POST"
+        action="{{ url_for('inventory.stock_movement') }}"
+        class="admin-edit-form">
+    <div class="form-row">
+      <div class="field">
+        <label for="inv-move-item">Item</label>
+        <select id="inv-move-item" name="item_id" required>
+          <option value="">Select Item</option>
+          {% for item in items %}
+            <option value="{{ item.id }}">{{ item.item_name }} - {{ item.camp_name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="inv-move-qty">Quantity</label>
+        <input id="inv-move-qty" name="quantity" type="number" min="1" placeholder="Quantity" required>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="field">
+        <label for="inv-move-type">Movement</label>
+        <select id="inv-move-type" name="movement_type">
+          <option value="IN">Check-in</option>
+          <option value="OUT">Check-out</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="inv-move-notes">Notes</label>
+        <input id="inv-move-notes" name="notes" placeholder="Notes">
+      </div>
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="btn btn-navy">Update Stock</button>
+    </div>
+  </form>
+</section>
+
+<!-- BARCODE SEARCH -->
+<section class="panel">
+  <div class="panel-header">
+    <span class="panel-title">QR / Barcode Search</span>
+    <span class="pill pill-cream">Scan or type</span>
+  </div>
+  <form id="barcode-search-form" method="POST"
+        action="{{ url_for('inventory.search_item') }}"
+        class="admin-edit-form">
+    <div class="form-row">
+      <div class="field" style="flex: 2 1 320px;">
+        <label for="inv-barcode-search">Barcode / QR Code</label>
+        <input id="inv-barcode-search" name="barcode" value="{{ searched_barcode }}" placeholder="Enter or scan barcode (e.g. RSP-INV-0001)" required>
+      </div>
+    </div>
+    <div class="form-actions">
+      <button type="button" id="scan-camera-btn" class="btn btn-outline">Scan with camera</button>
+      <button type="submit" class="btn btn-navy">Search Item</button>
+      <a href="{{ url_for('inventory.index') }}" class="btn btn-outline">Clear</a>
+    </div>
+  </form>
+
+  <div id="camera-box" style="display:none; margin-top:12px;">
+    <div id="qr-reader" style="width:100%; max-width:420px; border-radius:8px; overflow:hidden; border:1px solid var(--border-subtle);"></div>
+    <p id="camera-status" class="row-sub" style="margin-top:8px;">Requesting camera permission...</p>
+  </div>
+
+  {% if search_item %}
+    <div class="row-item" style="margin-top: 12px;">
+      <div class="row-text">
+        <span class="row-title">{{ search_item.item_name }}</span>
+        <span class="row-sub">Category: {{ search_item.category }} · Camp: {{ search_item.camp_name }}</span>
+        <span class="row-sub">Available: {{ search_item.quantity }} {{ search_item.unit }} · Minimum: {{ search_item.min_stock }}</span>
+      </div>
+      <div class="analysis-badges">
+        {% if search_item.quantity == 0 %}
+          <span class="pill pill-red">Out of Stock</span>
+        {% elif search_item.quantity <= search_item.min_stock %}
+          <span class="pill pill-amber">Low Stock</span>
+        {% else %}
+          <span class="pill pill-green">Available</span>
+        {% endif %}
+        <span class="pill pill-cream">Found</span>
+      </div>
+    </div>
+  {% elif not_found %}
+    <div class="row-item" style="margin-top: 12px;">
+      <div class="row-text">
+        <span class="row-title">Item not found</span>
+        <span class="row-sub">No item matches barcode "{{ searched_barcode }}". You can add it using the form below.</span>
+      </div>
+      <span class="pill pill-red">Not found</span>
+    </div>
+  {% else %}
+    <div class="row-item">
+      <div class="row-text">
+        <span class="row-sub">Enter a barcode above or scan with the camera to look up an item.</span>
+      </div>
+    </div>
+  {% endif %}
+</section>
+
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script>
+(function () {
+  var scanBtn = document.getElementById('scan-camera-btn');
+  var qrReader = document.getElementById('qr-reader');
+  var cameraStatus = document.getElementById('camera-status');
+  var barcodeInput = document.getElementById('inv-barcode-search');
+  var form = document.getElementById('barcode-search-form');
+  var html5QrCode = null;
+  var stream = null;
+
+  function stopScan() {
+    if (html5QrCode) {
+      html5QrCode.stop().then(() => {
+        var cameraBox = document.getElementById('camera-box');
+        if (cameraBox) cameraBox.style.display = 'none';
+        qrReader.style.display = 'none';
+        cameraStatus.textContent = '';
+        html5QrCode = null;
+      }).catch(() => {});
+    }
+  }
+
+  function startScan() {
+    var cameraBox = document.getElementById('camera-box');
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      cameraStatus.textContent = 'Camera is not supported in this browser.';
+      if (cameraBox) cameraBox.style.display = 'block';
+      qrReader.style.display = 'block';
+      return;
+    }
+    if (cameraBox) cameraBox.style.display = 'block';
+    qrReader.style.display = 'block';
+    cameraStatus.textContent = 'Requesting camera permission...';
+    var config = {
+      fps: 10,
+      qrbox: { width: 250, height: 250 }
+    };
+    html5QrCode = new Html5Qrcode('qr-reader');
+    html5QrCode.start({ facingMode: 'environment' }, config, 
+      // on success
+      function (decodedText) {
+        barcodeInput.value = decodedText;
+        cameraStatus.textContent = 'Scanned: ' + decodedText;
+        stopScan();
+        form.submit();
+      },
+      // on error
+      function (error) {
+        cameraStatus.textContent = 'Error: ' + error;
+      }
+    ).catch(function (err) {
+      cameraStatus.textContent = 'Camera permission denied or unavailable.';
+      qrReader.style.display = 'block';
+    });
+  }
+
+  if (scanBtn) {
+    scanBtn.addEventListener('click', function () {
+      if (html5QrCode && html5QrCode.isScanning()) {
+        stopScan();
+        scanBtn.textContent = 'Scan with camera';
+      } else {
+        scanBtn.textContent = 'Stop scanning';
+        startScan();
+      }
+    });
+  }
+
+  // Auto-fill barcode into Add form if not found
+  {% if not_found and searched_barcode %}
+  var addBarcode = document.getElementById('inv-barcode');
+  if (addBarcode) addBarcode.value = '{{ searched_barcode }}';
+  {% endif %}
+})();
+</script>
+
+<!-- STOCK HISTORY -->
+<section class="panel">
+  <div class="panel-header">
+    <span class="panel-title">Stock History ({{ history|length }})</span>
+    <span class="pill pill-cream">Latest first</span>
+  </div>
+  <div class="admin-table-wrap">
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th>Item</th>
+          <th>Camp</th>
+          <th>Movement</th>
+          <th>Quantity</th>
+          <th>Date</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for record in history %}
+        <tr>
+          <td>{{ record.item_name }}</td>
+          <td>{{ record.camp_name }}</td>
+          <td>
+            <span class="pill {{ 'pill-green' if record.movement_type == 'IN' else 'pill-amber' }}">{{ record.movement_type }}</span>
+          </td>
+          <td>{{ record.quantity }}</td>
+          <td>{{ record.created_at }}</td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="5" class="row-sub">No history yet.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
 
 {% endblock %}

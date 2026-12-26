@@ -274,6 +274,15 @@
         </a>
       </li>
       <li class="sidebar__item">
+        <a href="{{ url_for('metrics.index') }}" class="sidebar__link{% if active_nav == 'metrics' %} is-active{% endif %}"{% if active_nav == 'metrics' %} aria-current="page"{% endif %}>
+          <svg class="sidebar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 3v18h18"></path>
+            <polyline points="7 15 11 11 14 14 19 7"></polyline>
+          </svg>
+          <span class="sidebar__label">Response times</span>
+        </a>
+      </li>
+      <li class="sidebar__item">
         <a href="{{ url_for('admin_reports.data_export') }}" class="sidebar__link{% if active_nav == 'admin_data_export' %} is-active{% endif %}"{% if active_nav == 'admin_data_export' %} aria-current="page"{% endif %}>
           <svg class="sidebar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>

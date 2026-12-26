@@ -1,4 +1,4 @@
-// Incident chat extras: quick replies, typing indicator, location sharing (US 5.1).
+  // Incident chat extras: quick replies, typing indicator, location sharing (US 5.1).
 
 (function () {
   "use strict";

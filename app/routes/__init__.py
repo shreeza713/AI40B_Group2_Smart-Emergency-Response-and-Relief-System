@@ -7,7 +7,6 @@ from app.routes.api_predictive import bp as api_predictive_bp
 from app.routes.api_risk_scores import bp as api_risk_scores_bp
 from app.routes.adminannouncements import admin_announcements_bp
 from app.routes.adminmessages import admin_messages_bp
-
 from app.routes.adminresponders import admin_responders_bp
 from app.routes.adminshelters import admin_shelters_bp
 from app.routes.adminreports import admin_reports_bp
@@ -51,7 +50,6 @@ ALL_BLUEPRINTS = [
     admin_reports_bp,
     admin_announcements_bp,
     admin_messages_bp,
-
     admin_responders_bp,
     admin_shelters_bp,
     guides_bp,
@@ -67,7 +65,6 @@ ALL_BLUEPRINTS = [
     roles_bp,
     user_bp,
     user_messages_bp,
-
     api_risk_scores_bp,
     api_predictive_bp,
 ]

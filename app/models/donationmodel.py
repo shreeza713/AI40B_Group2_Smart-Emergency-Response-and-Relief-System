@@ -1,5 +1,8 @@
 """Cash and in-kind donation records (User Story 7.2)."""
 
+import math
+from uuid import uuid4
+
 from app.utils.db import get_db_connection
 
 
@@ -52,12 +55,16 @@ class DonationModel:
         note: str = "",
     ) -> dict:
         clean_name = (donor_name or "").strip()
-        clean_type = "In-kind" if (donation_type or "").strip() == "In-kind" else "Cash"
+        clean_type = (donation_type or "").strip()
+        if clean_type not in ("Cash", "In-kind"):
+            raise ValueError("Choose either Cash or In-kind as the donation type.")
         if not clean_name:
             raise ValueError("Donor name is required.")
 
         clean_item = (item_name or "").strip() or None
-        clean_note = (note or "").strip()[:255] or None
+        clean_note = (note or "").strip() or None
+        if clean_note and len(clean_note) > 255:
+            raise ValueError("Note must be 255 characters or fewer.")
         clean_amount = None
         clean_quantity = None
 
@@ -66,6 +73,8 @@ class DonationModel:
                 clean_amount = float(amount)
             except (TypeError, ValueError) as exc:
                 raise ValueError("Enter a valid cash amount.") from exc
+            if not math.isfinite(clean_amount):
+                raise ValueError("Enter a valid cash amount.")
             if clean_amount <= 0:
                 raise ValueError("Cash amount must be more than zero.")
         else:
@@ -81,11 +90,7 @@ class DonationModel:
         connection = get_db_connection()
         try:
             with connection.cursor() as cursor:
-                cursor.execute(
-                    "SELECT COALESCE(MAX(id), 0) + 1 AS next_id FROM donations"
-                )
-                next_id = int((cursor.fetchone() or {}).get("next_id") or 1)
-                receipt_no = f"DON-{next_id:05d}"
+                receipt_no = f"DON-PENDING-{uuid4().hex}"
                 cursor.execute(
                     """
                     INSERT INTO donations (
@@ -106,6 +111,11 @@ class DonationModel:
                     ),
                 )
                 donation_id = cursor.lastrowid
+                receipt_no = f"DON-{int(donation_id):05d}"
+                cursor.execute(
+                    "UPDATE donations SET receipt_no = %s WHERE id = %s",
+                    (receipt_no, donation_id),
+                )
             connection.commit()
         except Exception:
             connection.rollback()
