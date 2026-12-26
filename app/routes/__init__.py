@@ -10,7 +10,6 @@ from app.routes.adminmessages import admin_messages_bp
 from app.routes.adminresponders import admin_responders_bp
 from app.routes.adminshelters import admin_shelters_bp
 from app.routes.adminreports import admin_reports_bp
-from app.routes.adminshelters import admin_shelters_bp
 from app.routes.adminusers import admin_users_bp
 from app.routes.alerts import alerts_bp
 from app.routes.auth import auth_bp
@@ -30,7 +29,6 @@ from app.routes.shelters import shelters_bp
 from app.routes.tracking import tracking_bp
 from app.routes.trustedcontacts import trusted_contacts_bp
 from app.routes.responders import responders_bp
-from app.routes.shelters import shelters_bp
 from app.routes.accessibility import accessibility_bp
 from app.routes.victimlocation import victim_location_bp
 from app.routes.userroutes import user_bp
@@ -57,7 +55,6 @@ ALL_BLUEPRINTS = [
     guides_bp,
     first_aid_bp,
     security_bp,
-    shelters_bp,
     tracking_bp,
     trusted_contacts_bp,
     responders_bp,
