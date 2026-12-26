@@ -106,18 +106,6 @@
       </li>
       {% endif %}
 
-      {% if has_feature('shelters') %}
-      <li class="sidebar__item">
-        <a href="{{ url_for('roles.shelters') }}" class="sidebar__link{% if active_nav == 'shelters' %} is-active{% endif %}">
-          <svg class="sidebar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
-            <polyline points="9 22 9 12 15 12 15 22"></polyline>
-          </svg>
-          <span class="sidebar__label" data-i18n-en="{{ translate('nav.shelters', 'en') }}" data-i18n-ne="{{ translate('nav.shelters', 'ne') }}">{{ t('nav.shelters') }}</span>
-        </a>
-      </li>
-      {% endif %}
-
       {% if has_feature('donations') %}
       <li class="sidebar__item">
         <a href="{{ url_for('roles.donations') }}" class="sidebar__link{% if active_nav == 'donations' %} is-active{% endif %}">
@@ -206,7 +194,7 @@
             <path d="M5 9.5V21h14V9.5"></path>
             <path d="M9 21v-6h6v6"></path>
           </svg>
-          <span class="sidebar__label">Shelters</span>
+          <span class="sidebar__label" data-i18n-en="{{ translate('nav.shelters', 'en') }}" data-i18n-ne="{{ translate('nav.shelters', 'ne') }}">{{ t('nav.shelters') }}</span>
         </a>
       </li>
 
