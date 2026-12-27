@@ -1,77 +1,48 @@
 /* Role selection and role workspace styles */
 
-/* Compact checklist for role selection */
-.role-choice-list {
+.role-choice-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.role-choice-card {
   display: flex;
   flex-direction: column;
-  margin-top: 10px;
+  gap: 4px;
+  padding: 14px;
   border: 1px solid var(--border-subtle);
   border-radius: 12px;
   background: var(--surface-bg);
-  overflow: hidden;
-}
-
-.role-choice-row {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  padding: 11px 14px;
   cursor: pointer;
-  border-top: 1px solid var(--border-subtle);
-  transition: background 0.15s ease, box-shadow 0.15s ease;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-.role-choice-row:first-child {
-  border-top: 0;
+.role-choice-card:hover,
+.role-choice-card:focus-within {
+  border-color: var(--blue-accent);
+  box-shadow: 0 4px 14px rgba(15, 124, 138, 0.12);
 }
 
-.role-choice-row:hover {
-  background: rgba(15, 124, 138, 0.06);
-}
-
-.role-choice-row:focus-within {
-  box-shadow: inset 3px 0 0 var(--blue-accent);
-}
-
-.role-choice-row:has(input:checked) {
-  background: rgba(15, 124, 138, 0.08);
-  box-shadow: inset 3px 0 0 var(--blue-accent);
-}
-
-.role-choice-row input {
-  flex: 0 0 auto;
-  width: 17px;
-  height: 17px;
-  margin: 2px 0 0;
+.role-choice-card input {
   accent-color: var(--blue-accent);
-  cursor: pointer;
 }
 
-.role-choice-row__body {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-
-.role-choice-row__title {
+.role-choice-card__title {
   font-weight: 600;
-  font-size: 0.94rem;
   color: var(--text-primary);
 }
 
-.role-choice-row__desc {
-  font-size: 0.83rem;
-  line-height: 1.4;
+.role-choice-card__desc {
+  font-size: 0.86rem;
   color: var(--text-secondary);
+  line-height: 1.4;
 }
 
-.role-choice-row__story {
-  font-size: 0.74rem;
-  font-weight: 600;
-  letter-spacing: 0.02em;
+.role-choice-card__story {
+  font-size: 0.75rem;
   color: var(--text-secondary);
-  opacity: 0.8;
 }
 
 .profile-roles-block {
@@ -175,6 +146,48 @@
   flex-wrap: wrap;
 }
 
+.donation-field[hidden],
+.donation-inkind[hidden],
+.donation-info[hidden] {
+  display: none;
+}
+
+.donation-inkind {
+  border: 0;
+  padding: 0;
+  margin: 0 0 12px;
+  width: 100%;
+}
+
+.donation-inkind legend {
+  padding: 0;
+  margin: 0;
+}
+
+.donation-info {
+  margin: 4px 0 14px;
+  padding: 14px 16px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  background: var(--surface-bg);
+}
+
+.donation-info h3 {
+  margin: 0 0 8px;
+  font-size: 0.98rem;
+}
+
+.donation-info p {
+  margin: 4px 0;
+}
+
+.donation-info img {
+  display: block;
+  margin-top: 10px;
+  border-radius: 8px;
+  background: #ffffff;
+}
+
 .rating-stars label {
   display: inline-flex;
   align-items: center;
@@ -183,6 +196,264 @@
   border: 1px solid var(--border-color, #cbd5e1);
   border-radius: 999px;
   cursor: pointer;
+}
+
+.donation-page {
+  display: grid;
+  gap: 16px;
+}
+
+.donation-intro {
+  margin: 0;
+  padding: 22px 24px;
+  border: 1px solid var(--border-subtle);
+  border-left: 4px solid var(--blue-accent);
+  border-radius: 14px;
+  background: var(--surface-bg);
+  box-shadow: 0 8px 24px rgba(16, 42, 67, 0.06);
+}
+
+.donation-intro h2 {
+  margin: 5px 0 6px;
+  color: var(--text-primary);
+}
+
+.donation-intro p {
+  max-width: 720px;
+  margin: 0;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+.donation-eyebrow {
+  color: var(--blue-accent);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.donation-metrics .metric-card {
+  min-height: 74px;
+  border-radius: 12px;
+  box-shadow: 0 4px 14px rgba(16, 42, 67, 0.04);
+}
+
+.donation-panel {
+  width: 100%;
+  margin: 0;
+  overflow: hidden;
+  border-radius: 14px;
+  box-shadow: 0 6px 20px rgba(16, 42, 67, 0.05);
+}
+
+.donation-panel > p,
+.donation-settings form,
+.donation-records > .table-container,
+.donation-records > .row-sub {
+  margin-right: 18px;
+  margin-left: 18px;
+}
+
+.donation-settings form {
+  margin-bottom: 18px;
+}
+
+.donation-settings-note {
+  padding: 12px 14px;
+  border-left: 3px solid var(--blue-accent);
+  border-radius: 8px;
+  background: var(--surface-bg);
+  color: var(--text-secondary);
+  line-height: 1.55;
+}
+
+.donation-form {
+  padding: 0 18px 18px;
+}
+
+.donation-form #donation-type,
+.donation-form #donation-amount {
+  min-height: 44px;
+}
+
+.donation-form input:focus,
+.donation-form select:focus,
+.donation-form textarea:focus,
+.donation-review-form input:focus {
+  outline: 2px solid var(--blue-accent);
+  outline-offset: 1px;
+  border-color: var(--blue-accent);
+}
+
+.donation-info {
+  border-radius: 12px;
+  box-shadow: 0 4px 14px rgba(16, 42, 67, 0.04);
+}
+
+.donation-info--cash {
+  border-left: 4px solid var(--green-accent);
+}
+
+.donation-info--online {
+  border-left: 4px solid var(--blue-accent);
+}
+
+.donation-payment-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+  gap: 10px;
+  margin: 12px 0 4px;
+}
+
+.donation-payment-grid > div {
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  background: var(--surface-bg);
+}
+
+.donation-payment-grid dt {
+  color: var(--text-secondary);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.donation-payment-grid dd {
+  margin: 5px 0 0;
+  color: var(--text-primary);
+  font-size: 0.98rem;
+  font-weight: 750;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.donation-demo-warning {
+  margin: 0 18px 16px;
+  border-left: 4px solid var(--amber-accent);
+  background: var(--surface-bg);
+  line-height: 1.55;
+}
+
+.donation-receipt__number,
+.donation-receipt__amount {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+
+.donation-receipt__number strong,
+.donation-receipt__amount strong {
+  color: var(--blue-accent);
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+
+.donation-receipt__amount strong {
+  color: var(--green-accent);
+}
+
+.donation-submit {
+  min-height: 44px;
+  padding-right: 22px;
+  padding-left: 22px;
+  font-weight: 700;
+}
+
+.donation-receipt {
+  border-top: 3px solid var(--green-accent);
+}
+
+.donation-receipt > div:last-child {
+  padding: 16px 18px;
+  line-height: 1.6;
+}
+
+.donation-review-form {
+  display: grid;
+  min-width: 210px;
+  gap: 8px;
+}
+
+.donation-review-form label {
+  display: grid;
+  gap: 4px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.donation-review-form input {
+  width: 100%;
+  min-height: 38px;
+  padding: 7px 9px;
+  border: 1px solid var(--border-color, #cbd5e1);
+  border-radius: 8px;
+  background: var(--surface-bg);
+  color: var(--text-primary);
+  font: inherit;
+}
+
+.donation-review-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.donation-review-actions .btn {
+  min-height: 38px;
+  padding: 8px 11px;
+  font-size: 0.78rem;
+}
+
+.donation-status {
+  display: inline-flex;
+  justify-content: center;
+  min-width: 78px;
+  font-weight: 700;
+}
+
+.donation-status--pending {
+  background: #fff3cd;
+  color: #704d00;
+}
+
+.donation-status--accepted {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.donation-status--rejected {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.donation-records .assignment-table tbody tr:hover {
+  background: rgba(15, 124, 138, 0.04);
+}
+
+@media (max-width: 640px) {
+  .donation-intro {
+    padding: 18px;
+  }
+
+  .donation-form {
+    padding-right: 14px;
+    padding-left: 14px;
+  }
+
+  .donation-demo-warning {
+    margin-right: 14px;
+    margin-left: 14px;
+  }
+
+  .donation-review-actions .btn {
+    flex: 1 1 100%;
+  }
 }
 
 /* Shared data tables used on role pages (donations, feedback, assignments). */

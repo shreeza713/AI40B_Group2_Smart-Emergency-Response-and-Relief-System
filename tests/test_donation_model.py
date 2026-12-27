@@ -51,6 +51,7 @@ rolemodel = _load_app_module_without_startup(
 class FakeCursor:
     def __init__(self, rows=None, row=None):
         self.lastrowid = 42
+        self.rowcount = 1
         self.executed = []
         self.rows = rows or []
         self.row = row or {}
@@ -150,9 +151,122 @@ def test_recent_returns_latest_donations(monkeypatch):
 
     sql, params = connection.cursor_instance.executed[0]
     assert donations == rows
-    assert "ORDER BY d.created_at DESC, d.id DESC" in sql
+    assert "ORDER BY (d.status = 'pending') DESC" in sql
     assert params == (2,)
     assert connection.closed
+
+
+def test_recent_for_user_returns_only_that_users_records(monkeypatch):
+    rows = [{"receipt_no": "DON-00042", "status": "pending"}]
+    connection = FakeConnection(rows=rows)
+    monkeypatch.setattr(donationmodel, "get_db_connection", lambda: connection)
+
+    donations = donationmodel.DonationModel.recent_for_user(user_id=7)
+
+    sql, params = connection.cursor_instance.executed[0]
+    assert donations == rows
+    assert "WHERE user_id = %s" in sql
+    assert params == (7, 100)
+
+
+def test_find_receipt_is_scoped_to_the_donor_account(monkeypatch):
+    row = {"receipt_no": "DON-00042", "user_id": 7}
+    connection = FakeConnection(row=row)
+    monkeypatch.setattr(donationmodel, "get_db_connection", lambda: connection)
+
+    receipt = donationmodel.DonationModel.find_for_user("DON-00042", 7)
+
+    sql, params = connection.cursor_instance.executed[0]
+    assert receipt == row
+    assert "WHERE receipt_no = %s AND user_id = %s" in sql
+    assert params == ("DON-00042", 7)
+    assert connection.closed
+
+
+def test_review_accepts_verified_cash_amount(monkeypatch):
+    connection = FakeConnection(
+        row={
+            "id": 42,
+            "user_id": 7,
+            "donor_name": "Sam Donor",
+            "donation_type": "Online",
+            "amount": 125.5,
+            "item_name": None,
+            "quantity": None,
+            "receipt_no": "DON-00042",
+        }
+    )
+    monkeypatch.setattr(donationmodel, "get_db_connection", lambda: connection)
+
+    reviewed = donationmodel.DonationModel.review(
+        donation_id=42,
+        reviewer_id=1,
+        decision="accepted",
+        verified_amount="120.00",
+    )
+
+    update_sql, params = connection.cursor_instance.executed[1]
+    assert "WHERE id = %s AND status = 'pending'" in update_sql
+    assert params == ("accepted", 120.0, None, None, None, 1, 42)
+    assert reviewed["status"] == "accepted"
+    assert reviewed["verified_amount"] == 120.0
+    assert connection.committed
+
+
+def test_review_requires_rejection_reason_before_database_access(monkeypatch):
+    def unexpected_connection():
+        raise AssertionError("Invalid review input must not reach the database.")
+
+    monkeypatch.setattr(donationmodel, "get_db_connection", unexpected_connection)
+
+    with pytest.raises(ValueError, match="Enter a reason"):
+        donationmodel.DonationModel.review(
+            donation_id=42,
+            reviewer_id=1,
+            decision="rejected",
+        )
+
+
+def test_payment_settings_are_saved_without_generating_payment_details(monkeypatch):
+    connection = FakeConnection()
+    monkeypatch.setattr(donationmodel, "get_db_connection", lambda: connection)
+
+    donationmodel.DonationModel.save_payment_settings(
+        cash_location="Verified office",
+        cash_phone="+977-9800000000",
+        online_provider="Verified provider",
+        online_account_name="ResponZa",
+        online_account_number="1234567890",
+        online_qr_payload="provider:verified-payload",
+    )
+
+    sql, params = connection.cursor_instance.executed[0]
+    assert "INSERT INTO donation_payment_settings" in sql
+    assert params == (
+        "Verified office",
+        "+977-9800000000",
+        "Verified provider",
+        "ResponZa",
+        "1234567890",
+        "provider:verified-payload",
+    )
+    assert connection.committed
+
+
+def test_payment_settings_start_empty_until_admin_configures_them(monkeypatch):
+    connection = FakeConnection()
+    monkeypatch.setattr(donationmodel, "get_db_connection", lambda: connection)
+
+    settings = donationmodel.DonationModel.payment_settings()
+
+    assert settings == {
+        "cash_location": "",
+        "cash_phone": "",
+        "online_provider": "",
+        "online_account_name": "",
+        "online_account_number": "",
+        "online_qr_payload": "",
+    }
 
 
 def test_summary_returns_count_cash_total_and_in_kind_quantity(monkeypatch):
@@ -163,6 +277,9 @@ def test_summary_returns_count_cash_total_and_in_kind_quantity(monkeypatch):
 
     summary = donationmodel.DonationModel.summary()
 
+    summary_sql = connection.cursor_instance.executed[0][0]
+    assert "THEN verified_amount ELSE 0 END" in summary_sql
+    assert "THEN verified_quantity ELSE 0 END" in summary_sql
     assert summary == {
         "donation_count": 3,
         "cash_total": 125.5,
@@ -170,11 +287,13 @@ def test_summary_returns_count_cash_total_and_in_kind_quantity(monkeypatch):
     }
 
 
-def test_donation_feature_allows_donors_and_admins_but_denies_others():
+def test_donation_feature_is_available_to_users_and_admins():
     can_access = rolemodel.RoleModel.can_access
 
     assert can_access("user", ["donor"], "donations")
     assert not can_access("user", ["public"], "donations")
+    assert "donations" not in rolemodel.RoleModel.feature_keys_for("user", ["public"])
+    assert "donations" in rolemodel.RoleModel.feature_keys_for("user", ["donor"])
     assert can_access("admin", [], "donations")
 
 
@@ -195,6 +314,7 @@ def _render_donation_template(is_admin):
         summary={"donation_count": 1, "cash_total": 125.5, "in_kind_units": 0},
         donations=[
             {
+                "id": 42,
                 "receipt_no": "DON-00042",
                 "donor_name": "Sam Donor",
                 "account_name": "Sam Account",
@@ -204,11 +324,57 @@ def _render_donation_template(is_admin):
                 "item_name": None,
                 "quantity": None,
                 "note": "For relief",
+                "status": "pending",
+                "verified_amount": None,
+                "verified_item_name": None,
+                "verified_quantity": None,
+                "review_note": None,
                 "created_at": "2026-12-25",
             }
         ],
+        donation_alerts=[
+            {
+                "receipt_no": "DON-00042",
+                "account_name": "Sam Account",
+                "account_email": "sam@example.org",
+                "donation_type": "Cash",
+                "amount": 125.5,
+                "item_name": None,
+                "quantity": None,
+                "created_at": "2026-12-25",
+                "status": "pending",
+            }
+        ],
+        receipt={
+            "receipt_no": "DON-00042",
+            "donation_type": "Cash",
+            "amount": 125.5,
+            "status": "pending",
+        }
+        if not is_admin
+        else None,
+        receipt_qr="data:image/svg+xml;base64,PHN2Zy8+"
+        if not is_admin
+        else None,
+        demo_payment_qr=None,
+        cash_details={"location": "", "phone": ""},
+        cash_is_demo=True,
+        online_details={
+            "provider": "",
+            "account_name": "",
+            "account_number": "",
+        },
+        online_is_demo=True,
+        payment_settings={
+            "cash_location": "",
+            "cash_phone": "",
+            "online_provider": "",
+            "online_account_name": "",
+            "online_account_number": "",
+            "online_qr_payload": "",
+        },
         user_name="Sam Donor",
-        url_for=lambda _endpoint: "/workspace/donations",
+        url_for=lambda _endpoint, **_kwargs: "/workspace/donations",
         csrf_token=lambda: "test-token",
     )
 
@@ -219,14 +385,23 @@ def test_donor_navigation_and_donation_page():
     )
     page = _render_donation_template(is_admin=False)
 
-    assert "{% if has_feature('donations') %}" in sidebar
-    assert "url_for('roles.donations')" in sidebar
+    assert "url_for('roles.donations')" not in sidebar
+    accessibility_page = (
+        PROJECT_ROOT / "app" / "templates" / "accessibility" / "index.html"
+    ).read_text(encoding="utf-8")
+    assert "url_for('roles.donations')" in accessibility_page
     assert 'name="donation_type"' in page
     assert 'name="amount"' in page
+    assert "In-kind donation only" in page
+    assert 'placeholder="Material"' in page
+    assert 'placeholder="Quantity"' in page
+    assert "DEMO ONLY — NOT FOR REAL PAYMENTS" in page
     assert 'name="item_name"' in page
     assert 'name="quantity"' in page
-    assert "Public ledger" in page
+    assert "Your donation records" in page
     assert "DON-00042" in page
+    assert "Your donation receipt" in page
+    assert "data:image/svg+xml;base64," in page
     assert "Sam Account" not in page
     assert "sam@example.org" not in page
 
@@ -241,6 +416,12 @@ def test_admin_navigation_and_donation_page():
     assert "All donation records" in page
     assert "Sam Account" in page
     assert "sam@example.org" in page
+    assert "Recent donation notifications" in page
+    assert "Rs 125.50" in page
+    assert "Verified payment instructions" in page
+    assert "Accept verified donation" in page
+    assert "Reject / not found" in page
+    assert "Your donation receipt" not in page
     assert "name=\"donation_type\"" not in page
     assert "Submit donation" not in page
 
@@ -251,7 +432,7 @@ def test_admin_navigation_and_donation_page():
         ({"donor_name": " "}, "Donor name is required."),
         (
             {"donation_type": "Unknown"},
-            "Choose either Cash or In-kind as the donation type.",
+            "Choose Cash, Online, or In-kind as the donation type.",
         ),
         ({"amount": "0"}, "Cash amount must be more than zero."),
         ({"amount": "-1"}, "Cash amount must be more than zero."),

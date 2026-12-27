@@ -1,10 +1,13 @@
 """Tests for the accessibility options, now part of the Settings page."""
 
 import uuid
+from unittest.mock import patch
 
 import pytest
+from flask import Flask, session
 
 from app import create_app
+from app.controllers import rolecontroller
 from app.models.user import User
 from app.utils.db import get_db_connection
 
@@ -136,3 +139,54 @@ def test_accessibility_options_can_be_disabled(client, test_user_and_cleanup):
     assert b'data-large-text="false"' in response.data
     with client.session_transaction() as session:
         assert not session.get("voice_guidance")
+
+
+def test_generated_donation_payment_details_are_nonfunctional_demo_values():
+    with patch.object(rolecontroller.secrets, "randbelow", return_value=23456):
+        details = rolecontroller._demo_donation_payment_details()
+
+    assert details["cash_phone"] == "DEMO ONLY: +977-98-DEMO-123456 (not callable)"
+    assert "not a real bank" in details["online_provider"]
+    assert details["online_account_number"] == "DEMO-ACCT-123456"
+
+
+def test_online_demo_qr_contains_requested_amount_and_nonpayment_marker():
+    application = Flask(__name__)
+    application.secret_key = "test"
+    with application.test_request_context("/workspace/donations?receipt=DON-00042"):
+        session["user_id"] = 7
+        session["user_role"] = "user"
+        with (
+            patch.object(rolecontroller.DonationModel, "recent_for_user", return_value=[]),
+            patch.object(rolecontroller.DonationModel, "summary", return_value={}),
+            patch.object(
+                rolecontroller.DonationModel,
+                "payment_settings",
+                return_value={
+                    "cash_location": "",
+                    "cash_phone": "",
+                    "online_provider": "",
+                    "online_account_name": "",
+                    "online_account_number": "",
+                    "online_qr_payload": "",
+                },
+            ),
+            patch.object(
+                rolecontroller.DonationModel,
+                "find_for_user",
+                return_value={
+                    "receipt_no": "DON-00042",
+                    "donation_type": "Online",
+                    "amount": 275.5,
+                },
+            ),
+            patch.object(
+                rolecontroller, "_qr_data_uri", side_effect=lambda payload: payload
+            ),
+        ):
+            context = rolecontroller.RoleDonationsView()._context()
+
+    assert "DEMO ONLY - NOT A PAYMENT" in context["demo_payment_qr"]
+    assert "Amount NPR 275.50" in context["demo_payment_qr"]
+    assert context["cash_is_demo"] is True
+    assert context["online_is_demo"] is True

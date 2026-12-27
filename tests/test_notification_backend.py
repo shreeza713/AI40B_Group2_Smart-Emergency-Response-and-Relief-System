@@ -16,6 +16,7 @@ class FakeCursor:
         self.rowcount = 1
         self.sql = ""
         self.params = ()
+        self.rows = []
 
     def __enter__(self):
         return self
@@ -32,7 +33,7 @@ class FakeCursor:
         return {"unread_count": self.rowcount}
 
     def fetchall(self):
-        return []
+        return self.rows
 
     def executemany(self, sql, rows):
         self.sql = sql
@@ -151,7 +152,7 @@ def test_sync_official_alerts_does_not_restore_dismissed_status(monkeypatch):
     assert connection.cursor_instance.params[0][6] == "/alerts?type=flood&near=koteshwor"
 
 
-def test_notification_queries_only_include_official_alerts(monkeypatch):
+def test_notification_queries_include_donation_updates(monkeypatch):
     connection = FakeConnection()
     monkeypatch.setattr(
         notificationmodel,
@@ -160,10 +161,63 @@ def test_notification_queries_only_include_official_alerts(monkeypatch):
     )
 
     notificationmodel.NotificationModel.list_for_user("user_001")
-    assert "source = 'official_alert'" in connection.cursor_instance.sql
+    assert "'official_alert', 'donation_submission', 'donation_status'" in connection.cursor_instance.sql
 
     notificationmodel.NotificationModel.unread_count("user_001")
-    assert "source = 'official_alert'" in connection.cursor_instance.sql
+    assert "'official_alert', 'donation_submission', 'donation_status'" in connection.cursor_instance.sql
+
+
+def test_new_donation_notifies_each_admin(monkeypatch):
+    connection = FakeConnection()
+    connection.cursor_instance.rows = [{"id": 1}, {"id": 2}]
+    monkeypatch.setattr(
+        notificationmodel,
+        "get_db_connection",
+        lambda: connection,
+    )
+
+    count = notificationmodel.NotificationModel.notify_admins_donation(
+        {
+            "receipt_no": "DON-00042",
+            "donor_name": "Sam Donor",
+            "donation_type": "Online",
+            "amount": 125.5,
+        }
+    )
+
+    assert count == 2
+    assert "donation_submission" in connection.cursor_instance.sql
+    assert len(connection.cursor_instance.params) == 2
+    assert "DON-00042" in connection.cursor_instance.params[0][3]
+    assert connection.committed
+
+
+def test_donation_review_notifies_the_donor(monkeypatch):
+    connection = FakeConnection()
+    monkeypatch.setattr(
+        notificationmodel,
+        "get_db_connection",
+        lambda: connection,
+    )
+
+    notificationmodel.NotificationModel.notify_donation_status(
+        {
+            "user_id": 7,
+            "receipt_no": "DON-00042",
+            "donation_type": "Cash",
+            "status": "accepted",
+            "verified_amount": 120.0,
+            "verified_item_name": None,
+            "verified_quantity": None,
+            "review_note": None,
+        }
+    )
+
+    assert "donation_status" in connection.cursor_instance.sql
+    assert connection.cursor_instance.params[0] == "7"
+    assert connection.cursor_instance.params[2] == "Donation accepted"
+    assert "Rs 120.00" in connection.cursor_instance.params[4]
+    assert connection.committed
 
 
 def test_safe_checkin_still_records_user_checkin(client):
