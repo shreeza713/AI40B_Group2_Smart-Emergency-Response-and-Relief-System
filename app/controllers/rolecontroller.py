@@ -77,10 +77,6 @@ class RoleWorkspaceView(MethodView):
     def get(self):
         user, role, role_keys = _session_account()
         features = RoleModel.features_for(role, role_keys)
-        if role != "admin":
-            features = [
-                feature for feature in features if feature.get("key") != "donations"
-            ]
         return render_template(
             "workspace.html",
             active_nav="workspace",
@@ -150,7 +146,7 @@ class RoleDonationsView(MethodView):
         is_admin_view = (session.get("user_role") or "").lower() == "admin"
         try:
             donations = (
-                DonationModel.recent()
+                DonationModel.recent(limit=None)
                 if is_admin_view
                 else DonationModel.recent_for_user(user_id)
             )

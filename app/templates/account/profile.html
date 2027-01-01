@@ -194,14 +194,12 @@
           <h4 class="field__label">Roles &amp; features</h4>
           <p class="row-sub">Tick the roles you need. Your sidebar and role pages change after you save.</p>
           <input type="hidden" name="roles_present" value="1" />
-          <div class="role-choice-list">
+          <div class="role-choice-grid">
             {% for role in role_catalog %}
-            <label class="role-choice-row">
+            <label class="role-choice-card">
               <input type="checkbox" name="roles" value="{{ role.key }}" {% if role.key in role_keys %}checked{% endif %} />
-              <span class="role-choice-row__body">
-                <span class="role-choice-row__title">{{ t('roles.name_' ~ role.key) }}</span>
-                <span class="role-choice-row__desc">{{ t('roles.desc_' ~ role.key) }}</span>
-              </span>
+              <span class="role-choice-card__title">{{ t('roles.name_' ~ role.key) }}</span>
+              <span class="role-choice-card__desc">{{ t('roles.desc_' ~ role.key) }}</span>
             </label>
             {% endfor %}
           </div>
