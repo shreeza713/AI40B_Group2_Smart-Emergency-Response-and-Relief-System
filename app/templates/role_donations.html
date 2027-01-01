@@ -109,7 +109,7 @@
 <section class="panel donation-panel donation-alerts" aria-labelledby="donation-alerts-heading">
   <div class="panel-header">
     <span class="panel-title" id="donation-alerts-heading">Recent donation notifications</span>
-    <span class="pill pill-cream">{{ donation_alerts|length }} latest</span>
+    <a class="panel-link" href="#all-donation-records">Open all donation records</a>
   </div>
   <div class="table-container">
     <table class="assignment-table">
@@ -285,7 +285,7 @@
 </section>
 {% endif %}
 
-<section class="panel donation-panel donation-records">
+<section class="panel donation-panel donation-records" id="all-donation-records">
   <div class="panel-header">
     <span class="panel-title">{% if is_admin_view %}All donation records{% else %}Your donation records{% endif %}</span>
     <span class="pill pill-cream">Latest {{ donations|length }}</span>

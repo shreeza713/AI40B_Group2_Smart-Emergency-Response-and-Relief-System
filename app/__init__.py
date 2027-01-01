@@ -115,6 +115,16 @@ def create_app(testing: bool = False) -> Flask:
     except Exception:
         app.logger.debug("Could not ensure predefined admin account")
 
+    # Load saved responder assignments so dispatch tracking survives restarts.
+    try:
+        from app.models.assignmentmodel import AssignmentModel
+
+        with app.app_context():
+            AssignmentModel.ensure_schema()
+            AssignmentModel.load_from_db()
+    except Exception:
+        app.logger.debug("Could not load responder assignments")
+
     # Enable CSRF protection
     csrf.init_app(app)
 

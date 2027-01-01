@@ -129,6 +129,18 @@
       </li>
       {% endif %}
 
+      {% if has_feature('donations') %}
+      <li class="sidebar__item">
+        <a href="{{ url_for('roles.donations') }}" class="sidebar__link{% if active_nav == 'donations' %} is-active{% endif %}">
+          <svg class="sidebar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="12" y1="1" x2="12" y2="23"></line>
+            <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+          </svg>
+          <span class="sidebar__label" data-i18n-en="Donations" data-i18n-ne="Donations">Donations</span>
+        </a>
+      </li>
+      {% endif %}
+
       {% if has_feature('inventory') %}
       <li class="sidebar__item">
         <a href="{{ url_for('inventory.index') }}" class="sidebar__link{% if active_nav == 'inventory' %} is-active{% endif %}">
