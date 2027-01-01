@@ -13,10 +13,36 @@
   <div class="responder-top">
     <div class="section-heading">
       <h2 data-i18n-en="{{ translate('admin.active_incident', 'en') }}" data-i18n-ne="{{ translate('admin.active_incident', 'ne') }}">{{ t('admin.active_incident') }}</h2>
-      <p data-i18n-en="{{ translate('admin.active_incident_desc', 'en') }}" data-i18n-ne="{{ translate('admin.active_incident_desc', 'ne') }}">{{ t('admin.active_incident_desc') }}</p>
+      <p>AI checks the victim area and nearby available responders. You approve before anyone is assigned.</p>
     </div>
     <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline" data-i18n-en="{{ translate('admin.back_dashboard', 'en') }}" data-i18n-ne="{{ translate('admin.back_dashboard', 'ne') }}">{{ t('admin.back_dashboard') }}</a>
   </div>
+
+  <section class="panel">
+    <div class="panel-header">
+      <span class="panel-title">Select victim report</span>
+      <span class="pill pill-cream">{{ reports|length }} active</span>
+    </div>
+    {% if reports %}
+    <form method="GET" action="{{ url_for('admin_responders.index') }}" class="admin-filter-form">
+      <div class="field">
+        <label for="report_id">Emergency report</label>
+        <select id="report_id" name="report_id">
+          {% for report in reports %}
+          <option value="{{ report.id }}" {% if selected_report_id == report.id %}selected{% endif %}>
+            {{ report.reference_id }} — {{ report.emergency_type }} — {{ report.location }}
+          </option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="admin-filter-actions">
+        <button type="submit" class="btn btn-navy">Find responders</button>
+      </div>
+    </form>
+    {% else %}
+    <div class="responder-empty">No active emergency reports found. Showing the default demo incident.</div>
+    {% endif %}
+  </section>
 
   <section class="panel incident-panel">
     <div class="panel-header">
@@ -29,24 +55,32 @@
         <dd>{{ incident.type }}</dd>
       </div>
       <div>
-        <dt>Location</dt>
-        <dd>{{ incident.location }}</dd>
+        <dt>Reference</dt>
+        <dd>{{ incident.reference_id or '—' }}</dd>
+      </div>
+      <div>
+        <dt>Victim area</dt>
+        <dd>{{ incident.location or '—' }}</dd>
       </div>
       <div>
         <dt>Required skills</dt>
         <dd>{{ incident.skills|join(', ') if incident.skills else 'None' }}</dd>
       </div>
       <div>
-        <dt>Required equipment</dt>
-        <dd>{{ incident.equipment|join(', ') if incident.equipment else 'Not specified' }}</dd>
+        <dt>Description</dt>
+        <dd>{{ incident.description or '—' }}</dd>
+      </div>
+      <div>
+        <dt>Status</dt>
+        <dd>{{ incident.status or '—' }}</dd>
       </div>
     </dl>
   </section>
 
   <section class="panel">
     <div class="panel-header">
-      <span class="panel-title">Recommended responders ({{ recommendations|length }})</span>
-      <span class="pill pill-cream">Nearest first</span>
+      <span class="panel-title">AI recommended responders ({{ recommendations|length }})</span>
+      <span class="pill pill-cream">Nearest available first</span>
     </div>
     {% if recommendations %}
       <div class="responder-grid">
@@ -76,11 +110,18 @@
                 <dt>Workload</dt>
                 <dd>{{ responder.workload }} active assignment{% if responder.workload != 1 %}s{% endif %}</dd>
               </div>
+              <div>
+                <dt>AI match</dt>
+                <dd>{{ responder.match_reason }}</dd>
+              </div>
             </dl>
             <form method="POST" action="{{ url_for('admin_responders.assign') }}">
               <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
               <input type="hidden" name="responder_id" value="{{ responder.id }}" />
-              <button type="submit" class="assign-btn">Assign responder</button>
+              {% if selected_report_id %}
+              <input type="hidden" name="report_id" value="{{ selected_report_id }}" />
+              {% endif %}
+              <button type="submit" class="assign-btn">Approve &amp; assign</button>
             </form>
           </article>
         {% endfor %}
@@ -88,6 +129,62 @@
     {% else %}
       <div class="responder-empty">No suitable responders available.</div>
     {% endif %}
+  </section>
+
+  <section class="panel">
+    <div class="panel-header">
+      <span class="panel-title">Responder tracking ({{ responder_tracking|length }})</span>
+      <span class="pill pill-cream">{{ assignment_summary.available_responders }} available · {{ assignment_summary.assigned }} assigned</span>
+    </div>
+    <div class="responder-empty">
+      All responders: {{ assignment_summary.total_responders }} total ·
+      {{ assignment_summary.available_responders }} available ·
+      {{ assignment_summary.assigned }} assigned ·
+      {{ assignment_summary.pending }} pending ·
+      {{ assignment_summary.declined }} declined
+    </div>
+    <div class="table-container">
+      <table class="assignment-table">
+        <thead>
+          <tr>
+            <th>Responder</th>
+            <th>Location</th>
+            <th>Availability</th>
+            <th>Skills</th>
+            <th>Active assignments</th>
+            <th>Current reports</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for responder in responder_tracking %}
+            <tr>
+              <td>{{ responder.name }}</td>
+              <td>{{ responder.location or '—' }}</td>
+              <td>
+                <span class="pill {{ 'pill-green' if responder.available else 'pill-cream' }}">
+                  {{ 'Available' if responder.available else 'Unavailable' }}
+                </span>
+              </td>
+              <td>{{ responder.skills|join(', ') if responder.skills else 'None listed' }}</td>
+              <td>{{ responder.workload }}</td>
+              <td>
+                {% if responder.active_assignments %}
+                  {% for assignment in responder.active_assignments %}
+                  <div>{{ assignment.incident_label or '#' ~ assignment.incident_id }} · {{ assignment.status }}</div>
+                  {% endfor %}
+                {% else %}
+                  —
+                {% endif %}
+              </td>
+            </tr>
+          {% else %}
+            <tr>
+              <td colspan="6" class="row-sub">No registered responders yet.</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
   </section>
 
   <section class="panel">
@@ -110,7 +207,7 @@
           {% for assignment in assignments %}
             <tr>
               <td>{{ assignment.responder_name }}</td>
-              <td>#{{ assignment.incident_id }}</td>
+              <td>{{ assignment.incident_label or '#' ~ assignment.incident_id }}</td>
               <td>{{ assignment.created_at }}</td>
               <td>
                 <span class="pill {{ 'pill-green' if assignment.status == 'Accepted' else ('pill-red' if assignment.status == 'Declined' else 'pill-amber') }}">{{ assignment.status }}</span>

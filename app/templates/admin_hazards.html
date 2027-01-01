@@ -44,23 +44,18 @@
           </td>
           <td>
             <div class="admin-hazards-desc">{{ hazard.description }}</div>
+            {% if hazard.report_title %}
+            <div class="admin-table-sub">{{ hazard.report_title }}</div>
+            {% endif %}
           </td>
           <td>{{ hazard.confirm_count }}</td>
           <td>{{ hazard.created_at }}</td>
           <td>
             <div class="admin-actions">
-              {% if hazard.status != 'verified' %}
-              <form method="POST" action="{{ url_for('hazards.admin_action', hazard_id=hazard.id, action='verify') }}">
-                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
-                <button class="btn btn-navy" type="submit">Verify</button>
-              </form>
-              {% endif %}
-              {% if hazard.status != 'rejected' %}
-              <form method="POST" action="{{ url_for('hazards.admin_action', hazard_id=hazard.id, action='reject') }}">
-                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
-                <button class="btn btn-danger-outline" type="submit">Reject</button>
-              </form>
-              {% endif %}
+              <button type="button" class="btn btn-outline admin-hazard-open"
+                      data-modal="hazard-modal-{{ hazard.id }}">
+                Open
+              </button>
             </div>
           </td>
         </tr>
@@ -77,4 +72,113 @@
   {% endif %}
 </section>
 {% endfor %}
+
+{% for hazard in pending_hazards + verified_hazards + rejected_hazards %}
+<div class="admin-hazard-modal" id="hazard-modal-{{ hazard.id }}" hidden>
+  <div class="admin-hazard-modal__backdrop" data-close></div>
+  <div class="admin-hazard-modal__panel">
+    <div class="admin-hazard-modal__header">
+      <h3>{{ hazard.report_title or hazard.category }}</h3>
+      <button type="button" class="admin-hazard-modal__close" data-close aria-label="Close">×</button>
+    </div>
+    <div class="admin-hazard-modal__body">
+      <dl class="admin-hazard-modal__details">
+        <div><dt>Category</dt><dd>{{ hazard.category }}</dd></div>
+        <div><dt>Location</dt><dd>{{ hazard.location or '—' }}</dd></div>
+        <div><dt>Reported</dt><dd>{{ hazard.created_at }}</dd></div>
+        <div><dt>Confirmations</dt><dd>{{ hazard.confirm_count }}</dd></div>
+        <div><dt>Status</dt><dd>{{ hazard.status }}</dd></div>
+        <div class="admin-hazard-modal__wide"><dt>Description</dt><dd>{{ hazard.description }}</dd></div>
+      </dl>
+      {% if hazard.attachments %}
+      <div class="admin-hazard-modal__photos">
+        {% for file in hazard.attachments %}
+        <a href="{{ url_for('static', filename='uploads/' ~ file) }}" target="_blank" rel="noopener">
+          <img src="{{ url_for('static', filename='uploads/' ~ file) }}" alt="Report photo" />
+        </a>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+    <div class="admin-hazard-modal__footer">
+      {% if hazard.status != 'verified' %}
+      <form method="POST" action="{{ url_for('hazards.admin_action', hazard_id=hazard.id, action='verify') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+        <button class="btn btn-navy" type="submit">Accept</button>
+      </form>
+      {% endif %}
+      {% if hazard.status != 'rejected' %}
+      <form method="POST" action="{{ url_for('hazards.admin_action', hazard_id=hazard.id, action='reject') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+        <button class="btn btn-danger-outline" type="submit">Reject</button>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endfor %}
+
+<style>
+.admin-hazard-modal[hidden] { display: none; }
+.admin-hazard-modal {
+  position: fixed; inset: 0; z-index: 1000;
+  display: flex; align-items: center; justify-content: center; padding: 16px;
+}
+.admin-hazard-modal__backdrop { position: absolute; inset: 0; background: rgba(0,0,0,0.45); }
+.admin-hazard-modal__panel {
+  position: relative; width: 50%; max-width: 640px; max-height: 86vh; overflow: hidden;
+  display: flex; flex-direction: column;
+  background: var(--surface, #fff); border-radius: 12px;
+  box-shadow: 0 12px 40px rgba(0,0,0,0.3);
+}
+.admin-hazard-modal__header {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 18px 22px; border-bottom: 1px solid rgba(128,128,128,0.25);
+}
+.admin-hazard-modal__header h3 { margin: 0; }
+.admin-hazard-modal__body { padding: 18px 22px; overflow-y: auto; }
+.admin-hazard-modal__details {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 12px 20px; margin: 0;
+}
+.admin-hazard-modal__details > div { min-width: 0; }
+.admin-hazard-modal__details dt {
+  font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em;
+  opacity: 0.65; margin-bottom: 2px;
+}
+.admin-hazard-modal__details dd { margin: 0; word-break: break-word; }
+.admin-hazard-modal__wide { grid-column: 1 / -1; }
+.admin-hazard-modal__close {
+  border: none; background: transparent; font-size: 24px; cursor: pointer;
+  line-height: 1; padding: 0 4px;
+}
+.admin-hazard-modal__photos {
+  display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px;
+}
+.admin-hazard-modal__photos img {
+  width: 180px; height: 140px; object-fit: cover; border-radius: 8px;
+  display: block;
+}
+.admin-hazard-modal__footer {
+  display: flex; gap: 10px; justify-content: flex-end;
+  padding: 14px 22px; border-top: 1px solid rgba(128,128,128,0.25);
+}
+</style>
+
+<script>
+(function () {
+  document.querySelectorAll('.admin-hazard-open').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var modal = document.getElementById(btn.getAttribute('data-modal'));
+      if (modal) { modal.hidden = false; }
+    });
+  });
+  document.querySelectorAll('[data-close]').forEach(function (el) {
+    el.addEventListener('click', function () {
+      var modal = el.closest('.admin-hazard-modal');
+      if (modal) { modal.hidden = true; }
+    });
+  });
+})();
+</script>
+
 {% endblock %}

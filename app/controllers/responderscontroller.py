@@ -9,6 +9,19 @@ from app.models.assignmentmodel import AssignmentModel
 
 class RespondersController:
 
+    # Emergency type to volunteer skill mapping used by the AI matcher.
+    REPORT_TYPE_SKILLS = {
+        "Fire": ["fire_safety"],
+        "Medical Emergency": ["medical", "first_aid"],
+        "Road Accident": ["first_aid", "medical"],
+        "Flood": ["search_rescue", "first_aid"],
+        "Landslide": ["search_rescue", "first_aid"],
+        "Earthquake": ["search_rescue", "first_aid"],
+        "Building Collapse": ["search_rescue", "first_aid"],
+        "Rescue Required": ["search_rescue", "first_aid"],
+        "Other": [],
+    }
+
     @staticmethod
     def calculate_distance(lat1, lon1, lat2, lon2):
 
@@ -78,6 +91,89 @@ class RespondersController:
             )
         )
 
+        return incident, recommendations
+
+    @staticmethod
+    def build_incident_from_report(report):
+        """Build the dispatch incident from a real victim emergency report."""
+        emergency_type = (report.get("emergency_type") or "Other").strip()
+        latitude = report.get("latitude")
+        longitude = report.get("longitude")
+        return {
+            "id": report.get("id"),
+            "reference_id": report.get("reference_id") or "",
+            "type": emergency_type,
+            "location": report.get("location") or "",
+            "lat": float(latitude) if latitude is not None else None,
+            "lon": float(longitude) if longitude is not None else None,
+            "skills": RespondersController.REPORT_TYPE_SKILLS.get(
+                emergency_type, []
+            ),
+            "equipment": [],
+            "description": report.get("description") or "",
+            "severity": report.get("severity") or "",
+            "status": report.get("status") or "",
+        }
+
+    @staticmethod
+    def get_recommendations_for_report(report):
+        """Let AI rank available responders near the victim area."""
+        incident = RespondersController.build_incident_from_report(report)
+        required_skills = incident["skills"]
+        recommendations = []
+
+        for responder in ResponderModel.get_available():
+            codes = set(responder.get("skill_codes") or [])
+            matched = [skill for skill in required_skills if skill in codes]
+            if required_skills and not matched:
+                continue
+
+            distance = None
+            if (
+                incident["lat"] is not None
+                and incident["lon"] is not None
+                and responder.get("lat") is not None
+                and responder.get("lon") is not None
+            ):
+                distance = RespondersController.calculate_distance(
+                    incident["lat"],
+                    incident["lon"],
+                    responder["lat"],
+                    responder["lon"],
+                )
+
+            workload = AssignmentModel.get_active_workload(responder["id"])
+            score = len(matched) * 20
+            if distance is not None:
+                score += max(0, 60 - distance * 5)
+            score -= workload * 5
+
+            reason_parts = []
+            if matched:
+                reason_parts.append("skill match")
+            if distance is not None:
+                reason_parts.append(f"{round(distance, 2)} km away")
+            reason_parts.append("available")
+
+            recommendations.append(
+                {
+                    **responder,
+                    "distance": round(distance, 2) if distance is not None else None,
+                    "workload": workload,
+                    "matched_skills": matched,
+                    "match_score": score,
+                    "match_reason": ", ".join(reason_parts),
+                }
+            )
+
+        recommendations.sort(
+            key=lambda r: (
+                r["distance"] is None,
+                r["distance"] if r["distance"] is not None else math.inf,
+                -len(r.get("matched_skills") or []),
+                r["workload"],
+            )
+        )
         return incident, recommendations
 
     @staticmethod

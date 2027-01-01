@@ -16,7 +16,51 @@ from app.models.hazardreportmodel import (
     CommunityHazardModel,
 )
 from app.models.notificationmodel import NotificationModel
+from app.models.reportmodel import ReportModel
 from app.utils.auth_guards import admin_required, login_required
+
+# JSON hazard reports use different labels than the community hazard table.
+_JSON_HAZARD_CATEGORY_MAP = {
+    "blocked road": "Blocked road",
+    "fire hazard": "Fire",
+    "structural damage": "Structural damage",
+    "flooded area": "Flood",
+    "landslide": "Landslide",
+    "other": "Other",
+}
+
+
+def _migrate_json_hazard_reports(moderator_id):
+    """Copy legacy JSON hazard reports into the community hazard table."""
+    if not moderator_id:
+        return
+    try:
+        CommunityHazardModel.ensure_schema()
+        existing = {
+            (row.get("description") or "").strip()
+            for row in CommunityHazardModel.list_by_status(None)
+        }
+    except Exception:
+        return
+
+    for report in ReportModel.hazard_reports():
+        description = (report.get("description") or "").strip()
+        if not description or description in existing:
+            continue
+        category = _JSON_HAZARD_CATEGORY_MAP.get(
+            (report.get("category") or "").strip().lower(), "Other"
+        )
+        location = (report.get("location") or "").strip() or "Unknown"
+        try:
+            CommunityHazardModel.create(
+                user_id=moderator_id,
+                category=category,
+                description=description,
+                location=location,
+            )
+            existing.add(description)
+        except Exception:
+            continue
 
 
 def _current_user_id():
@@ -120,9 +164,23 @@ class AdminHazardListView(MethodView):
     def get(self):
         try:
             CommunityHazardModel.ensure_schema()
+            _migrate_json_hazard_reports(_current_user_id())
             pending = CommunityHazardModel.list_by_status("pending")
             verified = CommunityHazardModel.list_by_status("verified")
             rejected = CommunityHazardModel.list_by_status("rejected")
+
+            # Keep the attachments and title from the original JSON hazard reports.
+            json_reports = {
+                (report.get("description") or "").strip(): report
+                for report in ReportModel.hazard_reports()
+            }
+            for group in (pending, verified, rejected):
+                for hazard in group:
+                    original = json_reports.get(
+                        (hazard.get("description") or "").strip(), {}
+                    )
+                    hazard["attachments"] = original.get("attachments") or []
+                    hazard["report_title"] = original.get("title") or ""
         except Exception:
             current_app.logger.exception("Failed to load hazards for moderation")
             pending, verified, rejected = [], [], []

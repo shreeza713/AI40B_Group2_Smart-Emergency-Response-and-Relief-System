@@ -756,7 +756,8 @@ class EmergencyReport(BaseModel):
         # Genuine reports come first, then by effective severity.
         sql = f"""
             SELECT er.id, er.reference_id, er.emergency_type, er.severity,
-                   er.description, er.location, er.submitted_at, er.status,
+                   er.description, er.location, er.latitude, er.longitude,
+                   er.submitted_at, er.status,
                    er.assigned_resources, er.user_id, er.is_duplicate,
                    er.duplicate_of, er.auto_severity,
                    er.confidence, er.urgency_score, er.urgency_label,

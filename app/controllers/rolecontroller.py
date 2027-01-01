@@ -146,7 +146,7 @@ class RoleDonationsView(MethodView):
         is_admin_view = (session.get("user_role") or "").lower() == "admin"
         try:
             donations = (
-                DonationModel.recent()
+                DonationModel.recent(limit=None)
                 if is_admin_view
                 else DonationModel.recent_for_user(user_id)
             )

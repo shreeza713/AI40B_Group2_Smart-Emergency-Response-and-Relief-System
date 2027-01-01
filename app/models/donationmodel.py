@@ -181,12 +181,11 @@ class DonationModel:
         }
 
     @staticmethod
-    def recent(limit: int = 20) -> list:
+    def recent(limit: int | None = 20) -> list:
         connection = get_db_connection()
         try:
             with connection.cursor() as cursor:
-                cursor.execute(
-                    """
+                query = """
                     SELECT d.id, d.user_id, d.donor_name, d.donation_type, d.amount,
                            d.item_name, d.quantity, d.note, d.receipt_no, d.created_at,
                            d.status, d.verified_amount, d.verified_item_name,
@@ -196,10 +195,12 @@ class DonationModel:
                     FROM donations d
                     LEFT JOIN users u ON u.id = d.user_id
                     ORDER BY (d.status = 'pending') DESC, d.created_at DESC, d.id DESC
-                    LIMIT %s
-                    """,
-                    (limit,),
-                )
+                """
+                params = ()
+                if limit is not None:
+                    query += " LIMIT %s"
+                    params = (limit,)
+                cursor.execute(query, params)
                 return list(cursor.fetchall() or [])
         finally:
             connection.close()
