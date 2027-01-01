@@ -77,10 +77,6 @@ class RoleWorkspaceView(MethodView):
     def get(self):
         user, role, role_keys = _session_account()
         features = RoleModel.features_for(role, role_keys)
-        if role != "admin":
-            features = [
-                feature for feature in features if feature.get("key") != "donations"
-            ]
         return render_template(
             "workspace.html",
             active_nav="workspace",
