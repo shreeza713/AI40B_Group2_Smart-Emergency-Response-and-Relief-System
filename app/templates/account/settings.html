@@ -227,14 +227,12 @@
         <p class="row-sub" style="margin-bottom: 10px;">
           Select the roles that match how you use ResponZa. Your sidebar, features and role pages change after you save.
         </p>
-        <div class="role-choice-list" role="group" aria-label="Choose your roles">
+        <div class="role-choice-grid" role="group" aria-label="Choose your roles">
           {% for role in role_catalog %}
-          <label class="role-choice-row">
+          <label class="role-choice-card">
             <input type="checkbox" name="roles" value="{{ role.key }}" {% if role.key in role_keys %}checked{% endif %} />
-            <span class="role-choice-row__body">
-              <span class="role-choice-row__title">{{ t('roles.name_' ~ role.key) }}</span>
-              <span class="role-choice-row__desc">{{ t('roles.desc_' ~ role.key) }}</span>
-            </span>
+            <span class="role-choice-card__title">{{ t('roles.name_' ~ role.key) }}</span>
+            <span class="role-choice-card__desc">{{ t('roles.desc_' ~ role.key) }}</span>
           </label>
           {% endfor %}
         </div>
