@@ -62,71 +62,35 @@ document.addEventListener("DOMContentLoaded", () => {
   const contactEmpty = document.getElementById("trusted-contact-empty");
   const contactStatus = document.getElementById("trusted-contact-status");
   const contactForm = document.getElementById("trusted-contact-form");
+  const contactCount = document.getElementById("trusted-contact-count");
 
   if (contactList && contactEmpty && contactStatus && contactForm) {
-    const storageKey = "responza.trustedEmergencyContacts.v1";
+    const apiUrl = "/api/trusted-contacts";
+    const csrfInput = contactForm.querySelector('input[name="csrf_token"]');
+    const csrfToken = csrfInput ? csrfInput.value : "";
     const nameInput = document.getElementById("trusted-contact-name");
     const phoneInput = document.getElementById("trusted-contact-phone");
     const relationshipInput = document.getElementById("trusted-contact-relationship");
     const saveButton = document.getElementById("trusted-contact-save");
     const cancelButton = document.getElementById("trusted-contact-cancel");
     let editingId = null;
+    let contacts = [];
 
     const setStatus = (message, isError = false) => {
       contactStatus.textContent = message;
       contactStatus.classList.toggle("is-error", isError);
     };
 
-    const isContact = (contact) =>
-      contact &&
-      typeof contact.id === "string" &&
-      typeof contact.name === "string" &&
-      typeof contact.phone === "string" &&
-      typeof contact.relationship === "string";
-
-    const loadContacts = () => {
-      try {
-        const saved = localStorage.getItem(storageKey);
-        const parsed = saved ? JSON.parse(saved) : [];
-        if (!Array.isArray(parsed) || parsed.some((contact) => !isContact(contact))) {
-          throw new Error("Stored contacts have an invalid format.");
-        }
-        return parsed;
-      } catch (error) {
-        setStatus(
-          "Contacts could not be loaded from this browser. Check browser storage settings.",
-          true,
-        );
-        return null;
-      }
-    };
-
-    let contacts = loadContacts();
-    const storageAvailable = contacts !== null;
-
-    const resetContactForm = () => {
-      contactForm.reset();
-      editingId = null;
-      saveButton.textContent = "Add contact";
-      cancelButton.hidden = true;
-    };
-
-    const saveContacts = (nextContacts, successMessage) => {
-      try {
-        localStorage.setItem(storageKey, JSON.stringify(nextContacts));
-        contacts = nextContacts;
-        renderContacts();
-        setStatus(successMessage);
-        return true;
-      } catch (error) {
-        setStatus("Contacts could not be saved in this browser.", true);
-        return false;
-      }
-    };
-
     const renderContacts = () => {
       contactList.replaceChildren();
-      contactEmpty.hidden = contacts.length > 0 || !storageAvailable;
+      contactEmpty.hidden = contacts.length > 0;
+      if (contactCount) {
+        contactCount.textContent = String(contacts.length);
+        contactCount.setAttribute(
+          "aria-label",
+          `${contacts.length} saved trusted ${contacts.length === 1 ? "contact" : "contacts"}`
+        );
+      }
 
       contacts.forEach((contact) => {
         const card = document.createElement("article");
@@ -167,15 +131,30 @@ document.addEventListener("DOMContentLoaded", () => {
         deleteButton.className = "trusted-contact-delete";
         deleteButton.textContent = "Remove";
         deleteButton.setAttribute("aria-label", `Remove ${contact.name}`);
-        deleteButton.addEventListener("click", () => {
+        deleteButton.addEventListener("click", async () => {
           if (!window.confirm(`Remove ${contact.name} from trusted contacts?`)) {
             return;
           }
-          const nextContacts = contacts.filter((item) => item.id !== contact.id);
-          if (saveContacts(nextContacts, "Trusted contact removed.")) {
+          try {
+            const response = await fetch(`${apiUrl}/${contact.id}`, {
+              method: "DELETE",
+              headers: {
+                "X-CSRFToken": csrfToken,
+                Accept: "application/json",
+              },
+              credentials: "same-origin",
+            });
+            if (!response.ok) {
+              throw new Error("Delete failed");
+            }
+            contacts = contacts.filter((item) => item.id !== contact.id);
             if (editingId === contact.id) {
               resetContactForm();
             }
+            renderContacts();
+            setStatus("Trusted contact removed.");
+          } catch (error) {
+            setStatus("Could not remove contact.", true);
           }
         });
 
@@ -185,34 +164,83 @@ document.addEventListener("DOMContentLoaded", () => {
       });
     };
 
-    if (!storageAvailable) {
-      contactForm.querySelectorAll("input, button").forEach((control) => {
-        control.disabled = true;
-      });
-    } else {
-      renderContacts();
-    }
+    const resetContactForm = () => {
+      contactForm.reset();
+      editingId = null;
+      saveButton.textContent = "Add contact";
+      cancelButton.hidden = true;
+    };
 
-    contactForm.addEventListener("submit", (event) => {
+    const loadContacts = async () => {
+      try {
+        const response = await fetch(apiUrl, {
+          headers: { Accept: "application/json" },
+          credentials: "same-origin",
+        });
+        if (!response.ok) {
+          throw new Error("Load failed");
+        }
+        const data = await response.json();
+        contacts = Array.isArray(data.contacts) ? data.contacts : [];
+        renderContacts();
+      } catch (error) {
+        setStatus("Contacts could not be loaded.", true);
+      }
+    };
+
+    contactForm.addEventListener("submit", async (event) => {
       event.preventDefault();
-      const contact = {
-        id: editingId || `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`,
-        name: nameInput.value.trim(),
-        phone: phoneInput.value.trim(),
-        relationship: relationshipInput.value.trim(),
-      };
+      const name = nameInput.value.trim();
+      const phone = phoneInput.value.trim();
+      const relationship = relationshipInput.value.trim();
 
-      if (!contact.name || !contact.phone || !contact.relationship) {
+      if (!name || !phone || !relationship) {
         setStatus("Enter a name, phone number, and relationship.", true);
         return;
       }
 
-      const nextContacts = editingId
-        ? contacts.map((item) => (item.id === editingId ? contact : item))
-        : [...contacts, contact];
-
-      if (saveContacts(nextContacts, editingId ? "Trusted contact updated." : "Trusted contact added.")) {
+      const isEdit = editingId !== null;
+      const url = isEdit ? `${apiUrl}/${editingId}` : apiUrl;
+      const method = isEdit ? "PUT" : "POST";
+      try {
+        const response = await fetch(url, {
+          method,
+          headers: {
+            "Content-Type": "application/json",
+            "X-CSRFToken": csrfToken,
+            Accept: "application/json",
+          },
+          credentials: "same-origin",
+          body: JSON.stringify({ name, phone, relationship }),
+        });
+        if (!response.ok) {
+          let message = "Could not save contact.";
+          try {
+            const errorData = await response.json();
+            if (errorData && errorData.error) {
+              message = errorData.error;
+            }
+          } catch (e) {
+            // ignore parse errors
+          }
+          throw new Error(message);
+        }
+        const data = await response.json();
+        const savedContact = data.contact;
+        if (isEdit) {
+          contacts = contacts.map((item) =>
+            item.id === editingId ? savedContact : item
+          );
+        } else {
+          contacts = [savedContact, ...contacts];
+        }
+        renderContacts();
         resetContactForm();
+        setStatus(
+          isEdit ? "Trusted contact updated." : "Trusted contact added."
+        );
+      } catch (error) {
+        setStatus(error.message || "Could not save contact.", true);
       }
     });
 
@@ -220,6 +248,8 @@ document.addEventListener("DOMContentLoaded", () => {
       resetContactForm();
       setStatus("Contact edit cancelled.");
     });
+
+    loadContacts();
   }
 
   // Immediately update "Allowed" / "Off" text when toggling consent checkboxes

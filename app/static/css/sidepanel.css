@@ -140,13 +140,12 @@ body {
   border-radius: var(--radius-md);
   text-decoration: none;
   color: var(--color-sidebar-text);
-  transition: background-color 0.22s ease, color 0.22s ease, transform 0.22s ease;
+  transition: background-color 0.22s ease, color 0.22s ease;
 }
 
 .sidebar__link:hover {
   background-color: var(--color-sidebar-hover);
   color: var(--color-sidebar-text-active);
-  transform: translateX(2px);
 }
 
 .sidebar__link:focus-visible {
@@ -164,11 +163,6 @@ body {
   width: 21px;
   height: 21px;
   flex-shrink: 0;
-  transition: transform 0.22s ease;
-}
-
-.sidebar__link:hover .sidebar__icon {
-  transform: scale(1.06);
 }
 
 .sidebar__label {
@@ -190,6 +184,15 @@ body {
 
 .sidebar--admin ~ .workspace {
   margin-left: 104px;
+}
+
+/* Keep collapsed admin labels on one line so button sizes stay stable. */
+.sidebar--admin .sidebar__label {
+  font-size: 10px;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .sidebar__brand {

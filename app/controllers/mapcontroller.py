@@ -20,6 +20,7 @@ from flask.views import MethodView
 
 from app.models.emergency_report import EmergencyReport
 from app.models.navigationmodel import RouteModel
+from app.models.notificationmodel import NotificationModel
 from app.models.reportmodel import ReportModel
 from app.utils.auth_guards import login_required
 from app.utils.incidents_data import IncidentsData
@@ -32,13 +33,15 @@ OVERPASS_URLS = (
 NOMINATIM_URL = "https://nominatim.openstreetmap.org/search"
 OVERPASS_TIMEOUT_SECONDS = 20
 NOMINATIM_TIMEOUT_SECONDS = 12
-SEARCH_RADIUS_METERS = 10000
+SEARCH_RADIUS_METERS = 5000
 SERVICE_LABELS = {
     "hospital": "Hospital",
+    "clinic": "Clinic",
     "shelter": "Shelter",
     "police": "Police station",
     "fire_station": "Fire station",
 }
+MAX_NEARBY_OPTIONS = 5
 
 def _build_live_map_payload(selected_type, selected_status, selected_region):
     try:
@@ -197,6 +200,17 @@ class ReportHazardView(MethodView):
 
         if segment_id:
             RouteModel().report_road_hazard(segment_id, hazard_title, location_name)
+            try:
+                NotificationModel.create_notification(
+                    user_id=session.get("user_id"),
+                    title="Road hazard reported",
+                    message=f"{hazard_title} reported at {location_name}.",
+                    area=location_name,
+                    severity="warning",
+                    link=url_for("map.index"),
+                )
+            except Exception:
+                current_app.logger.exception("Failed to send hazard notification")
             flash("Blocked road reported. Safe routes now avoid that road.", "success")
         else:
             flash("Choose a road to block.", "error")
@@ -243,8 +257,11 @@ def _distance_meters(origin_lat, origin_lng, place_lat, place_lng):
 
 def _category_for(tags):
     amenity = tags.get("amenity")
-    if amenity in ("hospital", "clinic"):
+    healthcare = tags.get("healthcare")
+    if amenity == "hospital" or healthcare == "hospital":
         return "hospital"
+    if amenity == "clinic" or healthcare == "clinic":
+        return "clinic"
     if amenity == "police":
         return "police"
     if amenity == "fire_station":
@@ -262,11 +279,53 @@ def _location_text(value):
     return value.strip() if isinstance(value, str) else ""
 
 
+def _is_explicitly_closed(tags):
+    closed_values = {
+        "closed",
+        "permanently closed",
+        "temporarily closed",
+        "inactive",
+        "not operational",
+        "disused",
+        "abandoned",
+        "demolished",
+    }
+    for key in ("operational_status", "operational:status", "status"):
+        value = _location_text(tags.get(key)).casefold().replace("_", " ")
+        if value in closed_values:
+            return True
+
+    truthy_values = {"yes", "true", "1"}
+    for key in ("disused", "abandoned", "demolished", "closed"):
+        if _location_text(tags.get(key)).casefold() in truthy_values:
+            return True
+
+    falsey_values = {"", "no", "false", "0"}
+    for key in ("disused:amenity", "abandoned:amenity", "demolished:amenity"):
+        value = _location_text(tags.get(key)).casefold()
+        if value not in falsey_values:
+            return True
+
+    opening_hours = " ".join(
+        _location_text(tags.get("opening_hours")).casefold().split()
+    )
+    return opening_hours in {
+        "closed",
+        "off",
+        "no",
+        "0",
+        "mo-su off",
+        "mo-su closed",
+    }
+
+
 def _fetch_overpass_elements(latitude, longitude):
     query = f"""
         [out:json][timeout:18];
         (
           nwr["amenity"~"^(hospital|clinic|shelter|police|fire_station)$"]
+            (around:{SEARCH_RADIUS_METERS},{latitude},{longitude});
+          nwr["healthcare"~"^(hospital|clinic)$"]
             (around:{SEARCH_RADIUS_METERS},{latitude},{longitude});
           nwr["social_facility"="shelter"]
             (around:{SEARCH_RADIUS_METERS},{latitude},{longitude});
@@ -326,14 +385,20 @@ def _fetch_overpass_elements(latitude, longitude):
 
 
 def _fetch_nominatim_elements(latitude, longitude):
-    latitude_delta = 0.09
-    longitude_delta = 0.11
+    latitude_delta = SEARCH_RADIUS_METERS / 111_320
+    longitude_delta = min(
+        180,
+        latitude_delta / max(abs(math.cos(math.radians(latitude))), 0.01),
+    )
     viewbox = (
-        f"{longitude - longitude_delta},{latitude + latitude_delta},"
-        f"{longitude + longitude_delta},{latitude - latitude_delta}"
+        f"{max(-180, longitude - longitude_delta)},"
+        f"{min(90, latitude + latitude_delta)},"
+        f"{min(180, longitude + longitude_delta)},"
+        f"{max(-90, latitude - latitude_delta)}"
     )
     queries = {
         "hospital": "hospital",
+        "clinic": "clinic",
         "shelter": "emergency shelter",
         "police": "police station",
         "fire_station": "fire station",
@@ -405,8 +470,7 @@ def _fetch_nominatim_elements(latitude, longitude):
 
 
 def _find_nearest_services(latitude, longitude, elements):
-    services = {category: None for category in SERVICE_LABELS}
-    nearest_distances = {}
+    services = {category: [] for category in SERVICE_LABELS}
 
     for element in elements:
         if not isinstance(element, dict):
@@ -416,7 +480,7 @@ def _find_nearest_services(latitude, longitude, elements):
             continue
 
         category = _category_for(tags)
-        if category is None:
+        if category is None or _is_explicitly_closed(tags):
             continue
 
         point = element.get("center", element)
@@ -435,9 +499,6 @@ def _find_nearest_services(latitude, longitude, elements):
         distance = _distance_meters(latitude, longitude, place_lat, place_lng)
         if distance > SEARCH_RADIUS_METERS:
             continue
-        if distance >= nearest_distances.get(category, float("inf")):
-            continue
-
         street = " ".join(
             part for part in (
                 _location_text(tags.get("addr:housenumber")),
@@ -447,7 +508,7 @@ def _find_nearest_services(latitude, longitude, elements):
         address = ", ".join(
             part for part in (street, _location_text(tags.get("addr:city"))) if part
         )
-        services[category] = {
+        services[category].append({
             "name": (
                 _location_text(tags.get("name"))
                 or _location_text(tags.get("name:en"))
@@ -457,8 +518,11 @@ def _find_nearest_services(latitude, longitude, elements):
             "lng": place_lng,
             "distance_meters": round(distance),
             "address": address,
-        }
-        nearest_distances[category] = distance
+        })
+
+    for options in services.values():
+        options.sort(key=lambda service: service["distance_meters"])
+        del options[MAX_NEARBY_OPTIONS:]
 
     return services
 
@@ -502,4 +566,5 @@ class NearbyServicesView(MethodView):
         return jsonify(
             services=_find_nearest_services(latitude, longitude, elements),
             result_count=len(elements),
+            search_radius_meters=SEARCH_RADIUS_METERS,
         )

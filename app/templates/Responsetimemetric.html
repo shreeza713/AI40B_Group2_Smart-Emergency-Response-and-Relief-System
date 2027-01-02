@@ -1,35 +1,340 @@
-{% extends "base.html" %}
-{% block title %}Response times{% endblock %}
-{% block styles %}<link rel="stylesheet" href="{{ url_for('static', filename='metrics.css') }}">{% endblock %}
+{% extends "admin_base.html" %}
+
+{% block title %}{{ app_name }} | Response times{% endblock %}
+{% block header_title %}Response times{% endblock %}
+{% block header_subtitle %}Admin response-time trends, breakdowns, and exports{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='metrics.css') }}">
+{% endblock %}
 
 {% block content %}
-<h1>Response times</h1>
-<form id="filters">
-  <label>From <input type="date" name="start" value="{{ filters.start }}"></label>
-  <label>To <input type="date" name="end" value="{{ filters.end }}"></label>
-  <label>Region
-    <select name="region_id"><option value="">All regions</option>
-      {% for r in regions %}<option value="{{ r.id }}">{{ r.name }}</option>{% endfor %}
-    </select></label>
-  <label>Incident type
-    <select name="type_id"><option value="">All types</option>
-      {% for t in types %}<option value="{{ t.id }}">{{ t.name }}</option>{% endfor %}
-    </select></label>
-  <label>Group by
-    <select name="group"><option value="day">Day</option><option value="week">Week</option><option value="month">Month</option></select></label>
-  <button type="reset">Clear filters</button>
-</form>
+<div class="metrics-page" data-metrics-page>
+  <div class="metrics-top-row">
+    <div class="section-heading metrics-heading">
+      <h2>Response time analytics</h2>
+      <p>Track average response times across regions and incident types, then export the matching records.</p>
+    </div>
+    <div class="metrics-actions">
+      <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline">Back to Admin panel</a>
+    </div>
+  </div>
 
-<section aria-live="polite">
-  <p>Average response time (mm:ss)</p>
-  <output id="average">--:--</output>
-  <p id="status">Loading</p>
-</section>
+  {% if load_error %}
+  <div class="metrics-alert" role="alert">
+    <strong>{{ load_error }}</strong>
+    <span>Refresh the page or check the MySQL connection.</span>
+  </div>
+  {% endif %}
 
-<div class="chart"><canvas id="trend" aria-label="Average response time trend" role="img"></canvas></div>
+  {% if filter_errors %}
+  <div class="metrics-alert metrics-alert--warning" role="alert">
+    <strong>Check the selected filters.</strong>
+    <ul>
+      {% for message in filter_errors %}
+      <li>{{ message }}</li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endif %}
 
-<button data-format="csv">Export CSV</button>
-<button data-format="pdf">Export PDF</button>
+  <form
+    id="filters"
+    class="metrics-filter-card"
+    data-summary-url="{{ url_for('metrics.summary') }}"
+    data-export-url="{{ url_for('metrics.export') }}"
+    novalidate
+  >
+    <div class="metrics-filter-head">
+      <div>
+        <h3>Filters</h3>
+        <p>Choose a date range, region, incident type, and chart grouping.</p>
+      </div>
+      <div class="metrics-presets" aria-label="Date range shortcuts">
+        <button type="button" class="metrics-preset" data-preset="today">Today</button>
+        <button type="button" class="metrics-preset" data-preset="7d">Last 7 days</button>
+        <button type="button" class="metrics-preset" data-preset="30d">Last 30 days</button>
+        <button type="button" class="metrics-preset" data-preset="month">This month</button>
+      </div>
+    </div>
+
+    <div class="metrics-filter-grid">
+      <label class="metrics-field">
+        <span>From date</span>
+        <input type="date" name="start" value="{{ filters.start }}">
+      </label>
+      <label class="metrics-field">
+        <span>To date</span>
+        <input type="date" name="end" value="{{ filters.end }}">
+      </label>
+      <label class="metrics-field">
+        <span>Region</span>
+        <select name="region_id">
+          <option value="">All regions</option>
+          {% for r in regions %}
+          <option value="{{ r.id }}"{% if filters.region_id and filters.region_id|string == r.id|string %} selected{% endif %}>{{ r.name }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label class="metrics-field">
+        <span>Incident type</span>
+        <select name="type_id">
+          <option value="">All incident types</option>
+          {% for t in types %}
+          <option value="{{ t.id }}"{% if filters.type_id and filters.type_id|string == t.id|string %} selected{% endif %}>{{ t.name }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label class="metrics-field metrics-field--group">
+        <span>Group by</span>
+        <select name="group">
+          <option value="day"{% if filters.group == 'day' %} selected{% endif %}>Day</option>
+          <option value="week"{% if filters.group == 'week' %} selected{% endif %}>Week</option>
+          <option value="month"{% if filters.group == 'month' %} selected{% endif %}>Month</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="metrics-filter-actions">
+      <button type="submit" class="btn btn-navy">Apply filters</button>
+      <button type="reset" class="btn btn-outline">Clear filters</button>
+      <span id="status" class="metrics-status" role="status" aria-live="polite">
+        {% if summary.count %}
+        Based on {{ summary.count }} incident{{ '' if summary.count == 1 else 's' }}
+        {% else %}
+        No incidents match these filters
+        {% endif %}
+      </span>
+    </div>
+  </form>
+
+  <section class="metrics-kpi-grid" aria-label="Response time summary">
+    <article class="metrics-kpi metrics-kpi--blue">
+      <span class="metrics-kpi__label">Average response time</span>
+      <strong class="metrics-kpi__value" id="metric-average">{{ summary.average_display }}</strong>
+      <span class="metrics-kpi__hint">Report to first response</span>
+    </article>
+    <article class="metrics-kpi metrics-kpi--green">
+      <span class="metrics-kpi__label">Total incidents</span>
+      <strong class="metrics-kpi__value" id="metric-count">{{ summary.count }}</strong>
+      <span class="metrics-kpi__hint">Completed responses in range</span>
+    </article>
+    <article class="metrics-kpi metrics-kpi--amber">
+      <span class="metrics-kpi__label">Fastest response</span>
+      <strong class="metrics-kpi__value" id="metric-fastest">{{ summary.fastest_display }}</strong>
+      <span class="metrics-kpi__hint">Lowest recorded duration</span>
+    </article>
+    <article class="metrics-kpi metrics-kpi--coral">
+      <span class="metrics-kpi__label">Slowest response</span>
+      <strong class="metrics-kpi__value" id="metric-slowest">{{ summary.slowest_display }}</strong>
+      <span class="metrics-kpi__hint">Highest recorded duration</span>
+    </article>
+  </section>
+
+  <div class="metrics-main-grid">
+    <section class="panel metrics-chart-panel">
+      <div class="panel-header">
+        <span class="panel-title">Average response time trend</span>
+        <span class="pill pill-cream" id="trend-pill">{{ summary.group|capitalize }} grouping</span>
+      </div>
+      <div class="metrics-chart-body">
+        <div class="chart metrics-chart" id="chart-wrap">
+          <canvas id="trend" role="img" aria-label="Average response time trend chart"></canvas>
+          <div class="metrics-chart-empty" id="chart-empty"{% if summary.trend %} hidden{% endif %}>
+            <strong>No chart data yet</strong>
+            <span>Adjust the filters or record completed response times to see a trend.</span>
+          </div>
+        </div>
+        <details class="metrics-fallback">
+          <summary>View trend data as a table</summary>
+          <div class="metrics-table-wrap">
+            <table class="metrics-table" id="trend-table">
+              <thead>
+                <tr>
+                  <th scope="col">Period</th>
+                  <th scope="col">Incidents</th>
+                  <th scope="col">Average (mm:ss)</th>
+                </tr>
+              </thead>
+              <tbody id="trend-table-body">
+                {% if summary.trend %}
+                  {% for item in summary.trend %}
+                  <tr>
+                    <td>{{ item.period }}</td>
+                    <td>{{ item.count }}</td>
+                    <td>{{ item.average_display }}</td>
+                  </tr>
+                  {% endfor %}
+                {% else %}
+                <tr>
+                  <td colspan="3">No trend data matches these filters.</td>
+                </tr>
+                {% endif %}
+              </tbody>
+            </table>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <aside class="metrics-side">
+      <section class="panel metrics-overview-panel">
+        <div class="panel-header">
+          <span class="panel-title">Response overview</span>
+          <span class="pill pill-green" id="metrics-updated-pill">Live</span>
+        </div>
+        <dl class="metrics-overview-list">
+          <div>
+            <dt>Median response</dt>
+            <dd id="metric-median">{{ summary.median_display }}</dd>
+          </div>
+          <div>
+            <dt>90th percentile</dt>
+            <dd id="metric-p90">{{ summary.p90_display }}</dd>
+          </div>
+          <div>
+            <dt>Last updated</dt>
+            <dd id="metric-updated">{{ summary.generated_at }}</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="panel metrics-export-panel">
+        <div class="panel-header">
+          <span class="panel-title">Export report</span>
+          <span class="pill pill-cream">CSV or PDF</span>
+        </div>
+        <div class="metrics-export-body">
+          <p>Exports follow the active filters and include summary totals, trend buckets, breakdowns, and incident details.</p>
+          <div class="metrics-export-actions">
+            <button type="button" class="btn btn-outline" data-format="csv">Export CSV</button>
+            <button type="button" class="btn btn-navy" data-format="pdf">Export PDF</button>
+          </div>
+          <p class="metrics-export-status" id="export-status" role="status" aria-live="polite"></p>
+        </div>
+      </section>
+    </aside>
+  </div>
+
+  <div class="metrics-breakdown-grid">
+    <section class="panel">
+      <div class="panel-header">
+        <span class="panel-title">By region</span>
+        <span class="pill pill-cream" id="region-count">{{ summary.by_region|length }} group{{ '' if summary.by_region|length == 1 else 's' }}</span>
+      </div>
+      <div class="metrics-table-wrap">
+        <table class="metrics-table metrics-breakdown-table">
+          <thead>
+            <tr>
+              <th scope="col">Region</th>
+              <th scope="col">Incidents</th>
+              <th scope="col">Average</th>
+              <th scope="col">Share</th>
+            </tr>
+          </thead>
+          <tbody id="region-table-body">
+            {% if summary.by_region %}
+              {% for item in summary.by_region %}
+              <tr>
+                <td><strong>{{ item.name }}</strong></td>
+                <td>{{ item.count }}</td>
+                <td>{{ item.average_display }}</td>
+                <td>
+                  <div class="metrics-share">
+                    <span class="metrics-share__bar" aria-hidden="true"><i style="width: {{ item.share }}%"></i></span>
+                    <span>{{ item.share }}%</span>
+                  </div>
+                </td>
+              </tr>
+              {% endfor %}
+            {% else %}
+            <tr>
+              <td colspan="4">No regional data matches these filters.</td>
+            </tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-header">
+        <span class="panel-title">By incident type</span>
+        <span class="pill pill-cream" id="type-count">{{ summary.by_incident_type|length }} group{{ '' if summary.by_incident_type|length == 1 else 's' }}</span>
+      </div>
+      <div class="metrics-table-wrap">
+        <table class="metrics-table metrics-breakdown-table">
+          <thead>
+            <tr>
+              <th scope="col">Incident type</th>
+              <th scope="col">Incidents</th>
+              <th scope="col">Average</th>
+              <th scope="col">Share</th>
+            </tr>
+          </thead>
+          <tbody id="type-table-body">
+            {% if summary.by_incident_type %}
+              {% for item in summary.by_incident_type %}
+              <tr>
+                <td><strong>{{ item.name }}</strong></td>
+                <td>{{ item.count }}</td>
+                <td>{{ item.average_display }}</td>
+                <td>
+                  <div class="metrics-share">
+                    <span class="metrics-share__bar" aria-hidden="true"><i style="width: {{ item.share }}%"></i></span>
+                    <span>{{ item.share }}%</span>
+                  </div>
+                </td>
+              </tr>
+              {% endfor %}
+            {% else %}
+            <tr>
+              <td colspan="4">No incident type data matches these filters.</td>
+            </tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <section class="panel metrics-recent-panel">
+    <div class="panel-header">
+      <span class="panel-title">Recent incidents</span>
+      <span class="pill pill-cream" id="recent-count">{{ summary.count }} total</span>
+    </div>
+    <div class="metrics-table-wrap">
+      <table class="metrics-table metrics-recent-table">
+        <thead>
+          <tr>
+            <th scope="col">Reported at</th>
+            <th scope="col">Responded at</th>
+            <th scope="col">Region</th>
+            <th scope="col">Incident type</th>
+            <th scope="col">Response time</th>
+          </tr>
+        </thead>
+        <tbody id="recent-table-body">
+          {% if summary.recent %}
+            {% for row in summary.recent %}
+            <tr>
+              <td>{{ row.reported_at }}</td>
+              <td>{{ row.responded_at }}</td>
+              <td>{{ row.region_name }}</td>
+              <td>{{ row.incident_type_name }}</td>
+              <td><span class="pill pill-cream">{{ row.response_display }}</span></td>
+            </tr>
+            {% endfor %}
+          {% else %}
+          <tr>
+            <td colspan="5">No completed incidents match these filters.</td>
+          </tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
 {% endblock %}
 
 {% block scripts %}

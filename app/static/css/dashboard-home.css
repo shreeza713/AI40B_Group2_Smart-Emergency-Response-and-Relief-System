@@ -624,6 +624,7 @@
 /* ---------- Icon instructions include ---------- */
 
 .dh .icon-instructions-panel {
+  flex: 0 0 auto;
   border-radius: 16px;
   border: 1px solid var(--border-subtle);
   background-color: var(--surface-bg);

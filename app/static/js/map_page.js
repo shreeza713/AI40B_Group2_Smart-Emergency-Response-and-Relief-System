@@ -103,9 +103,11 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     map = L.map(mapEl, { zoomControl: true }).setView([27.7172, 85.324], 12);
-    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      attribution: "&copy; OpenStreetMap contributors",
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      attribution:
+        '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
       maxZoom: 19,
+      crossOrigin: true,
     }).addTo(map);
     blockedLayer = L.layerGroup().addTo(map);
     routeLayer = L.layerGroup().addTo(map);
@@ -471,12 +473,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
       const colors = {
         hospital: "#e4572e",
+        clinic: "#7c3aed",
         shelter: "#2e8555",
         police: "#2c6bed",
         fire_station: "#d4941a",
       };
       const labels = {
         hospital: "H",
+        clinic: "C",
         shelter: "S",
         police: "P",
         fire_station: "F",

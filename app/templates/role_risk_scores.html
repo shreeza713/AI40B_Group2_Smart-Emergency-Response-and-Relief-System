@@ -2,7 +2,7 @@
 
 {% block title %}{{ app_name }} — Predictive Risk Scores{% endblock %}
 {% block header_title %}Predictive Risk Scores{% endblock %}
-{% block header_subtitle %}Regional disaster risk from incident history and live weather · Story 8.5 · {{ region }}{% endblock %}
+{% block header_subtitle %}Regional disaster risk from incident history and live weather · {{ region }}{% endblock %}
 
 {% block styles %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/predictive-risk.css') }}" />
@@ -13,7 +13,7 @@
 
   <section class="risk-hero" aria-labelledby="risk-title">
     <div class="risk-hero__body">
-      <span class="risk-hero__eyebrow">Relief Planner · Story 8.5</span>
+      <span class="risk-hero__eyebrow">Relief Planner</span>
       <h2 class="risk-hero__title" id="risk-title">See where a disaster may hit next</h2>
       <p class="risk-hero__text">
         Each score combines historical incident data with live weather data.

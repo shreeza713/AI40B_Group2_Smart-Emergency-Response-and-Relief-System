@@ -1,8 +1,22 @@
 
 import pytest
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 from app.controllers.responderscontroller import RespondersController
+
+
+def _fake_request(values):
+    """Return a fake Flask request whose form.get behaves like werkzeug's."""
+    request_mock = MagicMock()
+
+    def form_get(key, default=None, type=None):
+        value = values.get(key, default)
+        if value is not None and type is not None:
+            value = type(value)
+        return value
+
+    request_mock.form.get.side_effect = form_get
+    return request_mock
 
 
 class TestRespondersController:
@@ -106,7 +120,11 @@ class TestRespondersController:
 
         mock_assignments.return_value = []
 
-        RespondersController.assign()
+        with patch(
+            "app.controllers.responderscontroller.request",
+            _fake_request({"responder_id": "1"}),
+        ):
+            RespondersController.assign()
 
         mock_create.assert_called_once_with(1, responder)
         mock_flash.assert_called_once_with(
@@ -130,7 +148,11 @@ class TestRespondersController:
             {"id": 1}, []
         )
 
-        RespondersController.assign()
+        with patch(
+            "app.controllers.responderscontroller.request",
+            _fake_request({"responder_id": "1"}),
+        ):
+            RespondersController.assign()
 
         mock_flash.assert_called_once_with(
             "Responder is unavailable or unsuitable.", "error"
@@ -165,7 +187,11 @@ class TestRespondersController:
             }
         ]
 
-        RespondersController.assign()
+        with patch(
+            "app.controllers.responderscontroller.request",
+            _fake_request({"responder_id": "1"}),
+        ):
+            RespondersController.assign()
 
         mock_flash.assert_called_once_with(
             "Responder already assigned to this incident.", "error"
@@ -185,7 +211,11 @@ class TestRespondersController:
 
         mock_update.return_value = True
 
-        RespondersController.respond(1)
+        with patch(
+            "app.controllers.responderscontroller.request",
+            _fake_request({"decision": "accept"}),
+        ):
+            RespondersController.respond(1)
 
         mock_update.assert_called_once_with(1, "Accepted")
 
@@ -205,7 +235,11 @@ class TestRespondersController:
 
         mock_update.return_value = True
 
-        RespondersController.respond(1)
+        with patch(
+            "app.controllers.responderscontroller.request",
+            _fake_request({"decision": "decline"}),
+        ):
+            RespondersController.respond(1)
 
         mock_update.assert_called_once_with(1, "Declined")
 
@@ -221,7 +255,11 @@ class TestRespondersController:
         self, mock_url, mock_redirect, mock_flash
     ):
 
-        RespondersController.respond(1)
+        with patch(
+            "app.controllers.responderscontroller.request",
+            _fake_request({}),
+        ):
+            RespondersController.respond(1)
 
         mock_flash.assert_called_once_with(
             "Invalid decision.", "error"
@@ -239,7 +277,11 @@ class TestRespondersController:
 
         mock_update.return_value = False
 
-        RespondersController.respond(1)
+        with patch(
+            "app.controllers.responderscontroller.request",
+            _fake_request({"decision": "accept"}),
+        ):
+            RespondersController.respond(1)
 
         mock_flash.assert_called_once_with(
             "Unable to update assignment.", "error"

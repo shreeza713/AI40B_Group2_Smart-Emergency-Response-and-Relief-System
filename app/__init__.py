@@ -10,7 +10,6 @@ from flask import Flask, g, jsonify, make_response, redirect, render_template, r
 from flask_wtf.csrf import CSRFProtect
 
 from config import Config
-from app.models import db
 from app.routes import ALL_BLUEPRINTS
 from app.routes.metrics_routes import MetricsRoutes
 from app.utils.auth_guards import login_required
@@ -51,12 +50,6 @@ def create_app(testing: bool = False) -> Flask:
     )
 
     app.config.from_object(Config)
-
-    # Metrics settings (SQLAlchemy)
-    if not app.config.get("SQLALCHEMY_DATABASE_URI"):
-        app.config["SQLALCHEMY_DATABASE_URI"] = os.environ.get(
-            "DATABASE_URL", "sqlite:///metrics.db"
-        )
     app.config.setdefault("ALLOW_ANONYMOUS", False)
 
     app.config["UPLOAD_FOLDER"] = os.path.join(
@@ -64,7 +57,7 @@ def create_app(testing: bool = False) -> Flask:
     )
     os.makedirs(app.config["UPLOAD_FOLDER"], exist_ok=True)
 
-    # Tests turn off CSRF and use a temporary metrics database.
+    # Tests turn off CSRF and skip startup schema checks.
     if testing:
         app.config["TESTING"] = True
         app.config["WTF_CSRF_ENABLED"] = False
@@ -75,8 +68,11 @@ def create_app(testing: bool = False) -> Flask:
         from app.models.emergency_report import EmergencyReport
         from app.models.feedbackmodel import FeedbackModel
         from app.models.notificationmodel import NotificationModel
+        from app.models.Responsetimemetric import ResponseTimeMetric
         from app.models.sheltermodel import ShelterModel
         from app.models.role import RoleModel
+        from app.models.hazardreportmodel import CommunityHazardModel
+        from app.models.notificationpreferencemodel import NotificationPreferenceModel
         from app.models.trustedcontactmodel import TrustedContactModel
         from app.models.usermessagemodel import UserMessageModel
         from app.models.volunteerprofilemodel import VolunteerProfileModel
@@ -100,15 +96,11 @@ def create_app(testing: bool = False) -> Flask:
             ShelterModel.ensure_schema()
             DonationModel.ensure_schema()
             FeedbackModel.ensure_schema()
+            ResponseTimeMetric.ensure_schema()
+            ResponseTimeMetric.seed_reference_data()
             UserMessageModel.ensure_schema()
-
-    # Create SQLAlchemy (metrics) tables and default reference data.
-    with app.app_context():
-        db.create_all()
-        if not testing:
-            from app.models.Responsetimemetric import seed_reference_data
-
-            seed_reference_data()
+            CommunityHazardModel.ensure_schema()
+            NotificationPreferenceModel.ensure_schema()
 
     # Ensure the predefined administrator account exists (idempotent).
     try:
@@ -122,6 +114,16 @@ def create_app(testing: bool = False) -> Flask:
             )
     except Exception:
         app.logger.debug("Could not ensure predefined admin account")
+
+    # Load saved responder assignments so dispatch tracking survives restarts.
+    try:
+        from app.models.assignmentmodel import AssignmentModel
+
+        with app.app_context():
+            AssignmentModel.ensure_schema()
+            AssignmentModel.load_from_db()
+    except Exception:
+        app.logger.debug("Could not load responder assignments")
 
     # Enable CSRF protection
     csrf.init_app(app)
@@ -350,7 +352,7 @@ def create_app(testing: bool = False) -> Flask:
                                     display_role += f" +{len(labels) - 2}"
                     except Exception:
                         app.logger.debug("Could not load user roles")
-                        user_role_keys = ["public"] if not is_admin else []
+                        user_role_keys = [RoleModel.DEFAULT_ROLE_KEY] if not is_admin else []
                         user_role_features = RoleModel.features_for(account_role, user_role_keys)
             except Exception:
                 app.logger.debug("Could not load account preferences")

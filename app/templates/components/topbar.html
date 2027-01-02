@@ -57,17 +57,6 @@
             >{{ t('topbar.mark_all_read') }}</button>
           </form>
           {% endif %}
-          {% if notifications %}
-          <form action="{{ url_for('alerts.delete_all_notifications') }}" method="POST">
-            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
-            <button
-              class="notification-mark-read"
-              type="submit"
-              data-i18n-en="{{ translate('topbar.delete_all', 'en') }}"
-              data-i18n-ne="{{ translate('topbar.delete_all', 'ne') }}"
-            >{{ t('topbar.delete_all') }}</button>
-          </form>
-          {% endif %}
         </header>
         <div class="notification-list">
           {% for notification in notifications %}
@@ -95,17 +84,6 @@
                   data-i18n-en="{{ translate('topbar.mark_as_read', 'en') }}"
                   data-i18n-ne="{{ translate('topbar.mark_as_read', 'ne') }}"
                 >{{ t('topbar.mark_as_read') }}</button>
-              </form>
-            {% endif %}
-            {% if notification.id is number %}
-              <form action="{{ url_for('alerts.delete_notification', notification_id=notification.id) }}" method="POST">
-                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
-                <button
-                  class="notification-mark-read"
-                  type="submit"
-                  data-i18n-en="{{ translate('topbar.delete', 'en') }}"
-                  data-i18n-ne="{{ translate('topbar.delete', 'ne') }}"
-                >{{ t('topbar.delete') }}</button>
               </form>
             {% endif %}
           </article>
@@ -152,7 +130,7 @@
       </button>
 
       <div
-        class="profile-dropdown{% if is_authenticated and not is_admin %} profile-dropdown--contacts{% endif %}"
+        class="profile-dropdown"
         id="profile-dropdown"
         hidden
       >
@@ -164,75 +142,11 @@
         </a>
 
         {% if is_authenticated and not is_admin %}
+        {% if has_feature('volunteer_registration') %}
         <a class="profile-dropdown__item" href="{{ url_for('user.volunteer_registration') }}">
           Volunteer registration
         </a>
-        <hr class="profile-dropdown__divider" />
-        <section class="trusted-contacts" aria-labelledby="trusted-contact-heading">
-          <h2 id="trusted-contact-heading">Trusted emergency contacts</h2>
-          <p class="trusted-contacts__note">Saved only in this browser for this demo.</p>
-
-          <p
-            class="trusted-contact-status"
-            id="trusted-contact-status"
-            role="status"
-            aria-live="polite"
-          ></p>
-          <div
-            class="trusted-contact-list"
-            id="trusted-contact-list"
-            aria-live="polite"
-          ></div>
-          <p class="trusted-contact-empty" id="trusted-contact-empty" hidden>
-            No trusted contacts yet. Add someone you would want contacted in an emergency.
-          </p>
-
-          <form class="trusted-contact-form" id="trusted-contact-form">
-            <label for="trusted-contact-name">Name</label>
-            <input
-              id="trusted-contact-name"
-              name="name"
-              type="text"
-              maxlength="100"
-              autocomplete="name"
-              required
-            />
-
-            <label for="trusted-contact-phone">Phone</label>
-            <input
-              id="trusted-contact-phone"
-              name="phone"
-              type="tel"
-              maxlength="32"
-              autocomplete="tel"
-              required
-            />
-
-            <label for="trusted-contact-relationship">Relationship</label>
-            <input
-              id="trusted-contact-relationship"
-              name="relationship"
-              type="text"
-              maxlength="60"
-              placeholder="Family, friend, caregiver..."
-              required
-            />
-
-            <div class="trusted-contact-form__actions">
-              <button class="trusted-contact-save" id="trusted-contact-save" type="submit">
-                Add contact
-              </button>
-              <button
-                class="trusted-contact-cancel"
-                id="trusted-contact-cancel"
-                type="button"
-                hidden
-              >
-                Cancel edit
-              </button>
-            </div>
-          </form>
-        </section>
+        {% endif %}
         {% endif %}
 
         {% if is_authenticated %}
@@ -243,8 +157,13 @@
           class="profile-dropdown__logout-form"
         >
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
-          <button type="submit" class="profile-dropdown__item profile-dropdown__item--danger">
-            Sign Out
+          <button
+            type="submit"
+            class="profile-dropdown__item profile-dropdown__item--danger"
+            data-i18n-en="{{ translate('topbar.logout', 'en') }}"
+            data-i18n-ne="{{ translate('topbar.logout', 'ne') }}"
+          >
+            {{ t('topbar.logout') }}
           </button>
         </form>
         {% endif %}

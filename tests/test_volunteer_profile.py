@@ -6,6 +6,7 @@ import pytest
 
 from app import create_app
 from app.models import volunteerprofilemodel
+from app.models.role import RoleModel
 from app.models.user import User
 from app.models.volunteerprofilemodel import VolunteerProfileModel
 
@@ -25,6 +26,17 @@ def _login(client, user_id=23, role="user"):
         session["user_id"] = user_id
         session["user_role"] = role
         session["auth_portal"] = role
+
+
+def _grant_roles(monkeypatch, *roles):
+    """Give the signed-in test account these roles (US 1.5 role access)."""
+    monkeypatch.setattr(
+        RoleModel,
+        "get_user_roles",
+        staticmethod(
+            lambda user_id=None, account_role="user": list(roles)
+        ),
+    )
 
 
 def _mock_user(monkeypatch, user_id=23, role="user"):
@@ -82,6 +94,7 @@ def test_registration_page_is_linked_and_loads_saved_profile(
 ):
     _login(client)
     _mock_user(monkeypatch)
+    _grant_roles(monkeypatch, "volunteer")
     requested_users = []
     profile = {
         "registered": True,
@@ -117,6 +130,7 @@ def test_registration_page_is_linked_and_loads_saved_profile(
 def test_registration_post_saves_only_for_signed_in_user(client, monkeypatch):
     _login(client)
     _mock_user(monkeypatch)
+    _grant_roles(monkeypatch, "volunteer")
     saved = []
     monkeypatch.setattr(
         VolunteerProfileModel,
@@ -171,6 +185,7 @@ def test_registration_post_saves_only_for_signed_in_user(client, monkeypatch):
 def test_registration_shows_validation_error(client, monkeypatch):
     _login(client)
     _mock_user(monkeypatch)
+    _grant_roles(monkeypatch, "volunteer")
     monkeypatch.setattr(
         VolunteerProfileModel,
         "get_for_user",
