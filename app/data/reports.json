@@ -1,0 +1,37 @@
+[
+    {
+        "id": "9a374978fc68431683290a39ea80d866",
+        "report_type": "hazard",
+        "title": "flood",
+        "category": "Flooded Area",
+        "location": "kathmandu",
+        "description": "flooded area",
+        "attachments": [
+            "8095d9f3411a40f38574c25ddbae891d.jpg"
+        ],
+        "status": "Pending Verification",
+        "created_at": "2027-01-01 19:28:35"
+    },
+    {
+        "id": "91d534443c7243f4bc12a02a877aaecd",
+        "report_type": "hazard",
+        "title": "flood test",
+        "category": "Flooded Area",
+        "location": "Kathmandu",
+        "description": "Hazard report via user portal for admin visibility",
+        "attachments": [],
+        "status": "Pending Verification",
+        "created_at": "2027-01-01 19:35:08"
+    },
+    {
+        "id": "cc002deeb3d84016846fbf83cd0c455e",
+        "report_type": "hazard",
+        "title": "flood test",
+        "category": "Flooded Area",
+        "location": "Kathmandu",
+        "description": "Hazard report via user portal for admin visibility",
+        "attachments": [],
+        "status": "Pending Verification",
+        "created_at": "2027-01-01 19:36:14"
+    }
+]
